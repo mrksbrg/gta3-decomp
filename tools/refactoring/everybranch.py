@@ -132,6 +132,74 @@ def by_logic(both, base, tip, around=None, also=(), first=None):
         return in_all_builds(both, names, base, tip, around is not None, first)
 
 
+def one_of(g):
+    """(type of the result, types of the parameters, body) of a static function, its parameters numbered, or None if it may not stand for a twin:
+    one with a static variable of its own keeps a value that the twin does not have."""
+    import argmap
+    t = [w for w, _ in argmap.words(g.text)]
+    if t[:1] != ["static"] or "(" not in t or "static" in t[1:] or "#" in "".join(w[:1] for w in t):
+        return None
+    first = t.index("(")
+    last = argmap.closing(t, first)
+    if t[last + 1:last + 2] != ["{"] or "::" in t[:first]:
+        return None
+    try:
+        given = [argmap.parameter(x) for x in argmap.pieces(t[first + 1:last])] if t[first + 1:last] not in ([], ["void"]) else []
+    except argmap.Refused:
+        return None
+    if any(not x or not x[1] or x[1][:1] == "?" for x in given):
+        return None
+    number = {n: "parameter %d" % i for i, (_, n) in enumerate(given)}
+    body = [number.get(w, w) if t[last + i] not in (".", "->", "::") else w for i, w in enumerate(t[last + 1:])]
+    return tuple(w for w in t[1:first - 1] if w != "inline"), tuple(k for k, _ in given), tuple(body)
+
+
+def with_the_twin(was, now):
+    """The old text of a file in which a static function that is gone gets the name of its twin: one of the new text with the same types and,
+    but for the names of the parameters, the same words. If the old text has the twin, too, there it has to be the same as well, and the copy goes."""
+    old, new = splits.functions(was), splits.functions(now)
+    count = [collections.Counter(f.name for f in x) for x in (old, new)]
+    for g in [g for g in old if count[0][g.name] == 1 and not count[1][g.name]]:
+        mine = one_of(g)
+        same = [h for h in new if mine and count[1][h.name] == 1 and count[0][h.name] < 2 and one_of(h) == mine
+                and all(one_of(o) == mine for o in old if o.name == h.name)]
+        code = cppscan.blank(was)
+        used = list(re.finditer(r"\b%s\b" % re.escape(g.name), code))
+        rows = code.split("\n")
+        if len(same) != 1 or len(code) != len(was) or any(not re.match(r"\s*\(", code[m.end():]) or re.search(r"(?:\.|->|::|&)\s*$", code[:m.start()]) for m in used) \
+                or any(re.search(r"\b%s\b" % re.escape(g.name), l) for l in rows if l.lstrip().startswith("#") or l.endswith("\\")) \
+                or not count[0][same[0].name] and re.search(r"\b%s\b" % re.escape(same[0].name), code):
+            continue
+        for m in reversed(used):
+            was = was[:m.start()] + same[0].name + was[m.end():]
+        if count[0][same[0].name]:
+            rows = was.split("\n")
+            rows[g.start - 1:g.end] = [""] * (g.end - g.start + 1)
+            was = "\n".join(rows)
+        return with_the_twin(was, now)
+    return was
+
+
+def without_twins(was, now):
+    """Both texts without two equal static helpers of which the step takes one away: the one that goes, and the one that stays and may have to
+    stand further up for that, under fewer #ifs. Only for a step that by_logic() has compared in every combination: there each call has found
+    its helper."""
+    old, new = splits.functions(was), splits.functions(now)
+    count = [collections.Counter(f.name for f in x) for x in (old, new)]
+    names = set()
+    for g in [g for g in old if count[0][g.name] == 1 and not count[1][g.name]]:
+        same = [h.name for h in new if one_of(g) and count[1][h.name] == 1 and count[0][h.name] == 1 and one_of(h) == one_of(g) and all(one_of(o) == one_of(g) for o in old if o.name == h.name)]
+        names |= {g.name, same[0]} if len(same) == 1 else set()
+    out = []
+    for text, functions in ((was, old), (now, new)):
+        rows = text.split("\n")
+        for f in functions:
+            if f.name in names:
+                rows[f.start - 1:f.end] = [""] * (f.end - f.start + 1)
+        out.append("\n".join(rows))
+    return tuple(out)
+
+
 def in_all_builds(both, names, base, tip, structs, first):
     import logic
     done = set()
@@ -141,6 +209,7 @@ def in_all_builds(both, names, base, tip, structs, first):
         if key in done:
             continue
         done.add(key)
+        texts = {f: (with_the_twin(*pair) if f.endswith(".cpp") else pair[0], pair[1]) for f, pair in texts.items()}
         count = [collections.Counter(f.name for pair in texts.values() for f in splits.functions(pair[k])) for k in (0, 1)]
         gone = sorted((count[0] - count[1]).elements())
         odd = ["%s is gone" % n for n in gone] or first and first(texts) or logic.check(list(both), base, tip, texts_of=texts, structs=structs)

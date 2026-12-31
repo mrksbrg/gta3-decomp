@@ -606,6 +606,33 @@ class NoName(unittest.TestCase):
         self.assertEqual(["A", "", "B", "B", "", ""], [classes[i] for i, x in enumerate(t) if x == "Set"])
 
 
+class OtherNumber(unittest.TestCase):
+    """`car->Hurt(1, 2)` next to a changed CPed::Hurt that takes four arguments: another class has a Hurt, too"""
+    H = "class CPed\n{\npublic:\n\tvoid Hurt(int by, float much, int part, int side);\n};\nclass CCar\n{\npublic:\n\tvoid Hurt(int by, float much);\n};\n"
+    C = ('#include "Ped.h"\n\nvoid\nCPed::Hurt(int by, float much, int part, int side)\n{\n\tgBy = by;\n\tgMuch = much;\n\tgPart = part;\n\tgSide = side;\n}\n\n'
+         "static void\nHurtBoth(CPed *ped, CCar *car, int n)\n{\n\tped->Hurt(1, 2.0f, 3, n);\n\tcar->Hurt(4, 5.0f);\n}\n")
+    STEP = (("class CPed\n", "struct Place\n{\n\tint part;\n\tint side;\n};\n\nclass CPed\n"), ("float much, int part, int side", "float much, const Place &place"),
+            ("gPart = part", "gPart = place.part"), ("gSide = side", "gSide = place.side"), ("3, n)", "{ 3, n })"))
+
+    def go(self, *faults):
+        old = {"src/peds/Ped.h": self.H, "src/peds/Ped.cpp": self.C}
+        new = dict(old)
+        for a, b in self.STEP + faults:
+            self.assertTrue(any(a in t for t in new.values()), a)
+            new = {f: t.replace(a, b) for f, t in new.items()}
+        return argmap.compare(old, new, {}, callorder.effects_of(old))[0]
+
+    def test_a_right_step(self):
+        self.assertEqual([], self.go())
+
+    def test_planted(self):
+        for a, b in (("car->Hurt(4, 5.0f)", "car->Hurt(5, 5.0f)"), ("car->Hurt(4, 5.0f)", "car->Hurt(4, 5.0f, 6)"), ("car->Hurt(4, 5.0f)", "car->Hurt(4, { 5.0f })"), ("\tcar->Hurt(4, 5.0f);\n", ""),
+                     ("{ 3, n }", "{ n, 3 }"), ("ped->Hurt(1, 2.0f, { 3, n })", "ped->Hurt(1, 2.0f)"), ("ped->Hurt(1, 2.0f, { 3, n })", "ped->Hurt(1, 2.0f, 3, n)"),
+                     ("place.part;", "place.side;"), ("ped->Hurt(1, 2.0f", "car->Hurt(1, 2.0f")):
+            with self.subTest(a + " -> " + b):
+                self.assertTrue(self.go((a, b)))
+
+
 class Addresses(unittest.TestCase):
     """early.py: what a value depends on that something can change before its use"""
 
