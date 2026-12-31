@@ -130,6 +130,7 @@ public:
 	void FillParticleSize(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticleFade(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticleFadeColour(int32 param, char *value, tParticleSystemData *entry);
+	void FillParticleColour(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type);
 	void RangeCheck(tParticleSystemData *pData) { }
 };

@@ -247,17 +247,9 @@ cParticleSystemMgr::FillParticleFadeColour(int32 param, char *value, tParticleSy
 }
 
 void
-cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type)
+cParticleSystemMgr::FillParticleColour(int32 param, char *value, tParticleSystemData *entry)
 {
-	switch ( param )
-	{
-		case CFG_PARAM_PARTICLE_TYPE_NAME:
-			ASSERT(type < MAX_PARTICLES);
-			entry = &m_aParticles[type];
-			ASSERT(entry != nil);
-			entry->m_Type = (tParticleType)type++;
-			strcpy(entry->m_aName, value);
-			break;
+	switch (param) {
 
 		case CFG_PARAM_RENDER_COLOURING_R:
 			entry->m_RenderColouring.red = atoi(value);
@@ -274,6 +266,24 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 		case CFG_PARAM_INITIAL_COLOR_VARIATION:
 			entry->m_InitialColorVariation = Min(atoi(value), 100);
 			break;
+		default:
+			FillParticleFadeColour(param, value, entry);
+			break;
+	}
+}
+
+void
+cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type)
+{
+	switch ( param )
+	{
+		case CFG_PARAM_PARTICLE_TYPE_NAME:
+			ASSERT(type < MAX_PARTICLES);
+			entry = &m_aParticles[type];
+			ASSERT(entry != nil);
+			entry->m_Type = (tParticleType)type++;
+			strcpy(entry->m_aName, value);
+			break;
 
 		case CFG_PARAM_LIFE_SPAN:
 			entry->m_nLifeSpan = atoi(value);
@@ -287,7 +297,7 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->Flags = atoi(value);
 			break;
 		default:
-			FillParticleFadeColour(param, value, entry);
+			FillParticleColour(param, value, entry);
 			break;
 	}
 }
