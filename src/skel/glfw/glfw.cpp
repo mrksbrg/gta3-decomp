@@ -1369,25 +1369,31 @@ SendKeyState(uint32 keymapIndex, int rsCode, bool pressed)
 	keyStates[keymapIndex] = pressed;
 }
 
+static void
+CheckKeysOfByte(int i, const char *keys)
+{
+	for (int j = 0; j < 8; j++) {
+		KeyCode keycode = 8 * i + j;
+		uint32 keymapIndex = keyCodeToKeymapIndex[keycode];
+		if (keymapIndex != 0) {
+			int rsCode = keymap[keymapIndex];
+			if (rsCode == rsNULL)
+				continue;
+
+			bool pressed = WindowFocused && !!(keys[i] & (1 << j));
+
+			SendKeyState(keymapIndex, rsCode, pressed);
+		}
+	}
+}
+
 void checkKeyPresses()
 {
 	Display *display = glfwGetX11Display();
 	char keys[32];
 	XQueryKeymap(display, keys);
 	for (int i = 0; i < sizeof(keys); i++) {
-		for (int j = 0; j < 8; j++) {
-			KeyCode keycode = 8 * i + j;
-			uint32 keymapIndex = keyCodeToKeymapIndex[keycode];
-			if (keymapIndex != 0) {
-				int rsCode = keymap[keymapIndex];
-				if (rsCode == rsNULL)
-					continue;
-
-				bool pressed = WindowFocused && !!(keys[i] & (1 << j));
-
-				SendKeyState(keymapIndex, rsCode, pressed);
-			}
-		}
+		CheckKeysOfByte(i, keys);
 	}
 
 }
