@@ -797,6 +797,32 @@ FindTextOfSelectOption(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry 
 
 	rightText = TheText.Get(option.m_CFOSelect->rightTexts[option.m_CFOSelect->displayedValue]);
 }
+
+// A row with an own option, and the row that was selected before
+struct RowOfOwnOption
+{
+	CMenuManager *menuManager;
+	int i;
+	int lastSelectedOpt;
+};
+
+static void
+FindTextOfOwnOption(const RowOfOwnOption &row, wchar *&rightText, bool &isOptionDisabled)
+{
+	CMenuScreenCustom::CMenuEntry &option = aScreens[row.menuManager->m_nCurrScreen].m_aEntries[row.i];
+	if (option.m_Action == MENUACTION_CFO_SELECT) {
+
+		isOptionDisabled = option.m_CFOSelect->disableIfGameLoaded && !row.menuManager->m_bGameNotLoaded;
+		FindTextOfSelectOption(row.menuManager, option, row.i, rightText);
+
+	} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
+		TellOfLostFocus(row.menuManager, option, row.i, row.lastSelectedOpt);
+
+		if (option.m_CFODynamic->drawFunc) {
+			rightText = option.m_CFODynamic->drawFunc(&isOptionDisabled, row.menuManager->m_nCurrOption == row.i);
+		}
+	}
+}
 #endif
 
 void
@@ -1144,19 +1170,7 @@ CMenuManager::Draw()
 #ifdef CUSTOM_FRONTEND_OPTIONS
 			case MENUACTION_CFO_DYNAMIC:
 			case MENUACTION_CFO_SELECT:
-				CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[i];
-				if (option.m_Action == MENUACTION_CFO_SELECT) {
-
-					isOptionDisabled = option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded;
-					FindTextOfSelectOption(this, option, i, rightText);
-
-				} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
-					TellOfLostFocus(this, option, i, lastSelectedOpt);
-
-					if (option.m_CFODynamic->drawFunc) {
-						rightText = option.m_CFODynamic->drawFunc(&isOptionDisabled, m_nCurrOption == i);
-					}
-				}
+				FindTextOfOwnOption({ this, i, lastSelectedOpt }, rightText, isOptionDisabled);
 				break;
 #endif
 			}

@@ -2746,3 +2746,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,R,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedWalkAround.cpp:726 is outside functions and no plain declaration: struct KindsAtCorners
+2026-12-31,,V,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,src/core/Frontend.cpp:802 is outside functions and no plain declaration: struct RowOfOwnOption
