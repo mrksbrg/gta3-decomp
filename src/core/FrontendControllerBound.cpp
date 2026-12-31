@@ -222,11 +222,17 @@ FindActionOfRow(int8 column, int optionIdx, int controllerAction)
 	return controllerAction;
 }
 
+struct tPlaceOfBinding
+{
+	int nextX;
+	int nextY;
+};
+
 static void
-PrintInGrey(CMenuManager *menu, int nextX, int nextY, const char *key)
+PrintInGrey(CMenuManager *menu, const tPlaceOfBinding &place, const char *key)
 {
 	CFont::SetColor(CRGBA(20, 20, 20, menu->FadeIn(80)));
-	CFont::PrintString(nextX, nextY, TheText.Get(key));
+	CFont::PrintString(place.nextX, place.nextY, TheText.Get(key));
 }
 
 static void
@@ -317,9 +323,9 @@ static void
 PrintMissingBinding(CMenuManager *menu, int8 column, const tMissingBinding &state)
 {
 	if (state.action == -1) {
-		PrintInGrey(menu, state.x, state.y, "FEC_NUS"); // not used
+		PrintInGrey(menu, { state.x, state.y }, "FEC_NUS"); // not used
 	} else if (state.action == -2) {
-		PrintInGrey(menu, state.x, state.y, "FEC_CMP"); // combo: l+r
+		PrintInGrey(menu, { state.x, state.y }, "FEC_CMP"); // combo: l+r
 	} else if (state.numBindings == 0) {
 		PrintUnbound(menu, column, { state.optionIdx, state.x, state.y });
 	}
