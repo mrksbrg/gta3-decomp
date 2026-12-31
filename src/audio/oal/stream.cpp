@@ -842,6 +842,15 @@ public:
 		return samples2ms(pos);
 	}
 
+	void DecodeVagLine()
+	{
+		for (uint32 i = 0; i < m_nChannels; i++)
+		{
+			m_pVagDecoders[i].Decode(m_ppVagBuffers[i] + m_LineInBlock * VAG_LINE_SIZE, m_ppPcmBuffers[i], VAG_LINE_SIZE);
+			m_ppPcmBuffers[i] += VAG_SAMPLES_IN_LINE;
+		}
+	}
+
 	uint32 Decode(void* buffer)
 	{
 		if (!IsOpened()) return 0;
@@ -865,11 +874,7 @@ public:
 		while (size < bufSizePerChannel)
 		{
 			// decode the VAG lines
-			for (uint32 i = 0; i < m_nChannels; i++)
-			{
-				m_pVagDecoders[i].Decode(m_ppVagBuffers[i] + m_LineInBlock * VAG_LINE_SIZE, m_ppPcmBuffers[i], VAG_LINE_SIZE);
-				m_ppPcmBuffers[i] += VAG_SAMPLES_IN_LINE;
-			}
+			DecodeVagLine();
 			size += VAG_SAMPLES_IN_LINE * GetSampleSize();
 			m_LineInBlock++;
 
