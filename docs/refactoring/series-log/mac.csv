@@ -682,3 +682,4 @@ mac-680,src/peds/PedFightHit.cpp,smell Complex Method,2026-12-31 16:59,e0b8d9794
 mac-681,src/core/RadarSprites.cpp,"smell Deep, Nested Complexity",2026-12-31 17:06,b3f0bdea81,9.38,1,2026-12-31 17:07,499c0e3906,10.0,kept
 mac-682,src/control/Script4CarPark.cpp,smell Bumpy Road Ahead,2026-12-31 17:07,b17d4e90c8,9.84,1,2026-12-31 17:08,abb0f73e08,10.0,kept
 mac-683,src/control/ScriptCommands0.cpp,smell Complex Conditional,2026-12-31 17:27,c8bcd46aa1,9.68,1,2026-12-31 17:28,cafcc375e4,10.0,kept
+mac-684,src/control/Script5DebugDraw.cpp,smell Excess Number of Function Arguments,2026-12-31 17:31,1d8a030e33,9.68,,,,,open
