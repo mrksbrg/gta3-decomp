@@ -313,6 +313,20 @@ MakeMP3Path(char *filepath, const WIN32_FIND_DATA &fd)
 	return strlen(filepath);
 }
 
+static bool8
+StartMP3List(const WIN32_FIND_DATA &fd, const S32 &total_ms)
+{
+	OutputDebugString(fd.cFileName);
+	
+	_pMP3List = new tMP3Entry;
+	
+	if ( _pMP3List  == NULL)
+		return FALSE;
+	
+	BeginMP3List(fd, total_ms);
+	return TRUE;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -349,18 +363,12 @@ _FindMP3s(void)
 	{
 		MeasureTrack(&total_ms);
 		
-		OutputDebugString(fd.cFileName);
-		
-		_pMP3List = new tMP3Entry;
-		
-		if ( _pMP3List == NULL )
+		if ( !StartMP3List(fd, total_ms) )
 		{
 			StopSearch(hFind, f);
 			
 			return;
 		}
-		
-		BeginMP3List(fd, total_ms);
 		
 		pList = _pMP3List;
 		
@@ -401,14 +409,8 @@ _FindMP3s(void)
 
 			MeasureTrack(&total_ms);
 			
-			OutputDebugString(fd.cFileName);
-			
-			_pMP3List = new tMP3Entry;
-			
-			if ( _pMP3List  == NULL)
+			if ( !StartMP3List(fd, total_ms) )
 				break;
-			
-			BeginMP3List(fd, total_ms);
 			
 			KeepLinkOfFirstMP3(bShortcut, filepath);
 			
