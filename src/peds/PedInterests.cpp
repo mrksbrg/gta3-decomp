@@ -429,26 +429,18 @@ FindAttractorOfEntity(CPed *ped, CEntity *entity, CBaseModelInfo *model, uint8 r
 	return false;
 }
 
-bool
-CPed::LookForInterestingNodes(void)
+static void
+FindAttractorNearby(CPed *ped, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
 {
 	CBaseModelInfo *model;
 	CPtrNode *ptrNode;
-	C2dEffect *effect;
-	CMatrix *objMat;
 
-	if (IsTooEarlyToLookForNodes(this)) {
-		return false;
-	}
-	bool found = false;
-	uint8 randVal = CGeneral::GetRandomNumber() % 256;
-
-	int minX = GetFirstSector(CWorld::GetSectorIndexX(GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST));
-	int minY = GetFirstSector(CWorld::GetSectorIndexY(GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST));
-	int maxX = CWorld::GetSectorIndexX(GetPosition().x + CHECK_NEARBY_THINGS_MAX_DIST);
+	int minX = GetFirstSector(CWorld::GetSectorIndexX(ped->GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST));
+	int minY = GetFirstSector(CWorld::GetSectorIndexY(ped->GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST));
+	int maxX = CWorld::GetSectorIndexX(ped->GetPosition().x + CHECK_NEARBY_THINGS_MAX_DIST);
 	LimitToLastColumn(maxX);
 
-	int maxY = CWorld::GetSectorIndexY(GetPosition().y + CHECK_NEARBY_THINGS_MAX_DIST);
+	int maxY = CWorld::GetSectorIndexY(ped->GetPosition().y + CHECK_NEARBY_THINGS_MAX_DIST);
 	LimitToLastRow(maxY);
 
 	for (int curY = minY; curY <= maxY && !found; curY++) {
@@ -458,29 +450,44 @@ CPed::LookForInterestingNodes(void)
 			for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES].first; ptrNode && !found; ptrNode = ptrNode->next) {
 				CVehicle *veh = (CVehicle*)ptrNode->item;
 				model = veh->GetModelInfo();
-				if (FindAttractorOfEntity(this, veh, model, randVal, effect, objMat))
+				if (FindAttractorOfEntity(ped, veh, model, randVal, effect, objMat))
 					found = true;
 			}
 			for (ptrNode = sector->m_lists[ENTITYLIST_OBJECTS].first; ptrNode && !found; ptrNode = ptrNode->next) {
 				CObject *obj = (CObject*)ptrNode->item;
 				model = CModelInfo::GetModelInfo(obj->GetModelIndex());
-				if (FindAttractorOfEntity(this, obj, model, randVal, effect, objMat))
+				if (FindAttractorOfEntity(ped, obj, model, randVal, effect, objMat))
 					found = true;
 			}
 			for (ptrNode = sector->m_lists[ENTITYLIST_BUILDINGS].first; ptrNode && !found; ptrNode = ptrNode->next) {
 				CBuilding *building = (CBuilding*)ptrNode->item;
 				model = CModelInfo::GetModelInfo(building->GetModelIndex());
-				if (FindAttractorOfEntity(this, building, model, randVal, effect, objMat))
+				if (FindAttractorOfEntity(ped, building, model, randVal, effect, objMat))
 					found = true;
 			}
 			for (ptrNode = sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].first; ptrNode && !found; ptrNode = ptrNode->next) {
 				CBuilding *building = (CBuilding*)ptrNode->item;
 				model = CModelInfo::GetModelInfo(building->GetModelIndex());
-				if (FindAttractorOfEntity(this, building, model, randVal, effect, objMat))
+				if (FindAttractorOfEntity(ped, building, model, randVal, effect, objMat))
 					found = true;
 			}
 		}
 	}
+}
+
+bool
+CPed::LookForInterestingNodes(void)
+{
+	C2dEffect *effect;
+	CMatrix *objMat;
+
+	if (IsTooEarlyToLookForNodes(this)) {
+		return false;
+	}
+	bool found = false;
+	uint8 randVal = CGeneral::GetRandomNumber() % 256;
+
+	FindAttractorNearby(this, randVal, effect, objMat, found);
 
 	if (!found)
 		return false;
