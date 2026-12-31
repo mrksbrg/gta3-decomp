@@ -198,6 +198,26 @@ IsFallingIntoWater(const CVector &initialSpeed, const CVector &impulse)
 	return initialSpeed.z < -0.3f && impulse.z > 0.3f;
 }
 
+static void
+SplashAround(CAutomobile *car, const CVector &initialSpeed, const CVector &impulse, const CVector &point)
+{
+	static uint32 nGenerateRaindrops = 0;
+	static uint32 nGenerateWaterCircles = 0;
+
+	if(IsFallingIntoWater(initialSpeed, impulse)){
+		SplashIntoWater(car, initialSpeed, point);
+
+		nGenerateRaindrops = CTimer::GetTimeInMilliseconds() + 300;
+		nGenerateWaterCircles = CTimer::GetTimeInMilliseconds() + 60;
+		LimitFall(car);
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_WATER_FALL, 0.0f);
+	}
+
+	MakeWaterCircles(car, nGenerateWaterCircles);
+
+	SplashRaindropsAround(car, nGenerateRaindrops);
+}
+
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -218,21 +238,7 @@ CAutomobile::ProcessBuoyancy(void)
 
 		FloatOrSink(this, impulseRatio);
 
-		static uint32 nGenerateRaindrops = 0;
-		static uint32 nGenerateWaterCircles = 0;
-
-		if(IsFallingIntoWater(initialSpeed, impulse)){
-			SplashIntoWater(this, initialSpeed, point);
-
-			nGenerateRaindrops = CTimer::GetTimeInMilliseconds() + 300;
-			nGenerateWaterCircles = CTimer::GetTimeInMilliseconds() + 60;
-			LimitFall(this);
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_WATER_FALL, 0.0f);
-		}
-
-		MakeWaterCircles(this, nGenerateWaterCircles);
-
-		SplashRaindropsAround(this, nGenerateRaindrops);
+		SplashAround(this, initialSpeed, impulse, point);
 	}else{
 		bIsInWater = false;
 		bTouchingWater = false;
