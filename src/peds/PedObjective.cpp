@@ -39,6 +39,13 @@ FindDoorOfPedInCar(CPed *ped)
 }
 
 static void
+DragDeadPedOut(CPed *ped)
+{
+	eCarNodes doorNode = FindDoorOfPedInCar(ped);
+	ped->SetBeingDraggedFromCar(ped->m_pMyVehicle, doorNode, false);
+}
+
+static void
 DieInCar(CPed *ped)
 {
 	if (ped->m_pMyVehicle->IsBoat())
@@ -46,8 +53,7 @@ DieInCar(CPed *ped)
 	else if (ped->m_pMyVehicle->bIsBus)
 		ped->SetExitCar(ped->m_pMyVehicle, 0);
 	else {
-		eCarNodes doorNode = FindDoorOfPedInCar(ped);
-		ped->SetBeingDraggedFromCar(ped->m_pMyVehicle, doorNode, false);
+		DragDeadPedOut(ped);
 	}
 }
 #endif
