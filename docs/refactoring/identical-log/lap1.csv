@@ -2922,3 +2922,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,G,PlayMP3s,src/audio/sampman_milesStreams.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,PlayMP3s,src/audio/sampman_milesStreams.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,V,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedAlignToCar.cpp:182 is outside functions and no plain declaration: struct CarToGetInto
+2026-12-31,,D,CMemoryCard::CreateMemCardFileReadWrite,src/save/MemoryCardFiles.cpp,refused,19.44.35230,d06a7ceb3560,"src/save/MemoryCardFiles.cpp:49 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/save/MemoryCardFiles.cpp does not compile with PS2 on, PS2_MENU on before the change, so that setting proves nothing"
