@@ -590,4 +590,4 @@ mac-588,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 05:51,2c
 mac-589,src/core/RadarMapClip.cpp,"smell Deep, Nested Complexity",2026-12-31 05:52,893a538bce,8.88,4,2026-12-31 05:53,1f277664d4,10.0,kept
 mac-590,src/core/ControllerJoyButtons.cpp,smell Complex Method,2026-12-31 05:54,4c6f82b045,9.68,0,2026-12-31 05:54,e3f751f167,9.68,undone
 mac-591,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 05:55,3bd9f50c8b,9.53,1,2026-12-31 05:55,5656a37732,9.53,undone
-mac-592,src/core/CamCarHeight.cpp,smell Bumpy Road Ahead,2026-12-31 06:01,aa2f0773f9,9.24,,,,,open
+mac-592,src/core/CamCarHeight.cpp,smell Bumpy Road Ahead,2026-12-31 06:01,aa2f0773f9,9.24,2,2026-12-31 06:03,96d789f787,9.68,kept
