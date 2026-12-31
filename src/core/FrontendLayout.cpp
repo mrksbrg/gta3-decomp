@@ -118,17 +118,8 @@ static const tLayoutOfPage aLayoutsOfPages[] = {
 };
 
 void
-CMenuManager::SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeight)
+CMenuManager::SetLayoutOfOtherPage(int &columnWidth, int &headerHeight, int &lineHeight)
 {
-	for (const tLayoutOfPage &page : aLayoutsOfPages)
-		if (page.screen == m_nCurrScreen) {
-			columnWidth = page.columnWidth;
-			headerHeight = page.headerHeight;
-			lineHeight = page.lineHeight;
-			(this->*page.setFont)();
-			return;
-		}
-
 	switch (m_nCurrScreen) {
 		case MENUPAGE_CHOOSE_LOAD_SLOT:
 		case MENUPAGE_CHOOSE_DELETE_SLOT:
@@ -169,6 +160,21 @@ CMenuManager::SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeig
 			}
 			break;
 	}
+}
+
+void
+CMenuManager::SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeight)
+{
+	for (const tLayoutOfPage &page : aLayoutsOfPages)
+		if (page.screen == m_nCurrScreen) {
+			columnWidth = page.columnWidth;
+			headerHeight = page.headerHeight;
+			lineHeight = page.lineHeight;
+			(this->*page.setFont)();
+			return;
+		}
+
+	SetLayoutOfOtherPage(columnWidth, headerHeight, lineHeight);
 }
 
 #endif
