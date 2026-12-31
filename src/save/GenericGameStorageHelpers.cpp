@@ -58,6 +58,61 @@ FindGaragesBlockSize(uint8 save_type)
 	return 5880;
 }
 
+static void
+FixStoredCars(uint8 *&buf, uint8 *&buf2)
+{
+	for (int32 i = 0; i < NUM_GARAGE_STORED_CARS; i++)
+	{
+#define FixStoredCar(buf, buf2) \
+do { \
+	CopyBuf(buf, buf2, 4 + sizeof(CVector) + sizeof(CVector)); \
+	uint8 nFlags8; \
+	ReadBuf(buf, nFlags8); \
+	int32 nFlags32 = nFlags8; \
+	WriteBuf(buf2, nFlags32); \
+	CopyBuf(buf, buf2, 1 * 6); \
+	SkipBuf(buf, 1); \
+	SkipBuf(buf2, 2); \
+} while(0)
+
+		FixStoredCar(buf, buf2);
+		FixStoredCar(buf, buf2);
+		FixStoredCar(buf, buf2);
+
+#undef FixStoredCar
+	}
+}
+
+static void
+FixGarage(uint8 save_type, uint32 ptrsize, uint8 *&buf, uint8 *&buf2)
+{
+	CopyBuf(buf, buf2, 1 * 6);
+	SkipBoth(buf, buf2, 2);
+	CopyBuf(buf, buf2, 4);
+	SkipBuf(buf, ptrsize - 4); // write 4 bytes padding if 8 byte pointer, if not, write 0
+	SkipBuf(buf, ptrsize * 2);
+	SkipBuf(buf2, 4 * 2);
+	CopyBuf(buf, buf2, 1 * 7);
+	SkipBoth(buf, buf2, 1);
+	CopyBuf(buf, buf2, 4 * 15 + 1);
+	SkipBoth(buf, buf2, 3);
+	SkipBuf(buf, ptrsize * 2);
+	SkipBuf(buf2, 4 * 2);
+
+	if (save_type & SAVE_TYPE_GCC)
+		SkipBuf(buf, save_type & SAVE_TYPE_64_BIT ? 36 + 4 : 36); // sizeof(CStoredCar) on gcc 64/32 before fix
+	else
+		SkipBuf(buf, sizeof(CStoredCar));
+
+	SkipBuf(buf2, sizeof(CStoredCar));
+}
+
+static bool
+IsGarageMissing(uint8 save_type, uint32 size, int32 i)
+{
+	return save_type & SAVE_TYPE_64_BIT && size == 5484 && i >= NUM_GARAGES - 5;
+}
+
 void
 FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 {
@@ -82,26 +137,7 @@ FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 
 	if (save_type & SAVE_TYPE_GCC)
 	{
-		for (int32 i = 0; i < NUM_GARAGE_STORED_CARS; i++)
-		{
-#define FixStoredCar(buf, buf2) \
-do { \
-	CopyBuf(buf, buf2, 4 + sizeof(CVector) + sizeof(CVector)); \
-	uint8 nFlags8; \
-	ReadBuf(buf, nFlags8); \
-	int32 nFlags32 = nFlags8; \
-	WriteBuf(buf2, nFlags32); \
-	CopyBuf(buf, buf2, 1 * 6); \
-	SkipBuf(buf, 1); \
-	SkipBuf(buf2, 2); \
-} while(0)
-
-			FixStoredCar(buf, buf2);
-			FixStoredCar(buf, buf2);
-			FixStoredCar(buf, buf2);
-
-#undef FixStoredCar
-		}
+		FixStoredCars(buf, buf2);
 	}
 	else
 	{
@@ -113,32 +149,14 @@ do { \
 	for (int32 i = 0; i < NUM_GARAGES; i++)
 	{
 		// skip the last 5 garages in 64bit builds without FIX_GARAGE_SIZE since they weren't actually saved and are unused
-		if (save_type & SAVE_TYPE_64_BIT && *size == 5484 && i >= NUM_GARAGES - 5)
+		if (IsGarageMissing(save_type, *size, i))
 		{
 			SkipBuf(buf, 160); // sizeof(CGarage) on x64
 			SkipBuf(buf2, 140); // sizeof(CGarage) on x86
 		}
 		else
 		{
-			CopyBuf(buf, buf2, 1 * 6);
-			SkipBoth(buf, buf2, 2);
-			CopyBuf(buf, buf2, 4);
-			SkipBuf(buf, ptrsize - 4); // write 4 bytes padding if 8 byte pointer, if not, write 0
-			SkipBuf(buf, ptrsize * 2);
-			SkipBuf(buf2, 4 * 2);
-			CopyBuf(buf, buf2, 1 * 7);
-			SkipBoth(buf, buf2, 1);
-			CopyBuf(buf, buf2, 4 * 15 + 1);
-			SkipBoth(buf, buf2, 3);
-			SkipBuf(buf, ptrsize * 2);
-			SkipBuf(buf2, 4 * 2);
-
-			if (save_type & SAVE_TYPE_GCC)
-				SkipBuf(buf, save_type & SAVE_TYPE_64_BIT ? 36 + 4 : 36); // sizeof(CStoredCar) on gcc 64/32 before fix
-			else
-				SkipBuf(buf, sizeof(CStoredCar));
-
-			SkipBuf(buf2, sizeof(CStoredCar));
+			FixGarage(save_type, ptrsize, buf, buf2);
 		}
 	}
 

@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1713 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1723 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -144,6 +144,7 @@ Collect weapons, health, armour, bribes and hidden packages. Start a rampage and
 - risk 8: `CreateBullion`, `CPacManPickups::GeneratePMPickUps`, `CPacManPickups::GeneratePMPickUpsForRace`, `CreateThingToCollect` in `PacManPickups.cpp`, 23141c05be
 - risk 8: `CRestart::FindClosestPoliceRestartPoint`, `FindClosestPoliceStation` in `Restart.cpp`, cde6c3d1bc
 - risk 7: `IsFrenzyWeapon`, `IsOtherWayToHitWithCar` in `Darkel.cpp`, c5e0e3b9c6
+- risk 4: `CPhoneInfo::Update`, `UpdateVisiblePhone` in `PhoneCalls.cpp`, cabf43272f
 - risk 0: `CPickups::ModelForWeapon` in `PickupGoods.cpp`, 0a97adf7d5
 - risk 0: `CPickups::WeaponForModel` in `PickupGoods.cpp`, 23db9145c7
 - risk 0: `MarkObjectForSale`, `MarkUsualPickup` in `PickupObject.cpp`, 4801069ea0
@@ -216,6 +217,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 0: `PickCollisionSampleVariant` in `AudioCollisionOneShot.cpp`, bac65456aa
 - risk 0: `cAudioManager::GetCollisionOneShotRatio` in `AudioCollisionRatio.cpp`, 1b81cc87a9
 - risk 0: `DestroyGameCreatedEntity`, `DestroyEntityOfPlace` in `AudioEntities.cpp`, 25979a622b
+- risk 0: `cAudioManager::ProcessEntity`, `ProcessCraneOrScriptObject` in `AudioLogic.cpp`, 2869c36ec5
 - risk 0: `cAudioManager::ProcessEntity`, `ProcessBridgeMenuOrProjectile` in `AudioLogic.cpp`, ac14802a57
 - risk 0: `cAudioManager::ProcessEntity`, `ProcessGarageOrWater` in `AudioLogic.cpp`, ef5196ccdd
 - risk 0: `cAudioManager::MissionScriptAudioUsesPoliceChannel` in `AudioLogicMission.cpp`, c568983f78
@@ -526,6 +528,7 @@ Start the game, change the resolution, window and full screen, and leave it with
 - risk 20: `WinMain`, `StartGameEngine` in `win.cpp`, b5608540c0
 - risk 20: `psSelectDevice`, `LookForDefaultMode` in `winVideo.cpp`, b1342f82a0
 - risk 19: `WinMain`, `RunOneFrame` in `glfw.cpp`, f0ef7b9703
+- risk 19: `ChooseModeAtStart` in `winVideo.cpp`, c088700891, compared only by eye
 - risk 18: `WinMain`, `ShowMemoryCardMenus` in `win.cpp`, eb9632b6b4
 - risk 17: `CreateTxdImageForVideoCard`, `GiveUpTxdImage` in `TexRead.cpp`, 58fc2a1336
 - risk 15: `WinMain`, `StopGameForRestart` in `glfw.cpp`, 117b0d69c7
@@ -1190,6 +1193,7 @@ Shoot every weapon at people, cars, walls, water and glass, from near and far, f
 - risk 33: `CPickup::ExplodeMine`, `AddExplosion`, `CBoat::BlowUpCar`, `AddExplosionOfCar` in `ExplosionAdd.cpp`, b0d4c144e0, compared only by eye
 - risk 33: `CPickup::ExplodeMine`, `AddExplosion`, `CBoat::BlowUpCar`, `AddExplosionOfCar` in `ProjectileInfo.cpp`, b0d4c144e0, compared only by eye
 - risk 33: `CPickup::ExplodeMine`, `AddExplosion`, `CBoat::BlowUpCar`, `AddExplosionOfCar` in `Weapon.cpp`, b0d4c144e0, compared only by eye
+- risk 33: `CProjectileInfo::AddProjectile`, `AimRocket` in `ProjectileAdd.cpp`, ed11a2fccb, compared only by eye
 - risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `WeaponProjectile.cpp`, a0999a0953, compared only by eye
 - risk 31: `InflictMeleeDamage`, `HurtVictim` in `WeaponMelee.cpp`, d5bb605814, compared only by eye
 - risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `ExplosionAdd.cpp`, c328cb3127, compared only by eye
@@ -1534,9 +1538,11 @@ Look at people who walk, run, fight, fall, sit in cars and get up, and at a cuts
 
 - risk 31: `CAnimBlendNode::Update`, `CQuaternion::Slerp` in `AnimBlendNode.cpp`, 4a68a0a2fb, compared only by eye
 - risk 28: `FrameUpdateCallBackWithVelocityExtractionSkinned`, `AddCurrentTranslations` in `FrameUpdate.cpp`, fba6650ab1, compared only by eye
+- risk 23: `FrameUpdateCallBackWithVelocityExtractionSkinned` in `FrameUpdate.cpp`, 01a424fa61
 - risk 23: `FrameUpdateCallBackWith3dVelocityExtractionSkinned` in `FrameUpdate.cpp`, 3c27f2f253
 - risk 19: `strcmpIgnoringDigits`, `AreBothDigits` in `AnimNameCompare.cpp`, 80b6e8cf87, compared only by eye
 - risk 15: `FrameUpdateCallBackWithVelocityExtractionNonSkinned`, `AddCurrentTranslation2d` in `FrameUpdate.cpp`, fdf8f46a52, compared only by eye
+- risk 12: `AddExtractedMotion2d`, `FrameUpdateCallBackWithVelocityExtractionNonSkinned`, `FrameUpdateCallBackWithVelocityExtractionSkinned` in `FrameUpdate.cpp`, a6493ad27d
 - risk 4: `FrameUpdateCallBackWith3dVelocityExtractionNonSkinned`, `AddNodeMotion3d` in `FrameUpdate.cpp`, 072b567277
 - risk 0: `ConvertBoneTag2BoneName` in `Bones.cpp`, 1086f6e6da
 - risk 0: `ConvertPedNode2BoneTag` in `Bones.cpp`, bb4edc94a5
@@ -1879,6 +1885,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionSphereTriangle.cpp`, cbd84c9386: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/CarCtrlSpawn.cpp`, 737b60b0e2: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5Collective.cpp`, 0bdbba4ea1: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, 47b8794811: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/control/Script5Collective.cpp`, 7327509a94: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5Collective.cpp`, e8396f0b2d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5CollectiveLocateCar.cpp`, 2f6b9e6fe1: the same in every #if branch, also in those that the played build leaves out (logic.py)
@@ -2039,6 +2046,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfw.cpp`, a8e5010ab6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, b2e568a402: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, f0ef7b9703: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/skel/win/winVideo.cpp`, c088700891: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/collision/CollisionLineModel.cpp`, 9af4f388ae: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/collision/CollisionModels.cpp`, 587e96bc3f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionModels.cpp`, 6d669f6b13: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
@@ -2140,6 +2148,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionModels.cpp`, 281c86b392: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/collision/CollisionTestLine.cpp`, 954ca1868e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, 4ffcb415cc: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, 37d24fccca: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/control/Script5CollectiveLocate.cpp`, 2789514ff2: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/core/CdStream_posix.cpp`, ea993ed1be: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/ControllerConfig.cpp`, 634c19ab68: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2205,6 +2214,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/mainPS2.cpp`, 3e9260c408: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/mainPS2.cpp`, af8fff59fb: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/mainPS2.cpp`, fedb5ec2cb: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/extras/custompipes_gl.cpp`, 582ce81f3f: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/peds/PedLineUp.cpp`, 6e3a4ccd7b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedWalkAround.cpp`, 2f737aa505: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedWalkAround.cpp`, 51bf1e1dc7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2272,6 +2282,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/entities/PhysicalImpact.cpp`, edc0d6773b: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/audio/AudioLogicMissionUpdate.cpp`, fdeddaf850: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionModels.cpp`, 7b01534365: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5Collective.cpp`, ac05ecd384: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5CollectiveLocate.cpp`, 12cb694049: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5CollectiveLocateCar.cpp`, ebfb82ee83: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/ScriptCommands0.cpp`, cafcc375e4: the same in every #if branch, also in those that the played build leaves out (samewords.py)

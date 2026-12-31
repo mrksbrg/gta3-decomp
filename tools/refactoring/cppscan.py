@@ -73,12 +73,22 @@ def alternatives(lines, endif):
     return endif + 1
 
 
+def macros_aside(lines):
+    """The lines, those that go on from a # line with a backslash one tab further in"""
+    out, goes_on = [], False
+    for line in lines:
+        out.append("\t" + line if goes_on and line[:1] in "{}" and line.strip() else line)
+        goes_on = (goes_on or line.lstrip().startswith("#")) and line.rstrip().endswith("\\")
+    return out
+
+
 def functions(text):
     """The function definitions in a file, by re3's layout: the closing brace of a
     function is in column 0, or it stands behind that of its last block (a line with a tab and `}}`). Lines are 1-based, start is the line of the header.
     Functions with a body of several lines inside a class or a namespace count as well, as CGeneral::LimitAngle: there the
-    closing brace is one tab further in for each of them. Their text is that of the file, tabs included."""
-    lines, raw = blank(text).split("\n"), text.split("\n")
+    closing brace is one tab further in for each of them. Their text is that of the file, tabs included. A line of a macro
+    that goes on, as `} while(0)`, begins and ends nothing."""
+    lines, raw = macros_aside(blank(text).split("\n")), text.split("\n")
     inner = [l for l in lines if l.strip() and not l.startswith("#")]
     if inner and all(l.startswith("\t") for l in inner):  # the text of such a function by itself
         tabs = min(len(l) - len(l.lstrip("\t")) for l in inner)
