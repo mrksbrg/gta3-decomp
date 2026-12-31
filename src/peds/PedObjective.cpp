@@ -145,9 +145,7 @@ EnterOrStealCar(CPed *ped, CVector &distWithTarget)
 			// fall through
 		}
 		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-			if (!ped->EnterCarAsDriver(distWithTarget))
-				return false;
-			break;
+			return ped->EnterCarAsDriver(distWithTarget);
 		case OBJECTIVE_STEAL_ANY_CAR:
 			ped->StealAnyCar();
 			break;
