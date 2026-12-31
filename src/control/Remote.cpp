@@ -17,15 +17,15 @@ CRemote::Init(void)
 #endif
 
 void
-CRemote::GivePlayerRemoteControlledCar(float x, float y, float z, float rot, uint16 model)
+CRemote::GivePlayerRemoteControlledCar(CToyCarPlace place, float rot, uint16 model)
 {
 	CAutomobile *car = new CAutomobile(model, MISSION_VEHICLE);
 	bool found;
 
-	z = car->GetDistanceFromCentreOfMassToBaseOfModel() + CWorld::FindGroundZFor3DCoord(x, y, z + 2.0f, &found);
+	place.z = car->GetDistanceFromCentreOfMassToBaseOfModel() + CWorld::FindGroundZFor3DCoord(place.x, place.y, place.z + 2.0f, &found);
 
 	car->GetMatrix().SetRotateZOnly(rot);
-	car->SetPosition(x, y, z);
+	car->SetPosition(place.x, place.y, place.z);
 	car->SetStatus(STATUS_PLAYER_REMOTE);
 	car->bIsLocked = true;
 

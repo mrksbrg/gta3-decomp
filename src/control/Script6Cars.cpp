@@ -272,7 +272,7 @@ GiveRemoteControlledModelToPlayer(CRunningScript *script, int32)
 	script->CollectParameters(&script->m_nIp, 6);
 	CVector pos = *(CVector*)&ScriptParams[1];
 	PutOnGroundIfNoHeight(pos);
-	CRemote::GivePlayerRemoteControlledCar(pos.x, pos.y, pos.z, DEGTORAD(*(float*)&ScriptParams[4]), ScriptParams[5]);
+	CRemote::GivePlayerRemoteControlledCar({ pos.x, pos.y, pos.z }, DEGTORAD(*(float*)&ScriptParams[4]), ScriptParams[5]);
 	return 0;
 }
 

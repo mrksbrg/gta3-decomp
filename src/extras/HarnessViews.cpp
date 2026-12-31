@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -174,8 +175,8 @@ BreakPane(CPlayerPed *player, int32 way)
 	CVector fwd = player->GetForward();
 	CVector pos = gSmashed->GetPosition();
 	switch(way){
-	case 0: CGlass::WindowRespondsToCollision(gSmashed, 400.0f, fwd*0.2f, pos, false); break;
-	case 1: CGlass::WindowRespondsToCollision(gSmashed, 100.0f, fwd*0.1f, pos, false); break;
+	case 0: HitWindow<CGlass>(WindowHit{ gSmashed, 400.0f, fwd*0.2f, pos }, 0); break;
+	case 1: HitWindow<CGlass>(WindowHit{ gSmashed, 100.0f, fwd*0.1f, pos }, 0); break;
 	case 2: CGlass::WindowRespondsToSoftCollision(gSmashed, 60.0f); break;
 	case 3:
 		for(int32 i = 0; i < 12; i++)

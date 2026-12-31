@@ -172,10 +172,13 @@ int8 CRunningScript::ActivateCrusherCrane()
 		infY = *(float*)&ScriptParams[5];
 		supY = *(float*)&ScriptParams[3];
 	}
-	CCranes::ActivateCrane(infX, supX, infY, supY,
-		*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
-		DEGTORAD(*(float*)&ScriptParams[9]), true, false,
-		*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+	CCranes::ActivateCrane({ infX, supX, infY, supY },
+		{
+			*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
+			DEGTORAD(*(float*)&ScriptParams[9])
+		},
+		{ true, false },
+		{ *(float*)&ScriptParams[0], *(float*)&ScriptParams[1] });
 	return 0;
 }
 

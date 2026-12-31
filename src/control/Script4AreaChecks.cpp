@@ -27,8 +27,10 @@ int8 CRunningScript::IsAreaOccupied()
 	SwapBoundsIfReversed(infY, supY, 4, 1);
 	SwapBoundsIfReversed(infZ, supZ, 5, 2);
 	int16 total;
-	CWorld::FindObjectsIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), &total, 2, nil,
-		!!ScriptParams[6], !!ScriptParams[7], !!ScriptParams[8], !!ScriptParams[9], !!ScriptParams[10]);
+	CWorld::FindObjectsIntersectingCube(CVector(infX, infY, infZ),
+		CVector(supX, supY, supZ),
+		{ &total, 2, nil },
+		{ !!ScriptParams[6], !!ScriptParams[7], !!ScriptParams[8], !!ScriptParams[9], !!ScriptParams[10] });
 	UpdateCompareFlag(total > 0);
 	return 0;
 }

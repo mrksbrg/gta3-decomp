@@ -67,12 +67,14 @@ NoteObstacleInPath(CMatrix &tmp_matrix, CObject* pObject, const CVector &newPosi
 		CVector cp3 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.max.y, pColModel->boundingBox.min.z);
 		CVector cp4 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.min.y, pColModel->boundingBox.max.z);
 		int16 collisions;
-		CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox, tmp_matrix, newPosition,
-			Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))),
-			Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
-			Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))),
-			Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
-			&collisions, 2, nil, false, true, true, false, false);
+		CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox,
+			tmp_matrix,
+			newPosition,
+			{
+				Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))), Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
+				Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))), Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
+				&collisions, 2, nil, false, true, true, false, false
+			});
 		if (collisions > 0)
 			obstacleInPath = true;
 	}
@@ -154,12 +156,14 @@ int8 CRunningScript::RotateObject(CMatrix &tmp_matrix)
 		CVector cp3 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.max.y, pColModel->boundingBox.min.z);
 		CVector cp4 = tmp_matrix * CVector(pColModel->boundingBox.min.x, pColModel->boundingBox.min.y, pColModel->boundingBox.max.z);
 		int16 collisions;
-		CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox, tmp_matrix, pos,
-			Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))),
-			Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
-			Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))),
-			Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
-			&collisions, 2, nil, false, true, true, false, false);
+		CWorld::FindObjectsIntersectingAngledCollisionBox(pColModel->boundingBox,
+			tmp_matrix,
+			pos,
+			{
+				Min(cp1.x, Min(cp2.x, Min(cp3.x, cp4.x))), Min(cp1.y, Min(cp2.y, Min(cp3.y, cp4.y))),
+				Max(cp1.x, Max(cp2.x, Max(cp3.x, cp4.x))), Max(cp1.y, Max(cp2.y, Max(cp3.y, cp4.y))),
+				&collisions, 2, nil, false, true, true, false, false
+			});
 		if (collisions > 0)
 			obstacleInPath = true;
 	}
@@ -202,10 +206,13 @@ int8 CRunningScript::ActivateMilitaryCrane()
 	float supY = *(float*)&ScriptParams[5];
 	SwapBoundsIfReversed(infX, supX, 4, 2);
 	SwapBoundsIfReversed(infY, supY, 5, 3);
-	CCranes::ActivateCrane(infX, supX, infY, supY,
-		*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
-		DEGTORAD(*(float*)&ScriptParams[9]), false, true,
-		*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+	CCranes::ActivateCrane({ infX, supX, infY, supY },
+		{
+			*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
+			DEGTORAD(*(float*)&ScriptParams[9])
+		},
+		{ false, true },
+		{ *(float*)&ScriptParams[0], *(float*)&ScriptParams[1] });
 	return 0;
 }
 

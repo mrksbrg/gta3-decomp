@@ -777,7 +777,9 @@ DrawSightOfCamera(CRect &rect, int32 Mode, float fMultBright)
 		)
 	{
 		BlendRocketSight();
-		CSprite::RenderOneXLUSprite(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 1.0f, SCREEN_SCALE_X_PC(40.0f), SCREEN_SCALE_Y_PC(40.0f), (100.0f * fMultBright), (200.0f * fMultBright), (100.0f * fMultBright), 255, 1.0f, 255);
+		CSprite::RenderOneXLUSprite({ SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 1.0f, SCREEN_SCALE_X_PC(40.0f), SCREEN_SCALE_Y_PC(40.0f) },
+			{ (uint8)(100.0f * fMultBright), (uint8)(200.0f * fMultBright), (uint8)(100.0f * fMultBright), 255, 255 },
+			1.0f);
 	}
 	else {
 		DrawSniperSight(rect);

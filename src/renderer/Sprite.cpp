@@ -81,7 +81,7 @@ CSprite::FlushSpriteBuffer(void)
 }
 
 void
-CSprite::RenderOneXLUSprite(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a)
+CSprite::RenderOneXLUSprite(const CSpritePlace &place, const CSpriteShade &shade, float recipz)
 {
 	static short indices[] = { 0, 1, 2, 3 };
 	// 0---3
@@ -93,32 +93,32 @@ CSprite::RenderOneXLUSprite(float x, float y, float z, float w, float h, uint8 r
 	float vs[4];
 	int i;
 
-	xs[0] = x-w;	us[0] = 0.0f;
-	xs[1] = x-w;	us[1] = 0.0f;
-	xs[2] = x+w;	us[2] = 1.0f;
-	xs[3] = x+w;	us[3] = 1.0f;
+	xs[0] = place.x-place.w;	us[0] = 0.0f;
+	xs[1] = place.x-place.w;	us[1] = 0.0f;
+	xs[2] = place.x+place.w;	us[2] = 1.0f;
+	xs[3] = place.x+place.w;	us[3] = 1.0f;
 
-	ys[0] = y-h;	vs[0] = 0.0f;
-	ys[1] = y+h;	vs[1] = 1.0f;
-	ys[2] = y+h;	vs[2] = 1.0f;
-	ys[3] = y-h;	vs[3] = 0.0f;
+	ys[0] = place.y-place.h;	vs[0] = 0.0f;
+	ys[1] = place.y+place.h;	vs[1] = 1.0f;
+	ys[2] = place.y+place.h;	vs[2] = 1.0f;
+	ys[3] = place.y-place.h;	vs[3] = 0.0f;
 
 	// clip
 	for(i = 0; i < 4; i++){
 		if(xs[i] < 0.0f){
-			us[i] = -xs[i] / (2.0f*w);
+			us[i] = -xs[i] / (2.0f*place.w);
 			xs[i] = 0.0f;
 		}
 		if(xs[i] > SCREEN_WIDTH){
-			us[i] = 1.0f - (xs[i]-SCREEN_WIDTH) / (2.0f*w);
+			us[i] = 1.0f - (xs[i]-SCREEN_WIDTH) / (2.0f*place.w);
 			xs[i] = SCREEN_WIDTH;
 		}
 		if(ys[i] < 0.0f){
-			vs[i] = -ys[i] / (2.0f*h);
+			vs[i] = -ys[i] / (2.0f*place.h);
 			ys[i] = 0.0f;
 		}
 		if(ys[i] > SCREEN_HEIGHT){
-			vs[i] = 1.0f - (ys[i]-SCREEN_HEIGHT) / (2.0f*h);
+			vs[i] = 1.0f - (ys[i]-SCREEN_HEIGHT) / (2.0f*place.h);
 			ys[i] = SCREEN_HEIGHT;
 		}
 	}
@@ -126,16 +126,16 @@ CSprite::RenderOneXLUSprite(float x, float y, float z, float w, float h, uint8 r
 	// (DrawZ - DrawNear)/(DrawFar - DrawNear) = (SpriteZ-SpriteNear)/(SpriteFar-SpriteNear)
 	// So to calculate SpriteZ:
 	float screenz = m_f2DNearScreenZ +
-		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
-		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
+		(place.z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
+		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*place.z);
 
 	for(i = 0; i < 4; i++){
 		RwIm2DVertexSetScreenX(&verts[i], xs[i]);
 		RwIm2DVertexSetScreenY(&verts[i], ys[i]);
 		RwIm2DVertexSetScreenZ(&verts[i], screenz);
-		RwIm2DVertexSetCameraZ(&verts[i], z);
+		RwIm2DVertexSetCameraZ(&verts[i], place.z);
 		RwIm2DVertexSetRecipCameraZ(&verts[i], recipz);
-		RwIm2DVertexSetIntRGBA(&verts[i], r*intens>>8, g*intens>>8, b*intens>>8, a);
+		RwIm2DVertexSetIntRGBA(&verts[i], shade.r*shade.intens>>8, shade.g*shade.intens>>8, shade.b*shade.intens>>8, shade.a);
 		RwIm2DVertexSetU(&verts[i], us[i], recipz);
 		RwIm2DVertexSetV(&verts[i], vs[i], recipz);
 	}
@@ -173,7 +173,7 @@ IsSpriteOffScreen(const float *xs, const float *ys)
 }
 
 void
-CSprite::RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, float rotation, uint8 a)
+CSprite::RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShade shade, float recipz, float rotation)
 {
 	float c = Cos(rotation);
 	float s = Sin(rotation);
@@ -186,61 +186,72 @@ CSprite::RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, fl
 
 	// Fade out when too near
 	// why not in buffered version?
-	if(z < 3.0f){
-		if(z < 1.5f)
+	if(place.z < 3.0f){
+		if(place.z < 1.5f)
 			return;
-		int f = (z - 1.5f)/1.5f * 255;
-		r = f*r >> 8;
-		g = f*g >> 8;
-		b = f*b >> 8;
-		intens = f*intens >> 8;
+		int f = (place.z - 1.5f)/1.5f * 255;
+		shade.r = f*shade.r >> 8;
+		shade.g = f*shade.g >> 8;
+		shade.b = f*shade.b >> 8;
+		shade.intens = f*shade.intens >> 8;
 	}
 
-	xs[0] = x + w*(-c-s);	us[0] = 0.0f;
-	xs[1] = x + w*(-c+s);	us[1] = 0.0f;
-	xs[2] = x + w*(+c+s);	us[2] = 1.0f;
-	xs[3] = x + w*(+c-s);	us[3] = 1.0f;
+	xs[0] = place.x + place.w*(-c-s);	us[0] = 0.0f;
+	xs[1] = place.x + place.w*(-c+s);	us[1] = 0.0f;
+	xs[2] = place.x + place.w*(+c+s);	us[2] = 1.0f;
+	xs[3] = place.x + place.w*(+c-s);	us[3] = 1.0f;
 
-	ys[0] = y + h*(-c+s);	vs[0] = 0.0f;
-	ys[1] = y + h*(+c+s);	vs[1] = 1.0f;
-	ys[2] = y + h*(+c-s);	vs[2] = 1.0f;
-	ys[3] = y + h*(-c-s);	vs[3] = 0.0f;
+	ys[0] = place.y + place.h*(-c+s);	vs[0] = 0.0f;
+	ys[1] = place.y + place.h*(+c+s);	vs[1] = 1.0f;
+	ys[2] = place.y + place.h*(+c-s);	vs[2] = 1.0f;
+	ys[3] = place.y + place.h*(-c-s);	vs[3] = 0.0f;
 
 	// No clipping, just culling
 	if(IsSpriteOffScreen(xs, ys)) return;
 
 	float screenz = m_f2DNearScreenZ +
-		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
-		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
+		(place.z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
+		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*place.z);
 
 	for(i = 0; i < 4; i++){
 		RwIm2DVertexSetScreenX(&verts[i], xs[i]);
 		RwIm2DVertexSetScreenY(&verts[i], ys[i]);
 		RwIm2DVertexSetScreenZ(&verts[i], screenz);
-		RwIm2DVertexSetCameraZ(&verts[i], z);
+		RwIm2DVertexSetCameraZ(&verts[i], place.z);
 		RwIm2DVertexSetRecipCameraZ(&verts[i], recipz);
-		RwIm2DVertexSetIntRGBA(&verts[i], r*intens>>8, g*intens>>8, b*intens>>8, a);
+		RwIm2DVertexSetIntRGBA(&verts[i], shade.r*shade.intens>>8, shade.g*shade.intens>>8, shade.b*shade.intens>>8, shade.a);
 		RwIm2DVertexSetU(&verts[i], us[i], recipz);
 		RwIm2DVertexSetV(&verts[i], vs[i], recipz);
 	}
 	RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+struct CSpriteCorners
+{
+	const float *xs;
+	const float *ys;
+	const float *us;
+	const float *vs;
+	float screenz;
+	float z;
+	float recipz;
+};
+
 static void
-AddSpriteToBuffer(const float *xs, const float *ys, const float *us, const float *vs, float screenz, float z, float recipz, uint8 r, uint8 g, uint8 b, int16 intens, uint8 a)
+AddSpriteToBuffer(const CSpriteCorners &corners, const CSpriteShade &shade)
 {
 	int i;
 	RwIm2DVertex *vert = &SpriteBufferVerts[nSpriteBufferIndex*6];
 	static int indices[6] = { 0, 1, 2, 3, 0, 2 };
 	for(i = 0; i < 6; i++){
-		RwIm2DVertexSetScreenX(&vert[i], xs[indices[i]]);
-		RwIm2DVertexSetScreenY(&vert[i], ys[indices[i]]);
-		RwIm2DVertexSetScreenZ(&vert[i], screenz);
-		RwIm2DVertexSetCameraZ(&vert[i], z);
-		RwIm2DVertexSetRecipCameraZ(&vert[i], recipz);
-		RwIm2DVertexSetIntRGBA(&vert[i], r*intens>>8, g*intens>>8, b*intens>>8, a);
-		RwIm2DVertexSetU(&vert[i], us[indices[i]], recipz);
-		RwIm2DVertexSetV(&vert[i], vs[indices[i]], recipz);
+		RwIm2DVertexSetScreenX(&vert[i], corners.xs[indices[i]]);
+		RwIm2DVertexSetScreenY(&vert[i], corners.ys[indices[i]]);
+		RwIm2DVertexSetScreenZ(&vert[i], corners.screenz);
+		RwIm2DVertexSetCameraZ(&vert[i], corners.z);
+		RwIm2DVertexSetRecipCameraZ(&vert[i], corners.recipz);
+		RwIm2DVertexSetIntRGBA(&vert[i], shade.r*shade.intens>>8, shade.g*shade.intens>>8, shade.b*shade.intens>>8, shade.a);
+		RwIm2DVertexSetU(&vert[i], corners.us[indices[i]], corners.recipz);
+		RwIm2DVertexSetV(&vert[i], corners.vs[indices[i]], corners.recipz);
 	}
 	nSpriteBufferIndex++;
 	if(nSpriteBufferIndex >= SPRITEBUFFERSIZE)
@@ -295,7 +306,7 @@ CSprite::RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h,
 		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
 		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
 
-	AddSpriteToBuffer(xs, ys, us, vs, screenz, z, recipz, r, g, b, intens, a);
+	AddSpriteToBuffer({ xs, ys, us, vs, screenz, z, recipz }, { r, g, b, intens, a });
 }
 
 void
@@ -328,11 +339,11 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, 
 		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
 		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
 
-	AddSpriteToBuffer(xs, ys, us, vs, screenz, z, recipz, r, g, b, intens, a);
+	AddSpriteToBuffer({ xs, ys, us, vs, screenz, z, recipz }, { r, g, b, intens, a });
 }
 
 void
-CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, float rotation, uint8 a)
+CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float rotation)
 {
 	m_bFlushSpriteBufferSwitchZTest = 0;
 	float c = Cos(rotation);
@@ -343,28 +354,28 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float x, float y, float z, flo
 	float us[4];
 	float vs[4];
 
-	xs[0] = x + w*(-c-s);	us[0] = 0.0f;
-	xs[1] = x + w*(-c+s);	us[1] = 0.0f;
-	xs[2] = x + w*(+c+s);	us[2] = 1.0f;
-	xs[3] = x + w*(+c-s);	us[3] = 1.0f;
+	xs[0] = place.x + place.w*(-c-s);	us[0] = 0.0f;
+	xs[1] = place.x + place.w*(-c+s);	us[1] = 0.0f;
+	xs[2] = place.x + place.w*(+c+s);	us[2] = 1.0f;
+	xs[3] = place.x + place.w*(+c-s);	us[3] = 1.0f;
 
-	ys[0] = y + h*(-c+s);	vs[0] = 0.0f;
-	ys[1] = y + h*(+c+s);	vs[1] = 1.0f;
-	ys[2] = y + h*(+c-s);	vs[2] = 1.0f;
-	ys[3] = y + h*(-c-s);	vs[3] = 0.0f;
+	ys[0] = place.y + place.h*(-c+s);	vs[0] = 0.0f;
+	ys[1] = place.y + place.h*(+c+s);	vs[1] = 1.0f;
+	ys[2] = place.y + place.h*(+c-s);	vs[2] = 1.0f;
+	ys[3] = place.y + place.h*(-c-s);	vs[3] = 0.0f;
 
 	// No clipping, just culling
 	if(IsSpriteOffScreen(xs, ys)) return;
 
 	float screenz = m_f2DNearScreenZ +
-		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
-		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
+		(place.z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
+		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*place.z);
 
-	AddSpriteToBuffer(xs, ys, us, vs, screenz, z, recipz, r, g, b, intens, a);
+	AddSpriteToBuffer({ xs, ys, us, vs, screenz, place.z, recipz }, { shade.r, shade.g, shade.b, shade.intens, shade.a });
 }
 
 void
-CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float w, float h, uint8 r1, uint8 g1, uint8 b1, uint8 r2, uint8 g2, uint8 b2, float cx, float cy, float recipz, float rotation, uint8 a)
+CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, const CSpriteColourChange &change, float recipz, float rotation)
 {
 	m_bFlushSpriteBufferSwitchZTest = 0;
 	float c = Cos(rotation);
@@ -377,32 +388,32 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, f
 	float cf[4];
 	int i;
 
-	xs[0] = x + w*(-c-s);	us[0] = 0.0f;
-	xs[1] = x + w*(-c+s);	us[1] = 0.0f;
-	xs[2] = x + w*(+c+s);	us[2] = 1.0f;
-	xs[3] = x + w*(+c-s);	us[3] = 1.0f;
+	xs[0] = place.x + place.w*(-c-s);	us[0] = 0.0f;
+	xs[1] = place.x + place.w*(-c+s);	us[1] = 0.0f;
+	xs[2] = place.x + place.w*(+c+s);	us[2] = 1.0f;
+	xs[3] = place.x + place.w*(+c-s);	us[3] = 1.0f;
 
-	ys[0] = y + h*(-c+s);	vs[0] = 0.0f;
-	ys[1] = y + h*(+c+s);	vs[1] = 1.0f;
-	ys[2] = y + h*(+c-s);	vs[2] = 1.0f;
-	ys[3] = y + h*(-c-s);	vs[3] = 0.0f;
+	ys[0] = place.y + place.h*(-c+s);	vs[0] = 0.0f;
+	ys[1] = place.y + place.h*(+c+s);	vs[1] = 1.0f;
+	ys[2] = place.y + place.h*(+c-s);	vs[2] = 1.0f;
+	ys[3] = place.y + place.h*(-c-s);	vs[3] = 0.0f;
 
 	// No clipping, just culling
 	if(IsSpriteOffScreen(xs, ys)) return;
 
 	// Colour factors, cx/y is the direction in which colours change from rgb1 to rgb2
-	cf[0] = (cx*(-c-s) + cy*(-c+s))*0.5f + 0.5f;
+	cf[0] = (change.cx*(-c-s) + change.cy*(-c+s))*0.5f + 0.5f;
 	cf[0] = Clamp(cf[0], 0.0f, 1.0f);
-	cf[1] = (cx*(-c+s) + cy*( c+s))*0.5f + 0.5f;
+	cf[1] = (change.cx*(-c+s) + change.cy*( c+s))*0.5f + 0.5f;
 	cf[1] = Clamp(cf[1], 0.0f, 1.0f);
-	cf[2] = (cx*( c+s) + cy*( c-s))*0.5f + 0.5f;
+	cf[2] = (change.cx*( c+s) + change.cy*( c-s))*0.5f + 0.5f;
 	cf[2] = Clamp(cf[2], 0.0f, 1.0f);
-	cf[3] = (cx*( c-s) + cy*(-c-s))*0.5f + 0.5f;
+	cf[3] = (change.cx*( c-s) + change.cy*(-c-s))*0.5f + 0.5f;
 	cf[3] = Clamp(cf[3], 0.0f, 1.0f);
 
 	float screenz = m_f2DNearScreenZ +
-		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
-		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
+		(place.z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
+		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*place.z);
 
 	RwIm2DVertex *vert = &SpriteBufferVerts[nSpriteBufferIndex*6];
 	static int indices[6] = { 0, 1, 2, 3, 0, 2 };
@@ -410,13 +421,13 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, f
 		RwIm2DVertexSetScreenX(&vert[i], xs[indices[i]]);
 		RwIm2DVertexSetScreenY(&vert[i], ys[indices[i]]);
 		RwIm2DVertexSetScreenZ(&vert[i], screenz);
-		RwIm2DVertexSetCameraZ(&vert[i], z);
+		RwIm2DVertexSetCameraZ(&vert[i], place.z);
 		RwIm2DVertexSetRecipCameraZ(&vert[i], recipz);
 		RwIm2DVertexSetIntRGBA(&vert[i],
-			r1*cf[indices[i]] + r2*(1.0f - cf[indices[i]]),
-			g1*cf[indices[i]] + g2*(1.0f - cf[indices[i]]),
-			b1*cf[indices[i]] + b2*(1.0f - cf[indices[i]]),
-			a);
+			change.r1*cf[indices[i]] + change.r2*(1.0f - cf[indices[i]]),
+			change.g1*cf[indices[i]] + change.g2*(1.0f - cf[indices[i]]),
+			change.b1*cf[indices[i]] + change.b2*(1.0f - cf[indices[i]]),
+			change.a);
 		RwIm2DVertexSetU(&vert[i], us[indices[i]], recipz);
 		RwIm2DVertexSetV(&vert[i], vs[indices[i]], recipz);
 	}

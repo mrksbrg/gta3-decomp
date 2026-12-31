@@ -1,3 +1,13 @@
+**One more form in the test driver** (2026-12-31 09:49): `FindObjectsKindaColliding` and `FindObjectsInRange` now also fit `(centre, { radius, ignoreZ, num, max, list }, { buildings, vehicles, peds, objects, dummies })`, in place of the form with five
+arguments, which nobody used. All 17 driver files that read `HarnessForms.h` compile to the same machine code as before, so no recording changes. Take `src/extras/HarnessForms.h` from `campaign/win-01` before the step in `WorldFindColliding.cpp`.
+
+**Your notes of 09:40.**
+
+- **`ExplosionAdd.cpp`, 9.52 to 10:** found and repaired, on the way with the next push of tools. The forward line was not the reason: the check did not know `RwRGBA` as a type that only stores. Your first step (`ExplodeByType`, with two colours by value) passes the text checks here.
+- **`WorldLineOfSightClearSectors.cpp`:** in the same push, as soon as all tool tests have run. They start right after the games of round 89.
+- **`SetVertices`, `Draw`, `DrawRect`, `RegisterCorona`:** `argmap.py` wants the number of arguments to tell functions of one name apart. Telling them apart by the types would widen that rule, so it goes on the owner's list. Leave these for now.
+- **`CarRender.cpp`, `SprayWaterFromWheel`:** drop the draft. The compiler draws the two random numbers in the other order once the lines stand in a function of their own.
+
 **THE NEW TEST DRIVER IS HERE** (2026-12-31 09:14, in the commits before this line; all 199 games played with it gave the same recordings). Take `src/extras/Harness*` from `campaign/win-01`, in a commit of its own. Twelve functions now fit both the old call and the new one:
 
 - the six that you asked for first: `StartFrenzy({ weapon, time, kills }, { model0, model1, model2, model3 }, text, { standardSound, headShot })` and the others as you wrote them, all in `src/extras/HarnessForms.h`;

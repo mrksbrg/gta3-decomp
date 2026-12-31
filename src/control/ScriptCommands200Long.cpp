@@ -349,6 +349,6 @@ int8 CRunningScript::GiveRemoteControlledCarToPlayer()
 	CollectParameters(&m_nIp, 5);
 	CVector pos = *(CVector*)&ScriptParams[1];
 	PutOnGroundIfNoHeight(pos);
-	CRemote::GivePlayerRemoteControlledCar(pos.x, pos.y, pos.z, DEGTORAD(*(float*)&ScriptParams[4]), MI_RCBANDIT);
+	CRemote::GivePlayerRemoteControlledCar({ pos.x, pos.y, pos.z }, DEGTORAD(*(float*)&ScriptParams[4]), MI_RCBANDIT);
 	return 0;
 }

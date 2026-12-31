@@ -145,6 +145,14 @@ enum
 	MAX_PADS
 };
 
+// Where the shaking comes from
+struct CShakePlace
+{
+	float x;
+	float y;
+	float z;
+};
+
 class CPad
 {
 public:
@@ -206,7 +214,7 @@ public:
 	void UpdateMouse();
 	CControllerState ReconcileTwoControllersInput(CControllerState const &State1, CControllerState const &State2);
 	void StartShake(int16 nDur, uint8 nFreq);
-	void StartShake_Distance(int16 nDur, uint8 nFreq, float fX, float fY, float fz);
+	void StartShake_Distance(int16 nDur, uint8 nFreq, const CShakePlace &place);
 	void StartShake_Train(float fX, float fY);
 #ifdef GTA_PS2_STUFF
 	void AddToCheatString(char c);

@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -128,7 +129,7 @@ FindRoomForParkedCar(CVector &pos)
 		return false;
 	pos.z = ground + 1.0f;
 	int16 colliding;
-	CWorld::FindObjectsKindaColliding(pos, 3.0f, true, &colliding, 2, nil, false, true, true, false, false);
+	FindColliding<CWorld>(RangeSearch{ pos, 3.0f, true, { &colliding, 2, nil }, { false, true, true, false, false } }, 0);
 	return colliding <= 0;
 }
 

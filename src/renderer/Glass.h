@@ -45,6 +45,15 @@ struct CGlassWindowHit
 	bool explosion;
 };
 
+// What hits a window
+struct CGlassCollision
+{
+	float amount;
+	CVector speed;
+	CVector point;
+	bool explosion;
+};
+
 class CGlass
 {
 	static uint32 NumGlassEntities;
@@ -62,7 +71,7 @@ public:
 	static void RenderHiLightPolys(void);
 	static void RenderShatteredPolys(void);
 	static void RenderReflectionPolys(void);
-	static void WindowRespondsToCollision(CEntity *entity, float amount, CVector speed, CVector point, bool explosion);
+	static void WindowRespondsToCollision(CEntity *entity, const CGlassCollision &hit);
 	static void WindowRespondsToSoftCollision(CEntity *entity, float amount);
 	static void WasGlassHitByBullet(CEntity *entity, CVector point);
 	static void WindowRespondsToExplosion(CEntity *entity, CVector point);
