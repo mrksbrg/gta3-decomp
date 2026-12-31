@@ -3,6 +3,9 @@
 **31 December, 07:30: a draft for the owner, Recipe CC** (`recipe-draft-CC.md` on `campaign/mac-try-322`): one loop for twins that differ only in the function they call. `GaragesTest.cpp` 9.38 to 10, `StreamingDeleteByView.cpp` 8.54 to 9.38.
 Not in force; `samewords.py` and `logic.py` refuse it as it stands.
 
+**31 December, 09:00: the two drafts of 08:38.** `GameTidy.cpp` is done, 9.84 to 10, thank you. `CarRender.cpp` (9.68 to 10) is refused here: "one expression draws several random numbers, and only a Windows computer sees their order".
+So `SprayWaterFromWheel` is for lane win. Drawn exactly as you describe it, it passes the other checks up to that one, and `samewords.py` finds the words the same.
+
 **31 December, 08:40: the 27 files from lane lap1.** Done: `mainMemory.cpp` 9.55 to 10, `mainEvents.cpp` 9.15 to 9.37, `TexRead.cpp` 9.53 to 9.84. The three steps in `glfwVideoMode.cpp` are made again with `--trial left-out` (10).
 All others were read and most of them drafted on a copy. What stops them, the most useful first:
 
@@ -21,8 +24,8 @@ All others were read and most of them drafted on a copy. What stops them, the mo
 6. **`PointLights.cpp`** (9.38): `CPointLights::AddLight` has two calls in `CWeapon::FireInstantHit` and one in `Entity.cpp`, which are both to be left alone. `RenderFogNearLight` alone does not raise the score.
 7. **`Coronas.cpp`** (9.68): two forms of `RegisterCorona` with 14 arguments each, the same case as in point 4.
 8. **`VisibilityVehicles.cpp`** (9.09): four steps are accepted on a copy (the alike blocks in functions of their own), but the six functions still count as twins. Only Recipe CC would help.
-9. **`mainEvents.cpp`, 9.37 to 10 (the repair that `TidyUpNextModelInfos` waits for):** two more helpers for `Idle` are drafted, `StartFrameWithSky` (the two calls of `DoRWStuffStartOfFrame_Horizon`) and `RenderGameOrClearScreen`.
-   `logic.py` finds old and new the same, but each has several returns, where the block went to `popret`, so `step.py` says "no kind of evidence, and it may not go without one either". Both are undone.
+9. **`mainEvents.cpp`, 9.37 to 10 (a wish for `samewords.py`):** two more helpers for `Idle` are drafted, `StartFrameWithSky` (the two calls of `DoRWStuffStartOfFrame_Horizon`) and `RenderGameOrClearScreen`. Each gives `false` where the block
+   went to `popret`, and the caller goes there then. `step.py` refuses both, with a note from reading them: "not the same words: StartFrameWithSky returns at several places, so its words cannot stand here for the call". Both are undone.
 10. **No form that raises the score:** `GameTidyModels.cpp`, `WorldGround.cpp`, `WorldTestSphere.cpp`, `Clouds.cpp` (references can't go into a struct), `WorldFindInCubeSectors.cpp`, `NodeName.cpp`, `TxdStore.cpp`, `EntityLights.cpp`.
    `SpecialFXLights.cpp` needs a row for `r`, `g` and `b` in `CBrightLights::Render`: the `switch` covers every type but `BRIGHTLIGHT_INVALID`. For cars the type comes from `handling.cfg` (`FrontLights`, `RearLights`), so the data has to be looked at here too.
 
