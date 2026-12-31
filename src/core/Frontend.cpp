@@ -1232,6 +1232,14 @@ MarkCurrentRow(CMenuManager *menuManager, const RowsOfPage &page, float nextItem
 }
 
 static void
+PrintRowWithShadow(CMenuManager *menuManager, const RowsOfPage &page, const TextsOfRow &texts)
+{
+	for(int textLayer = 0; textLayer < 2; textLayer++) {
+		menuManager->PrintTextsOfRow(page.i, textLayer, texts);
+	}
+}
+
+static void
 DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
 {
 	wchar unicodeTemp[64];
@@ -1280,13 +1288,11 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 	CFont::SetColor(CRGBA(0, 0, 0, menuManager->FadeIn(90)));
 
 	// Button and it's shadow
-	for(int textLayer = 0; textLayer < 2; textLayer++) {
-		menuManager->PrintTextsOfRow(page.i, textLayer, { leftText, rightText, nextItemY, page.columnWidth, page.itemsAreSelectable
+	PrintRowWithShadow(menuManager, page, { leftText, rightText, nextItemY, page.columnWidth, page.itemsAreSelectable
 #ifdef CUSTOM_FRONTEND_OPTIONS
-			, isOptionDisabled
+		, isOptionDisabled
 #endif
-		});
-	}
+	});
 
 	UpdateHelperTexts(menuManager);
 	DropUnconfirmedSettings(menuManager);
