@@ -12,6 +12,14 @@ enum Direction {
 	DIR_Z_NEG,
 };
 
+// Which vertices are the corners of a triangle
+struct CornersOfTriangle
+{
+	int a;
+	int b;
+	int c;
+};
+
 struct CColTriangle
 {
 	uint16 a;
@@ -19,7 +27,7 @@ struct CColTriangle
 	uint16 c;
 	uint8 surface;
 
-	void Set(const CompressedVector *v, int a, int b, int c, uint8 surf, uint8 piece);
+	void Set(const CompressedVector *v, const CornersOfTriangle &corners, uint8 surf, uint8 piece);
 };
 
 struct CColTrianglePlane
