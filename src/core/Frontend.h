@@ -1,5 +1,7 @@
 #ifndef __GTA_FRONTEND_H__
 #define __GTA_FRONTEND_H__
+struct ShapeOfRows;
+
 #ifdef PS2_MENU
 #include "Frontend_PS2.h"
 #else
@@ -797,6 +799,7 @@ public:
 	void SetLayoutOfOtherPage(int &columnWidth, int &headerHeight, int &lineHeight);
 	void DrawPictureOfPage();
 	void StartTextsOfMenu();
+	void DrawSliderOfRow(const int &i, const ShapeOfRows &shape, float bitAboveNextItemY, float nextYToUse);
 	void Draw();
 	void PrintVersionOfMenu(void);
 	void DrawScrollbar();
