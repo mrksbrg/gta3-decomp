@@ -188,6 +188,14 @@ IsLanguageUsed(short userLCID, short systemLCID, short layout, short language)
 	       || layout     == language;
 }
 
+static bool
+IsAustralian(short userLCID, short systemLCID, short layout)
+{
+	return    userLCID   == SUBLANG_ENGLISH_AUS
+	       || systemLCID == SUBLANG_ENGLISH_AUS
+	       || layout     == SUBLANG_ENGLISH_AUS;
+}
+
 void InitialiseLanguage()
 {
 #ifndef _WIN32
@@ -231,9 +239,7 @@ void InitialiseLanguage()
 		CGame::frenchGame = true;
 	}
 	
-	if (   subUserLCID	 == SUBLANG_ENGLISH_AUS
-		|| subSystemLCID == SUBLANG_ENGLISH_AUS
-		|| subLayout	 == SUBLANG_ENGLISH_AUS )
+	if ( IsAustralian(subUserLCID, subSystemLCID, subLayout) )
 		CGame::noProstitutes = true;
 
 #ifdef NASTY_GAME
