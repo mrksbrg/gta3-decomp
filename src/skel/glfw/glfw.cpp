@@ -2003,6 +2003,14 @@ IsRestartWanted(void)
 }
 #endif
 
+#ifndef PS2_MENU
+static bool
+IsGameRunning(void)
+{
+	return !RsGlobal.quit && !FrontEndMenuManager.m_bWantToRestart && !glfwWindowShouldClose(PSGLOBAL(window));
+}
+#endif
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2172,7 +2180,7 @@ main(int argc, char *argv[])
 		
 		while( !RsGlobal.quit && !IsRestartWanted() && !glfwWindowShouldClose(PSGLOBAL(window)) )
 #else
-		while( !RsGlobal.quit && !FrontEndMenuManager.m_bWantToRestart && !glfwWindowShouldClose(PSGLOBAL(window)))
+		while( IsGameRunning() )
 #endif
 		{
 			glfwPollEvents();
