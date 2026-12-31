@@ -383,9 +383,6 @@ CollideLineWithVuTriangles(CColModel &modelB, const TrianglesNearLine &triangles
 	int j, k;
 
 	if(triangles.numTrianglesB){
-		CVuVector point, normal;
-		float dist;
-		bool registeredCol;
 		CColTriangle *lasttri;
 
 		VuTriangle vutri;
@@ -403,20 +400,7 @@ CollideLineWithVuTriangles(CColModel &modelB, const TrianglesNearLine &triangles
 
 			// check previous result
 			// TODO: this again somewhat looks inlined
-			if(GetVUresult(point, normal, dist)){
-				if(dist < triangles.linedists[triangles.i]){
-					triangles.linepoints[triangles.i].point = point;
-					triangles.linepoints[triangles.i].normal = normal;
-					triangles.linedists[triangles.i] = dist;
-					triangles.linepoints[triangles.i].Set(0, 0, lasttri->surface, 0);
-					registeredCol = true;
-				}else
-					registeredCol = false;
-			}else
-				registeredCol = false;
-
-			if(registeredCol)
-				triangles.aCollided[triangles.i] = true;
+			CheckLineResult(triangles, lasttri);
 
 			// kick of this one
 			LineToTriangleCollisionCompressed(triangles.lineA[0], triangles.lineA[1], vutri);
