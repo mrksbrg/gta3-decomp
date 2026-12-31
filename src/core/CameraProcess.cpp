@@ -166,18 +166,6 @@ FindViewInTransition(CCamera *camera, CameraView &view, float PlayerMinDist, flo
 }
 #endif
 
-#ifdef PS2_CAM_TRANSITION
-static void
-FindAnglesOfFront(const CVector &tmpFront, float &Alpha_other, float &Beta_other)
-{
-	Alpha_other = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
-	if(Alpha_other > PI) Alpha_other -= TWOPI;
-	Beta_other = 0.0f;
-	if(tmpFront.x != 0.0f || tmpFront.y != 0.0f)
-		Beta_other = CGeneral::GetATanOfXY(-tmpFront.y, tmpFront.x);
-}
-#endif
-
 void
 CCamera::Process(void)
 {
@@ -262,9 +250,11 @@ CCamera::Process(void)
 		view.FOV = inter*Cams[ActiveCam].FOV + (1.0f-inter)*Cams[(ActiveCam+1)%2].FOV;
 
 		CVector tmpFront = Cams[(ActiveCam+1)%2].Front;
-		float Alpha_other;
-		float Beta_other;
-		FindAnglesOfFront(tmpFront, Alpha_other, Beta_other);
+		float Alpha_other = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
+		if(Alpha_other > PI) Alpha_other -= TWOPI;
+		float Beta_other = 0.0f;
+		if(tmpFront.x != 0.0f || tmpFront.y != 0.0f)
+			Beta_other = CGeneral::GetATanOfXY(-tmpFront.y, tmpFront.x);
 		tmpFront = Cams[ActiveCam].Front;
 		float Alpha_active = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
 		if(Alpha_active > PI) Alpha_active -= TWOPI;
