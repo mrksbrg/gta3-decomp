@@ -188,7 +188,7 @@ void
 BreakOrLoosen(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
 {
 	if(IsGlass(B->GetModelIndex()))
-		CGlass::WindowRespondsToCollision(B, impulseA, A->m_vecMoveSpeed, colpoint.point, false);
+		CGlass::WindowRespondsToCollision(B, { impulseA, A->m_vecMoveSpeed, colpoint.point, false });
 	else
 		B->SetIsStatic(false);
 }
@@ -197,7 +197,7 @@ void
 BreakOrMove(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
 {
 	if(IsGlass(B->GetModelIndex()))
-		CGlass::WindowRespondsToCollision(B, impulseA, A->m_vecMoveSpeed, colpoint.point, false);
+		CGlass::WindowRespondsToCollision(B, { impulseA, A->m_vecMoveSpeed, colpoint.point, false });
 	else if(!B->bInfiniteMass)
 		B->SetIsStatic(false);
 }
