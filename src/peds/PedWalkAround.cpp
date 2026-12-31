@@ -227,6 +227,12 @@ IsAtItsLeftDoor(CPed *ped, bool goingToEnterCar, bool itsVan)
 	return goingToEnterCar && (ped->m_vehDoor == CAR_DOOR_LF || (ped->m_vehDoor == CAR_DOOR_LR && !itsVan));
 }
 
+static bool
+IsRightCornerFreeForDoor(CPed *ped, int entityOnBottomLeftOfObj, int entityOnBottomRightOfObj)
+{
+	return !IsLeftDoor(ped->m_vehDoor) && (!entityOnBottomRightOfObj || entityOnBottomLeftOfObj);
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -520,7 +526,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 				if (IsBackDoor(m_vehDoor))
 					return;
 			}
-			if (!IsLeftDoor(m_vehDoor) && (!entityOnBottomRightOfObj || entityOnBottomLeftOfObj)) {
+			if (IsRightCornerFreeForDoor(this, entityOnBottomLeftOfObj, entityOnBottomRightOfObj)) {
 				m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
 				localPosToHead.x = adjustedColMax.x;
 				localPosToHead.z = 0.0f;
