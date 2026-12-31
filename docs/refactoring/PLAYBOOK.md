@@ -1248,6 +1248,8 @@ And since the evening of that day, repairs of false refusals: a case that stays 
 
 Repairs of 31 December: Recipe V takes a new struct with an `#if` inside (`structif.py`), if the same `#if` stands around the whole field, around its value between the braces and around each use, without `#else` and without one `#if` in another; `everyswitch.py` compiles every combination of the switches in it. `struct X;` may be added in a header under a switch that no build here has on, and `CVector()` counts as a variable that nothing has set (`taken.py`). A new method may stand under an `#if` that the played build has on, if its declaration does, too (`wrapped.py`).
 
+More repairs of 31 December: Recipe V takes texts in quotes for `const char *` fields that the function neither compares nor casts (`taken.py`). A split may leave names aside that stand only in files which no build compiles together with it, and one header line may declare a `static` function that stands in both halves of one `#if` (`splits.py`). A helper for the `#else` half stands in `#if !(X)`, X word for word (`wrapped.py`). A variable of a class whose constructor sets every field is not unset (`setitself.py`). Recipe L takes a switch inside a branch of an `if` (`rowtable.py`), and a table may not leave a `switch` behind that has only its `default`. With Recipe D the numbers of a removed copy may remain under a part of its `#if`s (`guard.py`). Recipe A takes a function with a plain default value in its own head, if only its file names it (`argmap.py`).
+
 ## Catalogue changes
 
 | Date | Lane | Change | Evidence |

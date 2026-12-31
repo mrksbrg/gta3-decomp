@@ -48,6 +48,8 @@ LEAVES = True  # may a row end with a bare `return;` in front of a second loop o
 RUNS_ON = True  # may a case run on into `default: break;`? All three since 30 December 2026, by the owner's decision
 class_text = splits.class_text  # where the declaration of a class is read
 MARK = "Recipe L (with functions)"  # in the message of each such step, so that they are easy to find and to undo
+INSIDE = True  # may the switch stand in a branch of an `if`? The rest behind it is compared for each branch
+GIVES = {("CPad", "::", "GetPad")}  # only gives the address of one of the pads, so it may be asked again: read on 31 December 2026
 PURE = {"GetModelIndex"}  # only gives back a field, so it may be asked again: CEntity
 RANDOM = ["CGeneral", "::", "GetRandomNumber", "(", ")", "%"]  # never negative
 
@@ -81,6 +83,19 @@ def statements(t):
         out.append(t[i:end])
         i = end
     return out
+
+
+def same_start(a, b):
+    """The length of the statements that two bodies have in common at their start"""
+    if not INSIDE:
+        return 0
+    i = 0
+    while i < len(a) and a[i:i + 1] == b[i:i + 1]:
+        end = statement_end(a, i)
+        if a[i:end] != b[i:end]:
+            break
+        i = end
+    return i
 
 
 def finished(t):
@@ -188,9 +203,8 @@ def read_cases(inside):
     return out
 
 
-def top_level(t, words):
-    """The first place outside brackets where a statement begins with one of these words"""
-    i = 0
+def top_level(t, words, i=0):
+    """The first place outside brackets, from i on, where a statement begins with one of these words"""
     while i < len(t):
         if t[i] in words:
             return i
@@ -213,8 +227,9 @@ def paths_of(body, at):
     return body[at + 2:close], paths, finished(after) if otherwise is None else otherwise
 
 
-def read_old(body):
-    at = top_level(body, ("switch",))
+def read_old(body, new=()):
+    """What the old code does for each label; `new`: a switch in front of the first statement that is another one there stays as it is"""
+    at = top_level(body, ("switch",), same_start(body, new))
     names = None
     for i in [k for k in range(len(body)) if body[k:k + 4] == ["if", "(", "strcmp", "("]][:1]:
         if at is None or i < at:
@@ -555,6 +570,44 @@ def same_paths(name, old, paths, otherwise):
         raise Refused("%s: something else happens for everything else" % name)
 
 
+def ways(a, b):
+    """[(old, new)]: each way through the `if` in which two bodies first differ, written down as one row of statements.
+
+    What runs if the condition holds is what stands in front, the condition, the first branch and all that follows the `if`; in the same way for
+    the other branch. So a switch inside a branch is compared like one at the top, and each side has its own rest behind it."""
+    if not INSIDE:
+        return [(a, b)]
+    try:
+        x, y = statements(a), statements(b)
+    except (Refused, ValueError, IndexError):
+        return [(a, b)]
+    n = next((i for i, (s, t) in enumerate(zip(x, y)) if s != t), None)
+    if n is None or x[n][0] != "if" or y[n][0] != "if":
+        return [(a, b)]
+    close = closing(x[n], 1)
+    head = x[n][2:close]
+    if y[n][2:closing(y[n], 1)] != head or any(w in ("=", "{", "[") for w in head):  # nothing declared there
+        return [(a, b)]
+
+    def branches(all_of):
+        s, before, after = all_of[n], [w for s in all_of[:n] for w in s], [w for s in all_of[n + 1:] for w in s]
+        end = statement_end(s, close + 1)
+        first, second = commandtable.without_block(s[close + 1:end]), s[end + 1:]
+        if second[:1] == ["{"] and closing(second, 0) == len(second) - 1:
+            second = commandtable.without_block(second)
+        return [before + ["("] + head + [")", ";"] + branch + after for branch in (first, second)]
+    out = []
+    for one, other in zip(branches(x), branches(y)):
+        if finished(one) != finished(other):
+            out += ways(one, other)
+    return out
+
+
+def is_asked_again(selector):
+    """Is this a field of the thing that a function of the list below gives, for a plain number? `CPad::GetPad(0)->Mode`"""
+    return len(selector) == 8 and tuple(selector[:3]) in GIVES and selector[3] == "(" and selector[4].isdigit() and selector[5:7] == [")", "->"] and bool(re.match(r"[A-Za-z_]\w*$", selector[7]))
+
+
 def pairs(old, new):
     """[Pair] of the changed functions of two texts without any #if; Refused if they do not do the same"""
     functions, rest = commandtable.parts(old, True)
@@ -575,32 +628,39 @@ def pairs(old, new):
         if a[:start] != b[:b.index("{")]:
             raise Refused("%s has another head" % name)
         body, new_body = commandtable.body_of(a), commandtable.body_of(b)
+        while INSIDE and body[-3:-1] == ["#", "undef"] and body[-3:] == new_body[-3:]:  # no statement, and behind all of them on both sides
+            body, new_body = body[:-3], new_body[:-3]
         own, new_body = take_tables(new_body, set(rest) | set(a), True)
         # a member could mean other names than the file does: with FUNCTIONS the compiler compares them, see questions()
         tables = dict(own) if "::" in name and not FUNCTIONS else dict(everywhere, **own)
-        was = read_old(body)
-        plain = was.selector[:-2] if FUNCTIONS and was.selector[-2:] == ["(", ")"] and was.selector[-3] in PURE else was.selector
-        if any(not re.match(r"\w+$|->$|\.$|::$", w) for w in plain) and was.selector[:6] != RANDOM:
-            raise Refused("the input is no plain name")
-        if new_body[:len(was.before)] != was.before:
+        used_here, all_ways = [], ways(body, new_body)
+        if not all_ways:
             raise Refused("something else in the function has changed")
-        if new_body[len(was.before):][:1] == ["for"]:
-            smaller = "switch" in new_body[len(was.before):]
-            these, paths, otherwise, wholes = loops(new_body, was.before, was.selector, was.names, tables, set(a), name.rpartition("::")[0], lambda x, of: points_to(a[:start], was.before, x, of))
-            same_paths(name, was, paths, otherwise)
-        else:
-            table, paths = index_paths(new_body, was.before, was.selector, tables)
-            these, wholes, smaller = [table], [{}], False
-            if len(was.paths) != len(paths):
-                raise Refused("a number that had no case has one now")
-            same_paths(name, was, paths, was.otherwise)
-        hidden = hidden_words([c for table in these for r in table.rows for c in r], a[:start] + was.before, name.rpartition("::")[0])
-        if hidden:
-            raise Refused("%s: the name %s means something else in the function" % (name, sorted(hidden)[0]))
-        if [x for x in own if x not in [table.name for table in these]]:
+        for body, new_body in all_ways:
+            was = read_old(body, new_body)
+            plain = was.selector[:-2] if FUNCTIONS and was.selector[-2:] == ["(", ")"] and was.selector[-3] in PURE else was.selector
+            if not is_asked_again(was.selector) and any(not re.match(r"\w+$|->$|\.$|::$", w) for w in plain) and was.selector[:6] != RANDOM:
+                raise Refused("the input is no plain name")
+            if new_body[:len(was.before)] != was.before:
+                raise Refused("something else in the function has changed")
+            if new_body[len(was.before):][:1] == ["for"]:
+                smaller = "switch" in new_body[len(was.before):]
+                these, paths, otherwise, wholes = loops(new_body, was.before, was.selector, was.names, tables, set(a), name.rpartition("::")[0], lambda x, of: points_to(a[:start], was.before, x, of))
+                same_paths(name, was, paths, otherwise)
+            else:
+                table, paths = index_paths(new_body, was.before, was.selector, tables)
+                these, wholes, smaller = [table], [{}], False
+                if len(was.paths) != len(paths):
+                    raise Refused("a number that had no case has one now")
+                same_paths(name, was, paths, was.otherwise)
+            hidden = hidden_words([c for table in these for r in table.rows for c in r], a[:start] + was.before, name.rpartition("::")[0])
+            if hidden:
+                raise Refused("%s: the name %s means something else in the function" % (name, sorted(hidden)[0]))
+            used_here += [table.name for table in these]
+            out += [Pair(name, table, " ".join(was.selector), was.names, whole, len(these) > 1 or smaller) for table, whole in zip(these, wholes)]
+        if [x for x in own if x not in used_here]:
             raise Refused("a new table that nothing uses")
-        used.update(table.name for table in these)
-        out += [Pair(name, table, " ".join(was.selector), was.names, whole, len(these) > 1 or smaller) for table, whole in zip(these, wholes)]
+        used.update(used_here)
     if not out:
         raise Refused("no function has changed")
     if [x for x in shared if x not in used]:
@@ -717,6 +777,14 @@ def played(rel, old, new, root, cc=None):
         return own[:3] or ["the compiler refuses the table as constants: " + " ".join(re.findall(r"error [^\r\n]*", said)[:2])]
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def only_default(both):
+    """[problem] for a switch that the step leaves with nothing but its default: the compiler warns of it, and it says less than the statement alone.
+    Asked of a new step only, not of one that is there already."""
+    lone = lambda t: [m.start() for m in re.finditer(r"\bswitch\s*\([^{};]*\)\s*\{\s*default\s*:", cppscan.blank(t or "", True))  # noqa: E731
+                      if "case" not in split(cppscan.blank(t, True)[m.end() - 1:])[:closing(["{"] + split(cppscan.blank(t, True)[m.end():]), 0)]]
+    return ["%s: a switch has only its default left: write that statement down without the switch" % f for f, (a, b) in sorted(both.items()) if len(lone(b)) > len(lone(a))]
 
 
 def check(both, root=None, cc=None):

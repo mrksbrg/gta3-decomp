@@ -128,6 +128,12 @@ def by_logic(both, base, tip, around=None, also=(), first=None):
     names = set(also).union(*[conditions(t) for t in both.values()])
     if 2 ** len(names) > MOST:
         return ["%d conditions, %s: more than %d combinations" % (len(names), ", ".join(sorted(names)), MOST)]
+    with logic.steady():
+        return in_all_builds(both, names, base, tip, around is not None, first)
+
+
+def in_all_builds(both, names, base, tip, structs, first):
+    import logic
     done = set()
     for known in builds(names, leftout.table()):
         texts = {f: tuple(resolved(f, t, known) for t in pair) for f, pair in both.items()}
@@ -137,7 +143,7 @@ def by_logic(both, base, tip, around=None, also=(), first=None):
         done.add(key)
         count = [collections.Counter(f.name for pair in texts.values() for f in splits.functions(pair[k])) for k in (0, 1)]
         gone = sorted((count[0] - count[1]).elements())
-        odd = ["%s is gone" % n for n in gone] or first and first(texts) or logic.check(list(both), base, tip, texts_of=texts, structs=around is not None)
+        odd = ["%s is gone" % n for n in gone] or first and first(texts) or logic.check(list(both), base, tip, texts_of=texts, structs=structs)
         if odd:
             return ["with %s: %s" % (", ".join("%s %s" % (n, "true" if known["", n] else "false") for n in sorted(names)) or "no condition", x) for x in odd[:4]]
     return []

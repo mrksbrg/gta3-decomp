@@ -364,6 +364,30 @@ class Arguments(unittest.TestCase):
             self.assertEqual([said], stays(new.replace("&mi", arg), old.replace("&mi", arg)), arg)
         self.assertEqual([said], stays(new.replace("Go(mi)", "Go(mi + 1)"), old))
 
+    SEEK = "inline void\nSeek(CPed *ped, CNode *node, float near, float far, CNode *one, int runs = 3)\n{\n\tif(--runs > 0)\n\t\tSeek(ped, node->next, near, far, one, runs);\n\tUse(ped, near, far, one);\n}\n\n" \
+           "void\nCPed::Find(void)\n{\n\tSeek(this, m_a, 1.0f, 2.0f, m_b);\n\tSeek(this, m_a, 1.0f, 2.0f, m_b, 5);\n}\n"
+    SOUGHT = "struct Range\n{\n\tfloat near;\n\tfloat far;\n};\n\n" + SEEK.replace("float near, float far", "const Range &range").replace("near, far, one, runs", "{ range.near, range.far }, one, runs") \
+        .replace("Use(ped, near, far", "Use(ped, range.near, range.far").replace("1.0f, 2.0f", "{ 1.0f, 2.0f }")
+
+    def test_a_default_value_in_the_head_of_a_function(self):
+        """`int runs = 3` of a function that only its file knows, as in PedAI.cpp"""
+        self.assertEqual([], self.go(self.SOUGHT, self.SEEK)[0])
+        for v in ("-1", "0x10", "nil", "true"):
+            self.assertEqual([], self.go(self.SOUGHT.replace("runs = 3", "runs = " + v), self.SEEK.replace("runs = 3", "runs = " + v))[0], v)
+        full = self.SOUGHT.replace("2.0f }, m_b);", "2.0f }, m_b, 3);")  # says what the old call left out: the same values, so that is no fault
+        self.assertEqual([], self.go(full, self.SEEK)[0])
+
+    def test_faults_with_a_default_value_in_the_head(self):
+        for a, b in (("runs = 3", "runs = 4"), ("runs = 3", "runs"), ("runs = 3", "runs = Count()"), ("m_b, 5)", "m_b)"), ("m_b, 5)", "m_b, 3)"), ("2.0f }, m_b);", "2.0f }, m_b, 4);"), ("}, one, runs)", "}, one)"),
+                     ("{ 1.0f, 2.0f }, m_b);", "{ 2.0f, 1.0f }, m_b);"), ("{ range.near, range.far }", "{ range.far, range.near }"), ("const Range &range, CNode *one", "const Range &range, CNode *one = nil"),
+                     ("CNode *one, int runs = 3", "int runs, CNode *one = nil"), ("2.0f }, m_b);", "2.0f });"), ("m_b, 5);", "m_b, 5, 6);"), ("int runs = 3", "bool runs = 3"), ("int runs = 3", "int turns = 3"),
+                     ("void\nCPed::Find(void)\n{\n", "void\nCPed::Find(void)\n{\n\tm_f = Seek;\n"), ("void\nCPed::Find(void)", "#define GO Seek(1)\nvoid\nCPed::Find(void)")):
+            self.assertIn(a, self.SOUGHT)
+            self.refused(self.SOUGHT.replace(a, b, 1), old=self.SEEK)
+        self.refused(self.SOUGHT, old=self.SEEK, others={"src/c.cpp": "void\nF(void)\n{\n\tSeek(a, b, 1, 2, c);\n}\n"})  # another file knows it
+        twice = "void Seek(CPed *ped);\n"
+        self.refused(twice + self.SOUGHT, old=twice + self.SEEK)
+
     def test_a_default_value_in_a_header(self):
         head = lambda t: {**t, "src/a.h": t["src/a.h"].replace("uint8 b)", "uint8 b = 3)")}  # noqa: E731
         old, new = head(MEMBER_OLD), head(MEMBER_NEW)
@@ -410,7 +434,7 @@ class Arguments(unittest.TestCase):
         self.refused(OLD, "no function")
         self.refused(NEW + "void (*p)(void) = Quad;\n", "without a call", old=OLD + "void (*p)(void) = Quad;\n")
         self.refused(NEW + "#define Q Quad(1)\n", "macro", old=OLD + "#define Q Quad(1)\n")
-        self.refused(NEW.replace("bool on)", "bool on = true)"), "", old=OLD.replace("bool on)", "bool on = true)"))
+        self.refused(NEW.replace("bool on)", "bool on = Is())"), "", old=OLD.replace("bool on)", "bool on = Is())"))  # with a plain value it can: the next tests
 
 
 class Addresses(unittest.TestCase):
