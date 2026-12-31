@@ -2821,3 +2821,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,LeaveCarOrDieInIt,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,WaitOrPatrol,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,WalkToTarget,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,PursueObjective,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,

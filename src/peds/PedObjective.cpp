@@ -282,12 +282,20 @@ static const tIdleObjective aIdleObjectives[] = {
 };
 
 static bool
-PursueObjective(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
+HasNothingToDo(CPed *ped)
 {
 	for (const tIdleObjective &idle : aIdleObjectives) {
 		if (idle.objective == ped->m_objective)
 			return true;
 	}
+	return false;
+}
+
+static bool
+PursueObjective(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
+{
+	if (HasNothingToDo(ped))
+		return true;
 
 	return WaitOrPatrol(ped, carOrOurPos, distWithTarget);
 }
