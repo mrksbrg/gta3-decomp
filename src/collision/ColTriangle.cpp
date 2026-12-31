@@ -2,11 +2,11 @@
 #include "ColTriangle.h"
 
 void
-CColTriangle::Set(const CompressedVector *, int a, int b, int c, uint8 surf, uint8 piece)
+CColTriangle::Set(const CompressedVector *, const CornersOfTriangle &corners, uint8 surf, uint8 piece)
 {
-	this->a = a;
-	this->b = b;
-	this->c = c;
+	this->a = corners.a;
+	this->b = corners.b;
+	this->c = corners.c;
 	this->surface = surf;
 }
 
