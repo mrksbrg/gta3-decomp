@@ -91,16 +91,7 @@ CrossesZPlaneInBox(const CColLine &line, const CColBox &box)
 static bool
 CrossesBoxYZ(const CColLine &line, const CColBox &box, float t)
 {
-	float y, z;
-	// y of intersection
-	y = line.p0.y + (line.p1.y - line.p0.y)*t;
-	if(IsBetween(y, box.min.y, box.max.y)){
-		// z of intersection
-		z = line.p0.z + (line.p1.z - line.p0.z)*t;
-		if(IsBetween(z, box.min.z, box.max.z))
-			return true;
-	}
-	return false;
+	return IsInsideFace({ line.p0.y, line.p1.y, box.min.y, box.max.y, line.p0.z, line.p1.z, box.min.z, box.max.z }, t);
 }
 
 static bool
