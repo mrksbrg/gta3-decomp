@@ -1,6 +1,6 @@
 # What stops the lowest files of lane mac
 
-**`Script5Collective.cpp`, 9.11 to 9.68: one question about Recipe E** (31 Dec, 19:15). Ten drafts are on `campaign/mac-try-329`. With the quick checks nine pass; the loop step (63050e0d1) does not.
+**`Script5Collective.cpp`, 9.11 to 9.68: one question about Recipe E** (31 Dec, 18:45). Ten drafts are on `campaign/mac-try-329`. With the quick checks nine pass; the loop step (63050e0d1) does not.
 
 - It takes the loop over the members out as `IsCollectiveInArea(command, { b3D, infX, infY, supX, supY }, infZ, supZ)`. `decided` (`= false`, used only in this loop) moves into the helper with it.
 - `starts.py` allows such a variable to move, but only where the words are the same. The call writes a struct, so `logic.py` has to judge, and it says "did `decided = false`, now `test Is3DCollectiveInAreaCommand`". Each of the two is allowed alone. With `decided` as an argument there would be five.
