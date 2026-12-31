@@ -2871,3 +2871,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,FindAttractorInSector,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,P,IsWorthMugging,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,P,CommitCrime,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,SolicitNearCar,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
