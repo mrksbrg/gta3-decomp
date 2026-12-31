@@ -59,6 +59,12 @@ struct WayAroundObject
 	bool itsVan;
 };
 
+static bool
+IsForRearDoor(const WayAroundObject &way, uint32 door)
+{
+	return way.enterDoorNode == door && !way.itsVan;
+}
+
 CVector
 LocalPosForWalkAround(const WayAroundObject &way, int walkAround) {
 	switch (walkAround) {
@@ -74,13 +80,13 @@ LocalPosForWalkAround(const WayAroundObject &way, int walkAround) {
 
 			return CVector(way.colMax.x, way.colMax.y, 0.0f);
 		case 4:
-			if (way.enterDoorNode == CAR_DOOR_RR && !way.itsVan)
+			if (IsForRearDoor(way, CAR_DOOR_RR))
 				return CVector(way.colMax.x, way.colMin.y + 1.0f, 0.0f);
 		case 5:
 			return CVector(way.colMax.x, way.colMin.y, 0.0f);
 		case 6:
 		case 7:
-			if (walkAround == 7 && way.enterDoorNode == CAR_DOOR_LR && !way.itsVan)
+			if (walkAround == 7 && IsForRearDoor(way, CAR_DOOR_LR))
 				return CVector(way.colMin.x, way.colMin.y + 1.0f, 0.0f);
 
 			return CVector(way.colMin.x, way.colMin.y, 0.0f);
