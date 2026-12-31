@@ -266,18 +266,10 @@ IsTouched(CPickup *pickup, CPlayerPed *player, CVehicle *vehicle)
 }
 
 void
-CPickup::GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result)
+CPickup::TakeOnceOrMoney(CPlayerPed *player, int playerId, bool &result)
 {
-	CPad::GetPad(0)->StartShake(120, 100);
 	switch (m_eType)
 	{
-	case PICKUP_IN_SHOP:
-		BuyInShop(player, playerId, result);
-		break;
-	case PICKUP_ON_STREET:
-	case PICKUP_ON_STREET_SLOW:
-		TakeFromStreet(player, vehicle, playerId, result);
-		break;
 	case PICKUP_ONCE:
 	case PICKUP_ONCE_TIMEOUT:
 		if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
@@ -285,9 +277,6 @@ CPickup::GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool 
 		}
 		result = true;
 		Remove();
-		break;
-	case PICKUP_COLLECTABLE1:
-		TakeCollectable(playerId, result);
 		break;
 	case PICKUP_MONEY:
 		CWorld::Players[playerId].m_nMoney += m_nQuantity;
@@ -300,6 +289,28 @@ CPickup::GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool 
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_MONEY, 0);
 		break;
 	default:
+		break;
+	}
+}
+
+void
+CPickup::GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result)
+{
+	CPad::GetPad(0)->StartShake(120, 100);
+	switch (m_eType)
+	{
+	case PICKUP_IN_SHOP:
+		BuyInShop(player, playerId, result);
+		break;
+	case PICKUP_ON_STREET:
+	case PICKUP_ON_STREET_SLOW:
+		TakeFromStreet(player, vehicle, playerId, result);
+		break;
+	case PICKUP_COLLECTABLE1:
+		TakeCollectable(playerId, result);
+		break;
+	default:
+		TakeOnceOrMoney(player, playerId, result);
 		break;
 	}
 }
