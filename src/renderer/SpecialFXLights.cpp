@@ -171,6 +171,30 @@ struct BrightLightColour
 	int a;
 };
 
+struct CarLightShape
+{
+	float *side;
+	float *up;
+	float *front;
+};
+
+static void
+DrawCubeOfLight(const CBrightLight &light, const CarLightShape &shape, const BrightLightColour &colour)
+{
+	int j;
+	CVector pos;
+
+	for(j = 0; j < 8; j++){
+		pos = shape.side[j]*light.m_side +
+			shape.up[j]*light.m_up +
+			shape.front[j]*light.m_front +
+			light.m_pos;
+		RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], colour.r, colour.g, colour.b, colour.a);
+		RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+	}
+	AddCubeIndices();
+}
+
 static void
 DrawBrightLight(const CBrightLight &light, const BrightLightColour &colour)
 {
@@ -193,54 +217,22 @@ DrawBrightLight(const CBrightLight &light, const BrightLightColour &colour)
 
 	case BRIGHTLIGHT_FRONT_LONG:
 	case BRIGHTLIGHT_REAR_LONG:
-		for(j = 0; j < 8; j++){
-			pos = LongCarHeadLightsSide[j]*light.m_side +
-				LongCarHeadLightsUp[j]*light.m_up +
-				LongCarHeadLightsFront[j]*light.m_front +
-				light.m_pos;
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], colour.r, colour.g, colour.b, colour.a);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-		}
-		AddCubeIndices();
+		DrawCubeOfLight(light, { LongCarHeadLightsSide, LongCarHeadLightsUp, LongCarHeadLightsFront }, colour);
 		break;
 
 	case BRIGHTLIGHT_FRONT_SMALL:
 	case BRIGHTLIGHT_REAR_SMALL:
-		for(j = 0; j < 8; j++){
-			pos = SmallCarHeadLightsSide[j]*light.m_side +
-				SmallCarHeadLightsUp[j]*light.m_up +
-				SmallCarHeadLightsFront[j]*light.m_front +
-				light.m_pos;
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], colour.r, colour.g, colour.b, colour.a);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-		}
-		AddCubeIndices();
+		DrawCubeOfLight(light, { SmallCarHeadLightsSide, SmallCarHeadLightsUp, SmallCarHeadLightsFront }, colour);
 		break;
 
 	case BRIGHTLIGHT_FRONT_BIG:
 	case BRIGHTLIGHT_REAR_BIG:
-		for (j = 0; j < 8; j++) {
-		pos = BigCarHeadLightsSide[j] * light.m_side +
-			BigCarHeadLightsUp[j] * light.m_up +
-			BigCarHeadLightsFront[j] * light.m_front +
-			light.m_pos;
-		RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + j], colour.r, colour.g, colour.b, colour.a);
-		RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + j], pos.x, pos.y, pos.z);
-	}
-	AddCubeIndices();
+		DrawCubeOfLight(light, { BigCarHeadLightsSide, BigCarHeadLightsUp, BigCarHeadLightsFront }, colour);
 	break;
 
 	case BRIGHTLIGHT_FRONT_TALL:
 	case BRIGHTLIGHT_REAR_TALL:
-		for(j = 0; j < 8; j++){
-			pos = TallCarHeadLightsSide[j]*light.m_side +
-				TallCarHeadLightsUp[j]*light.m_up +
-				TallCarHeadLightsFront[j]*light.m_front +
-				light.m_pos;
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], colour.r, colour.g, colour.b, colour.a);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-		}
-		AddCubeIndices();
+		DrawCubeOfLight(light, { TallCarHeadLightsSide, TallCarHeadLightsUp, TallCarHeadLightsFront }, colour);
 		break;
 
 	case BRIGHTLIGHT_SIREN:
