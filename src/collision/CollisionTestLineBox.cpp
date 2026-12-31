@@ -106,18 +106,13 @@ CrossesBoxYZ(const CColLine &line, const CColBox &box, float t)
 static bool
 CrossesSideOfBox(const CColLine &line, const CColBox &box)
 {
-	float t;
-
 	// check if points are on opposite sides of min x plane
 	if(CrossesFace({ line.p0.y, line.p1.y, box.min.y, box.max.y, line.p0.z, line.p1.z, box.min.z, box.max.z }, box.min.x - line.p0.x, box.min.x - line.p1.x, line.p1.x - line.p0.x))
 		return true;
 
 	// same test with max x plane
-	if((line.p1.x - box.max.x) * (line.p0.x - box.max.x) < 0.0f){
-		t = (line.p0.x - box.max.x) / (line.p0.x - line.p1.x);
-		if(CrossesBoxYZ(line, box, t))
-			return true;
-	}
+	if(CrossesFace({ line.p0.y, line.p1.y, box.min.y, box.max.y, line.p0.z, line.p1.z, box.min.z, box.max.z }, line.p0.x - box.max.x, line.p1.x - box.max.x, line.p0.x - line.p1.x))
+		return true;
 
 	// min y plne
 	if(CrossesFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.z, line.p1.z, box.min.z, box.max.z }, box.min.y - line.p0.y, box.min.y - line.p1.y, line.p1.y - line.p0.y))
