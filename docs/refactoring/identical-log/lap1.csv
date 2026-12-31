@@ -2718,3 +2718,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,P,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CGame::ProcessTidyUpMemory,src/core/GameTidy.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/GameTidy.cpp:373 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing"
