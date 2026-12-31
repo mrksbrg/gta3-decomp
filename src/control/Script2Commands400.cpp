@@ -81,10 +81,13 @@ ActivateCraneOfScript(void)
 	float supY = *(float*)&ScriptParams[5];
 	SwapBoundsIfReversed(infX, supX, 4, 2);
 	SwapBoundsIfReversed(infY, supY, 5, 3);
-	CCranes::ActivateCrane(infX, supX, infY, supY,
-		*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
-		DEGTORAD(*(float*)&ScriptParams[9]), false, false,
-		*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+	CCranes::ActivateCrane({ infX, supX, infY, supY },
+		{
+			*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
+			DEGTORAD(*(float*)&ScriptParams[9])
+		},
+		{ false, false },
+		{ *(float*)&ScriptParams[0], *(float*)&ScriptParams[1] });
 }
 
 static int8
