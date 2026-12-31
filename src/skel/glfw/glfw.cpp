@@ -2169,6 +2169,27 @@ RestartAfterGame(void)
 	FrontEndMenuManager.m_bWantToRestart = false;
 }
 
+static void
+ShutDownApplication(void)
+{
+	ShutDownGameOrViewer();
+
+	DMAudio.Terminate();
+	
+	_psFreeVideoModeList();
+
+
+	/*
+	 * Tidy up the 3D (RenderWare) components of the application...
+	 */
+	RsEventHandler(rsRWTERMINATE, nil);
+
+	/*
+	 * Free the platform dependent data...
+	 */
+	RsEventHandler(rsTERMINATE, nil);
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2357,22 +2378,7 @@ main(int argc, char *argv[])
 	}
 	
 
-	ShutDownGameOrViewer();
-
-	DMAudio.Terminate();
-	
-	_psFreeVideoModeList();
-
-
-	/*
-	 * Tidy up the 3D (RenderWare) components of the application...
-	 */
-	RsEventHandler(rsRWTERMINATE, nil);
-
-	/*
-	 * Free the platform dependent data...
-	 */
-	RsEventHandler(rsTERMINATE, nil);
+	ShutDownApplication();
 
 #ifdef _WIN32
 	/* 
