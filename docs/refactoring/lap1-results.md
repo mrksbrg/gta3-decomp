@@ -1,3 +1,8 @@
+**PARAMETERS WITHOUT A NAME NO LONGER STOP RECIPE A, A REPAIR FOR EVERY LANE** (2026-12-31 16:49, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- `argmap.py` could not follow a call to a function that leaves a parameter unnamed. It now goes by the place of the parameter.
+- No rule is wider: 15 planted cases, swapped arguments among them, are judged right, and all 1,127 tool tests pass.
+
 **`src/renderer/Weather.cpp` IS YOURS NOW, 9.23 TO 10 IN TEN STEPS** (2026-12-31 16:07). It is lent from lane mac, because its steps need a Windows compiler. The drafts are on `campaign/win-try-rain`, one commit per step on top of `campaign/win-94` (never merged). Merge `campaign/win-94` first and take the newest `backlog.csv` along with `tools/`.
 
 1. **Recipe K, a step of its own.** Ten statements of `AddRain` get their random numbers as variables, in the order of today. Do it first: without it each of the later steps made the compiler draw some numbers in another order, which is why a step failed a replay on 23 December.
