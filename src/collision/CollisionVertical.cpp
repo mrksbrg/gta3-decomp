@@ -179,6 +179,51 @@ MoveTriangleToWorld(const CMatrix &matrix, const CStoredCollPoly &TempStoredPoly
 		poly->verts[2] = matrix * CVector(poly->verts[2]);
 	}
 }
+
+static void
+HitTrianglesVu(const VuVerticalLineAtModel &at, CColPoint &point, float &coldist, CStoredCollPoly &TempStoredPoly)
+{
+	int i;
+	bool registeredCol;
+	CColTriangle *lasttri = nil;
+	VuTriangle vutri;
+	SendFirstTriangle(at, i, vutri, lasttri);
+#ifdef FIX_BUGS
+	// no need to check first again
+	i++;
+#endif
+	CVuVector pnt, normal;
+	float dist;
+	for(; i < at.model->numTriangles; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
+
+		CColTriangle *tri = &at.model->triangles[i];
+		at.model->vertices[tri->a].Unpack(vutri.v0);
+		at.model->vertices[tri->b].Unpack(vutri.v1);
+		at.model->vertices[tri->c].Unpack(vutri.v2);
+		at.model->trianglePlanes[i].Unpack(vutri.plane);
+
+		if(GetVUresult(pnt, normal, dist)){
+			registeredCol = RegisterHit(pnt, normal, dist, lasttri->surface, point, coldist);
+		}else
+			registeredCol = false;
+
+		if(registeredCol){
+			StoreTriangle(TempStoredPoly, *at.model, lasttri);
+		}
+
+		LineToTriangleCollisionCompressed(at.line[0], at.line[1], vutri);
+		lasttri = tri;
+	}
+	if(lasttri && GetVUresult(pnt, normal, dist)){
+		registeredCol = RegisterHit(pnt, normal, dist, lasttri->surface, point, coldist);
+	}else
+		registeredCol = false;
+
+	if(registeredCol){
+		StoreTriangle(TempStoredPoly, *at.model, lasttri);
+	}
+}
 #endif
 
 bool
@@ -189,7 +234,6 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 #ifdef VU_COLLISION
 	static CStoredCollPoly TempStoredPoly;
 	CMatrix matTransform;
-	int i;
 
 	// transform line to model space
 	Invert(matrix, matTransform);
@@ -210,45 +254,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 	CalculateTrianglePlanes(&model);
 	TempStoredPoly.valid = false;
 	if(model.numTriangles){
-		bool registeredCol;
-		CColTriangle *lasttri = nil;
-		VuTriangle vutri;
-		SendFirstTriangle({ newline, &model, ignoreSeeThrough }, i, vutri, lasttri);
-#ifdef FIX_BUGS
-		// no need to check first again
-		i++;
-#endif
-		CVuVector pnt, normal;
-		float dist;
-		for(; i < model.numTriangles; i++){
-			if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-
-			CColTriangle *tri = &model.triangles[i];
-			model.vertices[tri->a].Unpack(vutri.v0);
-			model.vertices[tri->b].Unpack(vutri.v1);
-			model.vertices[tri->c].Unpack(vutri.v2);
-			model.trianglePlanes[i].Unpack(vutri.plane);
-
-			if(GetVUresult(pnt, normal, dist)){
-				registeredCol = RegisterHit(pnt, normal, dist, lasttri->surface, point, coldist);
-			}else
-				registeredCol = false;
-
-			if(registeredCol){
-				StoreTriangle(TempStoredPoly, model, lasttri);
-			}
-
-			LineToTriangleCollisionCompressed(newline[0], newline[1], vutri);
-			lasttri = tri;
-		}
-		if(lasttri && GetVUresult(pnt, normal, dist)){
-			registeredCol = RegisterHit(pnt, normal, dist, lasttri->surface, point, coldist);
-		}else
-			registeredCol = false;
-
-		if(registeredCol){
-			StoreTriangle(TempStoredPoly, model, lasttri);
-		}
+		HitTrianglesVu({ newline, &model, ignoreSeeThrough }, point, coldist, TempStoredPoly);
 	}
 
 	if(coldist < 1.0f){
