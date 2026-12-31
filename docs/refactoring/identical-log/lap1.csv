@@ -2990,3 +2990,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,X,MainWndProc,src/skel/win/winMessages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/winMessages.cpp: noMemory in HandleSizeMessage is new; noMemory in MainWndProc is gone; MainWndProc differs; MainWndProc is new
 2026-12-31,,Z,CPopulation::AddPedInCar,src/peds/PopulationInCar.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PopulationInCar.cpp:86 is outside functions and no plain declaration: struct DriverOfCar
 2027-01-01,,G,CPad::UpdateMouse,src/core/PadMouseUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,E,TurnTheShortWay,src/core/CameraPs2Transition.cpp,identical,19.44.35230,d06a7ceb3560,

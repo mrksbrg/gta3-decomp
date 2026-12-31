@@ -99,12 +99,18 @@ SetAxesAcross(const CVector &CamFront, CVector &CamUp, CVector &CamRight)
 	CamUp.Normalise();
 }
 
+static void
+KeepWithinHalfTurn(float &DeltaBeta)
+{
+	while(DeltaBeta > PI) DeltaBeta -= TWOPI;
+	while(DeltaBeta <= -PI) DeltaBeta += TWOPI;
+}
+
 void
 TurnTheShortWay(CCamera *camera, float &DeltaBeta)
 {
 	if(camera->m_uiTransitionJUSTStarted){
-		while(DeltaBeta > PI) DeltaBeta -= TWOPI;
-		while(DeltaBeta <= -PI) DeltaBeta += TWOPI;
+		KeepWithinHalfTurn(DeltaBeta);
 		camera->m_uiTransitionJUSTStarted = false;
 	}else{
 		if(DeltaBeta < camera->m_fOldBetaDiff)
