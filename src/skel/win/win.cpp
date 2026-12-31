@@ -1045,6 +1045,17 @@ HasToRestart(void)
 }
 #endif
 
+#ifndef PS2_MENU
+static void
+RunMenuUnlessMinimized(WINDOWPLACEMENT &wp)
+{
+	GetWindowPlacement(PSGLOBAL(window), &wp);
+	
+	if (wp.showCmd != SW_SHOWMINIMIZED)
+		RsEventHandler(rsFRONTENDIDLE, nil);
+}
+#endif
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1344,10 +1355,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_FRONTEND:
 					{
-						GetWindowPlacement(PSGLOBAL(window), &wp);
-						
-						if (wp.showCmd != SW_SHOWMINIMIZED)
-							RsEventHandler(rsFRONTENDIDLE, nil);
+						RunMenuUnlessMinimized(wp);
 
 #ifdef PS2_MENU
 						if ( !FrontEndMenuManager.m_bMenuActive || TheMemoryCard.m_bWantToLoad )
