@@ -8,6 +8,7 @@
 | `897c46a06` | `CWeapon::Fire` | `fired` | only the question for fists or a bat behind it moved into a helper; every place that sets or reads `fired` is as it was |
 | `4325ec114` | `CWeapon::Fire` | `fired` | the `switch` that sets it moved word for word into `FireByType`, which gets it by reference; the cases of the old entry are the same. `2b1d21a67`, `4f80f7be2` and `270b8f133` go on inside `FireByType`: 10 of the 12 labels stand in two tables, each row sets `fired` as its case did |
 | `2ac962fe6` | `CCarCtrl::PickNextNodeRandomly` | `direction` | handed to `IsPickedDirectionAllowed` by reference and read there only behind `attempt != 0`, as before |
+| `2ac962fe6` | `CCarCtrl::PickNextNodeRandomly` | `goingAgainstOneWayRoad` | not touched itself, but the condition around it is: still read only behind the same two questions |
 
 **Two wishes for Recipe L (`rowtable.py`), measured on a copy:**
 
