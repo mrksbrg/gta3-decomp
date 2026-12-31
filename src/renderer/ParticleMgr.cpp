@@ -70,6 +70,25 @@ void cParticleSystemMgr::LoadParticleData()
 }
 
 void
+cParticleSystemMgr::FillParticleAnimation(int32 param, char *value, tParticleSystemData *entry)
+{
+	switch (param) {
+
+		case CFG_PARAM_ANIMATION_SPEED:
+			entry->m_nAnimationSpeed = atoi(value);
+			break;
+
+		case CFG_PARAM_START_ANIMATION_FRAME:
+			entry->m_nStartAnimationFrame = atoi(value);
+			break;
+
+		case CFG_PARAM_FINAL_ANIMATION_FRAME:
+			entry->m_nFinalAnimationFrame = atoi(value);
+			break;
+	}
+}
+
+void
 cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type)
 {
 	switch ( param )
@@ -170,18 +189,6 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->m_fZRadiusChangeAmount = atof(value);
 			break;
 
-		case CFG_PARAM_ANIMATION_SPEED:
-			entry->m_nAnimationSpeed = atoi(value);
-			break;
-
-		case CFG_PARAM_START_ANIMATION_FRAME:
-			entry->m_nStartAnimationFrame = atoi(value);
-			break;
-
-		case CFG_PARAM_FINAL_ANIMATION_FRAME:
-			entry->m_nFinalAnimationFrame = atoi(value);
-			break;
-
 		case CFG_PARAM_ROTATION_SPEED:
 			entry->m_nRotationSpeed = atoi(value);
 			break;
@@ -228,6 +235,9 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 
 		case CFG_PARAM_FLAGS:
 			entry->Flags = atoi(value);
+			break;
+		default:
+			FillParticleAnimation(param, value, entry);
 			break;
 	}
 }
