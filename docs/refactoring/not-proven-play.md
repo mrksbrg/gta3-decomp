@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1727 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1738 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -201,6 +201,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 13: `cAudioManager::ServicePoliceRadioChannel`, `PausePoliceRadio` in `PolRadioChannel.cpp`, f41b8d80c5
 - risk 9: `cAudioManager::ServicePoliceRadioChannel`, `ResumePoliceRadio` in `PolRadioChannel.cpp`, ab35e2e90f
 - risk 8: `cAudioManager::ProcessMissionAudio`, `UpdatePlayingMissionAudio` in `AudioLogicMission.cpp`, 5629e409ef
+- risk 8: `cAudioManager::ProcessOneShotScriptObject`, `cAudioManager::LacksScriptOneShotSample` in `AudioLogicScriptOneShot.cpp`, 25b7e606e2
 - risk 8: `cAudioManager::ProcessPornCinema`, `cAudioManager::QueuePornCinemaSamples` in `AudioLogicScriptPlaces.cpp`, 637fa92865
 - risk 8: `cMusicManager::ServiceGameMode`, `CountDownRetuning` in `MusicInGame.cpp`, b2df932dab
 - risk 7: `cPedComments::Process`, `SetReverbOfPedComment` in `AudioLogicPedCommentPlay.cpp`, 4a4e1cb5bd
@@ -273,6 +274,11 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 0: `cAudioManager::GetBlackConstructionWorkerTalkSfx` in `AudioLogicPedTalkWorker.cpp`, ae88288515
 - risk 0: `cAudioManager::GetHospitalMaleTalkSfx` in `AudioLogicPedTalkWorker.cpp`, c8d5edcf18
 - risk 0: `cAudioManager::GetStewardFemaleTalkSfx` in `AudioLogicPedTalkWorker.cpp`, cf6f5a1304
+- risk 0: `cAudioManager::LacksScriptOneShotSample`, `cAudioManager::LacksScriptBreakingSample` in `AudioLogicScriptOneShot.cpp`, 470970807e
+- risk 0: `cAudioManager::LacksScriptOneShotSample`, `cAudioManager::LacksScriptPlaceSample` in `AudioLogicScriptOneShot.cpp`, 5565e0122f
+- risk 0: `cAudioManager::LacksScriptOneShotSample`, `LacksScriptGunfireSample` in `AudioLogicScriptOneShot.cpp`, 5af3afbb49
+- risk 0: `LacksWordsForPlainCar` in `PolRadioSuspect.cpp`, 4d271247ed
+- risk 0: `LacksWordsForCar`, `LacksWordsForPlainCar` in `PolRadioSuspect.cpp`, 69651f67e9
 - risk 0: `FindStationName` in `RadioDisplay.cpp`, 64e20cb341
 - risk 0: `HasPlayerVehicleRadio` in `RadioStation.cpp`, b233953e92
 
@@ -959,6 +965,7 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 4: `CCamera::CamControl`, `StartTransitionIfAllowed` in `CameraControl.cpp`, 62e4d5decf
 - risk 4: `WatchChaseBehindPoliceCar`, `WatchChaseFromPoliceWheel`, `IsFollowingPlayerClosely` in `CameraObbe.cpp`, 21ad4ab75e
 - risk 4: `CCamera::TryToStartNewCamMode`, `WatchChaseFromPoliceWheel` in `CameraObbe.cpp`, 5b6e891904
+- risk 4: `CCamera::Process`, `FindViewInTransition` in `CameraProcess.cpp`, be409d13c1
 - risk 2: `CCamera::CamControl`, `CheckJumpCutInBombShop` in `CameraControl.cpp`, 149daeaace
 - risk 2: `CCamera::CamControl`, `CheckJumpCuts` in `CameraControl.cpp`, 6bec696a2a
 - risk 2: `CCamera::CamControl`, `WaitIfPlayerIsTooFar` in `CameraControl.cpp`, 6d0dfe2f86
@@ -1892,6 +1899,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/control/Script5Collective.cpp`, 47b8794811: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/control/Script5Collective.cpp`, 7327509a94: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5Collective.cpp`, e8396f0b2d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/Script5CollectiveLocate.cpp`, e4f2879579: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/control/Script5CollectiveLocateCar.cpp`, 2f6b9e6fe1: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/control/Script5CollectiveLocateChar.cpp`, 976d42861b: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/control/Script5CollectiveLocatePlayer.cpp`, 2c75f2ff9f: the same in every #if branch, also in those that the played build leaves out (logic.py)
@@ -1900,6 +1908,9 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/control/ScriptDebug.cpp`, ac0369dbac: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CameraControl.cpp`, 27f211520f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CameraControl.cpp`, 51f50ec6b7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraProcess.cpp`, 74b37d6646: a struct for the results of a block: every field followed as a variable of its own, through every call and every #if branch
+- `src/core/CameraProcess.cpp`, 783d8a14db: a struct for the results of a block: every field followed as a variable of its own, through every call and every #if branch
+- `src/core/CameraProcess.cpp`, edc62487c0: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, b514fd2eaa: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/ControllerTextCommandKeys.cpp`, b6e3b5ca0c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, 0cba267d92: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2319,6 +2330,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfw.cpp`, 8baf4b25cd: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfwGameStates.cpp`, 0257135f5f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/realpath.cpp`, b786f494e0: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraProcess.cpp`, be409d13c1: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, 9f82e80904: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, d9c1b7b5b6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, e47dd4712b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
