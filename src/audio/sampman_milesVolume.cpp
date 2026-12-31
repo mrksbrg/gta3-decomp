@@ -60,6 +60,16 @@ UpdateVolume3D(cSampleManager *manager, int32 nChannel, const uint8 &nFade, cons
 }
 #endif
 
+static void
+UpdateVolume2D(cSampleManager *manager, int32 nChannel, const uint8 &nFade, const uint8 &nVolume)
+{
+	if ( !opened_2dsamples[nChannel] )
+		return;
+	if ( !manager->GetChannelUsedFlag(nChannel) )
+		return;
+	SetVolumeIfAudible(nChannel, nFade, nVolume);
+}
+
 void
 cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuffers ?
 {
@@ -77,11 +87,7 @@ cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuff
 		else
 #endif
 		{
-			if ( !opened_2dsamples[i - MAXCHANNELS] )
-				continue;
-			if ( !GetChannelUsedFlag(i - MAXCHANNELS) )
-				continue;
-			SetVolumeIfAudible(i - MAXCHANNELS, m_nEffectsFadeVolume, m_nEffectsVolume);
+			UpdateVolume2D(this, i - MAXCHANNELS, m_nEffectsFadeVolume, m_nEffectsVolume);
 
 		}
 	}
