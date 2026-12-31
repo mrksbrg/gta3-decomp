@@ -107,6 +107,12 @@ FixGarage(uint8 save_type, uint32 ptrsize, uint8 *&buf, uint8 *&buf2)
 	SkipBuf(buf2, sizeof(CStoredCar));
 }
 
+static bool
+IsGarageMissing(uint8 save_type, uint32 size, int32 i)
+{
+	return save_type & SAVE_TYPE_64_BIT && size == 5484 && i >= NUM_GARAGES - 5;
+}
+
 void
 FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 {
@@ -143,7 +149,7 @@ FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 	for (int32 i = 0; i < NUM_GARAGES; i++)
 	{
 		// skip the last 5 garages in 64bit builds without FIX_GARAGE_SIZE since they weren't actually saved and are unused
-		if (save_type & SAVE_TYPE_64_BIT && *size == 5484 && i >= NUM_GARAGES - 5)
+		if (IsGarageMissing(save_type, *size, i))
 		{
 			SkipBuf(buf, 160); // sizeof(CGarage) on x64
 			SkipBuf(buf2, 140); // sizeof(CGarage) on x86
