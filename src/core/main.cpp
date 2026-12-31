@@ -182,10 +182,10 @@ ValidateVersion()
 }
 
 bool
-DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 Alpha)
+DoRWStuffStartOfFrame(const tFrameColours &colours, int16 Alpha)
 {
-	CRGBA TopColor(TopRed, TopGreen, TopBlue, Alpha);
-	CRGBA BottomColor(BottomRed, BottomGreen, BottomBlue, Alpha);
+	CRGBA TopColor(colours.TopRed, colours.TopGreen, colours.TopBlue, Alpha);
+	CRGBA BottomColor(colours.BottomRed, colours.BottomGreen, colours.BottomBlue, Alpha);
 
 #ifndef ASPECT_RATIO_SCALE
 	CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, (CMenuManager::m_PrefsUseWideScreen ? 16.f / 9.f : 4.f / 3.f));
