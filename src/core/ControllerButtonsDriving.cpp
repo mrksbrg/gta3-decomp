@@ -79,6 +79,12 @@ TurnTurretDown(CControllerConfigManager *self, bool isDodo, CControllerState &st
 #endif
 
 #ifdef GTA_PC_CONTROLS
+static bool
+IsTurretStickLeft(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.RightStickX == -128 || self->m_aSimCheckers[SIM_X2][type];
+}
+
 static void
 PressCarAndTurretButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
 {
@@ -90,7 +96,7 @@ PressCarAndTurretButtons(CControllerConfigManager *self, int32 button, CControll
 
 	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, type))
 	{
-		if (state.RightStickX == -128 || self->m_aSimCheckers[SIM_X2][type])
+		if (IsTurretStickLeft(self, state, type))
 		{
 			state.RightStickX = 0;
 			self->m_aSimCheckers[SIM_X2][type] = true;
