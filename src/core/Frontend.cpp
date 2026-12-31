@@ -1047,6 +1047,14 @@ FindRowUnderMouse(CMenuManager *menuManager, const RowsOfPage &page, int nextYTo
 }
 
 static void
+DrawBarBehindRow(CMenuManager *menuManager, const RowsOfPage &page, float nextItemY, float bitAboveNextItemY)
+{
+	if (page.i == menuManager->m_nCurrOption && page.itemsAreSelectable) {
+		menuManager->DrawBarOfOption(nextItemY, bitAboveNextItemY, page.usableLineHeight);
+	}
+}
+
+static void
 DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
 {
 	wchar unicodeTemp[64];
@@ -1182,9 +1190,7 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 #ifdef PS2_SAVE_DIALOG
 	if (!menuManager->m_bRenderGameInMenu)
 #endif
-	if (page.i == menuManager->m_nCurrOption && page.itemsAreSelectable) {
-		menuManager->DrawBarOfOption(nextItemY, bitAboveNextItemY, page.usableLineHeight);
-	}
+		DrawBarBehindRow(menuManager, page, nextItemY, bitAboveNextItemY);
 
 	CFont::SetColor(CRGBA(0, 0, 0, menuManager->FadeIn(90)));
 
