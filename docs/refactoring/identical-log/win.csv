@@ -840,3 +840,16 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
 2026-12-30,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
 2026-12-30,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-31,,P,InitPlayingGame,src/skel/win/winGameStates.cpp,refused,19.44.35215,d06a7ceb3560,"src/skel/win/winGameStates.cpp:137 is a preprocessor line or switched off in this build, so the comparison cannot see the change: CGame::Initialise(""DATA\\GTA3.DAT"");. Other settings do not prove it either: config.h does not define RW_D3D9"
+2026-12-31,,L,ShowBestStunt,src/core/Frontend_PS2.cpp,refused,19.44.35215,d06a7ceb3560,src/core/Frontend_PS2.cpp:1341 is outside functions and no plain declaration: struct tBestStunt
+2026-12-31,,W,DrawIconBackdrop,src/core/FrontendPs2Icons.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Icons.cpp:29 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-31,,E,GoBack,src/core/FrontendPs2Buttons.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,GoBackInMenu,src/core/FrontendPs2Buttons.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,SelectOption,src/core/FrontendPs2Buttons.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,W,FindShadowOfTab,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:29 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-31,,W,DrawActiveTab,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:216 is outside functions and no plain declaration: static const ValueRow<int32, float> PlacesOfTabs[] = {"
+2026-12-31,,W,DrawPageTitle,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:236 is outside functions and no plain declaration: static const ValueRow<int32, const char *> TitlesOfPages[] = {"
+2026-12-31,,E,DrawActivePage,src/core/FrontendPs2Draw.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,K,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,

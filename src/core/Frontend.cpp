@@ -499,18 +499,24 @@ UpdateHelperTexts(CMenuManager *menuManager)
 	}
 }
 
+static bool
+HasLeftAudioHardware(CMenuManager *menuManager)
+{
+	return strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FEA_3DH") != 0
+		// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		&& ScreenHasOption(menuManager->m_nCurrScreen, "FEA_3DH")
+#else
+		&& menuManager->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
+#endif
+		&& menuManager->m_nPrefsAudio3DProviderIndex != -1;
+}
+
 static void
 DropUnconfirmedAudioHardware(CMenuManager *menuManager)
 {
 	if (menuManager->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
-		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FEA_3DH") != 0
-			// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			&& ScreenHasOption(menuManager->m_nCurrScreen, "FEA_3DH")
-#else
-			&& menuManager->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
-#endif
-			&& menuManager->m_nPrefsAudio3DProviderIndex != -1) {
+		if (HasLeftAudioHardware(menuManager)) {
 
 			menuManager->m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
 			menuManager->SetHelperText(3);
@@ -518,19 +524,25 @@ DropUnconfirmedAudioHardware(CMenuManager *menuManager)
 	}
 }
 
+static bool
+HasLeftResolution(CMenuManager *menuManager)
+{
+	return strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FED_RES") != 0
+		// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		&& ScreenHasOption(menuManager->m_nCurrScreen, "FED_RES")
+#else
+		&& menuManager->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
+#endif
+		;
+}
+
 static void
 DropUnconfirmedSettings(CMenuManager *menuManager)
 {
 	DropUnconfirmedAudioHardware(menuManager);
 	if (menuManager->m_nDisplayVideoMode != menuManager->m_nPrefsVideoMode) {
-		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FED_RES") != 0
-			// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			&& ScreenHasOption(menuManager->m_nCurrScreen, "FED_RES")
-#else
-			&& menuManager->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
-#endif
-			){
+		if (HasLeftResolution(menuManager)) {
 			menuManager->m_nDisplayVideoMode = menuManager->m_nPrefsVideoMode;
 			menuManager->SetHelperText(3);
 		}
@@ -762,14 +774,20 @@ CMenuManager::DrawScrollbar(void)
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
 static void
+ReturnToSavedValue(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option)
+{
+	if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
+		menuManager->SetHelperText(3); // Restored original value
+	// If that was previously selected option, restore it to default value.
+	// if (menuManager->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
+		option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+}
+
+static void
 KeepValueUntilEntered(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option, int i)
 {
 	if (menuManager->m_nCurrOption != i) {
-		if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
-			menuManager->SetHelperText(3); // Restored original value
-		// If that was previously selected option, restore it to default value.
-		// if (menuManager->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
-			option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+		ReturnToSavedValue(menuManager, option);
 	} else {
 		if (option.m_CFOSelect->displayedValue != *(int8*)option.m_CFO->value)
 			menuManager->SetHelperText(1); // Enter to apply
@@ -824,47 +842,8 @@ SetCentreSizeOfMenu(void)
 }
 
 void
-CMenuManager::Draw()
+CMenuManager::SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeight)
 {
-	CFont::SetBackgroundOff();
-	CFont::SetPropOn();
-	CFont::SetCentreOff();
-	CFont::SetJustifyOn();
-	CFont::SetBackGroundOnlyTextOn();
-	PrintVersionOfMenu();
-	CFont::SetWrapx(MENU_X_RIGHT_ALIGNED(MENU_X_MARGIN));
-	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
-
-	PrintSpecialPage(this);
-
-	// Header height isn't accounted, we will add that later.
-	float nextYToUse = 40.0f;
-
-	// Page name
-#ifdef PS2_SAVE_DIALOG
-	if(!m_bRenderGameInMenu)
-#endif
-	DrawNameOfPage(nextYToUse);
-
-	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
-	CFont::SetScale(MENU_X(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_X), MENU_Y(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_Y));
-	CFont::SetRightJustifyOff();
-	CFont::SetColor(CRGBA(LABEL_COLOR.r, LABEL_COLOR.g, LABEL_COLOR.b, FadeIn(255)));
-
-	// Label
-	PrintLabel();
-
-	// Not a bug, we just want HFoV+ on menu
-	SetCentreSizeOfMenu();
-
-#ifdef PS2_LIKE_MENU
-	bool itemsAreSelectable = !bottomBarActive;
-#else
-	bool itemsAreSelectable = true;
-#endif
-	int lineHeight;
-	int headerHeight;
-	int columnWidth;
 	switch (m_nCurrScreen) {
 		case MENUPAGE_STATS:
 		case MENUPAGE_BRIEFS:
@@ -966,6 +945,68 @@ CMenuManager::Draw()
 			}
 			break;
 	}
+}
+
+void
+CMenuManager::DrawPictureOfPage()
+{
+	if (m_nCurrScreen == MENUPAGE_CONTROLLER_SETTINGS)
+		PrintController();
+	else if (m_nCurrScreen == MENUPAGE_SKIN_SELECT_OLD) {
+		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(180), MENU_Y(98), MENU_X_LEFT_ALIGNED(230), MENU_Y(123)), CRGBA(255, 255, 255, FadeIn(255)));
+		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(181), MENU_Y(99), MENU_X_LEFT_ALIGNED(229), MENU_Y(122)), CRGBA(m_PrefsPlayerRed, m_PrefsPlayerGreen, m_PrefsPlayerBlue, FadeIn(255)));
+	}
+}
+
+void
+CMenuManager::StartTextsOfMenu()
+{
+	CFont::SetBackgroundOff();
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetBackGroundOnlyTextOn();
+	PrintVersionOfMenu();
+	CFont::SetWrapx(MENU_X_RIGHT_ALIGNED(MENU_X_MARGIN));
+	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
+}
+
+void
+CMenuManager::Draw()
+{
+	StartTextsOfMenu();
+
+	PrintSpecialPage(this);
+
+	// Header height isn't accounted, we will add that later.
+	float nextYToUse = 40.0f;
+
+	// Page name
+#ifdef PS2_SAVE_DIALOG
+	if(!m_bRenderGameInMenu)
+#endif
+	DrawNameOfPage(nextYToUse);
+
+	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+	CFont::SetScale(MENU_X(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_X), MENU_Y(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_Y));
+	CFont::SetRightJustifyOff();
+	CFont::SetColor(CRGBA(LABEL_COLOR.r, LABEL_COLOR.g, LABEL_COLOR.b, FadeIn(255)));
+
+	// Label
+	PrintLabel();
+
+	// Not a bug, we just want HFoV+ on menu
+	SetCentreSizeOfMenu();
+
+#ifdef PS2_LIKE_MENU
+	bool itemsAreSelectable = !bottomBarActive;
+#else
+	bool itemsAreSelectable = true;
+#endif
+	int lineHeight;
+	int headerHeight;
+	int columnWidth;
+	SetLayoutOfPage(columnWidth, headerHeight, lineHeight);
 
 #ifdef PS2_LIKE_MENU
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
@@ -1282,12 +1323,7 @@ CMenuManager::Draw()
 
 	DisplayHelperTextOfPage(this);
 
-	if (m_nCurrScreen == MENUPAGE_CONTROLLER_SETTINGS)
-		PrintController();
-	else if (m_nCurrScreen == MENUPAGE_SKIN_SELECT_OLD) {
-		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(180), MENU_Y(98), MENU_X_LEFT_ALIGNED(230), MENU_Y(123)), CRGBA(255, 255, 255, FadeIn(255)));
-		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(181), MENU_Y(99), MENU_X_LEFT_ALIGNED(229), MENU_Y(122)), CRGBA(m_PrefsPlayerRed, m_PrefsPlayerGreen, m_PrefsPlayerBlue, FadeIn(255)));
-	}
+	DrawPictureOfPage();
 
 }
 

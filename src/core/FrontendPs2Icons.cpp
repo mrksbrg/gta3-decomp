@@ -26,11 +26,40 @@
 #include "FrontEndControls.h"
 #include "MemoryCard.h"
 #include "FrontendPs2Shared.h"
+#include "ValueTable.h"
 
 #define CRect_SZ(x, y, w, h) CRect(x, y, x+w, y+h)
 #define Y_NTSC_TO_DEFAULT(x) (float(x)*(float(DEFAULT_SCREEN_HEIGHT)/float(SCREEN_HEIGHT_NTSC)))
 #define X(x) SCREEN_SCALE_X(x)
 #define Y(x) SCREEN_SCALE_Y(Y_NTSC_TO_DEFAULT(x))
+
+#ifdef PS2_MENU_USEALLPAGEICONS
+static const ValueRow<int32, int32> IconsOfAllPages[] = {
+	{ PAGE_STATS, FE_ICONSTATS },
+	{ PAGE_LOAD, FE_ICONSAVE },
+	{ PAGE_CONTROLS, FE_ICONCONTROLS },
+	{ PAGE_BRIEFS, FE_ICONBRIEF },
+	{ PAGE_AUDIO, FE_ICONAUDIO },
+	{ PAGE_DISPLAY, FE_ICONDISPLAY },
+	{ PAGE_LANGUAGE, FE_ICONLANGUAGE },
+};
+#else
+static const ValueRow<int32, int32> IconsOfPages[] = {
+#ifdef GTA_PS2
+	{ PAGE_STATS, FE_ICONSTATS },	// PS2 has the same texture for stats and brief
+	{ PAGE_LOAD, FE_ICONSTATS },
+	{ PAGE_CONTROLS, FE_ICONSTATS },
+#else
+	{ PAGE_STATS, FE_ICONBRIEF },
+	{ PAGE_LOAD, FE_ICONBRIEF },
+	{ PAGE_CONTROLS, FE_ICONBRIEF },
+#endif
+	{ PAGE_BRIEFS, FE_ICONBRIEF },
+	{ PAGE_AUDIO, FE_ICONAUDIO },
+	{ PAGE_DISPLAY, FE_ICONDISPLAY },
+	{ PAGE_LANGUAGE, FE_ICONLANGUAGE },
+};
+#endif
 
 void
 DrawIconBackdrop(CMenuManager *menu)
@@ -44,55 +73,9 @@ DrawIconBackdrop(CMenuManager *menu)
 	int32 sprite = FE_ICONBRIEF;
 
 #ifdef PS2_MENU_USEALLPAGEICONS
-	switch(menu->m_currentPage)
-	{
-	case PAGE_STATS:
-		sprite = FE_ICONSTATS;
-		break;
-	case PAGE_LOAD:
-		sprite = FE_ICONSAVE;
-		break;
-	case PAGE_CONTROLS:
-		sprite = FE_ICONCONTROLS;
-		break;
-	case PAGE_BRIEFS:
-		sprite = FE_ICONBRIEF;
-		break;
-	case PAGE_AUDIO:
-		sprite = FE_ICONAUDIO;
-		break;
-	case PAGE_DISPLAY:
-		sprite = FE_ICONDISPLAY;
-		break;
-	case PAGE_LANGUAGE:
-		sprite = FE_ICONLANGUAGE;
-		break;
-	}
+	sprite = FindValue<int32, int32>(IconsOfAllPages, menu->m_currentPage, sprite);
 #else
-	switch(menu->m_currentPage)
-	{
-	case PAGE_STATS:
-	case PAGE_LOAD:
-	case PAGE_CONTROLS:
-#ifdef GTA_PS2
-		sprite = FE_ICONSTATS;	// PS2 has the same texture for stats and brief
-#else
-		sprite = FE_ICONBRIEF;
-#endif
-		break;
-	case PAGE_BRIEFS:
-		sprite = FE_ICONBRIEF;
-		break;
-	case PAGE_AUDIO:
-		sprite = FE_ICONAUDIO;
-		break;
-	case PAGE_DISPLAY:
-		sprite = FE_ICONDISPLAY;
-		break;
-	case PAGE_LANGUAGE:
-		sprite = FE_ICONLANGUAGE;
-		break;
-	}
+	sprite = FindValue<int32, int32>(IconsOfPages, menu->m_currentPage, sprite);
 #endif
 	menu->m_sprites[sprite].Draw(
 		CRect_SZ(menu->m_position.x+X(iconX), menu->m_position.y+Y(iconY), X(iconWidth), Y(iconHeight)),

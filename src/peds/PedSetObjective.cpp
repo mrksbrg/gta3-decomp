@@ -300,26 +300,12 @@ GoesThereAlready(CPed *ped, eObjective newObj, const CVector &dest)
 	return newObj == OBJECTIVE_GUARD_SPOT && ped->m_vecSeekPosEx == dest;
 }
 
-void
-CPed::SetObjective(eObjective newObj, CVector dest)
+static void
+TakeUpObjective(CPed *ped, eObjective newObj, CVector &dest)
 {
-	if (DyingOrDead())
-		return;
-
-	if (HadObjectiveBefore(this, newObj))
-		return;
-
-	SetObjectiveTimer(0);
-	if (GoesThereAlready(this, newObj, dest))
-		return;
-
-#ifdef VC_PED_PORTS
-	ClearPointGunAt();
-#endif
-	bObjectiveCompleted = false;
 	switch (newObj) {
 		case OBJECTIVE_GUARD_SPOT:
-			GuardSpot(this, dest);
+			GuardSpot(ped, dest);
 			break;
 		case OBJECTIVE_GUARD_AREA:
 		case OBJECTIVE_WAIT_IN_CAR:
@@ -340,19 +326,39 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 			break;
 		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
 		case OBJECTIVE_GOTO_AREA_ON_FOOT:
-			bIsRunning = false;
-			SeekArea(this, dest);
-			if (IsAtNextRoutePoint(this))
+			ped->bIsRunning = false;
+			SeekArea(ped, dest);
+			if (IsAtNextRoutePoint(ped))
 				return;
 			break;
 		case OBJECTIVE_RUN_TO_AREA:
-			bIsRunning = true;
-			SeekArea(this, dest);
-			if (IsAtNextRoutePoint(this))
+			ped->bIsRunning = true;
+			SeekArea(ped, dest);
+			if (IsAtNextRoutePoint(ped))
 				return;
 			break;
 		default: break;
 	}
 
-	StartObjectiveNowOrLater(this, newObj);
+	StartObjectiveNowOrLater(ped, newObj);
+}
+
+void
+CPed::SetObjective(eObjective newObj, CVector dest)
+{
+	if (DyingOrDead())
+		return;
+
+	if (HadObjectiveBefore(this, newObj))
+		return;
+
+	SetObjectiveTimer(0);
+	if (GoesThereAlready(this, newObj, dest))
+		return;
+
+#ifdef VC_PED_PORTS
+	ClearPointGunAt();
+#endif
+	bObjectiveCompleted = false;
+	TakeUpObjective(this, newObj, dest);
 }

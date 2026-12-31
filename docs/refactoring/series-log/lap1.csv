@@ -344,3 +344,5 @@ lap1-338,src/peds/PedWayAround.cpp,smell Code Duplication,2026-12-31 00:03,9d9e4
 lap1-339,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 00:09,ecb5c0f118,8.24,2,2026-12-31 00:13,18bc4e8adc,8.39,kept
 lap1-340,src/peds/PopulationAddPed.cpp,function AddGangPed,2026-12-31 00:13,a1bc3b2c1b,9.68,2,2026-12-31 00:15,7dd4edb539,10.0,kept
 lap1-341,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-31 00:17,a37d73175c,9.52,3,2026-12-31 00:19,a7c1897263,10.0,kept
+lap1-342,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-31 01:14,4c72d19030,7.52,0,2026-12-31 01:17,23589f9400,7.52,undone
+lap1-343,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 01:37,0ee9b6ae82,5.52,3,2026-12-31 02:02,2e0d2fff5d,5.53,kept

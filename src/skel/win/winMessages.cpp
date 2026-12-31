@@ -378,6 +378,79 @@ HandleMouseButtonMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam
 	return DefWindowProc(window, message, wParam, lParam);
 }
 
+static LRESULT CALLBACK
+HandleWindowMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	switch( message )
+	{
+		case WM_SIZING:
+		{
+			/* 
+			 * Handle event to ensure window contents are displayed during re-size
+			 * as this can be disabled by the user, then if there is not enough 
+			 * memory things don't work.
+			 */
+			SetNewWindowSize(window, lParam);
+
+			return 0L;
+		}
+
+		case WM_CLOSE:
+		case WM_DESTROY:
+		{
+			/*
+			 * Quit message handling.
+			 */
+			ClipCursor(nil);
+			
+			_InputShutdown();
+
+			PostQuitMessage(0);
+
+			return 0L;
+		}
+
+		case WM_DEVICECHANGE:
+		{
+			if( wParam == DBT_DEVICEREMOVECOMPLETE )
+			{
+				HandleRemovedDevice(lParam);
+			}
+			
+			break;
+		}
+
+		default:
+			return HandleMouseButtonMessage(window, message, wParam, lParam);
+	}
+	return DefWindowProc(window, message, wParam, lParam);
+}
+
+static LRESULT CALLBACK
+HandleMovieMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	switch( message )
+	{
+		case WM_MOUSEWHEEL:
+		case WM_TIMER:
+		{
+			return 0L;
+		}
+
+		case WM_GRAPHNOTIFY:
+		{
+			if (gGameState == GS_INTRO_MPEG || gGameState == GS_LOGO_MPEG)
+				HandleGraphEvent();
+
+			break;
+		}
+
+		default:
+			return HandleWindowMessage(window, message, wParam, lParam);
+	}
+	return DefWindowProc(window, message, wParam, lParam);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -404,24 +477,6 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		{
 			ResizeCamera(lParam, noMemory, window);
 
-			return 0L;
-		}
-
-		case WM_SIZING:
-		{
-			/* 
-			 * Handle event to ensure window contents are displayed during re-size
-			 * as this can be disabled by the user, then if there is not enough 
-			 * memory things don't work.
-			 */
-			SetNewWindowSize(window, lParam);
-
-			return 0L;
-		}
-
-		case WM_MOUSEWHEEL:
-		case WM_TIMER:
-		{
 			return 0L;
 		}
 
@@ -453,41 +508,8 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			return 0L;
 		}
 		
-		case WM_GRAPHNOTIFY:
-		{
-			if (gGameState == GS_INTRO_MPEG || gGameState == GS_LOGO_MPEG)
-				HandleGraphEvent();
-
-			break;
-		}
-
-		case WM_CLOSE:
-		case WM_DESTROY:
-		{
-			/*
-			 * Quit message handling.
-			 */
-			ClipCursor(nil);
-			
-			_InputShutdown();
-
-			PostQuitMessage(0);
-
-			return 0L;
-		}
-		
-		case WM_DEVICECHANGE:
-		{
-			if( wParam == DBT_DEVICEREMOVECOMPLETE )
-			{
-				HandleRemovedDevice(lParam);
-			}
-			
-			break;
-		}
-
 		default:
-			return HandleMouseButtonMessage(window, message, wParam, lParam);
+			return HandleMovieMessage(window, message, wParam, lParam);
 	}
 
 	/*
