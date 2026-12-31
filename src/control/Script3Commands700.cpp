@@ -455,7 +455,7 @@ DestroyProjectilesInArea(CRunningScript *script, int32)
 	}
 	script->UpdateCompareFlag(CProjectileInfo::IsProjectileInRange({ infX, supX, infY, supY, infZ, supZ }, true));
 	if (CTheScripts::DbgFlag)
-		CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
+		CTheScripts::DrawDebugCube({ infX, infY, infZ, supX, supY, supZ });
 	return 0;
 }
 
