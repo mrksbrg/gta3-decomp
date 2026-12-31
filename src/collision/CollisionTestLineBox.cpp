@@ -135,11 +135,8 @@ CrossesSideOfBox(const CColLine &line, const CColBox &box)
 		return true;
 
 	// max y plane
-	if((line.p0.y - box.max.y) * (line.p1.y - box.max.y) < 0.0f){
-		t = (line.p0.y - box.max.y) / (line.p0.y - line.p1.y);
-		if(IsInsideFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.z, line.p1.z, box.min.z, box.max.z }, t))
-			return true;
-	}
+	if(CrossesFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.z, line.p1.z, box.min.z, box.max.z }, line.p0.y - box.max.y, line.p1.y - box.max.y, line.p0.y - line.p1.y))
+		return true;
 	return false;
 }
 
