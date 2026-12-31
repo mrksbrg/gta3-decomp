@@ -150,7 +150,7 @@ StartHeliExplosion(int i)
 		LoseTailAndSpin(i);
 
 		CVector pos = CHeli::pHelis[i]->GetPosition() - 2.5f*CHeli::pHelis[i]->GetForward();
-		CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
+		CExplosion::AddExplosion({ nil, nil }, EXPLOSION_HELI, pos, 0);
 	}else
 		CHeli::pHelis[i]->m_fAngularSpeed *= 1.03f;
 }
@@ -204,7 +204,7 @@ CHeli::UpdateHelis(void)
 			CVector pos = pHelis[i]->GetPosition();
 			AddHeliDebris(pos, colors, nFrameGen);
 
-			CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
+			CExplosion::AddExplosion({ nil, nil }, EXPLOSION_HELI, pos, 0);
 
 			RemoveShotDownHeli(i);
 

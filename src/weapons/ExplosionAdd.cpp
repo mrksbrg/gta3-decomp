@@ -251,7 +251,7 @@ MayBreakIntoPieces(eExplosionType type)
 }
 
 bool
-CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
+CExplosion::AddExplosion(const ExplosionParties &parties, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
 	CVector pPosn;
 
@@ -276,8 +276,8 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	explosion.m_vecPosition = pos;
 	explosion.m_fRadius = 1.0f;
 	explosion.m_fZshift = 0.0f;
-	RememberEntity(explosion.m_pCreatorEntity, culprit);
-	RememberEntity(explosion.m_pVictimEntity, explodingEntity);
+	RememberEntity(explosion.m_pCreatorEntity, parties.culprit);
+	RememberEntity(explosion.m_pVictimEntity, parties.explodingEntity);
 	explosion.m_nIteration = 1;
 	explosion.m_nActiveCounter = 1;
 	explosion.m_bIsBoat = false;
@@ -338,7 +338,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	}
 
 	if (HurtsNow(explosion.m_fPower, explosion.m_nParticlesExpireTime))
-		CWorld::TriggerExplosion(pos, { explosion.m_fRadius, explosion.m_fPower, culprit, MayBreakIntoPieces(type) });
+		CWorld::TriggerExplosion(pos, { explosion.m_fRadius, explosion.m_fPower, parties.culprit, MayBreakIntoPieces(type) });
 
 	ShakeCameraAndPad(pos);
 	return true;

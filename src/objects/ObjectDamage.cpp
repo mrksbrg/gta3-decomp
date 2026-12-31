@@ -36,21 +36,33 @@ HurtBodyInPlaster(CObject *object, float &amount, bool &bBodyCastDamageEffect)
 }
 
 static void
+AddPiece(const CVector &vecPos, const CVector &vecDir, const RwRGBA &color, int32 currentFrame)
+{
+	float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
+	int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
+	CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
+}
+
+static CVector
+FindDirectionOfPiece(float fDirectionZ)
+{
+	float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
+	float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+	float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+	return CVector(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+}
+
+static void
 ThrowCardboardPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 {
 	const RwRGBA color = { 96, 48, 0, 255 };
 	for (int32 i = 0; i < 25; i++) {
-		float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
-		float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-		float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-		CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+		CVector vecDir = FindDirectionOfPiece(fDirectionZ);
 		++nFrameGen;
 		int32 currentFrame = nFrameGen & 3;
 		float fRandom = CGeneral::GetRandomNumberInRange(0.01f, 1.0f);
 		RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom) , color.blue, color.alpha };
-		float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-		int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
+		AddPiece(vecPos, vecDir, randomColor, currentFrame);
 	}
 }
 
@@ -67,21 +79,111 @@ ThrowWoodenPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 		int32 currentFrame = nFrameGen & 3;
 		float fRandom = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
 		RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom), uint8(color.blue * fRandom), color.alpha };
-		float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-		int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
+		AddPiece(vecPos, vecDir, randomColor, currentFrame);
+	}
+}
+
+static void
+ThrowStripedPiece(const CVector &vecPos, const CVector &vecDir, int8 &nFrameGen)
+{
+	const RwRGBA color1 = { 200, 0, 0, 255 };
+	const RwRGBA color2 = { 200, 200, 200, 255 };
+	++nFrameGen;
+	int32 currentFrame = nFrameGen & 3;
+	RwRGBA color = color2;
+	if (nFrameGen & 1)
+		color = color1;
+	AddPiece(vecPos, vecDir, color, currentFrame);
+}
+
+static void
+ThrowConePieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+{
+	for (int32 i = 0; i < 10; i++) {
+		CVector vecDir = FindDirectionOfPiece(fDirectionZ);
+		ThrowStripedPiece(vecPos, vecDir, nFrameGen);
+	}
+}
+
+static CVector
+FindDirectionOfBarpost(float fDirectionZ)
+{
+	float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+	float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+	float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
+	return CVector(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+}
+
+static void
+ThrowBarpostPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+{
+	for (int32 i = 0; i < 32; i++) {
+		CVector vecDir = FindDirectionOfBarpost(fDirectionZ);
+		ThrowStripedPiece(vecPos, vecDir, nFrameGen);
+	}
+}
+
+static bool
+IsHitHardEnough(CObject *object, float amount, bool bBodyCastDamageEffect)
+{
+	return (amount * object->m_fCollisionDamageMultiplier > 150.0f || bBodyCastDamageEffect) && object->m_nCollisionDamageEffect;
+}
+
+static bool
+CannotBeDamaged(CObject *object)
+{
+	return !object->m_nCollisionDamageEffect || !object->bUsesCollision;
+}
+
+static void
+HideAtRest(CObject *object)
+{
+	HideAndFreeze(object);
+	object->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	object->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+}
+
+static void
+SmashIntoPieces(CObject *object, const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+{
+	switch (object->m_nCollisionDamageEffect)
+	{
+	case DAMAGE_EFFECT_SMASH_CARDBOARD_COMPLETELY: {
+		HideAtRest(object);
+		ThrowCardboardPieces(vecPos, fDirectionZ, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_2, vecPos);
+		break;
+	}
+	case DAMAGE_EFFECT_SMASH_WOODENBOX_COMPLETELY: {
+		HideAtRest(object);
+		ThrowWoodenPieces(vecPos, fDirectionZ, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, vecPos);
+		break;
+	}
+	case DAMAGE_EFFECT_SMASH_TRAFFICCONE_COMPLETELY: {
+		HideAtRest(object);
+		ThrowConePieces(vecPos, fDirectionZ, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_TIRE_COLLISION, vecPos);
+		break;
+	}
+	case DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY: {
+		HideAtRest(object);
+		ThrowBarpostPieces(vecPos, fDirectionZ, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, vecPos);
+		break;
+	}
 	}
 }
 
 void 
 CObject::ObjectDamage(float amount) 
 {
-	if (!m_nCollisionDamageEffect || !bUsesCollision)
+	if (CannotBeDamaged(this))
 		return;
 	static int8 nFrameGen = 0;
 	bool bBodyCastDamageEffect = false;
 	HurtBodyInPlaster(this, amount, bBodyCastDamageEffect);
-	if (!((amount * m_fCollisionDamageMultiplier > 150.0f || bBodyCastDamageEffect) && m_nCollisionDamageEffect))
+	if (!IsHitHardEnough(this, amount, bBodyCastDamageEffect))
 		return;
 
 	const CVector& vecPos = GetMatrix().GetPosition();
@@ -94,81 +196,18 @@ CObject::ObjectDamage(float amount)
 	case DAMAGE_EFFECT_SPLIT_MODEL:
 		break;
 	case DAMAGE_EFFECT_SMASH_COMPLETELY:
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
+		HideAtRest(this);
 		break;
 	case DAMAGE_EFFECT_CHANGE_THEN_SMASH:
 		if (!bRenderDamaged) {
 			bRenderDamaged = true;
 		}
 		else {
-			HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-			SetTurnSpeed(0.0f, 0.0f, 0.0f);
+			HideAtRest(this);
 		}
 		break;
-	case DAMAGE_EFFECT_SMASH_CARDBOARD_COMPLETELY: {
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
-		ThrowCardboardPieces(vecPos, fDirectionZ, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_2, vecPos);
+	default:
+		SmashIntoPieces(this, vecPos, fDirectionZ, nFrameGen);
 		break;
-	}
-	case DAMAGE_EFFECT_SMASH_WOODENBOX_COMPLETELY: {
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
-		ThrowWoodenPieces(vecPos, fDirectionZ, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, vecPos);
-		break;
-	}
-	case DAMAGE_EFFECT_SMASH_TRAFFICCONE_COMPLETELY: {
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
-		const RwRGBA color1 = { 200, 0, 0, 255 };
-		const RwRGBA color2 = { 200, 200, 200, 255 };
-		for (int32 i = 0; i < 10; i++) {
-			float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
-			float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-			float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-			CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
-			++nFrameGen;
-			int32 currentFrame = nFrameGen & 3;
-			RwRGBA color = color2;
-			if (nFrameGen & 1)
-				color = color1;
-			float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-			int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-			CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
-		}
-		PlayOneShotScriptObject(SCRIPT_SOUND_TIRE_COLLISION, vecPos);
-		break;
-	}
-	case DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY: {
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
-		const RwRGBA color1 = { 200, 0, 0, 255 };
-		const RwRGBA color2 = { 200, 200, 200, 255 };
-		for (int32 i = 0; i < 32; i++) {
-			float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-			float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-			float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
-			CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
-			++nFrameGen;
-			int32 currentFrame = nFrameGen & 3;
-			RwRGBA color = color2;
-			if (nFrameGen & 1)
-				color = color1;
-			float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-			int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-			CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
-		}
-		PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, vecPos);
-		break;
-	}
 	}
 }

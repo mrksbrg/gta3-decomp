@@ -146,12 +146,8 @@ static const tFunctionKey aFunctionKeys[] = {
 };
 
 static wchar *
-GetTextOfSpecialKey(CControllerConfigManager *self, const ControllerSetting &setting, int32 key, wchar *NewStringWithNumber)
+GetTextOfKeyWithoutNumber(CControllerConfigManager *self, const ControllerSetting &setting, int32 key, wchar *NewStringWithNumber)
 {
-	for (const tPadKeyNumber &row : aPadKeyNumbers)
-		if (row.key == key)
-			return WriteNumberOfPadKey(row.number, NewStringWithNumber);
-
 	for (const tFunctionKey &functionKey : aFunctionKeys) {
 		if (functionKey.key == key) {
 			CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), // "F~1~"
@@ -162,12 +158,17 @@ GetTextOfSpecialKey(CControllerConfigManager *self, const ControllerSetting &set
 		}
 	}
 
-	switch (key)
-	{
-		default: return GetTextOfNamedKey(key);
-	}
+	return GetTextOfNamedKey(key);
+}
 
-	return NULL;
+static wchar *
+GetTextOfSpecialKey(CControllerConfigManager *self, const ControllerSetting &setting, int32 key, wchar *NewStringWithNumber)
+{
+	for (const tPadKeyNumber &row : aPadKeyNumbers)
+		if (row.key == key)
+			return WriteNumberOfPadKey(row.number, NewStringWithNumber);
+
+	return GetTextOfKeyWithoutNumber(self, setting, key, NewStringWithNumber);
 }
 #endif
 

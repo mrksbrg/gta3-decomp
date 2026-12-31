@@ -328,7 +328,7 @@ CPickup::ExplodeMine(void)
 		FindVehicleOnMine(this, explode);
 	}
 	if (explode) {
-		CExplosion::AddExplosion(nil, nil, EXPLOSION_MINE, m_pObject->GetPosition(), 0);
+		CExplosion::AddExplosion({ nil, nil }, EXPLOSION_MINE, m_pObject->GetPosition(), 0);
 		Remove();
 	}
 }
