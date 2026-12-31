@@ -603,4 +603,4 @@ mac-601,src/audio/AudioLogic.cpp,smell Complex Method,2026-12-31 06:26,c10cb0078
 mac-602,src/vehicles/CarInput.cpp,smell Complex Method,2026-12-31 06:28,105c0d9650,9.36,0,2026-12-31 06:28,311d9d8efd,9.36,undone
 mac-603,src/vehicles/CarInput.cpp,smell Complex Method,2026-12-31 06:32,c25de2017a,9.36,1,2026-12-31 06:32,5c2772c3a2,9.84,kept
 mac-604,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-31 06:34,ae3e054793,9.28,0,2026-12-31 06:35,f1ba3c770b,9.28,undone
-mac-605,src/core/ControllerButtonsDriving.cpp,smell Complex Method,2026-12-31 06:40,c171b96f9b,9.68,,,,,open
+mac-605,src/core/ControllerButtonsDriving.cpp,smell Complex Method,2026-12-31 06:40,c171b96f9b,9.68,6,2026-12-31 06:44,ec17469de2,10.0,kept
