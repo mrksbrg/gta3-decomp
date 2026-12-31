@@ -784,6 +784,20 @@ struct CDebugCube
 	float supZ;
 };
 
+struct CDebugAngledCube
+{
+	float infX;
+	float infY;
+	float infZ;
+	float supX;
+	float supY;
+	float supZ;
+	float rotSupX;
+	float rotSupY;
+	float rotInfX;
+	float rotInfY;
+};
+
 class CTheScripts
 {
 public:
@@ -904,7 +918,7 @@ public:
 	static void DrawDebugSquare(float, float, float, float);
 	static void DrawDebugAngledSquare(const CDebugAngledSquare&);
 	static void DrawDebugCube(const CDebugCube&);
-	static void DrawDebugAngledCube(float, float, float, float, float, float, float, float, float, float);
+	static void DrawDebugAngledCube(const CDebugAngledCube&);
 
 	static void AddToInvisibilitySwapArray(CEntity*, bool);
 	static void AddToBuildingSwapArray(CBuilding*, int32, int32);
