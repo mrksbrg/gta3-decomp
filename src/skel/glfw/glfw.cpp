@@ -1483,14 +1483,8 @@ uint32 keyCodeToKeymapIndex[256]; // cache for physical keys
 
 #define KEY_MAP_OFFSET (0xff00 - 256)
 static void
-initkeymap(void)
+MapAsciiKeys(void)
 {
-	Display *display = glfwGetX11Display();
-	int i;
-
-	for (i = 0; i < ARRAY_SIZE(keymap); i++)
-		keymap[i] = rsNULL;
-
 	// You can add new ASCII mappings to here freely (but beware that if right hand side of assignment isn't supported on CFont, it'll be blank/won't work on binding screen)
 	// Right hand side of assigments should always be uppercase counterpart of character
 	keymap[XK_space] = ' ';
@@ -1549,6 +1543,18 @@ initkeymap(void)
 	keymap[XK_x] = 'X';
 	keymap[XK_y] = 'Y';
 	keymap[XK_z] = 'Z';
+}
+
+static void
+initkeymap(void)
+{
+	Display *display = glfwGetX11Display();
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(keymap); i++)
+		keymap[i] = rsNULL;
+
+	MapAsciiKeys();
 
 	// Some of regional but ASCII characters that GTA supports
 	keymap[XK_agrave] = 0x00c0;
