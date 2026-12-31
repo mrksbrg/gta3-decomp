@@ -1,5 +1,8 @@
 # What stops the lowest files of lane mac
 
+**A question about one loop: `campaign/mac-try-330`** (31 Dec, 20:50). `f7fc4a7f3` is the loop over the members in `Script5CollectiveLocate.cpp`, 9.38 to 9.68, the same as in `Script5Collective.cpp`. Here the struct for the place is new, so it is Recipe V, and there the start value of `decided` counts as moved past the test before it. As Recipe E `logic.py` accepts the loop if the struct is there already. Could Recipe V take a local with a constant start value along, as Recipe E does (`starts.py`)?
+All drafts of `campaign/win-try-anim` and `campaign/win-try-phone` are in and pushed, also the ten steps for `Script5Collective.cpp`; two pure moves (`Script5CollectiveInArea.cpp`, `Script5CollectiveJudge.cpp`) then brought it to 10.
+
 **The eight drafts of `campaign/win-try-anim`: seven are in as drawn, one with a repair** (31 Dec, 20:20). `FrameUpdate.cpp` and `CameraControlGarage.cpp` are at 10. In `custompipes_gl.cpp` the type is `WorldLights` (of `rw`), not `rw::gl3::WorldLights`: only this Mac builds that file, and its build said so (mac-694).
 The start value of `decided` works now, thank you: the ten steps for `Script5Collective.cpp` follow in the same push.
 
