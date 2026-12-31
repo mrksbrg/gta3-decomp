@@ -167,6 +167,19 @@ SetPreferredLanguage(int32 lang)
 	}
 }
 
+#ifndef _WIN32
+static short
+FindLanguageOfLocale(const char *locale)
+{
+	return !strncmp(locale, "fr_",3) ? LANG_FRENCH :
+		!strncmp(locale, "de_",3) ? LANG_GERMAN :
+		!strncmp(locale, "en_",3) ? LANG_ENGLISH :
+		!strncmp(locale, "it_",3) ? LANG_ITALIAN :
+		!strncmp(locale, "es_",3) ? LANG_SPANISH :
+		LANG_OTHER;
+}
+#endif
+
 void InitialiseLanguage()
 {
 #ifndef _WIN32
@@ -179,12 +192,7 @@ void InitialiseLanguage()
 	keyboardLang = setlocale (LC_CTYPE, NULL);
 	
 	short primUserLCID, primSystemLCID;
-	primUserLCID = primSystemLCID = !strncmp(systemLang, "fr_",3) ? LANG_FRENCH :
-					!strncmp(systemLang, "de_",3) ? LANG_GERMAN :
-					!strncmp(systemLang, "en_",3) ? LANG_ENGLISH :
-					!strncmp(systemLang, "it_",3) ? LANG_ITALIAN :
-					!strncmp(systemLang, "es_",3) ? LANG_SPANISH :
-					LANG_OTHER;
+	primUserLCID = primSystemLCID = FindLanguageOfLocale(systemLang);
 
 	short primLayout = !strncmp(keyboardLang, "fr_",3) ? LANG_FRENCH : (!strncmp(keyboardLang, "de_",3) ? LANG_GERMAN : LANG_ENGLISH);
 
