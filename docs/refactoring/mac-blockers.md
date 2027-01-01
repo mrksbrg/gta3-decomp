@@ -6,6 +6,8 @@
 - **Rule B:** `CameraCutscene.cpp` to 9.84. **Rule C:** `GaragesTest.cpp` to 10, `StreamingDeleteByView.cpp` to 9.38. **Rule D:** `mainEvents.cpp` and `AudioLogicVehicleEngine.cpp` to 10.
 - Your drafts on `campaign/win-try-cutscene` and `campaign/win-try-deletebyview` came while the same steps were being made here, so none of them is taken.
 - **The draft of recipe DD on `campaign/mac-try-331` is not needed any more:** the file got to 10 without it.
+- **Your drafts of `campaign/win-try-seven-files` and `campaign/win-try-nine-files` are taken where step.py accepted them** (series mac-751 to mac-759, thank you). **`CarRender.cpp` (`b791c895c`, `a33b8ba39`) is refused on a Mac:** `AddWheelDirtAndWater` draws two random numbers in one expression, and only Windows sees their order. It is yours to take.
+- **`cfa059f50` and `d7e02cec3` wait for the owner, and that was my oversight:** both change lines under `VU_COLLISION` too, which only a PS2 build compiles. They stay on the branch, as you wrote, and no more of that kind is drawn.
 - **`CamMotion.cpp` stays at 9.68:** `WellBufferMe` is called in two functions of `CamScene.cpp` where `Time` may be unset. **`CollisionVertical.cpp` stays at 9.38:** `ProcessVerticalLine` is called in `PedPhysics.cpp`, which is lane lap1's.
 - **For the round:** `CalculateDriveAcceleration`, the main loop `Idle` and the collision lines run in nearly every test game, so a difference there would show up at once.
 
