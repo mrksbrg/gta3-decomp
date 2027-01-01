@@ -150,32 +150,32 @@ HideAtRest(CObject *object)
 }
 
 static void
-SmashIntoPieces(CObject *object, const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+SmashIntoPieces(CObject *object, const PlaceOfDamage &place, int8 &nFrameGen)
 {
 	switch (object->m_nCollisionDamageEffect)
 	{
 	case DAMAGE_EFFECT_SMASH_CARDBOARD_COMPLETELY: {
 		HideAtRest(object);
-		ThrowCardboardPieces({ &vecPos, fDirectionZ }, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_2, vecPos);
+		ThrowCardboardPieces(place, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_2, *place.vecPos);
 		break;
 	}
 	case DAMAGE_EFFECT_SMASH_WOODENBOX_COMPLETELY: {
 		HideAtRest(object);
-		ThrowWoodenPieces({ &vecPos, fDirectionZ }, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, vecPos);
+		ThrowWoodenPieces(place, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, *place.vecPos);
 		break;
 	}
 	case DAMAGE_EFFECT_SMASH_TRAFFICCONE_COMPLETELY: {
 		HideAtRest(object);
-		ThrowConePieces({ &vecPos, fDirectionZ }, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_TIRE_COLLISION, vecPos);
+		ThrowConePieces(place, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_TIRE_COLLISION, *place.vecPos);
 		break;
 	}
 	case DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY: {
 		HideAtRest(object);
-		ThrowBarpostPieces({ &vecPos, fDirectionZ }, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, vecPos);
+		ThrowBarpostPieces(place, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, *place.vecPos);
 		break;
 	}
 	}
@@ -219,7 +219,7 @@ CObject::ObjectDamage(float amount)
 		SmashIfDamagedAlready(this);
 		break;
 	default:
-		SmashIntoPieces(this, vecPos, fDirectionZ, nFrameGen);
+		SmashIntoPieces(this, { &vecPos, fDirectionZ }, nFrameGen);
 		break;
 	}
 }
