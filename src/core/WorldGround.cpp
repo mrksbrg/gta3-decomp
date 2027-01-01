@@ -22,12 +22,18 @@ SetFound(bool *found, bool value)
 	if(found) *found = value;
 }
 
+static bool
+HitsBuilding(const CVector &start, float toZ, CColPoint &point)
+{
+	CEntity *ent;
+	return CWorld::ProcessVerticalLine(start, toZ, point, ent, true, false, false, false, false, false, nil);
+}
+
 float
 CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool *found)
 {
 	CColPoint point;
-	CEntity *ent;
-	if(ProcessVerticalLine(CVector(x, y, z), -1000.0f, point, ent, true, false, false, false, false, false, nil)) {
+	if(HitsBuilding(CVector(x, y, z), -1000.0f, point)) {
 		SetFound(found, true);
 		return point.point.z;
 	} else {
