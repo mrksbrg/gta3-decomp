@@ -35,6 +35,7 @@ import fields
 import splits
 
 NAME = r"[A-Za-z_]\w*"
+REFERENCES = False  # only while argmap.py compares a text that pointed.py has written: no struct of src/ may hold a reference
 VECTOR = ([("float", "x"), ("float", "y")], [0, 1])  # CVector2D(float x, float y) : x(x), y(y) {}
 CALCULATE = {"Abs", "Min", "Max", "Sin", "Cos", "Sqrt", "SQR", "Floor", "Pow", "DEGTORAD", "RADTODEG", "clamp", "float", "double", "int", "bool", "int8", "int16", "int32",
              "uint8", "uint16", "uint32", "SCREEN_SCALE_X", "SCREEN_SCALE_Y", "SCREEN_STRETCH_X", "SCREEN_STRETCH_Y", "SCREEN_SCALE_FROM_RIGHT",
@@ -136,7 +137,7 @@ def struct(text, m):
         body = body[:makers[0].start()] + body[makers[0].end():]
     # `float x, y;` is `float x; float y;`
     body = re.sub(r"(?<![^;\s])(\s*)(%s)\s+(%s(?:\s*,\s*%s)+)\s*;" % (PLAIN, NAME, NAME), lambda d: d.group(1) + " ".join("%s %s;" % (d.group(2), n.strip()) for n in d.group(3).split(",")), body)
-    own = fields.fields_of(re.sub(r"\bpublic\s*:", "", body))
+    own = fields.fields_of(re.sub(r"\bpublic\s*:", "", body), REFERENCES)
     if not own or "(" in body or "=" in body or body.split(";")[-1].strip():
         return None
     own = [(spaced(t), n) for t, n in own]

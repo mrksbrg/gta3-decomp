@@ -1835,6 +1835,8 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
             problems.append("%s: `%s` became something else, so it needs identical code" % (f, " ".join(jump.split())))
         seen, plain = (argmap.without_struct_include(f, before, t, every_text(), headers) for t in (seen, plain))
         odd = outside(before, seen)
+        if odd and twins and everybranch.COPIES and f.endswith(".cpp"):  # the #if of a copy that is gone
+            odd = outside(everybranch.without_copies(before, after), seen)
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))
         more = directives(plain) - directives(before)
