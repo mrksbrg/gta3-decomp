@@ -139,6 +139,19 @@ cAudioManager::SetReflectedPedVolume(uint8 volume)
 	SET_SOUND_REFLECTION(TRUE);
 }
 
+void
+cAudioManager::SetRangeOfFire(float &maxDist, uint8 &Vol)
+{
+	m_sQueueSample.m_nPriority = 3;
+	m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+	m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_MAX_DIST;
+	maxDist = SQR(PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_MAX_DIST);
+	m_sQueueSample.m_nLoopCount = 1;
+	RESET_LOOP_OFFSETS
+	Vol = PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_VOLUME;
+	SetPedSoundVolume(PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_VOLUME);
+}
+
 static void
 StartPedSound(cAudioManager *audio, uint32 sample, uint8 &iSound, bool8 &narrowSoundRange)
 {
@@ -274,14 +287,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = iSound++;
 			SetPedSoundFrequency(this, SFX_FLAMETHROWER_START_LEFT, 4);
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_MAX_DIST;
-			maxDist = SQR(PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_MAX_DIST);
-			m_sQueueSample.m_nLoopCount = 1;
-			RESET_LOOP_OFFSETS
-			Vol = PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_VOLUME;
-			SetPedSoundVolume(PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_VOLUME);
+			SetRangeOfFire(maxDist, Vol);
 			break;
 		case SOUND_WEAPON_SHOT_FIRED:
 			weapon = ped->GetWeapon();
