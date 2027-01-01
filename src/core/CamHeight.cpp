@@ -251,7 +251,7 @@ MoveCamUpForRoad(CCam *cam, const WayToCam &way, CColPoint &colPoint, bool &Prev
 		Inside = true;
 
 	if(ShouldCheckRoadHeight(cam, Inside, OnRoad, PreviouslyFailedRoadHeightCheck)){
-		RaiseCamForRoad(cam, { way.DistOnGround, way.BetaAngle }, colPoint, PreviouslyFailedRoadHeightCheck);
+		RaiseCamForRoad(cam, way, colPoint, PreviouslyFailedRoadHeightCheck);
 	}
 }
 
