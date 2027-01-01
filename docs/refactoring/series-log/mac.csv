@@ -728,3 +728,4 @@ mac-726,src/core/StreamingNextFile.cpp,smell Bumpy Road Ahead,2027-01-01 02:18,0
 mac-727,src/core/StreamingConvertObject.cpp,smell Large Method,2027-01-01 02:57,e7e584f67a,9.43,1,2027-01-01 02:58,f91fde4b49,9.44,kept
 mac-728,src/core/StreamingNextFile.cpp,smell Bumpy Road Ahead,2027-01-01 03:05,887468168b,9.84,1,2027-01-01 03:06,dc1f8b516b,10.0,kept
 mac-729,src/entities/PhysicalSectorList.cpp,smell Complex Method,2027-01-01 03:26,f91f5dc68f,8.28,0,2027-01-01 03:27,8107bd0d49,8.28,undone
+mac-730,src/entities/PhysicalSectorList.cpp,smell Complex Method,2027-01-01 03:30,868c9df111,8.28,,,,,open
