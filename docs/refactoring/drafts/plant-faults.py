@@ -32,7 +32,7 @@ def one(i):
     c=subprocess.run(['clang++','-std=c++14','-O1','-w',*fl,q+'.cpp','-o',q],capture_output=True,text=True)
     if c.returncode: res='nocompile'
     else:
-        try: o=subprocess.run(['bash','-c','./%s | head -c 3000; echo; echo RC=${PIPESTATUS[0]}'%q],capture_output=True,text=True,errors='replace',timeout=40); res='missed' if 'RC=0' in o.stdout and 'same' in o.stdout else 'found'
+        try: o=subprocess.run(['bash','-c','./%s | head -c 3000; r=${PIPESTATUS[0]}; echo; echo RC=$r'%q],capture_output=True,text=True,errors='replace',timeout=40); res='missed' if 'RC=0' in o.stdout and 'same' in o.stdout else 'found'
         except subprocess.TimeoutExpired: res='found'
     for x in (q,q+'.cpp'):
         if os.path.exists(x): os.remove(x)
