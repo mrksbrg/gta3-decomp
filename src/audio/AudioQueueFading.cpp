@@ -46,7 +46,7 @@ static void
 UpdateVolumeOfPedComment(cAudioManager *manager, tSound &sample)
 {
 	uint8 vol;
-	if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), sample.m_vecPos, true, false, false, false, false, false))
+	if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), sample.m_vecPos, true, false, false, false, false, false, false))
 		vol = PED_COMMENT_VOLUME;
 	else
 		vol = PED_COMMENT_VOLUME_BEHIND_WALL;

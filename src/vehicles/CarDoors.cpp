@@ -188,7 +188,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	float length = dist.Magnitude();
 	CVector pedPos = seatPos + dist*((length+0.6f)/length);
 
-	if(!CWorld::GetIsLineOfSightClear(seatPos, pedPos, true, false, false, true, false, false))
+	if(!CWorld::GetIsLineOfSightClear(seatPos, pedPos, true, false, false, true, false, false, false))
 		return false;
 	if(CWorld::TestSphereAgainstWorld(doorPos, 0.6f, this, { true, true, false, true, false, false }))
 		return false;

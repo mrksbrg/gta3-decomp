@@ -321,7 +321,7 @@ IsCoronaBlocked(CRegisteredCorona *corona)
 {
 	return corona->LOScheck &&
 	   (CCoronas::SunBlockedByClouds && corona->id == CCoronas::SUN_CORONA ||
-	    !CWorld::GetIsLineOfSightClear(corona->coors, TheCamera.GetPosition(), true, false, false, false, false, false));
+	    !CWorld::GetIsLineOfSightClear(corona->coors, TheCamera.GetPosition(), true, false, false, false, false, false, false));
 }
 
 static void
