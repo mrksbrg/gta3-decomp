@@ -90,6 +90,83 @@ PushTwoBodies(HitOfTwoBodies hit, CColPoint &colpoint, float &impulseA, float &i
 	PushBody(hit.B, fB, hit.pointposB);
 }
 
+static bool
+HitMovingBody(CPhysical *A, CPhysical *B, float massFactorA, float massFactorB, bool ispedcontactA, bool ispedcontactB, CColPoint &colpoint, float &impulseA, float &impulseB)
+{
+	float eA, eB;
+	float speedA, speedB;
+
+	if(A->bPedPhysics && B->bPedPhysics){
+		// negative if A is moving towards B
+		speedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
+		// positive if B is moving towards A
+		// not interested in how much B moves into A apparently?
+		// only interested in cases where A collided into B
+		speedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
+		float speedSum = Max(0.0f, DotProduct(B->m_vecMoveSpeed, colpoint.normal));
+		// A has moved into B
+		if(speedA < speedSum){
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
+			impulseA = (eA-speedA) * A->m_fMass * massFactorA;
+			if(!A->bInfiniteMass)
+				A->ApplyMoveForce(colpoint.normal*(impulseA/massFactorA));
+			return true;
+		}
+	}else if(A->bPedPhysics){
+		CVector pointposB = colpoint.point - B->GetPosition();
+		speedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
+		speedB = DotProduct(B->GetSpeed(pointposB), colpoint.normal);
+
+		float mA = A->m_fMass*massFactorA;
+		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
+		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
+		if(speedA < speedSum){
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
+			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
+			impulseA = (eA - speedA) * mA;
+			impulseB = -(eB - speedB) * mB;
+			CVector fA = colpoint.normal*(impulseA/massFactorA);
+			CVector fB = colpoint.normal*(-impulseB/massFactorB);
+			PushPed(A, fA, ispedcontactB);
+			PushHeavyBody(B, fB, pointposB, ispedcontactB);
+			return true;
+		}
+	}else if(B->bPedPhysics){
+		CVector pointposA = colpoint.point - A->GetPosition();
+		speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
+		speedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
+
+		float mA = A->GetMassTweak(pointposA, colpoint.normal, massFactorA);
+		float mB = B->m_fMass*massFactorB;
+		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
+		if(speedA < speedSum){
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
+			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
+			impulseA = (eA - speedA) * mA;
+			impulseB = -(eB - speedB) * mB;
+			CVector fA = colpoint.normal*(impulseA/massFactorA);
+			CVector fB = colpoint.normal*(-impulseB/massFactorB);
+			PushBackHeavyBody(A, fA, pointposA, ispedcontactA);
+			PushBackPed(B, fB, speedA, ispedcontactA);
+			return true;
+		}
+	}else{
+		CVector pointposA = colpoint.point - A->GetPosition();
+		CVector pointposB = colpoint.point - B->GetPosition();
+		speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
+		speedB = DotProduct(B->GetSpeed(pointposB), colpoint.normal);
+		float mA = A->GetMassTweak(pointposA, colpoint.normal, massFactorA);
+		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
+		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
+		if(speedA < speedSum){
+			PushTwoBodies({ A, B, speedA, speedB, speedSum, mA, mB, massFactorA, massFactorB, pointposA, pointposB }, colpoint, impulseA, impulseB);
+			return true;
+		}
+	}
+
+	return false;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -168,72 +245,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 
 	// B is not static
 
-	if(A->bPedPhysics && B->bPedPhysics){
-		// negative if A is moving towards B
-		speedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
-		// positive if B is moving towards A
-		// not interested in how much B moves into A apparently?
-		// only interested in cases where A collided into B
-		speedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
-		float speedSum = Max(0.0f, DotProduct(B->m_vecMoveSpeed, colpoint.normal));
-		// A has moved into B
-		if(speedA < speedSum){
-			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
-			impulseA = (eA-speedA) * A->m_fMass * massFactorA;
-			if(!A->bInfiniteMass)
-				A->ApplyMoveForce(colpoint.normal*(impulseA/massFactorA));
-			return true;
-		}
-	}else if(A->bPedPhysics){
-		CVector pointposB = colpoint.point - B->GetPosition();
-		speedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
-		speedB = DotProduct(B->GetSpeed(pointposB), colpoint.normal);
-
-		float mA = A->m_fMass*massFactorA;
-		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
-		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
-		if(speedA < speedSum){
-			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
-			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
-			impulseA = (eA - speedA) * mA;
-			impulseB = -(eB - speedB) * mB;
-			CVector fA = colpoint.normal*(impulseA/massFactorA);
-			CVector fB = colpoint.normal*(-impulseB/massFactorB);
-			PushPed(A, fA, ispedcontactB);
-			PushHeavyBody(B, fB, pointposB, ispedcontactB);
-			return true;
-		}
-	}else if(B->bPedPhysics){
-		CVector pointposA = colpoint.point - A->GetPosition();
-		speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
-		speedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
-
-		float mA = A->GetMassTweak(pointposA, colpoint.normal, massFactorA);
-		float mB = B->m_fMass*massFactorB;
-		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
-		if(speedA < speedSum){
-			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
-			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
-			impulseA = (eA - speedA) * mA;
-			impulseB = -(eB - speedB) * mB;
-			CVector fA = colpoint.normal*(impulseA/massFactorA);
-			CVector fB = colpoint.normal*(-impulseB/massFactorB);
-			PushBackHeavyBody(A, fA, pointposA, ispedcontactA);
-			PushBackPed(B, fB, speedA, ispedcontactA);
-			return true;
-		}
-	}else{
-		CVector pointposA = colpoint.point - A->GetPosition();
-		CVector pointposB = colpoint.point - B->GetPosition();
-		speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
-		speedB = DotProduct(B->GetSpeed(pointposB), colpoint.normal);
-		float mA = A->GetMassTweak(pointposA, colpoint.normal, massFactorA);
-		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
-		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
-		if(speedA < speedSum){
-			PushTwoBodies({ A, B, speedA, speedB, speedSum, mA, mB, massFactorA, massFactorB, pointposA, pointposB }, colpoint, impulseA, impulseB);
-			return true;
-		}
-	}
+	if(HitMovingBody(A, B, massFactorA, massFactorB, ispedcontactA, ispedcontactB, colpoint, impulseA, impulseB))
+		return true;
 	return false;
 }
