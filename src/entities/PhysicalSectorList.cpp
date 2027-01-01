@@ -369,6 +369,26 @@ IsOutOfReach(CPhysical *A, CPhysical *B, const CVUVECTOR &center, float radius)
 	return false;
 }
 
+struct FixedHits
+{
+	CVector moveSpeed;
+	CVector turnSpeed;
+	int numResponses;
+};
+
+static void
+HitFixedAgain(CPhysical *A, CPhysical *B, CColPoint *colpoints, int numCollisions, float &impulseA, FixedHits &hits)
+{
+	for(int i = 0; i < numCollisions; i++){
+		if(!A->ApplyCollisionAlt(B, colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
+			continue;
+
+		hits.numResponses++;
+
+		ReportHitOnFixed(A, B, colpoints[i], impulseA);
+	}
+}
+
 // This is the case where B doesn't move
 static bool
 CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impulseA)
@@ -377,24 +397,15 @@ CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 	if(numCollisions <= 0)
 		return false;
 
-	CVector moveSpeed(0.0f, 0.0f, 0.0f);
-	CVector turnSpeed(0.0f, 0.0f, 0.0f);
-	int numResponses = 0;
+	FixedHits hits = { CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f), 0 };
 	if(A->bHasContacted){
-		for(int i = 0; i < numCollisions; i++){
-			if(!A->ApplyCollisionAlt(B, colpoints[i], impulseA, moveSpeed, turnSpeed))
-				continue;
-
-			numResponses++;
-
-			ReportHitOnFixed(A, B, colpoints[i], impulseA);
-		}
+		HitFixedAgain(A, B, colpoints, numCollisions, impulseA, hits);
 	}else{
 		for(int i = 0; i < numCollisions; i++){
-			if(!A->ApplyCollisionAlt(B, colpoints[i], impulseA, moveSpeed, turnSpeed))
+			if(!A->ApplyCollisionAlt(B, colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
 				continue;
 
-			numResponses++;
+			hits.numResponses++;
 
 			ReportHitOnFixed(A, B, colpoints[i], impulseA);
 
@@ -402,9 +413,9 @@ CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 		}
 	}
 
-	if(numResponses){
-		AddAverageSpeed(A, moveSpeed, turnSpeed, numResponses);
-		SlowFastPlayerCar(A, moveSpeed, turnSpeed, numCollisions);
+	if(hits.numResponses){
+		AddAverageSpeed(A, hits.moveSpeed, hits.turnSpeed, hits.numResponses);
+		SlowFastPlayerCar(A, hits.moveSpeed, hits.turnSpeed, numCollisions);
 		return true;
 	}
 	return false;
