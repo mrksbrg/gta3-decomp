@@ -159,6 +159,14 @@ StoreTriangle(CStoredCollPoly &TempStoredPoly, const CColModel &model, const CCo
 	TempStoredPoly.valid = true;
 }
 
+static void
+StoreIfRegistered(bool registeredCol, CStoredCollPoly &TempStoredPoly, const CColModel &model, const CColTriangle *lasttri)
+{
+	if(registeredCol){
+		StoreTriangle(TempStoredPoly, model, lasttri);
+	}
+}
+
 // Gives the first triangle that counts to the vector unit
 static void
 SendFirstTriangle(const VuVerticalLineAtModel &at, int &i, VuTriangle &vutri, CColTriangle *&lasttri)
@@ -217,9 +225,7 @@ HitTrianglesVu(const VuVerticalLineAtModel &at, CColPoint &point, float &coldist
 		}else
 			registeredCol = false;
 
-		if(registeredCol){
-			StoreTriangle(TempStoredPoly, *at.model, lasttri);
-		}
+		StoreIfRegistered(registeredCol, TempStoredPoly, *at.model, lasttri);
 
 		LineToTriangleCollisionCompressed(at.line[0], at.line[1], vutri);
 		lasttri = tri;
@@ -229,9 +235,7 @@ HitTrianglesVu(const VuVerticalLineAtModel &at, CColPoint &point, float &coldist
 	}else
 		registeredCol = false;
 
-	if(registeredCol){
-		StoreTriangle(TempStoredPoly, *at.model, lasttri);
-	}
+	StoreIfRegistered(registeredCol, TempStoredPoly, *at.model, lasttri);
 }
 #endif
 
