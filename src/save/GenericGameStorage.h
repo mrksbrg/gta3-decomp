@@ -14,7 +14,7 @@ bool CloseFile(int32 file);
 void DoGameSpecificStuffAfterSucessLoad();
 bool CheckSlotDataValid(int32 slot);
 void MakeSpaceForSizeInBufferPointer(uint8 *&presize, uint8 *&buf, uint8 *&postsize);
-void CopySizeAndPreparePointer(uint8 *&buf, uint8 *&postbuf, uint8 *&postbuf2, uint32 &unused, uint32 &size);
+void CopySizeAndPreparePointer(uint8 *&buf, uint8 *&postbuf, uint8 *&postbuf2, uint32 &size);
 void DoGameSpecificStuffBeforeSave();
 void MakeValidSaveName(int32 slot);
 wchar *GetSavedGameDateAndTime(int32 slot);

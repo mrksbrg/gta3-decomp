@@ -58,7 +58,7 @@ do {\
 	reserved = 0;\
 	MakeSpaceForSizeInBufferPointer(presize, buf, postsize);\
 	save_func(buf, &size);\
-	CopySizeAndPreparePointer(presize, buf, postsize, reserved, size);\
+	CopySizeAndPreparePointer(presize, buf, postsize, size);\
 	if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, buf - work_buff))\
 		return false;\
 	totalSize += buf - work_buff;\
@@ -247,7 +247,7 @@ GenericSave(int file)
 	buf += 4;
 	postsize = buf;
 	CTheScripts::SaveAllScripts(buf, &size);
-	CopySizeAndPreparePointer(presize, buf, postsize, reserved, size);
+	CopySizeAndPreparePointer(presize, buf, postsize, size);
 	if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff, buf - work_buff))
 		return false;
 

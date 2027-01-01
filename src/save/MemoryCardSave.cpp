@@ -59,7 +59,7 @@ MakeSpaceForSizeInBufferPointer(uint8 *&presize, uint8 *&buf, uint8 *&postsize)
 }
 
 static inline void
-CopySizeAndPreparePointer(uint8 *&buf, uint8 *&postbuf, uint8 *&postbuf2, uint32 &unused, uint32 &size)
+CopySizeAndPreparePointer(uint8 *&buf, uint8 *&postbuf, uint8 *&postbuf2, uint32 &size)
 {
 	memcpy(buf, &size, sizeof(size));
 	size = align4bytes(size);
@@ -209,7 +209,7 @@ SaveScriptsAndPools(uint8 *&buf, uint32 &reserved, uint32 &size)
 		do {\
 			MakeSpaceForSizeInBufferPointer(presize, buf, postsize);\
 			save_func(buf, &size);\
-			CopySizeAndPreparePointer(presize, buf, postsize, reserved, size);\
+			CopySizeAndPreparePointer(presize, buf, postsize, size);\
 		} while (0)
 	
 	WriteSaveDataBlock(CTheScripts::SaveAllScripts);

@@ -66,7 +66,7 @@ do { \
 	reserved = 0; \
 	MakeSpaceForSizeInBufferPointer(presize, buf2, postsize); \
 	fix_func(save_type, buf, buf2, &size); \
-	CopySizeAndPreparePointer(presize, buf2, postsize, reserved, size); \
+	CopySizeAndPreparePointer(presize, buf2, postsize, size); \
 	if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff2, buf2 - work_buff2)) \
 		goto fail; \
 	totalSize += buf2 - work_buff2; \
