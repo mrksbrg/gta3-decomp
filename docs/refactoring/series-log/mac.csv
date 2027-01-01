@@ -810,4 +810,4 @@ mac-808,src/audio/AudioLogicPed.cpp,smell Complex Method,2027-01-01 17:48,af0433
 mac-809,src/skel/realpath.cpp,smell Complex Method,2027-01-01 18:09,6b949d9660,8.68,7,2027-01-01 18:14,8bb523c924,9.24,kept,
 mac-810,src/core/skyfs.c,smell Complex Method,2027-01-01 18:14,378e169475,8.69,0,2027-01-01 18:15,b80d43efc1,8.69,undone,
 mac-811,src/audio/AudioLogicVehicleOneShots.cpp,smell Complex Method,2027-01-01 18:15,af6f16efbe,8.87,6,2027-01-01 18:22,b0b7d99c63,8.87,undone,9.0
-mac-812,src/core/skyfs.c,smell Complex Method,2027-01-01 18:23,216f68cdb6,8.69,,,,,open,
+mac-812,src/core/skyfs.c,smell Complex Method,2027-01-01 18:23,216f68cdb6,8.69,2,2027-01-01 18:24,640a426503,9.84,kept,
