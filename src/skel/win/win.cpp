@@ -1228,6 +1228,18 @@ ProcessGameState(int cmdShow, WINDOWPLACEMENT &wp)
 	}
 }
 
+static void
+ShutDownGameOrViewer(void)
+{
+#ifndef MASTER
+	if ( gbModelViewer )
+		CAnimViewer::Shutdown();
+	else
+#endif
+	if ( gGameState == GS_PLAYING_GAME )
+		CGame::ShutDown();
+}
+
 #ifndef PS2_MENU
 static void
 PrepareRestart(void)
@@ -1238,13 +1250,7 @@ PrepareRestart(void)
 	}
 	else
 	{
-#ifndef MASTER
-		if ( gbModelViewer )
-			CAnimViewer::Shutdown();
-		else
-#endif
-		if ( gGameState == GS_PLAYING_GAME )
-			CGame::ShutDown();
+		ShutDownGameOrViewer();
 
 		CTimer::Stop();
 		
@@ -1497,13 +1503,7 @@ WinMain(HINSTANCE instance,
 	}
 	
 
-#ifndef MASTER
-	if ( gbModelViewer )
-		CAnimViewer::Shutdown();
-	else
-#endif
-	if ( gGameState == GS_PLAYING_GAME )
-		CGame::ShutDown();
+	ShutDownGameOrViewer();
 
 	ShutDownEngineAndWindow();
 
