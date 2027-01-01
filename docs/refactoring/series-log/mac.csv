@@ -786,4 +786,4 @@ mac-784,src/rw/MemoryHeap.cpp,smell Complex Method,2027-01-01 16:07,0dd3e15e1e,7
 mac-785,src/core/skyfs.c,smell Complex Method,2027-01-01 16:13,da1127b4ba,7.32,3,2027-01-01 16:16,cbea4a5591,7.68,kept
 mac-786,src/core/Pad.h,smell Complex Method,2027-01-01 16:16,d56d92e8d1,9.44,0,2027-01-01 16:16,e1116c8fe7,9.44,undone
 mac-787,src/core/CamDebugView.cpp,smell Complex Method,2027-01-01 16:16,c2778c495f,9.05,0,2027-01-01 16:17,79b399bae5,9.05,undone
-mac-788,src/audio/AudioLogicFrontEnd.cpp,smell Complex Method,2027-01-01 16:17,9d54eb6010,9.51,,,,,open
+mac-788,src/audio/AudioLogicFrontEnd.cpp,smell Complex Method,2027-01-01 16:17,9d54eb6010,9.51,1,2027-01-01 16:18,1d6ec874f6,9.68,kept
