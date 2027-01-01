@@ -271,6 +271,14 @@ RenderEffect(RxD3D8InstanceData *inst, RwUInt32 flags)
 	}
 }
 
+static void
+RenderMesh(RxD3D8InstanceData *inst, RwUInt32 flags, RwBool lighting)
+{
+	if (lighting)
+		RwD3D8SetSurfaceProperties(&inst->material->color, &inst->material->surfaceProps, flags & rpGEOMETRYMODULATEMATERIALCOLOR);
+	RenderEffect(inst, flags);
+}
+
 void
 _rwD3D8AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -307,9 +315,7 @@ _rwD3D8AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 typ
 		if (forceBlack)
 			_rpMatFXD3D8AtomicMatFXRenderBlack(inst);
 		else {
-			if (lighting)
-				RwD3D8SetSurfaceProperties(&inst->material->color, &inst->material->surfaceProps, flags & rpGEOMETRYMODULATEMATERIALCOLOR);
-			RenderEffect(inst, flags);
+			RenderMesh(inst, flags, lighting);
 		}
 		inst++;
 	}
