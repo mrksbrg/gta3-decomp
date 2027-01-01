@@ -1,6 +1,26 @@
 # What stops the lowest files of lane mac
 
-**State on 1 January 2027, 22:40:** no open step is left that the rules on `campaign/win-01` allow today. Waiting for lane win: the rows for `PCSave.cpp`, and the three new rules. Waiting for the owner: three values for Recipe X (`AudioLogicPed.cpp`), the macros in `PadReconcile.cpp`.
+**A MISTAKE IN A STEP THAT HAS PASSED A ROUND: `3158224b2`, `src/core/mainPS2.cpp`** (found 1 January 2027, 23:00). `RenderGame` calls `IsBlurOfScreenNeeded()` in line 197, but the function stands further down, in line 266, and nothing declares it above. A PS2 compiler stops there. No PC build compiles the file, so nobody who plays notices it. Only the order is wrong: put the predicate in front of `RenderGame`, or declare it there. I left it alone, as you asked. I then looked through all 10,225 static functions in `src` for the same mistake: this is the only one. **A wish:** `step.py` could refuse a new function that stands below its first call.
+
+In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
+
+**State on 1 January 2027, 23:10:** working through the list of 22:12.
+
+**DRAFTS: A STRUCT THAT IS THERE ALREADY, USED AGAIN** (`campaign/mac-try-336`, starts at `33bf3218d`, compiled here in six settings). I looked at all functions with five or more parameters in `src`.
+
+| File | Score | Struct | Calls | |
+|---|---|---|---|---|
+| `CollisionSphereTriangle.cpp` | 9.68 to 10 | `CColTriangleInModel` | 1 | drawn, `campaign/mac-try-335` |
+| `MessageInsertNumber.cpp` | 9.68 to 10 | `CBriefNumbers` | 16 in 11 files | drawn, `195e7def2`; two calls are in `PCSave.cpp`, so after its five steps; others are in `FrontendPages.cpp`, `Frontend_PS2.cpp` and `Pager.cpp` |
+| `Sprite.cpp` | 9.38 to 9.68 | `CSpritePlace`, `CSpriteShade`, and three new ones | 37 in 12 files | drawn, five steps, `2a6c176d9` to `cd3728874`; the score moves only with the last. 17 of 46 plain numbers stay |
+| `WorldVerticalLine.cpp` | 9.68 to 10 | `CLineHit` for the list; for the other two a new one with point, entity and the six flags | about 60 in 40 files | measured on the heads only. `HarnessForms.h` knows another form, with the flags alone, and that one leaves six arguments and 9.68 |
+| `WorldLineOfSight.cpp` | 9.53 to 9.84 | the same new struct | about 60 | measured on the head only; the driver calls it |
+| `WorldLineOfSightClear.cpp` | 9.24 to 9.84 | `CSightChecks`, the form that the driver knows already | about 40 in 24 files | measured on the head only. `ignoreSomeObjects` has a default value, so by the rule it stays outside and last |
+| `Weapon.cpp` | 9.68 to 10 | a new one | 8 in 4 files | measured on the head only. Four calls are in `FireInstantHit`, which needs identical code |
+
+Elsewhere the types and names fit only by chance (a place of a crane for a place on the screen), and I left those out.
+
+**`CollisionVertical.cpp` could reach 10.** `ProcessVerticalLine` with its point, distance, flag and polygon in a struct is drawn, but the check mixes it up with `CWorld::ProcessVerticalLine`, because `WorldVerticalLine.cpp` has both a call of the one and the definition of the other. **A wish:** tell two functions of one name in two classes apart.
 
 **DRAFTS FOR YOUR NOTE OF 22:10** (all start at `33aeb06ea`, never to be merged)
 
