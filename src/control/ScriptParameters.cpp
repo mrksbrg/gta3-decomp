@@ -59,38 +59,44 @@ IsLocalVariable(CRunningScript *script, uint16 varIndex)
 	return varIndex >= 0 && varIndex < ARRAY_SIZE(script->m_anLocalVariables);
 }
 
+static void
+CollectParameter(CRunningScript *script, uint32 *pIp, int16 i)
+{
+	uint16 varIndex;
+	switch (CTheScripts::Read1ByteFromScript(pIp))
+	{
+	case ARGUMENT_INT32:
+		ScriptParams[i] = CTheScripts::Read4BytesFromScript(pIp);
+		break;
+	case ARGUMENT_GLOBALVAR:
+		varIndex = CTheScripts::Read2BytesFromScript(pIp);
+		script_assert(IsGlobalVariable(varIndex));
+		ScriptParams[i] = *((int32*)&CTheScripts::ScriptSpace[varIndex]);
+		break;
+	case ARGUMENT_LOCALVAR:
+		varIndex = CTheScripts::Read2BytesFromScript(pIp);
+		script_assert(IsLocalVariable(script, varIndex));
+		ScriptParams[i] = script->m_anLocalVariables[varIndex];
+		break;
+	case ARGUMENT_INT8:
+		ScriptParams[i] = CTheScripts::Read1ByteFromScript(pIp);
+		break;
+	case ARGUMENT_INT16:
+		ScriptParams[i] = CTheScripts::Read2BytesFromScript(pIp);
+		break;
+	case ARGUMENT_FLOAT:
+		CollectFloat(pIp, i);
+		break;
+	default:
+		script_assert(0);
+		break;
+	}
+}
+
 void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 {
 	for (int16 i = 0; i < total; i++){
-		uint16 varIndex;
-		switch (CTheScripts::Read1ByteFromScript(pIp))
-		{
-		case ARGUMENT_INT32:
-			ScriptParams[i] = CTheScripts::Read4BytesFromScript(pIp);
-			break;
-		case ARGUMENT_GLOBALVAR:
-			varIndex = CTheScripts::Read2BytesFromScript(pIp);
-			script_assert(IsGlobalVariable(varIndex));
-			ScriptParams[i] = *((int32*)&CTheScripts::ScriptSpace[varIndex]);
-			break;
-		case ARGUMENT_LOCALVAR:
-			varIndex = CTheScripts::Read2BytesFromScript(pIp);
-			script_assert(IsLocalVariable(this, varIndex));
-			ScriptParams[i] = m_anLocalVariables[varIndex];
-			break;
-		case ARGUMENT_INT8:
-			ScriptParams[i] = CTheScripts::Read1ByteFromScript(pIp);
-			break;
-		case ARGUMENT_INT16:
-			ScriptParams[i] = CTheScripts::Read2BytesFromScript(pIp);
-			break;
-		case ARGUMENT_FLOAT:
-			CollectFloat(pIp, i);
-			break;
-		default:
-			script_assert(0);
-			break;
-		}
+		CollectParameter(this, pIp, i);
 	}
 }
 
