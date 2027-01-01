@@ -13,6 +13,13 @@ enum {
 
 class CTreadable;
 
+// Where to add the speed and the turning that a hit gives
+struct SpeedsAfterHit
+{
+	CVector *moveSpeed;
+	CVector *turnSpeed;
+};
+
 class CPhysical : public CEntity
 {
 public:
@@ -149,7 +156,7 @@ public:
 	void ApplyFriction(void);
 	void ApplyAirResistance(void);
 	bool ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB);
-	bool ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed);
+	bool ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, const SpeedsAfterHit &speeds);
 	bool ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint);
 	bool ApplyFriction(float adhesiveLimit, CColPoint &colpoint);
 
