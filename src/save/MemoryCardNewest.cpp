@@ -192,6 +192,50 @@ AddFoundFiles(CMemoryCardInfo &card, int32 &num, HANDLE hFind, WIN32_FIND_DATA &
 }
 #endif
 
+#if defined(PS2)
+static void
+RememberNewestClosedSave(CMemoryCardInfo &card, CDate &date1, CDate &date2, char *filename)
+{
+	for ( int32 entry = 7; entry < ARRAY_SIZE(card.table); entry++ )
+	{
+		bool found = false;
+						
+		if ( FindDate(card.table[entry], date1) )
+		{
+			if ( IsClosedSaveFile(card, entry) )
+			{
+				found = true;
+			}
+		}
+		
+		if ( found )
+			RememberIfNewest(card.table[entry], date1, date2, filename);
+	}
+}
+#endif
+
+#if !defined(PS2)
+static void
+RememberNewestSave(CMemoryCardInfo &card, CDate &date1, CDate &date2, char *filename)
+{
+	for ( int32 entry = 0; entry < ARRAY_SIZE(card.table); entry++ )
+	{
+		bool found = false;
+						
+		if ( FindDate(card.table[entry], date1) )
+		{
+			if ( IsSaveFile(card, entry) )
+			{
+				found = true;
+			}
+		}
+		
+		if ( found )
+			RememberIfNewest(card.table[entry], date1, date2, filename);
+	}
+}
+#endif
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -215,21 +259,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 		printf("Memory card %i present PopulateFileTables function NO_ERR_SUCCESSfull \n", cardID);
 		nError = NO_ERR_SUCCESS;
 		
-		for ( int32 entry = 7; entry < ARRAY_SIZE(Cards[CARD_ONE].table); entry++ )
-		{
-			bool found = false;
-							
-			if ( FindDate(Cards[CARD_ONE].table[entry], date1) )
-			{
-				if ( IsClosedSaveFile(Cards[CARD_ONE], entry) )
-				{
-					found = true;
-				}
-			}
-			
-			if ( found )
-				RememberIfNewest(Cards[CARD_ONE].table[entry], date1, date2, filename);
-		}
+		RememberNewestClosedSave(Cards[CARD_ONE], date1, date2, filename);
 		
 		return IsDateSet(date2);
 	}
@@ -273,21 +303,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 		printf("Memory card %i present PopulateFileTables function NO_ERR_SUCCESSfull \n", cardID);
 		nError = NO_ERR_SUCCESS;
 		
-		for ( int32 entry = 0; entry < ARRAY_SIZE(Cards[CARD_ONE].table); entry++ )
-		{
-			bool found = false;
-							
-			if ( FindDate(Cards[CARD_ONE].table[entry], date1) )
-			{
-				if ( IsSaveFile(Cards[CARD_ONE], entry) )
-				{
-					found = true;
-				}
-			}
-			
-			if ( found )
-				RememberIfNewest(Cards[CARD_ONE].table[entry], date1, date2, filename);
-		}
+		RememberNewestSave(Cards[CARD_ONE], date1, date2, filename);
 		
 		return IsDateSet(date2);
 	}
