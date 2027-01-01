@@ -78,6 +78,13 @@ RememberHighestCar(CCam *cam, CEntity *vehicle, bool &FoundCar, float &HighestCa
 		cam->m_bTheHeightFixerVehicleIsATrain = true;
 }
 
+static bool
+IsCarAt(CCam *cam, const CVector &TestPoint, CColPoint &colPoint, CEntity *&vehicle)
+{
+	return CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
+	   vehicle->IsVehicle();
+}
+
 static void
 RaiseCamForVehicles(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colPoint)
 {
@@ -90,8 +97,7 @@ RaiseCamForVehicles(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &c
 	TestBase.z -= 0.15f;
 
 	TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
-	if(CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
-	   vehicle->IsVehicle()){
+	if(IsCarAt(cam, TestPoint, colPoint, vehicle)){
 		float height = vehicle->GetColModel()->boundingBox.GetSize().z;
 		FoundCar = true;
 		HighestCar = height;
