@@ -41,14 +41,6 @@ struct CColLineHit
 	CStoredCollPoly *poly;
 };
 
-// Where to put what a line hits and how far away that is, and whether it goes on through what may be seen through
-struct CPointInSight
-{
-	CColPoint *point;
-	float *mindist;
-	bool ignoreSeeThrough;
-};
-
 class CCollision
 {
 public:
@@ -89,7 +81,7 @@ public:
 	static bool ProcessLineTriangle(const CColLine &line, const CColTriangleInModel &triangle, CColPoint &point, float &mindist);
 	static bool ProcessLineSphere(const CColLine &line, const CColSphere &sphere, CColPoint &point, float &mindist);
 	static bool ProcessSphereTriangle(const CColSphere &sph, const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane, CColPoint &point, float &mindistsq);
-	static bool ProcessLineOfSight(const CColLine &line, const CMatrix &matrix, CColModel &model, const CPointInSight &inSight);
+	static bool ProcessLineOfSight(const CColLine &line, const CMatrix &matrix, CColModel &model, CColPoint &point, float &mindist, bool ignoreSeeThrough);
 	static bool ProcessVerticalLine(const CColLine &line, const CMatrix &matrix, CColModel &model, CColPoint &point, float &mindist, bool ignoreSeeThrough, CStoredCollPoly *poly);
 	static int32 ProcessColModels(const CMatrix &matrixA, CColModel &modelA, const CMatrix &matrixB, CColModel &modelB, CColPoint *spherepoints, CColPoint *linepoints, float *linedists);
 	static bool IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CColPoint &point, CStoredCollPoly *poly);

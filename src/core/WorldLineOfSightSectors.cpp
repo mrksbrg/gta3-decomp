@@ -146,7 +146,8 @@ CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColP
 
 			FindColModelToHit(deadPeds, e, colmodel);
 
-			if(colmodel && CCollision::ProcessLineOfSight(line, e->GetMatrix(), *colmodel, { &point, &mindist, ignoreSeeThrough }))
+			if(colmodel && CCollision::ProcessLineOfSight(line, e->GetMatrix(), *colmodel, point, mindist,
+			                                              ignoreSeeThrough))
 				entity = e;
 		}
 	}
