@@ -110,6 +110,19 @@ ShiftDown(const GearInUse &inUse, float gasPedal)
 	return true;
 }
 
+static bool
+ShiftGear(const GearInUse &inUse, tGear *pGearRatio, float gasPedal, float fVelocity)
+{
+	if(fVelocity > pGearRatio->fShiftUpVelocity){
+		if(ShiftUp(inUse, gasPedal))
+			return true;
+	}else if(fVelocity < pGearRatio->fShiftDownVelocity && *inUse.gear != 0){
+		if(ShiftDown(inUse, gasPedal))
+			return true;
+	}
+	return false;
+}
+
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse &inUse, const float &velocity, bool cheat)
 {
@@ -132,13 +145,8 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse
 	assert((*inUse.gear) <= nNumberOfGears);
 
 	pGearRatio = &Gears[*inUse.gear];
-	if(fVelocity > pGearRatio->fShiftUpVelocity){
-		if(ShiftUp(inUse, gasPedal))
-			return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
-	}else if(fVelocity < pGearRatio->fShiftDownVelocity && *inUse.gear != 0){
-		if(ShiftDown(inUse, gasPedal))
-			return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
-	}
+	if(ShiftGear(inUse, pGearRatio, gasPedal, fVelocity))
+		return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
 
 	if(*inUse.time > 0.0f){
 		// changing gears currently, can't accelerate
