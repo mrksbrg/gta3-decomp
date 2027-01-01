@@ -345,6 +345,37 @@ SetReloadSample(cAudioManager *audio, const tPedOneShot &shot)
 }
 
 static bool
+SetSoundOfAutomatic(cAudioManager *audio, uint8 &iSound, tPedOneShot &shot)
+{
+	switch (shot.weapon->m_eWeaponType) {
+	case WEAPONTYPE_AK47:
+		StartPedSound(audio, SFX_AK47_LEFT, iSound, shot.narrowSoundRange);
+		SetPedSoundFrequency(audio, SFX_AK47_LEFT, 5);
+		audio->SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_AK47_MAX_DIST, shot.maxDist);
+		shot.volume = audio->m_anRandomTable[1] % 15 + PED_ONE_SHOT_WEAPON_AK47_VOLUME;
+		audio->SetPedSoundVolume(shot.volume);
+		break;
+	case WEAPONTYPE_UZI:
+		StartPedSound(audio, SFX_UZI_LEFT, iSound, shot.narrowSoundRange);
+		SetPedSoundFrequency(audio, SFX_UZI_LEFT, 5);
+		audio->SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_UZI_MAX_DIST, shot.maxDist);
+		shot.volume = audio->m_anRandomTable[3] % 15 + PED_ONE_SHOT_WEAPON_UZI_VOLUME;
+		audio->SetPedSoundVolume(shot.volume);
+		break;
+	case WEAPONTYPE_M16:
+		StartPedSound(audio, SFX_M16_LEFT, iSound, shot.narrowSoundRange);
+		SetPedSoundFrequency(audio, SFX_M16_LEFT, 5);
+		audio->SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_M16_MAX_DIST, shot.maxDist);
+		shot.volume = audio->m_anRandomTable[4] % 15 + PED_ONE_SHOT_WEAPON_M16_VOLUME;
+		audio->SetPedSoundVolume(shot.volume);
+		break;
+	default:
+		return true;
+	}
+	return false;
+}
+
+static bool
 SetSoundOfShot(cAudioManager *audio, uint8 &iSound, tPedOneShot &shot)
 {
 	switch (shot.weapon->m_eWeaponType) {
@@ -369,20 +400,6 @@ SetSoundOfShot(cAudioManager *audio, uint8 &iSound, tPedOneShot &shot)
 		audio->SetFlamethrowerLoop();
 		shot.stereo = SetReflectionsOrStereo(audio, shot.stereo);
 		break;
-	case WEAPONTYPE_AK47:
-		StartPedSound(audio, SFX_AK47_LEFT, iSound, shot.narrowSoundRange);
-		SetPedSoundFrequency(audio, SFX_AK47_LEFT, 5);
-		audio->SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_AK47_MAX_DIST, shot.maxDist);
-		shot.volume = audio->m_anRandomTable[1] % 15 + PED_ONE_SHOT_WEAPON_AK47_VOLUME;
-		audio->SetPedSoundVolume(shot.volume);
-		break;
-	case WEAPONTYPE_UZI:
-		StartPedSound(audio, SFX_UZI_LEFT, iSound, shot.narrowSoundRange);
-		SetPedSoundFrequency(audio, SFX_UZI_LEFT, 5);
-		audio->SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_UZI_MAX_DIST, shot.maxDist);
-		shot.volume = audio->m_anRandomTable[3] % 15 + PED_ONE_SHOT_WEAPON_UZI_VOLUME;
-		audio->SetPedSoundVolume(shot.volume);
-		break;
 	case WEAPONTYPE_SNIPERRIFLE:
 		StartPedSound(audio, SFX_SNIPER_LEFT, iSound, shot.narrowSoundRange);
 		SetPedSoundFrequency(audio, SFX_SNIPER_LEFT, 5);
@@ -399,15 +416,8 @@ SetSoundOfShot(cAudioManager *audio, uint8 &iSound, tPedOneShot &shot)
 		audio->SetPedSoundVolume(shot.volume);
 		shot.stereo = SetReflectionsOrStereo(audio, shot.stereo);
 		break;
-	case WEAPONTYPE_M16:
-		StartPedSound(audio, SFX_M16_LEFT, iSound, shot.narrowSoundRange);
-		SetPedSoundFrequency(audio, SFX_M16_LEFT, 5);
-		audio->SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_M16_MAX_DIST, shot.maxDist);
-		shot.volume = audio->m_anRandomTable[4] % 15 + PED_ONE_SHOT_WEAPON_M16_VOLUME;
-		audio->SetPedSoundVolume(shot.volume);
-		break;
 	default:
-		return true;
+		return SetSoundOfAutomatic(audio, iSound, shot);
 	}
 	return false;
 }
