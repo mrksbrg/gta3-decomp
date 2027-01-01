@@ -341,6 +341,13 @@ ProcessCraneOrScriptObject(cAudioManager *audio, int32 id)
 	}
 }
 
+static void
+StartExplosions(cAudioManager *audio, int32 id)
+{
+	if (StartWithReverb(audio))
+		audio->ProcessExplosions(id);
+}
+
 void
 cAudioManager::ProcessEntity(int32 id)
 {
@@ -353,8 +360,7 @@ cAudioManager::ProcessEntity(int32 id)
 			ProcessPhysical(id);
 		break;
 	case AUDIOTYPE_EXPLOSION:
-		if (StartWithReverb(this))
-			ProcessExplosions(id);
+		StartExplosions(this, id);
 		break;
 	case AUDIOTYPE_FIRE:
 		if (StartWithReverb(this))
