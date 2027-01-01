@@ -401,7 +401,6 @@ StepAwayFromRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
 	}
 }
 
-#ifndef VC_PED_PORTS
 static void
 StepAwayFromLeftSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
 {
@@ -411,6 +410,7 @@ StepAwayFromLeftSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
 	}
 }
 
+#ifndef VC_PED_PORTS
 static float
 GetSpeedOnRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist, float vehSpeedSqr)
 {
@@ -641,17 +641,6 @@ LeaveSlowCar(CPed *ped, CVehicle *veh)
 #endif
 
 #ifdef VC_PED_PORTS
-static void
-LeaveLeftSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
-{
-	if (DotProduct(veh->GetRight(), ped->GetForward()) > 0.0f
-		&& DotProduct(vehDist, veh->m_vecMoveSpeed) > 0.0f) {
-		ped->SetEvasiveStep(veh, 1);
-	}
-}
-#endif
-
-#ifdef VC_PED_PORTS
 static float
 GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
 {
@@ -688,7 +677,7 @@ GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float v
 			vehRightVecAndSpeedDotProd = DotProduct(-1.0f * veh->GetRight(), veh->m_vecMoveSpeed);
 
 			if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-				LeaveLeftSide(ped, veh, vehDist);
+				StepAwayFromLeftSide(ped, veh, vehDist);
 			}
 		}
 	} else {
