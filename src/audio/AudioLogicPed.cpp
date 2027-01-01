@@ -302,9 +302,29 @@ SetSoundOfStep(cAudioManager *audio, cPedParams &params, tPedOneShot &shot)
 	audio->SetSoundOnGround(PED_ONE_SHOT_STEP_MAX_DIST, shot.volume);
 }
 
+struct tReloadSound
+{
+	eWeaponType weapon;
+	uint32 sample;
+};
+
+static const tReloadSound aReloadSounds[] = {
+	{ WEAPONTYPE_AK47, SFX_AK47_RELOAD },
+	{ WEAPONTYPE_M16, SFX_M16_RELOAD },
+	{ WEAPONTYPE_ROCKETLAUNCHER, SFX_ROCKET_RELOAD },
+	{ WEAPONTYPE_SNIPERRIFLE, SFX_RIFLE_RELOAD },
+};
+
 static bool
 SetReloadSample(cAudioManager *audio, const tPedOneShot &shot)
 {
+	for (const tReloadSound &reload : aReloadSounds)
+		if (reload.weapon == shot.weapon->m_eWeaponType) {
+			audio->m_sQueueSample.m_nSampleIndex = reload.sample;
+			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(reload.sample);
+			return false;
+		}
+
 	switch (shot.weapon->m_eWeaponType) {
 	case WEAPONTYPE_COLT45:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_PISTOL_RELOAD;
@@ -314,25 +334,9 @@ SetReloadSample(cAudioManager *audio, const tPedOneShot &shot)
 		audio->m_sQueueSample.m_nSampleIndex = SFX_M16_RELOAD;
 		audio->m_sQueueSample.m_nFrequency = 39243;
 		break;
-	case WEAPONTYPE_AK47:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_AK47_RELOAD;
-		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_AK47_RELOAD);
-		break;
-	case WEAPONTYPE_M16:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_M16_RELOAD;
-		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_M16_RELOAD);
-		break;
 	case WEAPONTYPE_SHOTGUN:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_AK47_RELOAD;
 		audio->m_sQueueSample.m_nFrequency = 30290;
-		break;
-	case WEAPONTYPE_ROCKETLAUNCHER:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_ROCKET_RELOAD;
-		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_ROCKET_RELOAD);
-		break;
-	case WEAPONTYPE_SNIPERRIFLE:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_RIFLE_RELOAD;
-		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RIFLE_RELOAD);
 		break;
 	default:
 		return true;
