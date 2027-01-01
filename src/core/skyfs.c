@@ -691,13 +691,10 @@ skyFgets(RwChar * buffer, int maxLen, void *fptr)
 			skyFseek(fp, i, SEEK_CUR);
 
 			return (buffer);
-		} else if (buffer[i] == 0x0D) {
-			if (IsNextNewLine(buffer, i, numBytesRead)) {
-				memcpy(&buffer[i], &buffer[i + 1],
-				       (numBytesRead - i - 1));
-				numBytesRead--;
-			} else
-				i++;
+		} else if (buffer[i] == 0x0D && IsNextNewLine(buffer, i, numBytesRead)) {
+			memcpy(&buffer[i], &buffer[i + 1],
+			       (numBytesRead - i - 1));
+			numBytesRead--;
 		} else
 			i++;
 	}
