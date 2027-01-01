@@ -725,3 +725,4 @@ mac-723,src/entities/PhysicalSectorsAdd.cpp,smell Complex Method,2027-01-01 02:0
 mac-724,src/core/StreamingConvertObject.cpp,smell Large Method,2027-01-01 02:10,3529291f3b,9.36,4,2027-01-01 02:14,0542662b1d,9.45,kept
 mac-725,src/core/StreamingNextFile.cpp,smell Bumpy Road Ahead,2027-01-01 02:14,75724d42e4,9.84,0,2027-01-01 02:15,9fec1455da,9.84,undone
 mac-726,src/core/StreamingNextFile.cpp,smell Bumpy Road Ahead,2027-01-01 02:18,04bc53c89b,9.84,0,2027-01-01 02:18,4709ed1545,9.84,undone
+mac-727,src/core/StreamingConvertObject.cpp,smell Large Method,2027-01-01 02:57,e7e584f67a,9.43,,,,,open
