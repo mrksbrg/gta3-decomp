@@ -599,6 +599,88 @@ FindClearAngleBehind(CCam *cam, const CVector &TargetCoors, const CPedCamBehind 
 	}
 }
 
+// How far the walls may be from the ped, and how fast the camera turns away from them
+struct PedCamRoom
+{
+	float CenterDist;
+	float LateralDist;
+	float RealGroundDist;
+	float BetaOffsetAvoidBuildings;
+	float BetaOffsetGoingBehind;
+	float AngleToGoToSpeed;
+};
+
+// Where the camera turns to
+struct PedCamTurn
+{
+	float AngleToGoTo;
+	float Center;
+	bool BuildingCheckObscured;
+	bool PreviouslyObscured;
+};
+
+// What is kept from one picture to the next
+struct PedCamMemory
+{
+	float TargetOrientation;
+	float *FixedTargetOrientation;
+	bool *PickedASide;
+};
+
+// Center cam behind player
+static float
+GoBehindPed(CCam *cam, CVector &TargetCoors, const PedCamRoom &room, const PedCamMemory &memory)
+{
+	float AngleToGoTo = 0.0f;
+	float OriginalBeta = TurnBetaBehindPlayer(cam, TargetCoors, memory.TargetOrientation);
+
+	FindClearAngleBehind(cam, TargetCoors, { room.CenterDist, room.LateralDist, room.RealGroundDist, room.BetaOffsetGoingBehind, room.AngleToGoToSpeed }, AngleToGoTo);
+
+	TargetCoors.z += 0.1f;
+	cam->Beta = OriginalBeta;
+
+	if(*memory.PickedASide){
+		KeepPickedSide(cam, AngleToGoTo, *memory.FixedTargetOrientation, memory.TargetOrientation);
+	}else{
+		*memory.FixedTargetOrientation = memory.TargetOrientation + PI + AngleToGoTo;
+		cam->Rotating = true;
+		*memory.PickedASide = true;
+	}
+	return AngleToGoTo;
+}
+
+// Rotate cam to avoid clipping into buildings
+static void
+TurnFromBuildings(CCam *cam, CVector &TargetCoors, const PedCamRoom &room, PedCamTurn &turn)
+{
+	float LateralLeft = 0.0f;
+	float LateralRight = 0.0f;
+
+	turn.Center = cam->GetPedBetaAngleForClearView(TargetCoors, room.CenterDist * room.RealGroundDist, 0.0f, { true, false, false, true, false });
+	if(!MustCheckForBuildings(cam, turn.PreviouslyObscured, turn.Center))
+		return;
+	if(turn.Center != 0.0f){
+		turn.AngleToGoTo = turn.Center;
+	}else{
+		LateralLeft = cam->GetPedBetaAngleForClearView(TargetCoors, room.LateralDist * room.RealGroundDist, room.BetaOffsetAvoidBuildings, { true, false, false, true, false });
+		LateralRight = cam->GetPedBetaAngleForClearView(TargetCoors, room.LateralDist * room.RealGroundDist, -room.BetaOffsetAvoidBuildings, { true, false, false, true, false });
+		turn.AngleToGoTo = TurnFromBuildingAtSide(cam, turn.AngleToGoTo, LateralLeft, LateralRight);
+	}
+	if(IsAnyDirectionBlocked(LateralLeft, LateralRight, turn.Center))
+		turn.BuildingCheckObscured = true;
+}
+
+// This calculation is only really used to figure out how fast to rotate out of collision
+static void
+MeasureObscuredByTurn(CCam *cam, const PedCamTurn &turn, const PedCamRoom &room)
+{
+	cam->m_fAmountFractionObscured = 1.0f;
+	CVector PlayerPos = FindPlayerPed()->GetPosition();
+	float RotationDist = (turn.AngleToGoTo == turn.Center ? room.CenterDist : room.LateralDist) * room.RealGroundDist;
+	// What's going on here? - AngleToGoTo?
+	MeasureObscuredFromAngle(cam, turn.AngleToGoTo, PlayerPos, RotationDist);
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -608,18 +690,13 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	const float GroundDist = 1.85f;
 
 	CVector TargetCoors, IdealSource;
-	float LateralLeft = 0.0f;
-	float LateralRight = 0.0f;
-	float Center = 0.0f;
 	static bool PreviouslyObscured;
 	static bool PickedASide;
 	static float FixedTargetOrientation = 0.0f;
-	float AngleToGoTo = 0.0f;
 	float BetaOffsetAvoidBuildings = 0.45f;		// ~25 deg
 	float BetaOffsetGoingBehind = 0.45f;
 	bool GoingBehind = false;
 	bool Obscured = false;
-	bool BuildingCheckObscured = false;
 	bool StandingInTrain = false;
 	static int TimeIndicatedWantedToGoDown = 0;
 	static bool StartedCountingForGoDown = false;
@@ -642,7 +719,6 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		ResetRotation(this, FixedTargetOrientation, PreviouslyObscured);
 		PickedASide = false;
 		StartedCountingForGoDown = false;
-		AngleToGoTo = 0.0f;
 		// unused LastAngleWithNoPickedASide
 	}
 
@@ -663,44 +739,14 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Figure out if and where we want to rotate
 
+	PedCamRoom room = { CenterDist, LateralDist, RealGroundDist, BetaOffsetAvoidBuildings, BetaOffsetGoingBehind, AngleToGoToSpeed };
+	PedCamTurn turn = { 0.0f, 0.0f, false, PreviouslyObscured };
 	if(CPad::GetPad(0)->ForceCameraBehindPlayer() || Shooting){
-
-		// Center cam behind player
-
 		GoingBehind = true;
-		float OriginalBeta = TurnBetaBehindPlayer(this, TargetCoors, TargetOrientation);
-
-		FindClearAngleBehind(this, TargetCoors, { CenterDist, LateralDist, RealGroundDist, BetaOffsetGoingBehind, AngleToGoToSpeed }, AngleToGoTo);
-
-		TargetCoors.z += 0.1f;
-		Beta = OriginalBeta;
-
-		if(PickedASide){
-			KeepPickedSide(this, AngleToGoTo, FixedTargetOrientation, TargetOrientation);
-		}else{
-			FixedTargetOrientation = TargetOrientation + PI + AngleToGoTo;
-			Rotating = true;
-			PickedASide = true;
-		}
+		turn.AngleToGoTo = GoBehindPed(this, TargetCoors, room, { TargetOrientation, &FixedTargetOrientation, &PickedASide });
 	}else{
-
-		// Rotate cam to avoid clipping into buildings
-
 		TargetCoors.z -= 0.1f;
-
-		Center = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, { true, false, false, true, false });
-		if(MustCheckForBuildings(this, PreviouslyObscured, Center)){
-			if(Center != 0.0f){
-				AngleToGoTo = Center;
-			}else{
-				LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetAvoidBuildings, { true, false, false, true, false });
-				LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetAvoidBuildings, { true, false, false, true, false });
-				AngleToGoTo = TurnFromBuildingAtSide(this, AngleToGoTo, LateralLeft, LateralRight);
-			}
-			if(IsAnyDirectionBlocked(LateralLeft, LateralRight, Center))
-				BuildingCheckObscured = true;
-		}
-
+		TurnFromBuildings(this, TargetCoors, room, turn);
 		TargetCoors.z += 0.1f;
 	}
 
@@ -710,18 +756,11 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Have to fix to avoid collision
 
-	if(AngleToGoTo != 0.0f){
+	if(turn.AngleToGoTo != 0.0f){
 		Obscured = true;
 		Rotating = true;
-		SetFixedTarget(this, { AngleToGoTo, Shooting, PickedASide }, FixedTargetOrientation);
-
-		// This calculation is only really used to figure out how fast to rotate out of collision
-
-		m_fAmountFractionObscured = 1.0f;
-		CVector PlayerPos = FindPlayerPed()->GetPosition();
-		float RotationDist = (AngleToGoTo == Center ? CenterDist : LateralDist) * RealGroundDist;
-		// What's going on here? - AngleToGoTo?
-		MeasureObscuredFromAngle(this, AngleToGoTo, PlayerPos, RotationDist);
+		SetFixedTarget(this, { turn.AngleToGoTo, Shooting, PickedASide }, FixedTargetOrientation);
+		MeasureObscuredByTurn(this, turn, room);
 	}
 	LimitObscuredFraction(this);
 
@@ -730,7 +769,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	// Figure out speed values for Beta rotation
 
 	float Acceleration, MaxSpeed;
-	FindRotationSpeed(this, { AngleToGoTo, Shooting }, Acceleration, MaxSpeed);
+	FindRotationSpeed(this, { turn.AngleToGoTo, Shooting }, Acceleration, MaxSpeed);
 
 
 	StopRotatingWhenMoving(this, Obscured, Shooting);
@@ -771,7 +810,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	UpdatePedCamHeight(this, CameraTarget, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
 
 	FinishFollowPed(this, GoingBehind, TargetCoors);
-	PreviouslyObscured = BuildingCheckObscured;
+	PreviouslyObscured = turn.BuildingCheckObscured;
 
 	ResetStatics = false;
 }
