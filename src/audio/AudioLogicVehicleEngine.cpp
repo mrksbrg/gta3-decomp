@@ -836,13 +836,22 @@ FindEnginePosition(cAudioManager *manager, CVector &pos)
 #endif
 }
 
+static float
+FindAccelerationMultipler(cVehicleParams &params, cTransmission *transmission)
+{
+	float relativeVelocityChange;
+
+	relativeVelocityChange = 2.0f * params.m_fVelocityChange / transmission->fMaxVelocity;
+
+	return Clamp(relativeVelocityChange, 0.0f, 1.0f);
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
 	static int32 GearFreqAdj[] = {6000, 6000, 3400, 1200, 0, -1000};
 
 	cTransmission *transmission;
-	float relativeVelocityChange;
 	float accelerationMultipler;
 	int freqModifier;
 	uint32 soundOffset;
@@ -880,9 +889,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	slowingDown = params.m_fVelocityChange < -0.001f;
 	channelUsed = SampleManager.GetChannelUsedFlag(CHANNEL_PLAYER_VEHICLE_ENGINE);
 	transmission = params.m_pTransmission;
-	relativeVelocityChange = 2.0f * params.m_fVelocityChange / transmission->fMaxVelocity;
-
-	accelerationMultipler = Clamp(relativeVelocityChange, 0.0f, 1.0f);
+	accelerationMultipler = FindAccelerationMultipler(params, transmission);
 	gasPedalAudio = accelerationMultipler;
 	currentGear = params.m_pVehicle->m_nCurrentGear;
 
