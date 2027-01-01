@@ -170,6 +170,17 @@ FindSizeAndPosition(skyFile *fp, int mode)
 }
 
 static int
+AddCreateFlags(int mode, const char *w, const char *a)
+{
+	if (w)
+		mode |= SCE_CREAT | SCE_TRUNC;
+	if (a)
+		mode |= SCE_CREAT;
+
+	return mode;
+}
+
+static int
 skyTransMode(const RwChar *access)
 {
 	int mode;
@@ -203,10 +214,7 @@ skyTransMode(const RwChar *access)
 		return (0);
 
 	/* later we will test for SCE_CREAT & !SCE_TRUNC as a seek to end of file */
-	if (w)
-		mode |= SCE_CREAT | SCE_TRUNC;
-	if (a)
-		mode |= SCE_CREAT;
+	mode = AddCreateFlags(mode, w, a);
 	if (n)
 		mode |= SCE_NOWAIT;
 	if (d)
