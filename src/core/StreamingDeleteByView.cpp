@@ -122,7 +122,7 @@ DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
 }
 
 static bool
-DeleteBehindCameraColumnByColumn(const SectorBlock &block, size_t mem)
+DeleteColumnByColumn(const SectorBlock &block, size_t mem, bool (*deleteInSector)(CSector*, size_t))
 {
 	int x, y;
 	CSector *sect;
@@ -130,7 +130,7 @@ DeleteBehindCameraColumnByColumn(const SectorBlock &block, size_t mem)
 	for(x = block.xmin; x <= block.xmax; x++){
 		for(y = block.ymin; y != block.ymax; y += block.inc){
 			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+			if(deleteInSector(sect, mem))
 				return true;
 		}
 	}
@@ -138,19 +138,15 @@ DeleteBehindCameraColumnByColumn(const SectorBlock &block, size_t mem)
 }
 
 static bool
+DeleteBehindCameraColumnByColumn(const SectorBlock &block, size_t mem)
+{
+	return DeleteColumnByColumn(block, mem, DeleteRwObjectsBehindCameraInSector);
+}
+
+static bool
 DeleteNotInFrustumColumnByColumn(const SectorBlock &block, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(x = block.xmin; x <= block.xmax; x++){
-		for(y = block.ymin; y != block.ymax; y += block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
-				return true;
-		}
-	}
-	return false;
+	return DeleteColumnByColumn(block, mem, DeleteRwObjectsNotInFrustumInSector);
 }
 
 static void
