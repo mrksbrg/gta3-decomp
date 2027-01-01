@@ -81,8 +81,7 @@ RememberHighestCar(CCam *cam, CEntity *vehicle, bool &FoundCar, float &HighestCa
 		FoundCar = true;
 		HighestCar = height;
 	}
-	if(((CVehicle*)vehicle)->IsTrain())
-		cam->m_bTheHeightFixerVehicleIsATrain = true;
+	NoteTrain(cam, vehicle);
 }
 
 static bool
