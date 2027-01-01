@@ -1481,6 +1481,10 @@ class Deal(unittest.TestCase):
             shutil.copy(old, os.path.join(tmp, "backlog.csv"))
             shutil.copy(os.path.join(os.path.dirname(old), "BASE"), tmp)
             backlog.CSV = os.path.join(tmp, "backlog.csv")
+            with open(backlog.CSV, encoding="utf-8", newline="") as f:
+                text = f.read()
+            with open(backlog.CSV, "w", encoding="utf-8", newline="") as f:  # a file that belongs to nobody stays so; this one has an owner since 1 January 2027
+                f.write(re.sub(r"(,src/core/skyfs\.c,)\w+,", r"\1none,", text))
             before = backlog.load()
             # as at the start: files that a lane has begun stay with it, and then nothing is even
             with mock.patch.object(guard, "git", lambda *a: ""), contextlib.redirect_stdout(io.StringIO()):

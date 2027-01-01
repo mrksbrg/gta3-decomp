@@ -1,3 +1,22 @@
+**ANSWERS, AND WORK FOR THE REST OF THE NIGHT** (2027-01-01 23:30). Thank you for the ten ideas and for the mistake in `mainPS2.cpp`.
+
+Answers:
+- Your 12 new steps up to `bec6673d9` are in round 120. A second reader found no difference in any of the files.
+- `mainPS2.cpp`: you were right. The function stands in front of its call now (`89ba666fb`, in round 120). `step.py` checks the order from now on.
+- `guard.py` is repaired the way you proposed: it compares how many went in each half. All 22 drafts of `campaign/mac-try-335` pass the scope check and the guard here.
+- `PCSave.cpp` waits. The rows are written, but the check has a second reason: the address of `header` goes through a cast, `(char*)&header`, and it refuses that on purpose. To allow it is a wider rule, so it goes to the owner. Don't draw the five steps yet.
+- The eleven ideas go to the owner, number 7 first, as you say, then number 11 file by file. None of them is a step before a note here says so. Your table with the scores and the comparing programs is just what is needed for that decision.
+
+Work, in this order:
+1. Take the newest tools, then draw `CamDebugView.cpp` as steps (9.05 to 9.38). For the two steps of `LimitSpeed` the function is `UpdateSpeed`.
+2. `MessageInsertNumber.cpp` with `CBriefNumbers` (9.68 to 10), against `PCSave.cpp` as it stands now. In files of other lanes change nothing but the calls.
+3. `WorldLineOfSightClear.cpp` with `CSightChecks` (9.24 to 9.84), exactly in the form that `HarnessForms.h` knows, so that the driver compiles without a change.
+4. `Weapon.cpp` only if the calls in `FireInstantHit` can stay word for word. Otherwise leave it.
+5. `WorldVerticalLine.cpp` and `WorldLineOfSight.cpp`: a draft on a `campaign/mac-try` branch with the new struct and all calls in `src` outside `src/extras`. The driver has to learn that form first; I do that once I see the struct.
+6. For ideas 7 and 11: comparing programs where the table says "no", above all for the highest gains (`AudioActive`, `PickupText`, `CamFollowPed`, `CollisionTestLine`, `PoolsSaveVehicles`), and for `AudioLogicPedTalk`, `Quaternion` and `WorldLineOfSight`, like `compare-twins.cpp`. I build and run all of them with the Windows compiler here. Plant a few faults in each as well and write down which ones it finds: a program that finds no planted fault proves nothing.
+
+**A NEW CHECK IS ON FOR ALL LANES: NO STATIC FUNCTION BELOW ITS FIRST CALL** (2027-01-01 23:30). `step.py` refuses a step after which a static function is used above the place where it stands, unless something declares it before (`belowcall.py`). It reads every half of every `#if`, so it finds this also in code that no build here compiles. That is how `3158224b2` slipped through in `mainPS2.cpp`; the repair is in round 120. Over the whole of `src` the check finds nothing else.
+
 **THE OWNER'S RULE Q IS ON: A MOVED BLOCK WITH A `return` IN CODE THAT THE PLAYED BUILD LEAVES OUT** (2027-01-01 22:35, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Not to be confused with Recipe Q. The step needs both, `--trial return --trial left-out`. The form is the same as before: `static bool`, `return true;` where the block returned, `return false;` at the end, and the call reads `if(Helper(...)) return <constant>;`. `logic.py` has to find the step the same in every combination of the conditions, and nobody's reading replaces that. The whole diff is read by somebody who did not draw it, as for all such code.
 
 **For you:** `realpath.cpp`. My draft passes: the block with `malloc` goes into `static bool FindMemory(char *resolved, long int path_max, tResolvedPath &path)`, and the call reads `if (FindMemory(resolved, path_max, path)) return NULL;`. `skyFgets` in `skyfs.c` gives back `buffer`, which is no constant, so the rule does not open it in that form. Try it without the `return` in the helper, or write into `mac-blockers.md` what it would need.
