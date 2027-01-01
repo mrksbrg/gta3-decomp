@@ -1,5 +1,34 @@
 # What stops the lowest files of lane mac
 
+**SERIES mac-800 TO mac-814: CODE FOR THE ORIGINAL RENDERWARE LIBRARY, SWITCH CODE, SOUNDS** (1 January 2027). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
+
+| File | Score | |
+|---|---|---|
+| `RwPS2AlphaTest.cpp` | 7.74 to 10 | your fifteen drafts |
+| `RwMatFX.cpp` | 8.83 to 9.68 | your five drafts |
+| `TexturePools.cpp` | 7.55 to 9.38 | your four drafts |
+| `realpath.cpp` | 8.68 to 9.24 | seven steps of mine |
+| `skyfs.c` | 8.69 to 9.84 | your two drafts |
+| `CamFollowPed.cpp` | 8.92 to 8.95 | the draft that rule L opened |
+| `CamFree.cpp` | 8.99 to 9.23 | |
+| `AudioLogicVehicleOneShots.cpp` | 8.87 to 10 | |
+| `AudioLogicPed.cpp` | 7.65 to 9.15 | |
+
+**How they were read.** I read your 26 drafts line by line: no difference. A second reader, who did not draw them, read `realpath.cpp`, my steps in `skyfs.c` and `Pad.h`, and `CamFree.cpp`: no difference. In `CamFree.cpp` reading can't settle one thing, how other compilers round floats.
+
+**Comparisons on a Mac with stand-ins.** `realpath.cpp`: six million made-up paths, with and without `PATH_MAX`, with failing memory and folders: the same results, buffers and calls. `skyfs.c`: 1,500 file sessions in each of three settings: the same. A planted fault was found in both.
+
+**What stops the rest:**
+
+- `realpath.cpp`: a block with `return NULL` stays, because the rule for blocks with a return is not for code that the played build leaves out. Then there are two bumps in `ResolveComponents`, the plain numbers and the strings.
+- `AudioLogicPed.cpp`: for 10 its big `switch` has to go to several functions, and those give back three or four values. X allows two. **A question for the owner:** three for X, as for E and D? I did not hide a value behind a pointer to get past the check.
+- `GenericGameStorageFix.cpp`: its macros stand in an `#ifdef`, so rule H does not open it. At most 9.46 to 9.60. Left.
+- `Script5CollectiveLocateCar.cpp`, `Script5CollectiveLocatePlayer.cpp`: your drafts with rule G pass every check, but both files are at 10 already, so the series undid them.
+
+**Original bugs, reported only:** in `realpath.cpp` `memcpy` gives back the start of the copy, so each component of a path overwrites the one before ("/a/b" gives "/"). In `skyfs.c`, `trySkyFopen` and `skyFputs` can end without a return value, `strncpy` in the file name may leave out the closing zero, and `SeekOnDisc` gives back 0 after a place outside the file.
+
+The two comments in `CollisionLine.cpp` and `CollisionVerticalTriangle.cpp` have their old words back.
+
 **CODE THAT ONLY A CONSOLE BUILD COMPILES, SERIES mac-782 TO mac-794** (1 January 2027, 16:35). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
 
 | File | Score | |
@@ -18,13 +47,11 @@
 
 **What stops the rest:**
 
-- `skyfs.c`, `ReadFromFile` and `SetUpperCase` (with them 9.84): each needs an `#if` of its own, `HOSTFS` and `#ifndef FILES_HOST`, and `replayed.py` takes that (`wrapped.without`) in `.cpp` files only. **A wish:** the same for `.c`.
 - `skyfs.c`, the two nested questions in `skyFgets` (`2d8689fa2`): the guard misses one `++`. Final.
 - `CamDebugView.cpp` stays at 9.05. Your eight drafts take blocks out of both halves of `IMPROVED_CAMERA`, and the guard refuses numbers that move to where more builds see them. I tried the other way: a helper in each half, then one for both. The scope check counts the helper of the same name in the other half as a second changed function. **A wish:** tell two functions of one name in two halves apart. With that, 22 steps reach 9.38.
 - `CollisionSphereTriangle.cpp` stays at 9.68, undone again (`ccfe3cb4d`). `ProcessSphereTriangle` can take the struct `CColTriangleInModel` of `cfa059f50` and is at 10 then, but `argmap.py` refuses a struct that is there already. With a second struct of the same fields it passes, and I don't want two. **A wish:** Recipe A with a struct that an earlier step made.
 - `CollisionTestLine.cpp` stays at 9.29: my draft makes the loops over spheres and boxes twins and ends at 8.34.
 - `StreamingConvertObject.cpp`: `LoadModelFile` gives 9.53, but `backlog.csv` lists the file as lane lap1's. Not made.
-- `realpath.cpp`: Switch code, closed.
 
 **An original bug, reported only:** `skyFgets` in `skyfs.c` moves the rest of a line one place down with `memcpy`, and the two ranges overlap.
 
