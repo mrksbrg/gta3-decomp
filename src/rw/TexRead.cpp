@@ -460,6 +460,9 @@ StoreTxdInImage(int32 i, RwStream *img, uint8 *buf, CDirectory *pDir)
 	if (!CTxdStore::GetSlot(i)->texDict)
 		return true;
 
+#ifndef LIBRW
+	RwFileFunctions *filesys = RwOsGetFileInterface();
+#endif
 	int32 pos = STREAMTELL(img);
 
 	if (RwTexDictionaryStreamWrite(CTxdStore::GetSlot(i)->texDict, img) == nil)
@@ -482,10 +485,6 @@ CreateTxdImageForVideoCard()
 	CDirectory *pDir = new CDirectory(TXDSTORESIZE);
 
 	CStreaming::FlushRequestList();
-
-#ifndef LIBRW
-	RwFileFunctions *filesys = RwOsGetFileInterface();
-#endif
 
 	RwStream *img = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMWRITE, "models\\txd.img");
 	if (img == nil) {
