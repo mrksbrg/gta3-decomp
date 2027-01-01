@@ -57,6 +57,55 @@ OpenStartFolder(char* p, char* out, size_t &rl)
     return d;
 }
 
+// The corrected path as far as it goes, its last folder, and whether the rest can be corrected
+struct PathSoFar
+{
+    DIR* d;
+    char* out;
+    bool cantProceed;
+};
+
+static void
+AddName(char* c, char const* path, size_t &rl, PathSoFar &soFar)
+{
+    soFar.out[rl] = '/';
+    rl += 1;
+    soFar.out[rl] = 0;
+
+    if (soFar.cantProceed)
+    {
+        AppendName(soFar.out, rl, c);
+        return;
+    }
+
+    struct dirent* e;
+    while (e = readdir(soFar.d))
+    {
+        if (strcasecmp(c, e->d_name) != 0)
+            continue;
+
+        AppendRealName(soFar.out, rl, e, c);
+
+        closedir(soFar.d);
+        soFar.d = opendir(soFar.out);
+
+        // Either it wasn't a folder, or permission error, I/O error etc.
+        if (!soFar.d) {
+            soFar.cantProceed = true;
+        }
+
+        break;
+    }
+
+    if (!e)
+    {
+        printf("casepath couldn't find dir/file \"%s\", full path was %s\n", c, path);
+        // No match, add original name and continue converting further slashes.
+        AppendName(soFar.out, rl, c);
+        soFar.cantProceed = true;
+    }
+}
+
 // Case-insensitivity on linux (from https://github.com/OneSadCookie/fcaseopen)
 // Returned string should freed manually (if exists)
 char* casepath(char const* path, bool checkPathFirst)
@@ -93,7 +142,7 @@ char* casepath(char const* path, bool checkPathFirst)
     #endif
     d = OpenStartFolder(p, out, rl);
 
-    bool cantProceed = false; // just convert slashes in what's left in string, don't correct case of letters(because we can't)
+    PathSoFar soFar = { d, out, false }; // just convert slashes in what's left in string, don't correct case of letters(because we can't)
     bool mayBeTrailingSlash = false;
 
     while (c = strsep(&p, "/\\"))
@@ -107,52 +156,17 @@ char* casepath(char const* path, bool checkPathFirst)
             mayBeTrailingSlash = false;
         }
 
-        out[rl] = '/';
-        rl += 1;
-        out[rl] = 0;
-
-        if (cantProceed)
-        {
-            AppendName(out, rl, c);
-            continue;
-        }
-
-        struct dirent* e;
-        while (e = readdir(d))
-        {
-            if (strcasecmp(c, e->d_name) != 0)
-                continue;
-
-            AppendRealName(out, rl, e, c);
-
-            closedir(d);
-            d = opendir(out);
-
-            // Either it wasn't a folder, or permission error, I/O error etc.
-            if (!d) {
-                cantProceed = true;
-            }
-
-            break;
-        }
-
-        if (!e)
-        {
-            printf("casepath couldn't find dir/file \"%s\", full path was %s\n", c, path);
-            // No match, add original name and continue converting further slashes.
-            AppendName(out, rl, c);
-            cantProceed = true;
-        }
+        AddName(c, path, rl, soFar);
     }
 
-    if (d) closedir(d);
+    if (soFar.d) closedir(soFar.d);
     if (mayBeTrailingSlash) {
-        out[rl] = '/';  rl += 1;
-        out[rl] = '\0';
+        soFar.out[rl] = '/';  rl += 1;
+        soFar.out[rl] = '\0';
     }
 
-    WarnIfTooLong(path, l, out, rl);
-    return out;
+    WarnIfTooLong(path, l, soFar.out, rl);
+    return soFar.out;
 }
 #endif
 
