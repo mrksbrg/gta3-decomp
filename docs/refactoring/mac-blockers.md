@@ -1,6 +1,30 @@
 # What stops the lowest files of lane mac
 
-**State on 1 January 2027, 19:20:** this lane has no open step left that the rules allow. What could still go on: round 118 with this batch, new drafts or rules, and the owner's answers about three values for Recipe X (`AudioLogicPed.cpp`) and about the macros in `PadReconcile.cpp`.
+**State on 1 January 2027, 20:50:** the 36 files that lane lap1 lent are all looked at. This lane has no open step left that the rules allow. What could still go on: your row for `PCSave.cpp` (below), the round with this batch, new drafts or rules, and the owner's answers about three values for Recipe X (`AudioLogicPed.cpp`) and about the macros in `PadReconcile.cpp`.
+
+**SERIES mac-816 TO mac-823: THE FILES LENT BY LANE lap1** (1 January 2027)
+
+| File | Score | |
+|---|---|---|
+| `PedFightStrike.cpp` | 8.73 to 10 | twelve steps |
+| `ZoneCullPoints.cpp` | 8.81 to 9.68 | eight steps; 25 of 38 plain numbers stay |
+| `PhysicalImpact.cpp` | 8.20 to 8.90 | twelve steps; a second reader found no difference |
+| `StreamingConvertObject.cpp` | 9.43 to 9.53 | `LoadModelFile`, with `Trial: left-out` |
+| `PedIK.cpp` | 9.68 to 10 | six steps; `MoveLimb` keeps its two angles, because packing them would fix the order of two calls |
+| `WorldLineOfSightSectors.cpp` | 9.68 to 10 | two structs with pointers (rule A); `LOSARGS` in `WorldLineOfSight.cpp` has no use any more, its definition stays because of `guard.py` |
+
+**A ROW THAT YOU COULD ADD: `PCSave.cpp`, 9.22 to 10, five steps are drawn** (E, D, E, E, X). `step.py` refuses them only because `header` of `C_PcSave::PopulateSlotInfo` may be read before it is set. Why it is always set: behind the `continue` of the loop it is read only if `Slots[i + 1] == SLOT_OK`. `ClearSlotInfo` sets `SLOT_EMPTY` first, and only the branch that has read `header` sets `SLOT_OK`.
+
+**What stops the rest of the lent files:**
+
+- `PhysicalImpact.cpp`, the block for a ped at a static body (`HitStaticBodyByPed`, would give 8.95): it gives back four values, three are allowed. One of them is `colpoint`, which counts only because `TouchObject`, `BounceOff` and `BreakOrMove` take it as `CColPoint &` without writing it. **A wish:** a step that adds `const` to such a parameter.
+- `PhysicalWallImpact.cpp` (9.68, would be 10): `ApplyCollisionAlt` with the two speeds as pointers in a struct. Its only callers are in `PhysicalSectorList.cpp`, which stays with lane lap1.
+- `PedLineUp.cpp` (8.59), `FileLoaderObjectTypes.cpp` (8.80): Recipe R would need a field that is set only together with a flag and read only under that flag. **A wish**, if it can be checked.
+- `SpecialFXLights.cpp` (9.13): `r`, `g`, `b` in `AddBrightLight`, as in your note of 31 December 14:23. I tried a table too; the same refusal.
+- `StreamingDelete.cpp` (8.81), `StreamingDeleteByView.cpp`, `PedWayAround.cpp`, `WorldLineOfSightClear.cpp`, `WorldLineOfSight.cpp`, `CollisionLineBox.cpp`, `ParticleMgr.cpp`: the halves are twins that differ in three values or in an axis; cut up, they score the same or lower.
+- `debugmenu.cpp` (8.41): the smells stand in the two macros that write `processInput`. `ini.h` (8.19): a helper for the writing loop gives nothing, the rest needs a struct in a header. `Ped.h` (8.49): the only finding is `operator new` with 288 lines, a misreading of the class. `debugmenu.h`, `General.h`: called from everywhere. `re3.cpp`: 59 of 82 plain numbers, and texts.
+- `PoolsSaveVehicles.cpp` (9.32): cc 19 counts all `#if` branches together; 9 stay at best.
+- `StreamingRequest.cpp`, `WorldGround.cpp`, `ZoneCullHidden.cpp`, `PedFight.cpp`, `re3DebugMenu.cpp`: too many plain numbers, also after packing what belongs together. `PedTypeLoad.cpp`: texts. `PopulationInCar.cpp`: `pedType` and `preferredModel` may be unset. `WorldVerticalLine.cpp`: `ProcessVerticalLine` has 58 calls in the files of all lanes. `postfx.cpp`: `Render` sets its own parameters. `fake.cpp`: the names and arguments of the library. `custompipes.cpp` waits for the owner.
 
 **SERIES mac-800 TO mac-815: CODE FOR THE ORIGINAL RENDERWARE LIBRARY, SWITCH CODE, SOUNDS** (1 January 2027). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
 
