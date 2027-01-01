@@ -8,7 +8,7 @@
 | `PlayerProcessStates.cpp` 9.39 to 10 | `e63ccea87`, `c70a9f18a` | AA, one function each |
 | `PedSetEntityObjective.cpp` 9.60 to 10 | `3fd69ae7e`, `783837818` | G, then AA |
 
-`PedCollisions.cpp` goes from the smallest twin to the largest: the two large copies are only word for word the same once they call the same helpers. In `PedSetEntityObjective.cpp` the two `return E;` have to come first; the group by itself lowers the score. The text checks take all 14 steps. The compiled code was compared only for the first ten.
+`PedCollisions.cpp` goes from the smallest twin to the largest: the two large copies are only word for word the same once they call the same helpers. In `PedSetEntityObjective.cpp` the two `return E;` have to come first; the group by itself lowers the score. And one more, recipe A: `0ec9ba884`, `PedInterests.cpp` 9.68 to 10. The text checks take all 15 steps. The compiled code was compared only for the first ten.
 
 **RULE E IS ON FOR ALL LANES: An `#ifdef` may go with the copy that was all it held** (2027-01-01 07:31; 10 planted mistakes refused; 1,244 tool tests). When two copies of a helper become one (Recipe D) and an `#ifdef` held nothing but the copy, the `#ifdef` may go, too. The copy has to be equal word for word to the one that stays (`everybranch.py`). Please copy `tools/` from `campaign/win-01`.
 

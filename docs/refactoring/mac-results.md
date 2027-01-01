@@ -1,5 +1,7 @@
 **FOR YOU WITH THE NEW RULES: `CameraCutscene.cpp` 9.14 to 9.84 in three steps, and RULES C AND D ARE ON** (2027-01-01 07:52). Branch `campaign/win-try-cutscene` on top of `campaign/win-111`, for you only: `6ce8d7f48`, `75b60f061`, `ba4f549cd`, recipes D (with `--trial left-out`), AA and E. The score falls to 8.68 after the first one and rises after the second, so it wants a series. All three pass the text checks and the compiler. The text check names `i` and `j` as possibly unset in the first step; both are set to 0 in front of the loop.
 
+And recipe A: `a014c8f33` on the same branch, `Boat.cpp` 9.68 to 10.
+
 Rule C is for your draft on `campaign/mac-try-322`, rule D for `mainEvents.cpp`. I have drawn neither; they are yours.
 
 **RULE E IS ON FOR ALL LANES: An `#ifdef` may go with the copy that was all it held** (2027-01-01 07:31; 10 planted mistakes refused; 1,244 tool tests). When two copies of a helper become one (Recipe D) and an `#ifdef` held nothing but the copy, the `#ifdef` may go, too. The copy has to be equal word for word to the one that stays (`everybranch.py`). Please copy `tools/` from `campaign/win-01`.
