@@ -118,11 +118,18 @@ DecideByStopCommand(CPed* pPed, int32 command, const tDecisionOnMembers &decisio
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
-static bool
-IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+// At which height the members have to be, and how far from it they may be
+struct tHeightOfMembers
 {
-	return Z - dZ <= pos.z &&
-		Z + dZ >= pos.z;
+	const float *Z;
+	const float *dZ;
+};
+
+static bool
+IsWithinHeight(const CVector &pos, const tHeightOfMembers &height)
+{
+	return *height.Z - *height.dZ <= pos.z &&
+		*height.Z + *height.dZ >= pos.z;
 }
 
 static void
@@ -153,13 +160,21 @@ struct MemberPlace
 	float dY;
 };
 
+// At which height the members have to be, which counts for 3D commands only
+struct tHeightToCheck
+{
+	bool b3D;
+	const float *Z;
+	const float *dZ;
+};
+
 static bool
-IsMemberInArea(bool b3D, const MemberPlace &place, const float &Z, const float &dZ)
+IsMemberInArea(const MemberPlace &place, const tHeightToCheck &height)
 {
 	bool in_area;
-	if (b3D) {
+	if (height.b3D) {
 		in_area = IsWithinDistance2D(place.pos, { place.X, place.Y }, CVector2D(place.dX, place.dY)) &&
-			IsWithinHeight(place.pos, Z, dZ);
+			IsWithinHeight(place.pos, { height.Z, height.dZ });
 	}
 	else {
 		in_area = IsWithinDistance2D(place.pos, { place.X, place.Y }, CVector2D(place.dX, place.dY));
@@ -176,11 +191,11 @@ struct AreaForCollective
 };
 
 static void
-DrawDebugArea(bool b3D, const AreaForCollective &area, const float &Z, const float &dZ)
+DrawDebugArea(const AreaForCollective &area, const tHeightToCheck &height)
 {
 	if (CTheScripts::DbgFlag) {
-		if (b3D)
-			CTheScripts::DrawDebugCube({ area.X - area.dX, area.Y - area.dY, Z - dZ, area.X + area.dX, area.Y + area.dY, Z + dZ });
+		if (height.b3D)
+			CTheScripts::DrawDebugCube({ area.X - area.dX, area.Y - area.dY, *height.Z - *height.dZ, area.X + area.dX, area.Y + area.dY, *height.Z + *height.dZ });
 		else
 			CTheScripts::DrawDebugSquare(area.X - area.dX, area.Y - area.dY, area.X + area.dX, area.Y + area.dY);
 	}
@@ -197,7 +212,7 @@ struct tPlaceToLocateCollective
 };
 
 static bool
-IsCollectiveInPlace(int32 command, const tPlaceToLocateCollective &place, const float &Z, const float &dZ)
+IsCollectiveInPlace(int32 command, const tPlaceToLocateCollective &place, const tHeightOfMembers &height)
 {
 	bool result, decided = false;
 	result = true;
@@ -212,7 +227,7 @@ IsCollectiveInPlace(int32 command, const tPlaceToLocateCollective &place, const 
 		CVector pos = GetPositionOfMember(pPed);
 		DecideByStopCommand(pPed, command, { &result, &decided });
 		if (!decided) {
-			bool in_area = IsMemberInArea(place.b3D, { pos, place.X, place.Y, place.dX, place.dY }, Z, dZ);
+			bool in_area = IsMemberInArea({ pos, place.X, place.Y, place.dX, place.dY }, { place.b3D, height.Z, height.dZ });
 			result = false;
 			JudgeIfInArea(in_area, pPed, command, result);
 		}
@@ -240,11 +255,11 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		dY = *(float*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
-	result = IsCollectiveInPlace(command, { b3D, X, Y, dX, dY }, Z, dZ);
+	result = IsCollectiveInPlace(command, { b3D, X, Y, dX, dY }, { &Z, &dZ });
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, GetHeightToHighlight(b3D, Z));
-	DrawDebugArea(b3D, { X, Y, dX, dY }, Z, dZ);
+	DrawDebugArea({ X, Y, dX, dY }, { b3D, &Z, &dZ });
 }
 #endif
 
