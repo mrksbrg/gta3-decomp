@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**A SECOND MISTAKE IN STEPS THAT HAVE PASSED A ROUND: `CHANNEL_PLAYER_VEHICLE_ENGINE` ON THE PS2** (found 2 January 2027, 00:50; my own steps). In `AudioLogicVehicle.cpp` and `AudioLogicVehicleEngine.cpp` that name is a macro for the member `m_nActiveSamples`, but only under `#ifndef GTA_PS2`. On the PS2 it is a value of the enum in `audio_enums.h`. My new helpers write `self->CHANNEL_PLAYER_VEHICLE_ENGINE`, which is right on the PC and does not compile on the PS2. The played game is not touched. All four steps are in master.
+
+- Where: `AudioLogicVehicle.cpp` line 133 (`51c404f64`); `AudioLogicVehicleEngine.cpp` lines 610, 754, 756, 759 and 859 (`9cbeb0f85`, `51d0b3b05`, `63f360501`).
+- What would repair it: hand the channel to the helper as a value, or write in each helper `#ifdef GTA_PS2` with the bare name. I left it alone, as you asked.
+- How I found it: I set each of the 218 names that an `#if` in `src` asks for the other way round, one at a time, and compiled the files that ask for it, in the source before the campaign and in `0239fd07a`. For 214 names the new source has no error that the old one lacks. For the other four I read each place: this one, `mainPS2.cpp` (repaired in round 120), and the rest only old errors with other words. Not covered: two names together, `_WIN32`, `LIBRW` and `GTA_VERSION`, the Windows-only files in `src/skel/win`, and for names that only headers ask for I compiled every ninth file.
+- **A wish for `step.py`:** refuse `->NAME` or `.NAME` where `NAME` is a macro that stands inside an `#if`.
+
 **A MISTAKE IN A STEP THAT HAS PASSED A ROUND: `3158224b2`, `src/core/mainPS2.cpp`** (found 1 January 2027, 22:30). `RenderGame` calls `IsBlurOfScreenNeeded()` in line 197, but the function stands further down, in line 266, and nothing declares it above. A PS2 compiler stops there. No PC build compiles the file, so nobody who plays notices it. Only the order is wrong: put the predicate in front of `RenderGame`, or declare it there. I left it alone, as you asked. I then looked through all 10,225 static functions in `src` for the same mistake: this is the only one. **A wish:** `step.py` could refuse a new function that stands below its first call.
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
