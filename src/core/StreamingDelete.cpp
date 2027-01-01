@@ -136,7 +136,6 @@ CStreaming::DeleteRwObjectsAfterDeath(const CVector &pos)
 {
 	int ix, iy;
 	int x, y;
-	CSector *sect;
 
 	ix = CWorld::GetSectorIndexX(pos.x);
 	iy = CWorld::GetSectorIndexY(pos.y);
@@ -145,13 +144,7 @@ CStreaming::DeleteRwObjectsAfterDeath(const CVector &pos)
 		for(y = 0; y < NUMSECTORS_Y; y++)
 			if(Abs(ix - x) > 3.0f &&
 			   Abs(iy - y) > 3.0f){
-				sect = CWorld::GetSector(x, y);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS_OVERLAP]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES_OVERLAP]);
+				DeleteAllRwObjectsInSector(x, y);
 			}
 }
 
