@@ -115,9 +115,9 @@ static void
 ReportAssault(CPed *shooterPed, CPed *victimPed)
 {
 	if ( victimPed->m_nPedType == PEDTYPE_COP )
-		CEventList::RegisterEvent(EVENT_ASSAULT_POLICE, EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
+		CEventList::RegisterEvent(EVENT_ASSAULT_POLICE, { EVENT_ENTITY_PED, victimPed }, shooterPed, 2000);
 	else
-		CEventList::RegisterEvent(EVENT_ASSAULT,        EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
+		CEventList::RegisterEvent(EVENT_ASSAULT,        { EVENT_ENTITY_PED, victimPed }, shooterPed, 2000);
 }
 
 static bool

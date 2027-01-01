@@ -157,7 +157,7 @@ ReportCarExplosion(CEntity *victim, const CVector &pos, bool &isBoat)
 	if (victim != nil) {
 		if (IsBoat(victim))
 			isBoat = true;
-		CEventList::RegisterEvent(EVENT_EXPLOSION, EVENT_ENTITY_VEHICLE, victim, nil, 1000);
+		CEventList::RegisterEvent(EVENT_EXPLOSION, { EVENT_ENTITY_VEHICLE, victim }, nil, 1000);
 	} else 
 		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
 }

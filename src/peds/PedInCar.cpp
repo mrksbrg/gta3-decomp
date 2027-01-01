@@ -519,7 +519,7 @@ ClaimCarForPlayer(CPed *ped, CVehicle *veh)
 	CCarCtrl::RegisterVehicleOfInterest(veh);
 
 	if (!veh->bHasBeenOwnedByPlayer && veh->VehicleCreatedBy != MISSION_VEHICLE)
-		CEventList::RegisterEvent(EVENT_STEAL_CAR, EVENT_ENTITY_VEHICLE, veh, ped, 1500);
+		CEventList::RegisterEvent(EVENT_STEAL_CAR, { EVENT_ENTITY_VEHICLE, veh }, ped, 1500);
 
 	veh->bHasBeenOwnedByPlayer = true;
 }

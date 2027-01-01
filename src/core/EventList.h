@@ -49,13 +49,20 @@ struct CEvent
 	int32 state;
 };
 
+// Who or what the event is about
+struct EventSource
+{
+	eEventEntity entityType;
+	CEntity *entity;
+};
+
 class CEventList
 {
 	static int32 ms_nFirstFreeSlotIndex;
 public:
 	static void Initialise(void);
 	static void Update(void);
-	static void RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout);
+	static void RegisterEvent(eEventType type, const EventSource &source, CPed *criminal, int32 timeout);
 	static void RegisterEvent(eEventType type, CVector posn, int32 timeout);
 	static int TakeFreeEventSlot(void);
 	static bool GetEvent(eEventType type, int32 *event);

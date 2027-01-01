@@ -98,5 +98,5 @@ EndHit(CPed *ped, CPed *nearPed, int damageMult, CVector &attackDistance)
 	if (nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding) {
 		PushHitPed(ped, damageMult, attackDistance, nearPed);
 	}
-	CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, EVENT_ENTITY_PED, nearPed, ped, 2000);
+	CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, { EVENT_ENTITY_PED, nearPed }, ped, 2000);
 }

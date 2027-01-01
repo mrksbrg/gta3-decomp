@@ -124,15 +124,16 @@ RegisterCriminal(int i)
 		gaEvent[i].criminal->RegisterReference((CEntity**)&gaEvent[i].criminal);
 }
 
-static bool
-ProlongSameEvent(eEventType type, eEventEntity entityType, int ref, int32 timeout, int &i)
+// NUMEVENTS if there is none
+static int
+FindSameEvent(eEventType type, eEventEntity entityType, int ref)
 {
+	int i;
+
 	for(i = 0; i < NUMEVENTS; i++)
-		if(IsSameEvent(i, type, entityType, ref)){
-			gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
-			return true;
-		}
-	return false;
+		if(IsSameEvent(i, type, entityType, ref))
+			break;
+	return i;
 }
 
 int
@@ -149,7 +150,7 @@ CEventList::TakeFreeEventSlot(void)
 }
 
 void
-CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
+CEventList::RegisterEvent(eEventType type, const EventSource &source, CPed *criminal, int32 timeout)
 {
 	int i;
 	int ref;
@@ -157,31 +158,34 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 
 #ifdef SQUEEZE_PERFORMANCE
 	if (type == EVENT_INJURED_PED) {
-		gAccidentManager.ReportAccident((CPed*)ent);
+		gAccidentManager.ReportAccident((CPed*)source.entity);
 		return;
 	}
 #endif
 
-	ref = FindEntityRef(ent, entityType, copsDontCare);
+	ref = FindEntityRef(source.entity, source.entityType, copsDontCare);
 
 	// only update time if event exists already
-	if(ProlongSameEvent(type, entityType, ref, timeout, i))
+	i = FindSameEvent(type, source.entityType, ref);
+	if(i < NUMEVENTS){
+		gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
 		return;
+	}
 
 	i = TakeFreeEventSlot();
 	if(i < NUMEVENTS){
 		gaEvent[i].type = type;
-		gaEvent[i].entityType = entityType;
+		gaEvent[i].entityType = source.entityType;
 		gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
 		gaEvent[i].entityRef = ref;
-		gaEvent[i].posn = ent->GetPosition();
+		gaEvent[i].posn = source.entity->GetPosition();
 		gaEvent[i].criminal = criminal;
 		RegisterCriminal(i);
 		SetFirstState(i, type);
 	}
 
 	if(criminal == FindPlayerPed())
-		ReportCrimeForEvent(type, (intptr)ent, copsDontCare);
+		ReportCrimeForEvent(type, (intptr)source.entity, copsDontCare);
 }
 
 static bool

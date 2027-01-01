@@ -118,7 +118,7 @@ AffectPedByExplosion(CPed *pPed, CEntity *pCreator, const CVector &vecForceDir, 
 	if(pCreator && pCreator->IsPed()) {
 		eEventType eventType = EVENT_SHOOT_PED;
 		if(pPed->m_nPedType == PEDTYPE_COP) eventType = EVENT_SHOOT_COP;
-		CEventList::RegisterEvent(eventType, EVENT_ENTITY_PED, pPed,
+		CEventList::RegisterEvent(eventType, { EVENT_ENTITY_PED, pPed },
 		                          (CPed *)pCreator, 10000);
 		pPed->RegisterThreatWithGangPeds(pCreator);
 	}

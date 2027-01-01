@@ -120,7 +120,7 @@ ShowShot(CEntity *shooter, CVector *fireSource)
 
 	AddShotgunFlashAndSmoke(fireSource, rotOffset);
 
-	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, shooter, (CPed*)shooter, 1000);
+	CEventList::RegisterEvent(EVENT_GUNSHOT, { EVENT_ENTITY_PED, shooter }, (CPed*)shooter, 1000);
 
 	CPointLights::AddLight(CPointLights::LIGHT_POINT, *fireSource, CVector(0.0, 0.0, 0.0), 5.0f,
 							1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
@@ -166,9 +166,9 @@ static void
 ReportShotAtPed(CPed *victimPed, CEntity *victim, CEntity *shooter)
 {
 	if ( victimPed->m_nPedType == PEDTYPE_COP )
-		CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+		CEventList::RegisterEvent(EVENT_SHOOT_COP, { EVENT_ENTITY_PED, victim }, (CPed*)shooter, 10000);
 	else
-		CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+		CEventList::RegisterEvent(EVENT_SHOOT_PED, { EVENT_ENTITY_PED, victim }, (CPed*)shooter, 10000);
 }
 
 static void

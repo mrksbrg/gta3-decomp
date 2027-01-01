@@ -98,9 +98,9 @@ static void
 ReportShotPed(CPed *victimPed)
 {
 	if ( victimPed->m_nPedType == PEDTYPE_COP )
-		CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victimPed, FindPlayerPed(), 10000);
+		CEventList::RegisterEvent(EVENT_SHOOT_COP, { EVENT_ENTITY_PED, victimPed }, FindPlayerPed(), 10000);
 	else
-		CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victimPed, FindPlayerPed(), 10000);
+		CEventList::RegisterEvent(EVENT_SHOOT_PED, { EVENT_ENTITY_PED, victimPed }, FindPlayerPed(), 10000);
 }
 
 static void
@@ -128,11 +128,11 @@ FlashOrShake(const CVector &source)
 static void
 ShowShotFromCar(CVehicle *shooter, const CVector &source)
 {
-	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, FindPlayerPed(), FindPlayerPed(), 1000);
+	CEventList::RegisterEvent(EVENT_GUNSHOT, { EVENT_ENTITY_PED, FindPlayerPed() }, FindPlayerPed(), 1000);
 
 	FlashOrShake(source);
 
-	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_VEHICLE, shooter, FindPlayerPed(), 1000);
+	CEventList::RegisterEvent(EVENT_GUNSHOT, { EVENT_ENTITY_VEHICLE, shooter }, FindPlayerPed(), 1000);
 
 	CPointLights::AddLight(CPointLights::LIGHT_POINT, source, CVector(0.0f, 0.0f, 0.0f), 5.0f,
 		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);

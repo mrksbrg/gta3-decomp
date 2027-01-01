@@ -306,11 +306,11 @@ RegisterPedOnFire(CPed *ped, CEntity *entityOnFire, CEntity *fleeFrom)
 {
 	if (fleeFrom) {
 		if (ped->m_nPedType == PEDTYPE_COP) {
-			CEventList::RegisterEvent(EVENT_COP_SET_ON_FIRE, EVENT_ENTITY_PED,
-				entityOnFire, (CPed *)fleeFrom, 10000);
+			CEventList::RegisterEvent(EVENT_COP_SET_ON_FIRE, { EVENT_ENTITY_PED,
+				entityOnFire }, (CPed *)fleeFrom, 10000);
 		} else {
-			CEventList::RegisterEvent(EVENT_PED_SET_ON_FIRE, EVENT_ENTITY_PED,
-				entityOnFire, (CPed *)fleeFrom, 10000);
+			CEventList::RegisterEvent(EVENT_PED_SET_ON_FIRE, { EVENT_ENTITY_PED,
+				entityOnFire }, (CPed *)fleeFrom, 10000);
 		}
 	}
 }
@@ -319,8 +319,8 @@ static void
 RegisterCarOnFire(CEntity *entityOnFire, CEntity *fleeFrom)
 {
 	if (fleeFrom) {
-		CEventList::RegisterEvent(EVENT_CAR_SET_ON_FIRE, EVENT_ENTITY_VEHICLE,
-			entityOnFire, (CPed *)fleeFrom, 10000);
+		CEventList::RegisterEvent(EVENT_CAR_SET_ON_FIRE, { EVENT_ENTITY_VEHICLE,
+			entityOnFire }, (CPed *)fleeFrom, 10000);
 	}
 }
 

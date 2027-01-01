@@ -215,7 +215,7 @@ static void
 ReportHitAndRun(CPed *ped, CVehicle *car)
 {
 	if (car->pDriver) {
-		CEventList::RegisterEvent((ped->m_nPedType == PEDTYPE_COP ? EVENT_HIT_AND_RUN_COP : EVENT_HIT_AND_RUN), EVENT_ENTITY_PED, ped, car->pDriver, 1000);
+		CEventList::RegisterEvent((ped->m_nPedType == PEDTYPE_COP ? EVENT_HIT_AND_RUN_COP : EVENT_HIT_AND_RUN), { EVENT_ENTITY_PED, ped }, car->pDriver, 1000);
 	}
 }
 

@@ -298,7 +298,7 @@ CBulletInfo::HitPedWithBullet(CPed *pPed, CColPoint &point, CVector &vecNewPos, 
 	if (pPed->DoesLOSBulletHitPed(point)) {
 		PlayHitByGunAnim(pPed);
 		pPed->InflictDamage(m_pSource, m_eWeaponType, m_nDamage, { (ePedPieceTypes)point.pieceB, (uint8)pPed->GetLocalDirection(pPed->GetPosition() - point.point) });
-		CEventList::RegisterEvent(pPed->m_nPedType == PEDTYPE_COP ? EVENT_SHOOT_COP : EVENT_SHOOT_PED, EVENT_ENTITY_PED, pPed, (CPed*)m_pSource, 1000);
+		CEventList::RegisterEvent(pPed->m_nPedType == PEDTYPE_COP ? EVENT_SHOOT_COP : EVENT_SHOOT_PED, { EVENT_ENTITY_PED, pPed }, (CPed*)m_pSource, 1000);
 		m_bInUse = false;
 #ifdef SQUEEZE_PERFORMANCE
 		bulletInfoInUse--;

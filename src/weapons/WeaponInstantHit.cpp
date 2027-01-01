@@ -331,7 +331,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 	if ( IsLeaderOfShooter(shooter, victim) )
 		return false;
 
-	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, shooter, (CPed *)shooter, 1000);
+	CEventList::RegisterEvent(EVENT_GUNSHOT, { EVENT_ENTITY_PED, shooter }, (CPed *)shooter, 1000);
 
 	CountShotOfPlayer(shooter, fireSource, target);
 

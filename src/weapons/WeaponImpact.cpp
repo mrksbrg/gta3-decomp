@@ -189,9 +189,9 @@ static void
 ReportShotPed(CPed *victimPed, CEntity *victim, CEntity *shooter)
 {
 	if ( victimPed->m_nPedType == PEDTYPE_COP )
-		CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+		CEventList::RegisterEvent(EVENT_SHOOT_COP, { EVENT_ENTITY_PED, victim }, (CPed*)shooter, 10000);
 	else
-		CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+		CEventList::RegisterEvent(EVENT_SHOOT_PED, { EVENT_ENTITY_PED, victim }, (CPed*)shooter, 10000);
 }
 
 static void

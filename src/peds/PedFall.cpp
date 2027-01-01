@@ -409,7 +409,7 @@ CPed::SetDead(void)
 	RemoveWeaponModel(weapon->m_nModelId);
 
 	m_currentWeapon = WEAPONTYPE_UNARMED;
-	CEventList::RegisterEvent(EVENT_INJURED_PED, EVENT_ENTITY_PED, this, nil, 250);
+	CEventList::RegisterEvent(EVENT_INJURED_PED, { EVENT_ENTITY_PED, this }, nil, 250);
 	if (this != FindPlayerPed()) {
 		CreateDeadPedWeaponPickups();
 		CreateDeadPedMoney();
@@ -419,7 +419,7 @@ CPed::SetDead(void)
 	m_deadBleeding = false;
 	bDoBloodyFootprints = false;
 	bVehExitWillBeInstant = false;
-	CEventList::RegisterEvent(EVENT_DEAD_PED, EVENT_ENTITY_PED, this, nil, 1000);
+	CEventList::RegisterEvent(EVENT_DEAD_PED, { EVENT_ENTITY_PED, this }, nil, 1000);
 }
 
 void
