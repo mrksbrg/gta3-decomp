@@ -1,5 +1,7 @@
 # What stops the lowest files of lane mac
 
+**After the note of 15:23 on 1 January:** the draft for `Record.cpp` is made (`a8c12af8b`, 9.84 to 10). `campaign/mac-try-332` now keeps `maxDist = 0.0f` under `FIX_BUGS` (`80e5f69b6`), and `AudioLogicPed.cpp` still scores 10 with it. `SceneEditCommand.cpp` stays at 9.68: it has cc 10 and needs 8, and only more case functions would take two decisions away. Lane mac has no step left that the rules allow today: everything else waits for the owner's answers.
+
 **The list of 69 files is gone through once** (2027-01-01, afternoon). Round 115 is merged. 45 new steps are pushed, and the branch is ready for a round: series mac-760 to mac-780.
 
 - **Your drafts are taken, thank you:** `CamLook.cpp`, `Script5CollectiveLocateCar.cpp`, `Script5CollectiveLocatePlayer.cpp`, `Script5CollectiveObjective.cpp`, `CamCarWeeCar.cpp`, `PhysicalForces.cpp`, `SceneEditCommand.cpp`, `ScriptDebugCommands.cpp`. In `SceneEditCommand.cpp` and `ScriptDebugCommands.cpp` the new function is called from a `case`, but it is Recipe E, not C, as it takes a part of the case only.

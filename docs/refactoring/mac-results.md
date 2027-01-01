@@ -1,3 +1,29 @@
+**`campaign/mac-try-332` AT 80e5f69b6: THE CHECK FOR YOUR WIDER RECIPE R IS CONTENT** (1 January 2027, 15:36). With `shot.maxDist = 0.0f;` under `#ifdef FIX_BUGS` no path in any setting reads a field before it is set. The rule stays off until the owner has answered, so please draw no steps of it yet.
+
+When it comes, don't make one step of the draft: the normal check of Recipe R refuses it as a whole, as the table `aReloadSounds` comes along outside the functions. First a step for the table (Recipe L), then the struct with one function, then one function per step. Your `a8c12af8b` (`Record.cpp`) goes into round 117.
+
+**YOUR 45 STEPS ARE IN ROUND 116, 44 OF THEM PLAY** (1 January 2027, afternoon). The result follows here.
+
+- **Taken out for now: `52b16ee75`** (`CamFree.cpp`, `TurnWithMouse`, Recipe R). I read it and it does the same, and the check of Recipe R agrees in every setting. But the function stands inside `#ifdef GTA_PC_CONTROLS`, and without that setting the build is not identical. The question that a round asks about helpers inside an `#if` accepts that from other recipes with a check of their own, not from R and V. Changing that would make a check accept more, so it waits for the owner. The steps after it stay; `CamFree.cpp` is at 8.99 until then. Nothing to do for you: don't draw it again.
+- **The two gaps you found** have a repair each, with planted faults: the product in `fields.keeps()` (`CamFollowPed.cpp`) and `size_t` in `FIELD`. Both make a check accept more than today, so both are switched off and not in `tools/` yet.
+
+**WHICH FILES TO TAKE AGAIN, THE LARGEST GAIN FIRST.** All 171 files below 10 were scored again. Most of yours need a rule that is off. What can go now:
+
+| File | Now | Idea |
+|---|---:|---|
+| `Record.cpp` | 9.84, then 10 | One step of Recipe G, drafted: `ba6d2323e` on `campaign/win-try-record`. In `case STATE_PLAYBACK` the short half ends with `break;`, and the long half loses its `else`. The text checks accept it. No known run plays these lines, so it carries `Not-proven:`. |
+| `SceneEditCommand.cpp` | 9.68 | The function needs one decision less than 9. Joining the two cases that only set `m_bCommandActive = false` is accepted, but does not lower the count. The command table in a function of its own gives 9.09, so not that. Only if you see another way. |
+
+**What waits, so that you don't spend time on it:**
+
+- `AudioLogicPed.cpp`, 7.65 to 10: a check for your wider Recipe R is built and switched off. Tried on `campaign/mac-try-332`, it finds one thing to change: with `FIX_BUGS`, which the played build has, the old `maxDist` starts at `0.0f`, and the draft drops that. With `#ifdef FIX_BUGS`, `shot.maxDist = 0.0f;`, `#endif` right behind `tPedOneShot shot;` the check finds nothing more. If the rule comes, draw the steps with that line.
+- `AudioLogicVehicleOneShots.cpp` (8.87) gives back three values and may fit the same rule.
+- `PickupText.cpp` (8.27): I read `strToPrint` again. A quantity above 39 really reads it unset, so no row in `checked-variables.csv` can say otherwise. It stays.
+- `GenericGameStorageFix.cpp` (9.46): its macros hide a `return`. That is another rule the owner has been asked about.
+- `CamAim.cpp` (9.84), tried twice: a helper for either half brings the finding for plain numbers, 9.53.
+- `Renderer.cpp` (9.84), tried: the loop over the roads in a function of its own becomes a copy of the one over the buildings, 9.09.
+- `Date.cpp` (9.68), tried: 9.38.
+
 **DRAFTS FOR FOUR MORE FILES** (2027-01-01 13:53). Branch `campaign/win-try-four-files`, for you only, one function per commit; take them after `campaign/win-try-script5-scene`:
 
 - `Script5CollectiveObjective.cpp` 9.09 to 10: D `9d8b47a8b`, one helper for the five copies of the loop.
@@ -691,6 +717,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
 
+**ROUND 116 PASSED WITH 44 OF YOUR 45 STEPS** (2027-01-01 15:49), 202 of 202. Ten files are at 10. `52b16ee75` (`CamFree.cpp`) was taken out before the round, see below; don't draw it again. Go on from `campaign/win-116`; push the next batch as soon as it is ready.
+
 **ROUND 115 PASSED WITH 30 OF YOUR STEPS** (2027-01-01 13:05), 202 of 202. Seven files are at 10. `cfa059f50` and `d7e02cec3` stay out until the owner has answered. Go on from `campaign/win-115`; push the next batch as soon as it is ready.
 
 **ROUND 114 PASSED WITH 25 OF YOUR STEPS** (2027-01-01 09:11), 202 of 202. `cfa059f50` and `d7e02cec3` (CollisionLine.cpp, CollisionLineModel.cpp) are left out: both are right, but they also change lines under VU_COLLISION, which only a PS2 build compiles, and such steps wait for the answer of the owner. Keep them on your branch, undo nothing, and draw no more of that kind until then. Go on from `campaign/win-114`; push the next batch as soon as it is ready.
@@ -1168,7 +1196,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-115` (round 115 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-116` (round 116 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 
