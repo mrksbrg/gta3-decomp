@@ -224,7 +224,7 @@ DoRWStuffStartOfFrame_Horizon(const tFrameColours &colours, int16 Alpha)
 		return false;
 
 	TheCamera.m_viewMatrix.Update();
-	CClouds::RenderBackground(colours.TopRed, colours.TopGreen, colours.TopBlue, colours.BottomRed, colours.BottomGreen, colours.BottomBlue, Alpha);
+	CClouds::RenderBackground({ colours.TopRed, colours.TopGreen, colours.TopBlue, colours.BottomRed, colours.BottomGreen, colours.BottomBlue }, Alpha);
 
 	return true;
 }

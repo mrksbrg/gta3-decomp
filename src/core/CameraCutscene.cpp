@@ -32,6 +32,26 @@
 #include "GenericGameStorage.h"
 #include "MemoryCard.h"
 #include "Camera.h"
+#include "OneOf.h"
+
+static void
+StorePathValue(CCamera *camera, int i, int j, const char *token)
+{
+#ifdef FIX_BUGS
+	if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
+#endif
+	camera->m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+}
+
+static void
+ClearPathSplines(CCamera *camera)
+{
+	int i, j;
+
+	for(i = 0; i < MAX_NUM_OF_SPLINETYPES; i++)
+		for(j = 0; j < CCamPathSplines::MAXPATHLENGTH; j++)
+			camera->m_arrPathArray[i].m_arr_PathData[j] = 0.0f;
+}
 
 void
 CCamera::LoadPathSplines(int file)
@@ -42,9 +62,7 @@ CCamera::LoadPathSplines(int file)
 
 	n = 0;
 
-	for(i = 0; i < MAX_NUM_OF_SPLINETYPES; i++)
-		for(j = 0; j < CCamPathSplines::MAXPATHLENGTH; j++)
-			m_arrPathArray[i].m_arr_PathData[j] = 0.0f;
+	ClearPathSplines(this);
 
 	m_bStartingSpline = false;
 
@@ -52,33 +70,25 @@ CCamera::LoadPathSplines(int file)
 	j = 0;
 	while(reading){
 		CFileMgr::Read(file, &c, 1);
-		switch(c){
+		if(IsOneOf(c, '+', '-', '.',
+		              '0', '1', '2', '3', '4',
+		              '5', '6', '7', '8', '9',
+		              'e', 'E')){
+			token[n++] = c;
+		}else switch(c){
 		case '\0':
 			reading = false;
 			break;
 
-		case '+': case '-': case '.':
-		case '0': case '1': case '2': case '3': case '4':
-		case '5': case '6': case '7': case '8': case '9':
-		case 'e': case 'E':
-			token[n++] = c;
-			break;
-
 		case ',':
-#ifdef FIX_BUGS
-			if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
-#endif
-			m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+			StorePathValue(this, i, j, token);
 			j++;
 			memset(token, 0, 32);
 			n = 0;
 			break;
 
 		case ';':
-#ifdef FIX_BUGS
-			if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
-#endif
-			m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+			StorePathValue(this, i, j, token);
 			i++;
 			j = 0;
 			memset(token, 0, 32);
