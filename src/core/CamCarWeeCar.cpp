@@ -74,6 +74,23 @@ KeepAboveRoad(CCam *cam, float RoadZ, float &TargetZOffSet, bool &PreviouslyFail
 	}
 }
 
+static void
+KeepUnderRoof(CCam *cam, CColPoint &colpoint, float &TargetZOffSet, bool &PreviouslyFailedRoadHeightCheck)
+{
+	CEntity *ent;
+	bool FoundRoof = false;
+	float RoofZ = 0.0f;
+
+	if(CWorld::ProcessVerticalLine(cam->Source, 1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
+	   ent->IsBuilding()){
+		FoundRoof = true;
+		RoofZ = colpoint.point.z;
+	}
+	if(FoundRoof){
+		KeepAboveRoad(cam, RoofZ, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
+	}
+}
+
 void
 CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 {
@@ -92,9 +109,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 	if(FindPlayerVehicle()){
 		m_fRoadOffSet = 0.0f;
 		bool FoundRoad = false;
-		bool FoundRoof = false;
 		float RoadZ = 0.0f;
-		float RoofZ = 0.0f;
 
 		if(CWorld::ProcessVerticalLine(Source, -1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
 		   ent->IsBuilding()){
@@ -105,14 +120,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 		if(FoundRoad){
 			KeepAboveRoad(this, RoadZ, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
 		}else{
-			if(CWorld::ProcessVerticalLine(Source, 1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
-			   ent->IsBuilding()){
-				FoundRoof = true;
-				RoofZ = colpoint.point.z;
-			}
-			if(FoundRoof){
-				KeepAboveRoad(this, RoofZ, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
-			}
+			KeepUnderRoof(this, colpoint, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
 		}
 	}
 
