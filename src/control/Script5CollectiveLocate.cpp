@@ -25,13 +25,20 @@ GetPositionOfMember(CPed* pPed)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
-static bool
-IsWithinDistance2D(const CVector &pos, float X, float Y, const CVector2D &distance)
+// Where the members have to be
+struct tCentreOfMembers
 {
-	return X - distance.x <= pos.x &&
-		X + distance.x >= pos.x &&
-		Y - distance.y <= pos.y &&
-		Y + distance.y >= pos.y;
+	float X;
+	float Y;
+};
+
+static bool
+IsWithinDistance2D(const CVector &pos, const tCentreOfMembers &centre, const CVector2D &distance)
+{
+	return centre.X - distance.x <= pos.x &&
+		centre.X + distance.x >= pos.x &&
+		centre.Y - distance.y <= pos.y &&
+		centre.Y + distance.y >= pos.y;
 }
 #endif
 
@@ -151,11 +158,11 @@ IsMemberInArea(bool b3D, const MemberPlace &place, const float &Z, const float &
 {
 	bool in_area;
 	if (b3D) {
-		in_area = IsWithinDistance2D(place.pos, place.X, place.Y, CVector2D(place.dX, place.dY)) &&
+		in_area = IsWithinDistance2D(place.pos, { place.X, place.Y }, CVector2D(place.dX, place.dY)) &&
 			IsWithinHeight(place.pos, Z, dZ);
 	}
 	else {
-		in_area = IsWithinDistance2D(place.pos, place.X, place.Y, CVector2D(place.dX, place.dY));
+		in_area = IsWithinDistance2D(place.pos, { place.X, place.Y }, CVector2D(place.dX, place.dY));
 	}
 	return in_area;
 }
