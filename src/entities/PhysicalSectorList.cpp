@@ -424,7 +424,6 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 	int j;
 	bool skipCollision, altcollision;
 	float impulseA = -1.0f;
-	float impulseB = -1.0f;
 
 	A = (CPhysical*)this;
 	Aobj = (CObject*)A;
@@ -463,6 +462,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else{
 
 				// B can move
+
+				float impulseB = -1.0f;
 
 				numCollisions = CollideOnce(A, B, aColPoints);
 				if(numCollisions <= 0)
