@@ -736,3 +736,4 @@ mac-734,src/control/GaragesTest.cpp,smell Code Duplication,2027-01-01 07:49,c2fb
 mac-735,src/core/CameraCutscene.cpp,smell Complex Method,2027-01-01 07:50,196cf08b4f,9.14,3,2027-01-01 07:52,ad24c898b8,9.84,kept
 mac-736,src/audio/AudioLogicVehicleEngine.cpp,smell Complex Method,2027-01-01 07:53,a4cf724446,9.68,3,2027-01-01 07:56,5cc3f3db84,10.0,kept
 mac-737,src/vehicles/Boat.cpp,smell Excess Number of Function Arguments,2027-01-01 07:56,77809a0850,9.68,1,2027-01-01 07:57,745162007c,10.0,kept
+mac-738,src/renderer/Clouds.cpp,smell Excess Number of Function Arguments,2027-01-01 07:57,d41a9bc46f,9.68,,,,,open
