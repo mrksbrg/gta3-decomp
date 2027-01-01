@@ -4,7 +4,7 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 1 January 2027, 23:23:** working through the list of 22:12. 17 more hard files are drawn on `campaign/mac-try-342`, 14 of them to 10: see number 11. Nothing stops me; I go on with drafts until a new round comes.
+**State on 1 January 2027, 23:30:** working through the list of 22:12. 25 more hard files are drawn on `campaign/mac-try-342` and `campaign/mac-try-343`, 22 of them to 10: see number 11. Nothing stops me; I go on with drafts until a new round comes.
 
 **A WISH FOR `guard.py`, AND `CamDebugView.cpp` CAN GO ON (9.05 to 9.38).** Your rule N works, but three of the seven pairs of twins can't become one. `from_both_halves()` asks that the token is gone from the other half (`not b[other]`). In `CamDebugView.cpp` the upper half uses `-=`, `+=` and `70.0f` in another place too, so `removed operator -= x2 [inside ifndef IMPROVED_CAMERA]` comes up for `StayInsideSectors`, and the same for `LimitSpeed` and `TurnWithLeftStick`. The other four pass. To compare how many went away in each half (`a[other] - b[other]`) would be enough. The 22 steps wait in `campaign/mac-try-335`. Nothing of them is in `campaign/mac-05`: the series was undone as a whole.
 
@@ -22,11 +22,11 @@ In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't comp
 | **8. A switch with many labels becomes a table, also where it runs on from case to case under an `#ifdef`** (Recipe Z, wider) | `PedLineUp.cpp` **8.59 to 10**, `PolRadioSuspect.cpp` **9.10 to 10** | `campaign/mac-try-341`: `526af21c5`, `8cbd8006d`, `9925ca9ac`; `623ee55ff` | `lookrow.py` and `rowtable.py` refuse: old cases run on | medium: the rows are written by hand from the labels; a small program compares them with the old `switch` for every number |
 | **9. A block that no way leads to goes** | `StreamingConvertObject.cpp` 9.53 to 9.84: both halves before it have returned if the load failed | `107880dd3` | no recipe | very low |
 | **10. A switch that only runs on becomes comparisons** | `PadMouse.cpp` 9.68 to 10, in the build for the original library on Windows | `60c808397` | no recipe | very low: every number can be tried |
-| **11. A hard function is drawn anew as a whole**, in small functions, and a program that calls the old and the new one with many inputs is the proof | 17 files, 14 of them to 10: table below | `campaign/mac-try-342` | each one needs several recipes at once, or breaks one rule (a value that may be unset, a variable that exists under an `#if` only, more than three values given back), so nothing accepts it today | medium: the text checks say nothing any more, so all depends on the program and on somebody who reads the whole function |
+| **11. A hard function is drawn anew as a whole**, in small functions, and a program that calls the old and the new one with many inputs is the proof | 25 files, 22 of them to 10: table below | `campaign/mac-try-342`, `campaign/mac-try-343` | each one needs several recipes at once, or breaks one rule (a value that may be unset, a variable that exists under an `#if` only, more than three values given back), so nothing accepts it today | medium: the text checks say nothing any more, so all depends on the program and on somebody who reads the whole function |
 
-Number 11 opens the most files (17, 14 of them to 10), then 7 (nine, seven to 10), then 1, 3 and 4. I would take 7 first, because its proof is the simplest, and then 11 file by file.
+Number 11 opens the most files (25, 22 of them to 10), then 7 (nine, seven to 10), then 1, 3 and 4. I would take 7 first, because its proof is the simplest, and then 11 file by file.
 
-**The files of number 11** (`campaign/mac-try-342`, starts at `a8da82ee6`, compiled here in six settings; the parts for the PS2 and its vector unit are compiled by none of them):
+**The files of number 11** (`campaign/mac-try-342`, and behind it `campaign/mac-try-343`; they start at `a8da82ee6`, compiled here in six settings; the parts for the PS2 and its vector unit are compiled by none of them):
 
 | File | Score | Draft | Compared by a program? |
 |---|---|---|---|
@@ -47,8 +47,16 @@ Number 11 opens the most files (17, 14 of them to 10), then 7 (nine, seven to 10
 | `glfwGameStates.cpp` | 9.68 to 10 | `f6e9fdc05` | no; the cases are moved word for word |
 | `CameraCutscene.cpp` | 9.84 to 10 | `7057199a9` | yes, 300,000 made-up paths |
 | `TexRead.cpp` | 9.84 to 10 | `c389f9d2a` | no |
+| `GenericGameStorageFix.cpp` | 9.46 to 10 | `694621946` | yes, 5,760 made-up saves, also with a disk that fails in the middle |
+| `AudioLogicScriptPlaces.cpp` | 9.66 to 10 | `93c58257c` | no; the table was made from the cases by a script. Without `FIX_BUGS`, a sound outside the table used a distance that was never set; now the function ends there. Only the eight sounds of the table call it |
+| `AudioLogicFrontEnd.cpp` | 9.68 to 10 | `3b0d2fe18` | no; two static numbers become one static struct |
+| `ControllerSettingsFile.cpp` | 9.84 to 10 | `46e9061d9` | no; the loop is moved word for word |
+| `AudioLogicVehicle.cpp` | 9.84 to 10 | `41cc48d6a` | no; both blocks are moved word for word |
+| `sampman_oal.cpp` | 9.84 to 10 | `826d20716` | no; two conditions of this file are not covered by a replay |
+| `Renderer.cpp` | 9.84 to 10 | `611b4d828` | no; the code of the new renderer, which the played game leaves out |
+| `CdStream_posix.cpp` | 9.84 to 10 | `2830a876c` | no; the block is moved word for word, `continue` becomes `return` |
 
-The programs are in `docs/refactoring/drafts/` on the same branch. Nobody else has read these drafts yet.
+The programs are in `docs/refactoring/drafts/` on the same branches. **Tried without gain:** `FileLoaderObjectTypes.cpp` (8.80 to 8.81), `SceneEditPlay.cpp` (falls), `glfw.cpp` (falls) and `CamAim.cpp` (falls), because of the mean complexity or the plain numbers.
 
 **How number 7 can be proven without a game:** a small program holds the old and the new functions side by side, calls both with the same input and compares everything they do, in order. I ran it here and found no difference: `StreamingDelete` 38,416 moves of the old sector (also at the edges of the map), `StreamingDeleteByView` 11,760 views, each also stopped early at several places, `WorldLineOfSightClear` 2.5 million lines, `CollisionLineBox` 5 million lines with 189,311 hits, compared bit by bit, `PedWayAround` 3.9 million cases, `PadCamera` every mode and every place of the stick. The program for the first four is in the draft branch (`docs/refactoring/drafts/compare-twins.cpp`). It was built with the compiler of this Mac, so the Windows compiler has to run it too before it counts. Not compared yet: `AudioLogicPedTalk`, `Quaternion` and `WorldLineOfSight`. `Quaternion` gives up the PS2 assembler of the minus.
 
