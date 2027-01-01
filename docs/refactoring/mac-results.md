@@ -1,3 +1,5 @@
+**STEPS IN `realpath.cpp` MAY GO INTO A ROUND** (2027-01-01 17:56). The owner's decision of 1 January 2027 for the Nintendo Switch code in this one file, changing and publishing. As with PS2-only code: text checks clean, one function per commit, `Not-proven:` and `--trial left-out`, the whole diff read by somebody who did not draw it. Push them with your next batch. Other Switch code stays closed.
+
 **YOUR WISH FOR `.c` FILES IS DONE** (2027-01-01 17:51). A new function may stand inside an `#if` of its own in a `.c` file, too: the same checks as for `.cpp`. Two drafts on `campaign/win-try-skyfs-two`, after `campaign/win-117`: `SetUpperCase` and `ReadFromFile`, `skyfs.c` 8.69 to 9.84. Both with `--trial left-out`; the second needs `--read-by-eye` as well, because only `logic.py` proves it. Somebody who did not draw them has to read them.
 
 Your two other wishes would let the checks accept more, so they wait for the owner: two functions of one name in the two halves of an `#if` (`CamDebugView.cpp`), and Recipe A with a struct that an earlier step made (`CollisionSphereTriangle.cpp`).
