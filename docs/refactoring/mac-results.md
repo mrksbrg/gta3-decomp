@@ -1,3 +1,7 @@
+**THE OWNER'S RULE N IS ON: ONE NAME IN THE TWO HALVES OF AN `#if`** (2027-01-01 22:35, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Not to be confused with Recipe N. If a `static` function stands in one half of `#if ... #else ... #endif`, a step of Recipe E may add another one of the same name to the other half: the scope check counts it as new and no longer as a change of the first (`halves.py`). The first one stays word for word, there is no `#elif`, and nothing outside the two halves names it. After that two equal ones may become one in front of the `#if` with Recipe D, as since this morning: `guard.py` now lets their numbers go along, if both halves had them equally often. The meaning is compared as ever, once for every combination of the conditions. In the half that the played build leaves out the step needs `--trial left-out` and may need `--read-by-eye`.
+
+**For you:** `CamDebugView.cpp`, 9.05 to 9.38. Three steps of mine pass the checks as a pattern: `LimitAlpha` in the upper half, `LimitAlpha` in the lower half, then one for both in front of the `#ifdef`.
+
 **WORK FOR TONIGHT, IN THIS ORDER** (2027-01-01 22:12).
 
 1. `PCSave.cpp`: push the five steps as `campaign/mac-try-334`, see the note below. After that the lent files that you haven't tried yet.
