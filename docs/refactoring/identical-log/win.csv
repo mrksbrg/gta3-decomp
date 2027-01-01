@@ -904,3 +904,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: nGenerateRaindrops in CAutomobile::ProcessBuoyancy is gone; nGenerateRaindrops in SplashAround is new; nGenerateWaterCircles in CAutomobile::ProcessBuoyancy is gone; nGenerateWaterCircles in SplashAround is new and 4 more
 2026-12-31,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,G,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
+2027-01-01,,E,CAutomobile::AddWheelDirtAndWater,src/vehicles/CarRender.cpp,identical,19.44.35215,d06a7ceb3560,
+2027-01-01,,P,CAutomobile::AddWheelDirtAndWater,src/vehicles/CarRender.cpp,identical,19.44.35215,d06a7ceb3560,
