@@ -109,6 +109,31 @@ FindDriverOfServiceCar(int16 carModel)
 	return nil;
 }
 
+// The model for when no other fits, and the zone where the car is
+struct SearchForOccupant
+{
+	int defaultModel;
+	CZoneInfo *zoneInfo;
+};
+
+static void
+ChooseGangMemberOrCivilian(CVehicle *car, const SearchForOccupant &search, int &preferredModel, int &pedType)
+{
+	int gangOfPed = 0;
+
+	FindGangOfCar(car, gangOfPed);
+
+	if (gangOfPed < NUM_GANGS) {
+		pedType = gangOfPed + PEDTYPE_GANG1;
+		preferredModel = CPopulation::ChooseGangOccupation(gangOfPed);
+	} else if (gangOfPed == NUM_GANGS) {
+	    CVehicleModelInfo *carModelInfo = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex()));
+		ChooseCivilianForCar(carModelInfo, search.defaultModel, *search.zoneInfo, preferredModel);
+
+		pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_pedType;
+	}
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -141,20 +166,8 @@ CPopulation::AddPedInCar(CVehicle* car)
 
 			// fall through
 		default:
-			int gangOfPed = 0;
 			imSureThatModelIsLoaded = false;
-
-			FindGangOfCar(car, gangOfPed);
-
-			if (gangOfPed < NUM_GANGS) {
-				pedType = gangOfPed + PEDTYPE_GANG1;
-				preferredModel = ChooseGangOccupation(gangOfPed);
-			} else if (gangOfPed == NUM_GANGS) {
-			    CVehicleModelInfo *carModelInfo = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex()));
-				ChooseCivilianForCar(carModelInfo, defaultModel, zoneInfo, preferredModel);
-
-				pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_pedType;
-			}
+			ChooseGangMemberOrCivilian(car, { defaultModel, &zoneInfo }, preferredModel, pedType);
 			break;
 	}
 	if (IsModelMissing(imSureThatModelIsLoaded, preferredModel)) {
