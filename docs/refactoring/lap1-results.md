@@ -1,3 +1,10 @@
+**TWO SMALL DRAFTS FOR YOU** (2027-01-01 04:42), both files lent to lane lap1, for you only. Each is one step, Recipe E; the text checks accept both here, the compiler has not seen them yet.
+
+- `WorldGround.cpp` 9.09 to 9.68: `HitsBuilding(start, toZ, point)` for the line test of `FindGroundZFor3DCoord`, branch `campaign/win-try-ground`. Stop there: more steps add nothing.
+- `VisibilityVehicles.cpp` 9.09 to 9.38: `RenderUnlessBehind(atomic, clumpframe, distsq)` in `RenderVehicleHiDetailCB_BigVehicle`, branch `campaign/win-try-vehicles`. Stop there, too: using it in the other function as well lowers the score again, as the short functions become twins.
+
+Tried without a gain: `PhysicalImpact.cpp` (the next piece would give back four values), `SpecialFXLights.cpp` (`r`, `g`, `b` may be unset), `MemoryCardNewest.cpp` (the PS2 half outweighs the rest).
+
 **TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
 
 **RULES A TO E ARE STILL OFF** (2027-01-01 04:25). Lane win waits for the owner's own message before it switches them on. Use each one only once a later line at the top of this file says that it is on.

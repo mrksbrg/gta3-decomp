@@ -403,10 +403,10 @@ G300b,src/core/mainEvents.cpp,mac,3,2.66,2504,0.52
 G300c,src/core/mainMemory.cpp,mac,3,2.66,2504,0.52
 G300d,src/core/WorldFindColliding.cpp,mac,2,1.03,2162,0.66
 G300e,src/core/WorldFindInCubeSectors.cpp,mac,2,1.03,2162,0.66
-G300f,src/core/WorldGround.cpp,mac,2,1.03,2162,0.66
+G300f,src/core/WorldGround.cpp,lap1,2,1.03,2162,0.66
 G300g,src/core/WorldLineOfSightClearSectors.cpp,mac,2,1.03,2162,0.66
 G300h,src/core/WorldLineOfSightSectors.cpp,mac,2,1.03,2162,0.66
 G300i,src/renderer/EntityLights.cpp,mac,1,3.82,779,0.86
 G300j,src/renderer/SpecialFXLights.cpp,mac,2,4.71,1194,0.78
 G300k,src/renderer/Sprite2dVertices.cpp,mac,2,8.03,494,0.97
-G300l,src/rw/VisibilityVehicles.cpp,mac,2,5.85,1077,0.72
+G300l,src/rw/VisibilityVehicles.cpp,lap1,2,5.85,1077,0.72
