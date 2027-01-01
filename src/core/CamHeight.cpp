@@ -141,7 +141,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 	CPed *Player;
 	int ClosestPed = 0;
 	bool FoundPed = false;
-	float ClosestPedDist, PedZDist;
+	float ClosestPedDist;
 	CColPoint colPoint;
 
 	CamToTarget = TheCamera.pTargetEntity->GetPosition() - TheCamera.GetGameCamPosition();
@@ -182,12 +182,9 @@ CCam::ProcessSpecialHeightRoutines(void)
 			if(FoundPed){
 				RaiseCamForClosePed(this, Player, ClosestPed, CamToTarget);
 			}else{
-				PedZDist = 0.0f;
 				m_fPedBetweenCameraHeightOffset = 0.0f;
 			}
-		}else
-			PedZDist = 0.0f;
-
+		}
 
 		// Move camera up for vehicles in the way
 		if(MovesUpForVehicles(this)){
