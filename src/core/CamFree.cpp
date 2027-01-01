@@ -373,6 +373,39 @@ TurnCarCam(CCam *cam, const CarCamMovement &movement, const CarCamTurn &turn)
 	return alphaWithSpeedAccounted;
 }
 
+static void
+KeepCarCamOutOfWalls(CCam *cam, CVector &TargetCoors, float newDistance, float &dontCollideWithCars)
+{
+	// LCS uses exactly the same collision code as FollowPedWithMouse, so we will do so.
+
+	// This is only in LCS!
+	float timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
+	dontCollideWithCars = (timestepFactor * dontCollideWithCars) + ((1.0f - timestepFactor) * ((CVehicle*)cam->CamTargetEntity)->m_vecMoveSpeed.Magnitude());
+
+	KeepCarCamInFrontOfWalls(cam, TargetCoors, newDistance, dontCollideWithCars);
+
+	// If we're seeing blue hell due to camera intersects some surface, fix it.
+	// SA and LCS have this unrolled.
+
+	MoveCamOutOfWalls(cam, TargetCoors);
+}
+
+static float
+FindMaxAlphaOfCarCam(CCam *cam, const CVector &TargetCoors, bool isCar, const float *set)
+{
+	CVehicle *car = (CVehicle*)cam->CamTargetEntity;
+	float maxAlphaAllowed = set[13];
+
+	// Originally this is to prevent camera enter into car while we're stopping, but what about moving???
+	// This is also original LCS and SA bug, or some attempt to fix lag. We'll never know
+
+	// if (car->m_vecMoveSpeed.MagnitudeSqr() < sq(0.2f))
+		if (IsAlphaLimitedByCar(cam, car)) {
+			maxAlphaAllowed = FindMaxAlphaAboveCar(cam, car, TargetCoors, isCar);
+		}
+	return maxAlphaAllowed;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -463,15 +496,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	float carPosChange = (TargetCoors - m_aTargetHistoryPosTwo).Magnitude();
 	KeepDistToMovingCar(carPosChange, minDistForThisCar, newDistance);
-	float maxAlphaAllowed = set[13];
-
-	// Originally this is to prevent camera enter into car while we're stopping, but what about moving???
-	// This is also original LCS and SA bug, or some attempt to fix lag. We'll never know
-
-	// if (car->m_vecMoveSpeed.MagnitudeSqr() < sq(0.2f))
-		if (IsAlphaLimitedByCar(this, car)) {
-			maxAlphaAllowed = FindMaxAlphaAboveCar(this, car, TargetCoors, isCar);
-		}
+	float maxAlphaAllowed = FindMaxAlphaOfCarCam(this, TargetCoors, isCar, set);
 
 	float targetAlpha = Asin(Clamp(Front.z, -1.0f, 1.0f)) - zoomModeAlphaOffset;
 	targetAlpha = LimitToRange(targetAlpha, -set[14], maxAlphaAllowed);
@@ -498,18 +523,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	// SA calls SetColVarsVehicle in here
 	if (nextDirectionIsForward) {
 
-		// LCS uses exactly the same collision code as FollowPedWithMouse, so we will do so.
-
-		// This is only in LCS!
-		float timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
-		dontCollideWithCars = (timestepFactor * dontCollideWithCars) + ((1.0f - timestepFactor) * car->m_vecMoveSpeed.Magnitude());
-
-		KeepCarCamInFrontOfWalls(this, TargetCoors, newDistance, dontCollideWithCars);
-
-		// If we're seeing blue hell due to camera intersects some surface, fix it.
-		// SA and LCS have this unrolled.
-
-		MoveCamOutOfWalls(this, TargetCoors);
+		KeepCarCamOutOfWalls(this, TargetCoors, newDistance, dontCollideWithCars);
 #undef IS_TRAFFIC_LIGHT
 	}
 	TheCamera.m_bCamDirectlyBehind = false;
