@@ -1,6 +1,6 @@
 # Lane lap1: what stops the files below 10
 
-As of 31 December, evening. One line per refusal: the file, its score now, its score with the draft, the exact message of the tool, and what would help. The drafts with a name in the last
+As of 1 January, 03:15. One line per refusal: the file, its score now, its score with the draft, the exact message of the tool, and what would help. The drafts with a name in the last
 column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brings this table; none of them is in `src/`.
 
 "None" as help means that no check stands in the way: the draft lowers the score, or there is no idea yet.
@@ -16,7 +16,8 @@ column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brin
 | `peds/PopulationInCar.cpp` | 9.68 | 9.68 (two more helpers, Recipe E, for the missing model and for the gang) | no refusal: Complex Method of `AddPedInCar` goes, Primitive Obsession comes | fewer plain numbers as arguments; `pedType` and `preferredModel` have no start value for a struct (Recipe R) | |
 | `peds/PlayerProcessStates.cpp` | 9.39 | 10 (Recipe AA, two steps) | Recipe AA is approved for three other files only | the owner's yes for this file | `PlayerProcessStates.patch` |
 | `peds/PedSetEntityObjective.cpp` | 9.60 | 9.66 with Recipe G, 10 with Recipe AA behind it | for Recipe G: "not the same words: IsObjectiveRepeated, line 79: `true` became ``"; for Recipe AA the same as above | a repair of `samewords.py` for `if(E) return true; break;` in front of `return false;`, and the owner's yes for this file | `PedSetEntityObjective.patch` |
-| `objects/ObjectDamage.cpp` | 9.68 | 10 (Recipe A, one struct for place and height) | "a CVector would be a copy now, and something may change it" | a wider rule: a field `const CVector *` for a parameter `const CVector &` | |
+| `objects/ObjectDamage.cpp` | 9.68 | 10 (Recipe A in five steps, one struct for place and height, with a field `const CVector *`) | `argmap.py`: "with the struct written out, ThrowCardboardPieces has not exactly the types that it had" | a reference stored as a pointer, `{ &vecPos, fDirectionZ }` at the call and `*place.vecPos` in the function | `ObjectDamage.patch` |
+| `core/WorldLineOfSight.cpp` | 9.38 | 9.53 (Recipe A in four steps, Recipe E in two: the four static functions with 15 arguments get 2) | `argmap.py`: "with the struct written out, ScanColumnUpwards has not exactly the types that it had" | the same, with fields `CColPoint *`, `float *` and `CEntity **` too. `ProcessLineOfSight` keeps its 11, since the test driver calls it | `WorldLineOfSight.patch` |
 | `core/FrontendOptionTexts.cpp` | 9.38 | not scored again | "FindNameOfMap, line 109: `tMapName map` became `Row row`" | a template for two types of row: the owner's decision | |
 | `core/FrontendStats.cpp` | 8.59 | not scored | the macros of `ConstructStatLine` hold a `return 0;` | a rule for a `return` inside a macro: the owner's decision | |
 | `peds/PedProcess.cpp` | 9.84 | 10 | `DriveInCar` would give back four values | the owner's decision | |
@@ -36,7 +37,7 @@ column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brin
 | `save/MemoryCardFileTable.cpp` | 9.36 | the same half in `PopulateCardFlags`, and five arguments | |
 | `skel/win/win.cpp` | 7.72 | `WinMain`: "not the same code in src/skel/win/win.cpp: HandleParameters is new; WinMain differs". No game compares it, so only identical code counts | |
 | `core/mainSplash.cpp` | 9.68 | the same reason: steps without identical code in what `WinMain` calls | |
-| `extras/postfx.cpp`, `extras/screendroplets.cpp` | 9.68 | the calls of `CPostFX::Render` come from closed files | |
+| `extras/postfx.cpp` | 9.68 | the calls of `CPostFX::Render` come from closed files |
 
 ## A function that no tool sees
 
@@ -53,7 +54,6 @@ The file loses points for functions with five arguments or more, or because many
 
 | File | Now | What is left |
 |---|---|---|
-| `core/WorldLineOfSight.cpp` | 9.38 | 11 to 15 arguments; "reach FAIL" for one struct, since the test driver calls it |
 | `core/FrontEndControls.cpp` | 8.81 | five to ten arguments; the calls stand in menu files of lane win |
 | `core/FrontEndControlsChoice.cpp`, `...OnOff.cpp`, `...Pictured.cpp`, `...Slider.cpp`, `...TwoLines.cpp` | 9.38 | the same |
 | `core/Frontend.cpp`, `core/Frontend.h` | 9.38 | `DisplaySlider` has six |
@@ -62,8 +62,8 @@ The file loses points for functions with five arguments or more, or because many
 | `save/MemoryCardSave.cpp` | 9.68 | five arguments, called in a macro |
 | `peds/PedInvestigate.cpp` | 9.68 | five arguments; the test driver calls it |
 | `peds/PedIK.cpp` | 9.68 | 13 of 32 numbers would have to go |
-| `core/FrontendInput.cpp` | 9.68 | 7 of 18 |
-| `core/FrontendOptionActions.cpp` | 9.68 | 6 of 20 |
+| `core/FrontendInput.cpp` | 9.68 | 7 of 18. Two calls of `CheckHover` stand in a macro; the two flags would need a struct of pointers and one of values, which is no gain for a reader |
+| `core/FrontendOptionActions.cpp` | 9.68 | 6 of 20. Also with pointers in a struct it would take three different ones for the same two flags |
 | `core/FrontendOptionValues.cpp` | 9.68 | 4 of 18 |
 | `core/FrontendPlayerSetup.cpp` | 9.68 | 6 of 18 |
 | `core/FrontendControllerSetup.cpp` | 9.68 | 14 of 24 |
