@@ -151,12 +151,10 @@ SetVertexAlpha(RxD3D8InstanceData *instancedData, RwBool &vertexAlphaBlend)
 
 			_rwD3D8RenderStateVertexAlphaEnable(TRUE);
 		}
-	} else {
-		if (vertexAlphaBlend) {
-			vertexAlphaBlend = FALSE;
+	} else if (vertexAlphaBlend) {
+		vertexAlphaBlend = FALSE;
 
-			_rwD3D8RenderStateVertexAlphaEnable(FALSE);
-		}
+		_rwD3D8RenderStateVertexAlphaEnable(FALSE);
 	}
 }
 
