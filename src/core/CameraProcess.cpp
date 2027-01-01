@@ -162,7 +162,7 @@ FindViewInTransition(CCamera *camera, CameraView &view, float PlayerMinDist, flo
 	float DistOnGround = Dist.Magnitude2D();
 	float Alpha = CGeneral::GetATanOfXY(DistOnGround, Dist.z);
 	float Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
-	camera->Cams[camera->ActiveCam].KeepTrackOfTheSpeed(view.Source, Target, view.Up, Alpha, Beta, view.FOV);
+	camera->Cams[camera->ActiveCam].KeepTrackOfTheSpeed(view.Source, Target, view.Up, { Alpha, Beta, view.FOV });
 }
 #endif
 

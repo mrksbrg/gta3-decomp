@@ -95,7 +95,7 @@ ControlOnRoadOrWater(CCamera *cam, int16 &ReqMode)
 	// Smooth zoom value - ugly code
 	SmoothZoomOfCar(cam, CloseInCarHeightTarget);
 
-	WellBufferMe(CloseInCarHeightTarget, &cam->Cams[cam->ActiveCam].m_fCloseInCarHeightOffset, &cam->Cams[cam->ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
+	WellBufferMe(CloseInCarHeightTarget, { &cam->Cams[cam->ActiveCam].m_fCloseInCarHeightOffset, &cam->Cams[cam->ActiveCam].m_fCloseInCarHeightOffsetSpeed }, { 0.1f, 0.25f }, false);
 
 	// Fallen into water
 	if(HasVehicleFallenIntoWater(cam, boatTarget))

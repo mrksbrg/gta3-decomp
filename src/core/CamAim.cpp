@@ -648,7 +648,7 @@ static void
 MoveToTargetZoom(CCam *cam, float TargetFOV)
 {
 	if(Abs(TargetFOV - cam->FOV) > 0.5f)
-		WellBufferMe(TargetFOV, &cam->FOV, &cam->FOVSpeed, 0.5f, 0.25f, false);
+		WellBufferMe(TargetFOV, { &cam->FOV, &cam->FOVSpeed }, { 0.5f, 0.25f }, false);
 	else
 		cam->FOVSpeed = 0.0f;
 }
@@ -828,7 +828,7 @@ AimSyphonCam(CCam *cam, const CVector &TargetCoors)
 	while(TargetAlpha < -PI) TargetAlpha += 2*PI;
 
 	// inlined
-	WellBufferMe(-TargetAlpha, &cam->Alpha, &cam->AlphaSpeed, 0.07f, 0.015f, true);
+	WellBufferMe(-TargetAlpha, { &cam->Alpha, &cam->AlphaSpeed }, { 0.07f, 0.015f }, true);
 }
 
 void

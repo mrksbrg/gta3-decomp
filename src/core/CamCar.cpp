@@ -150,7 +150,7 @@ CCam::FixCamWhenObscuredByVehicle(const CVector &TargetCoors)
 		if(HeightTarget < 0.0f)
 			HeightTarget = 0.0f;
 	}
-	WellBufferMe(HeightTarget, &HeightFixerCarsObscuring, &HeightFixerCarsObscuringSpeed, 0.2f, 0.025f, false);
+	WellBufferMe(HeightTarget, { &HeightFixerCarsObscuring, &HeightFixerCarsObscuringSpeed }, { 0.2f, 0.025f }, false);
 	Source.z += HeightFixerCarsObscuring;
 }
 

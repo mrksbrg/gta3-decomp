@@ -159,7 +159,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 		Source = colPoint.point;
 	}else{
 		// inlined
-		WellBufferMe(TargetWhenChecksWereOn, &Beta, &BetaSpeed, 0.07f, 0.015f, true);
+		WellBufferMe(TargetWhenChecksWereOn, { &Beta, &BetaSpeed }, { 0.07f, 0.015f }, true);
 
 		PlaceCamBehindBoat(this, TargetCoors, WaterLevel);
 	}

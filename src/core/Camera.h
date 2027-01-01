@@ -69,6 +69,13 @@ struct CClearViewChecks
 	bool dummies;
 };
 
+struct AnglesOfView
+{
+	float alpha;
+	float beta;
+	float fov;
+};
+
 class CCam
 {
 public:
@@ -232,7 +239,7 @@ public:
 	void LookLeft(void);
 	void LookRight(void);
 	void ClipIfPedInFrontOfPlayer(void);
-	void KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const float &alpha, const float &beta, const float &fov);
+	void KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const AnglesOfView &angles);
 	bool Using3rdPersonMouseCam(void);
 	bool GetWeaponFirstPersonOn(void);
 	bool IsTargetInWater(const CVector &CamCoors);
@@ -677,6 +684,19 @@ extern CCamera TheCamera;
 
 void CamShakeNoPos(CCamera*, float);
 void MakeAngleLessThan180(float &Angle);
-void WellBufferMe(float Target, float *CurrentValue, float *CurrentSpeed, float MaxSpeed, float Acceleration, bool IsAngle);
+// A value that follows its target, and the speed of that
+struct BufferedValue
+{
+	float *Value;
+	float *Speed;
+};
+
+struct BufferLimits
+{
+	float MaxSpeed;
+	float Acceleration;
+};
+
+void WellBufferMe(float Target, const BufferedValue &Current, const BufferLimits &Limits, bool IsAngle);
 
 #endif // __GTA_CAMERA_H__

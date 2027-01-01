@@ -82,7 +82,7 @@ CCam::Process_TopDown(const CVector &CameraTarget, float TargetOrientation, floa
 		if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false))
 			RaiseAboveObstacle(Source, colPoint, HeightTarget);
 	}
-	WellBufferMe(HeightTarget, &AdjustHeightTargetMoveBuffer, &AdjustHeightTargetMoveSpeed, 0.2f, 0.02f, false);
+	WellBufferMe(HeightTarget, { &AdjustHeightTargetMoveBuffer, &AdjustHeightTargetMoveSpeed }, { 0.2f, 0.02f }, false);
 	Source.z += AdjustHeightTargetMoveBuffer;
 
 	if(RwCameraGetFarClipPlane(Scene.camera) > FarClipDistance)

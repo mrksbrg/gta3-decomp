@@ -400,7 +400,7 @@ TurnAroundDeadPed(CCam *cam)
 	}
 
 	if(SafeToRotate)
-		WellBufferMe(cam->Beta + DEGTORAD(175.0f), &cam->Beta, &cam->BetaSpeed, 0.015f, 0.007f, true);
+		WellBufferMe(cam->Beta + DEGTORAD(175.0f), { &cam->Beta, &cam->BetaSpeed }, { 0.015f, 0.007f }, true);
 	return Distance;
 }
 
@@ -409,8 +409,8 @@ CCam::ProcessPedsDeadBaby(void)
 {
 	float Distance = TurnAroundDeadPed(this);
 
-	WellBufferMe(DEGTORAD(89.5f), &Alpha, &AlphaSpeed, 0.015f, 0.07f, true);
-	WellBufferMe(35.0f, &Distance, &DistanceSpeed, 0.006f, 0.007f, false);
+	WellBufferMe(DEGTORAD(89.5f), { &Alpha, &AlphaSpeed }, { 0.015f, 0.07f }, true);
+	WellBufferMe(35.0f, { &Distance, &DistanceSpeed }, { 0.006f, 0.007f }, false);
 
 	Source = CamTargetEntity->GetPosition() +
 		CVector(Distance * Cos(Alpha) * Cos(Beta),
@@ -586,7 +586,7 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 		Dist = Source - TargetCoors;
 		Length = Dist.Magnitude2D();
 		// inlined
-		WellBufferMe(FixedTargetOrientation+PI, &Beta, &BetaSpeed, 0.1f, 0.06f, true);
+		WellBufferMe(FixedTargetOrientation+PI, { &Beta, &BetaSpeed }, { 0.1f, 0.06f }, true);
 
 		Source.x = TargetCoors.x + Length*Cos(Beta);
 		Source.y = TargetCoors.y + Length*Sin(Beta);
@@ -676,7 +676,7 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 		Dist = Source - TargetCoors;
 		Length = Dist.Magnitude2D();
 		// inlined
-		WellBufferMe(FixedTargetOrientation+PI, &Beta, &BetaSpeed, 0.1f, 0.06f, true);
+		WellBufferMe(FixedTargetOrientation+PI, { &Beta, &BetaSpeed }, { 0.1f, 0.06f }, true);
 
 		Source.x = TargetCoors.x + Length*Cos(Beta);
 		Source.y = TargetCoors.y + Length*Sin(Beta);
@@ -759,7 +759,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 		Dist = Source - TargetCoors;
 		Length = Dist.Magnitude2D();
 		// inlined
-		WellBufferMe(FixedTargetOrientation+PI, &Beta, &BetaSpeed, 0.1f, 0.06f, true);
+		WellBufferMe(FixedTargetOrientation+PI, { &Beta, &BetaSpeed }, { 0.1f, 0.06f }, true);
 
 		Source.x = TargetCoors.x + Length*Cos(Beta);
 		Source.y = TargetCoors.y + Length*Sin(Beta);

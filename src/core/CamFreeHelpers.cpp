@@ -32,7 +32,7 @@ LimitPedCamDist(CVector &Dist, float MinDist, float MaxDist)
 static void
 RotateBehindPlayer(CCam *cam)
 {
-	WellBufferMe(cam->m_fTargetBeta, &cam->Beta, &cam->BetaSpeed, 0.1f, 0.06f, true);
+	WellBufferMe(cam->m_fTargetBeta, { &cam->Beta, &cam->BetaSpeed }, { 0.1f, 0.06f }, true);
 	float DeltaBeta = cam->m_fTargetBeta - cam->Beta;
 	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
 	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
@@ -53,7 +53,7 @@ UpdateAlphaAndRotation(CCam *cam, float BetaDiff, bool Shooting, float TargetOri
 		if(TargetAlpha < AlphaLimitDown) TargetAlpha = AlphaLimitDown;
 	}
 
-	WellBufferMe(TargetAlpha, &cam->Alpha, &cam->AlphaSpeed, 0.2f, 0.1f, true);
+	WellBufferMe(TargetAlpha, { &cam->Alpha, &cam->AlphaSpeed }, { 0.2f, 0.1f }, true);
 
 	if(CPad::GetPad(0)->ForceCameraBehindPlayer() || Shooting){
 		cam->m_fTargetBeta = TargetOrientation;

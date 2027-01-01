@@ -38,7 +38,7 @@ UpdateRoadHeightFix(float TargetZOffSet, float &RoadHeightFix, float &RoadHeight
 	if(TargetZOffSet > RoadHeightFix)
 		RoadHeightFix = TargetZOffSet;
 	else
-		WellBufferMe(TargetZOffSet, &RoadHeightFix, &RoadHeightFixSpeed, 0.27f, 0.1f, false);
+		WellBufferMe(TargetZOffSet, { &RoadHeightFix, &RoadHeightFixSpeed }, { 0.27f, 0.1f }, false);
 }
 
 static void
@@ -109,7 +109,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 
 	ResetWeeCarCam(this, RoadHeightFix, RoadHeightFixSpeed);
 	float AlphaTarget = FindWeeCarAlphaTarget();
-	WellBufferMe(AlphaTarget, &Alpha, &AlphaSpeed, 0.1f, 0.05f, true);
+	WellBufferMe(AlphaTarget, { &Alpha, &AlphaSpeed }, { 0.1f, 0.05f }, true);
 	Source.z = TargetCoors.z + CA_MAX_DISTANCE*Sin(Alpha);
 
 	if(FindPlayerVehicle()){

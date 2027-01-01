@@ -108,7 +108,7 @@ FindTrueAngles(CCam *cam)
 	cam->m_fTrueBeta = CGeneral::GetATanOfXY(TargetToCam.x, TargetToCam.y);
 	cam->m_fTrueAlpha = CGeneral::GetATanOfXY(DistOnGround, TargetToCam.z);
 	if(TheCamera.m_uiTransitionState == 0)
-		cam->KeepTrackOfTheSpeed(cam->Source, cam->m_cvecTargetCoorsForFudgeInter, cam->Up, cam->m_fTrueAlpha, cam->m_fTrueBeta, cam->FOV);
+		cam->KeepTrackOfTheSpeed(cam->Source, cam->m_cvecTargetCoorsForFudgeInter, cam->Up, { cam->m_fTrueAlpha, cam->m_fTrueBeta, cam->FOV });
 }
 
 static void

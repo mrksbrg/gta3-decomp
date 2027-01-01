@@ -127,7 +127,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 	if(Fix1){
 		MoveCamToObstacle(this, Target, colPoint, Dist1);
 	}else{
-		WellBufferMe(Dist2, &m_fDistanceBeforeChanges, &DistanceSpeed, 0.2f, 0.025f, false);
+		WellBufferMe(Dist2, { &m_fDistanceBeforeChanges, &DistanceSpeed }, { 0.2f, 0.025f }, false);
 		Source.x = Target.x - Cos(Beta)*m_fDistanceBeforeChanges;
 		Source.y = Target.y - Sin(Beta)*m_fDistanceBeforeChanges;
 	}

@@ -52,7 +52,7 @@ CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, CT
 		MaxSpeed += SpeedMult*0.3f;
 		Acceleration += SpeedMult*0.03f;
 	}
-	WellBufferMe(Target, &Adjuster->Distance, &Adjuster->Speed, MaxSpeed, Acceleration, false);
+	WellBufferMe(Target, { &Adjuster->Distance, &Adjuster->Speed }, { MaxSpeed, Acceleration }, false);
 }
 
 static float
@@ -191,7 +191,7 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	// Collision checks
 	HeightTarget = FindPedHeightAboveRoof(TargetCoors, HeightTarget);
 
-	WellBufferMe(HeightTarget, &AdjustHeightTargetMoveBuffer, &AdjustHeightTargetMoveSpeed, 0.3f, 0.03f, false);
+	WellBufferMe(HeightTarget, { &AdjustHeightTargetMoveBuffer, &AdjustHeightTargetMoveSpeed }, { 0.3f, 0.03f }, false);
 	Source.z += AdjustHeightTargetMoveBuffer;
 
 	// Wall checks

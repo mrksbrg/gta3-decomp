@@ -26,42 +26,42 @@
 #include "DMAudio.h"
 
 void
-WellBufferMe(float Target, float *CurrentValue, float *CurrentSpeed, float MaxSpeed, float Acceleration, bool IsAngle)
+WellBufferMe(float Target, const BufferedValue &Current, const BufferLimits &Limits, bool IsAngle)
 {
-	float Delta = Target - *CurrentValue;
+	float Delta = Target - *Current.Value;
 
 	if(IsAngle){
 		while(Delta >= PI) Delta -= 2*PI;
 		while(Delta < -PI) Delta += 2*PI;
 	}
 
-	float TargetSpeed = Delta * MaxSpeed;
+	float TargetSpeed = Delta * Limits.MaxSpeed;
 	// Add or subtract absolute depending on sign, genius!
-//	if(TargetSpeed - *CurrentSpeed > 0.0f)
-//		*CurrentSpeed += Acceleration * Abs(TargetSpeed - *CurrentSpeed) * CTimer::GetTimeStep();
+//	if(TargetSpeed - *Current.Speed > 0.0f)
+//		*Current.Speed += Limits.Acceleration * Abs(TargetSpeed - *Current.Speed) * CTimer::GetTimeStep();
 //	else
-//		*CurrentSpeed -= Acceleration * Abs(TargetSpeed - *CurrentSpeed) * CTimer::GetTimeStep();
+//		*Current.Speed -= Limits.Acceleration * Abs(TargetSpeed - *Current.Speed) * CTimer::GetTimeStep();
 	// this is simpler:
-	*CurrentSpeed += Acceleration * (TargetSpeed - *CurrentSpeed) * CTimer::GetTimeStep();
+	*Current.Speed += Limits.Acceleration * (TargetSpeed - *Current.Speed) * CTimer::GetTimeStep();
 
 	// Clamp speed if we overshot
-	if(TargetSpeed < 0.0f && *CurrentSpeed < TargetSpeed)
-		*CurrentSpeed = TargetSpeed;
-	else if(TargetSpeed > 0.0f && *CurrentSpeed > TargetSpeed)
-		*CurrentSpeed = TargetSpeed;
+	if(TargetSpeed < 0.0f && *Current.Speed < TargetSpeed)
+		*Current.Speed = TargetSpeed;
+	else if(TargetSpeed > 0.0f && *Current.Speed > TargetSpeed)
+		*Current.Speed = TargetSpeed;
 
-	*CurrentValue += *CurrentSpeed * Min(10.0f, CTimer::GetTimeStep());
+	*Current.Value += *Current.Speed * Min(10.0f, CTimer::GetTimeStep());
 }
 
 void
-CCam::KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const float &alpha, const float &beta, const float &fov)
+CCam::KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const AnglesOfView &angles)
 {
 	static CVector PreviousSource = source;
 	static CVector PreviousTarget = target;
 	static CVector PreviousUp = up;
-	static float PreviousBeta = beta;
-	static float PreviousAlpha = alpha;
-	static float PreviousFov = fov;
+	static float PreviousBeta = angles.beta;
+	static float PreviousAlpha = angles.alpha;
+	static float PreviousFov = angles.fov;
 
 	if(TheCamera.m_bJust_Switched){
 		PreviousSource = source;
@@ -72,18 +72,18 @@ CCam::KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CV
 	m_cvecSourceSpeedOverOneFrame = source - PreviousSource;
 	m_cvecTargetSpeedOverOneFrame = target - PreviousTarget;
 	m_cvecUpOverOneFrame = up - PreviousUp;
-	m_fFovSpeedOverOneFrame = fov - PreviousFov;
-	m_fBetaSpeedOverOneFrame = beta - PreviousBeta;
+	m_fFovSpeedOverOneFrame = angles.fov - PreviousFov;
+	m_fBetaSpeedOverOneFrame = angles.beta - PreviousBeta;
 	MakeAngleLessThan180(m_fBetaSpeedOverOneFrame);
-	m_fAlphaSpeedOverOneFrame = alpha - PreviousAlpha;
+	m_fAlphaSpeedOverOneFrame = angles.alpha - PreviousAlpha;
 	MakeAngleLessThan180(m_fAlphaSpeedOverOneFrame);
 
 	PreviousSource = source;
 	PreviousTarget = target;
 	PreviousUp = up;
-	PreviousBeta = beta;
-	PreviousAlpha = alpha;
-	PreviousFov = fov;
+	PreviousBeta = angles.beta;
+	PreviousAlpha = angles.alpha;
+	PreviousFov = angles.fov;
 }
 
 static void

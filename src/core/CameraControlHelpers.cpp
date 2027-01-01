@@ -569,7 +569,7 @@ UpdatePedZoom(CCamera *cam, float CloseInPedHeightTarget)
 		SmoothPedZoom(cam);
 	}
 
-	WellBufferMe(CloseInPedHeightTarget, &cam->Cams[cam->ActiveCam].m_fCloseInPedHeightOffset, &cam->Cams[cam->ActiveCam].m_fCloseInPedHeightOffsetSpeed, 0.1f, 0.025f, false);
+	WellBufferMe(CloseInPedHeightTarget, { &cam->Cams[cam->ActiveCam].m_fCloseInPedHeightOffset, &cam->Cams[cam->ActiveCam].m_fCloseInPedHeightOffsetSpeed }, { 0.1f, 0.025f }, false);
 }
 
 static bool

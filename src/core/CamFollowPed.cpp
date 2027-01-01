@@ -97,9 +97,9 @@ LowerPedCam(CCam *cam, float TargetHeight, bool &StartedCountingForGoDown, int &
 	if(StartedCountingForGoDown){
 		if(CTimer::GetTimeInMilliseconds() != TimeIndicatedWantedToGoDown){
 			if(TargetHeight > 0.0f)
-				WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.01f, false);
+				WellBufferMe(TargetHeight, { &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed }, { 0.2f, 0.01f }, false);
 			else
-				WellBufferMe(0.0f, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.01f, false);
+				WellBufferMe(0.0f, { &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed }, { 0.2f, 0.01f }, false);
 		}
 	}else{
 		StartedCountingForGoDown = true;
@@ -206,16 +206,16 @@ static void
 RaisePedCam(CCam *cam, float TargetHeight, float TargetZOffSet)
 {
 	if(TargetZOffSet == cam->m_fPedBetweenCameraHeightOffset && TargetZOffSet > cam->m_fCamBufferedHeight)
-		WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.04f, false);
+		WellBufferMe(TargetHeight, { &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed }, { 0.2f, 0.04f }, false);
 	else if(TargetZOffSet == cam->m_fRoadOffSet && TargetZOffSet > cam->m_fCamBufferedHeight){
 		// TODO: figure this out
 		bool foo = IsOnRoughSurface(cam->CamTargetEntity);
 		if(foo)
-			WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.4f, 0.05f, false);
+			WellBufferMe(TargetHeight, { &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed }, { 0.4f, 0.05f }, false);
 		else
-			WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.025f, false);
+			WellBufferMe(TargetHeight, { &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed }, { 0.2f, 0.025f }, false);
 	}else
-		WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.025f, false);
+		WellBufferMe(TargetHeight, { &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed }, { 0.2f, 0.025f }, false);
 }
 
 static void
@@ -516,7 +516,7 @@ RotateToFixedTarget(CCam *cam, float &FixedTargetOrientation, float MaxSpeed, fl
 
 	cam->Beta += cam->BetaSpeed * Min(10.0f, CTimer::GetTimeStep());
 */
-	WellBufferMe(FixedTargetOrientation, &cam->Beta, &cam->BetaSpeed, MaxSpeed, Acceleration, true);
+	WellBufferMe(FixedTargetOrientation, { &cam->Beta, &cam->BetaSpeed }, { MaxSpeed, Acceleration }, true);
 
 	if(cam->ResetStatics){
 		cam->Beta = FixedTargetOrientation;

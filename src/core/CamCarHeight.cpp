@@ -281,7 +281,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		KeepNearClipSmall(PreviousNearCheckNearClipSmall);
 	}
 
-	WellBufferMe(LastTargetAlphaWithCollisionOn, &Alpha, &AlphaSpeed, LastTopAlphaSpeed, LastAlphaSpeedStep, true);
+	WellBufferMe(LastTargetAlphaWithCollisionOn, { &Alpha, &AlphaSpeed }, { LastTopAlphaSpeed, LastAlphaSpeedStep }, true);
 
 	Source.z = TargetCoors.z + Sin(Alpha + AlphaOffset)*Length + m_fCloseInCarHeightOffset;
 }
@@ -351,7 +351,7 @@ IsMovingForward(CEntity *entity)
 static void
 TurnBehindCar(CCam *cam, const CVector &TargetCoors, float TargetOrientation, float Dist)
 {
-	WellBufferMe(TargetOrientation, &cam->Beta, &cam->BetaSpeed, 0.15f, 0.007f, true);
+	WellBufferMe(TargetOrientation, { &cam->Beta, &cam->BetaSpeed }, { 0.15f, 0.007f }, true);
 
 	TurnToRequestedDirection(cam, TargetOrientation);
 
