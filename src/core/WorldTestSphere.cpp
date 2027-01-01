@@ -61,6 +61,17 @@ FindsBuildingVehicleOrPed(CSector *sector, const CSphereToTest &sphere, const CT
 	return false;
 }
 
+static int
+LimitMaxSector(int sector, int numSectors)
+{
+#ifdef FIX_BUGS
+	if(sector >= numSectors) sector = numSectors - 1;
+#else
+	if(sector >= numSectors) sector = numSectors;
+#endif
+	return sector;
+}
+
 CEntity *
 CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, const CThingsToHit &things)
 {
@@ -70,11 +81,7 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	int minY = LimitMinSector(centre, radius, minX);
 
 	int maxX = GetSectorIndexX(centre.x + radius);
-#ifdef FIX_BUGS
-	if(maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;
-#else
-	if(maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X;
-#endif
+	maxX = LimitMaxSector(maxX, NUMSECTORS_X);
 
 	int maxY = GetSectorIndexY(centre.y + radius);
 #ifdef FIX_BUGS
