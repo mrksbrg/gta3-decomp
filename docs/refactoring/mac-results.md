@@ -1,3 +1,77 @@
+**YOUR FILES FROM NOW ON: 69, WITH WHAT WAS TRIED** (2027-01-01 12:42). `backlog.csv` has the new owners; scores are those of `campaign/win-115`. Go through them one by one, the largest gain first, with the rules that are on. For each file write a step, or exactly what stops it, in `mac-blockers.md`. Ideas for new recipes only as drafts that are not merged, with the score that they would give. An empty last column means that lane win knows of no try; your own notes may know more. `python tools/refactoring/plainnumbers.py FILE` shows what the finding *plain numbers* counts (`int`, `float`, `bool`, `char`) and how far the file is from the limit: 10 of them, or 30 % of all parameters. An `int` that becomes an `int32` is no step.
+
+| file | score | what the tool reports | tried without success |
+|---|---:|---|---|
+| `audio/AudioLogicPed.cpp` | 7.65 | complex `ProcessPedOneShots`; long `ProcessPedOneShots` | its long `switch` over sounds: no split of the cases raised the score |
+| `skel/glfw/glfw.cpp` | 8.00 | complex `WinMain`; long `WinMain`; arguments `keypressCB`; plain numbers | no draft got over 8.00 |
+| `core/PadRead.cpp` | 8.23 | bumpy `Update`; nested `Update`; complex `Update`; long `Update` |  |
+| `control/PickupText.cpp` | 8.27 | nested `RenderPickUpText`; complex `RenderPickUpText`; long `RenderPickUpText` | needs a table row that the check does not read yet (`strToPrint`); on lane win's list |
+| `skel/realpath.cpp` | 8.68 | bumpy `realpath`; nested `realpath`; complex `realpath`; long `realpath` |  |
+| `entities/PhysicalForces.cpp` | 8.81 | bumpy `ApplyFriction`; complex `ApplyFriction`; arguments `ApplyTurnForce`, `ApplyFrictionTurnForce`, `ApplySpringCollision`; plain numbers |  |
+| `core/GameTidyModels.cpp` | 8.84 | bumpy `MoveAtomicMemory`, `TidyUpModelInfo`; complex `MoveAtomicMemory`, `MoveColModelMemory` | only its code that is not for a PS2 build; the rest waits for the owner |
+| `core/CamFollowPed.cpp` | 8.88 | bumpy `Process_FollowPed`; complex `Process_FollowPed`; long `Process_FollowPed`; plain numbers |  |
+| `core/CamFree.cpp` | 8.97 | bumpy `Process_FollowCar_SA`; complex `Process_FollowCar_SA`; long `Process_FollowCar_SA` |  |
+| `control/ScriptDebugCommands.cpp` | 8.99 | whole file complex; complex `LogInput` |  |
+| `audio/SampleManagerStart.cpp` | 9.03 | bumpy `_FindMP3s`; complex `_FindMP3s`; plain numbers | not drafted; idea: helpers for adding an entry and for preparing the next MP3 in `_FindMP3s` |
+| `control/Script5CollectiveObjective.cpp` | 9.09 | twin `SetObjectiveForAllPedsInCollective`, and 2 more |  |
+| `audio/PolRadioSuspect.cpp` | 9.10 | complex `LacksWordsForCar`; long `LacksWordsForCar` | lane mac's drafts ended at 9.10 |
+| `collision/CollisionModels.cpp` | 9.14 | complex `ProcessColModels`; long `ProcessColModels`; arguments `ProcessColModels` | a draft reached 9.16 only |
+| `control/SceneEditCommand.cpp` | 9.26 | complex `ProcessCommand`; long `ProcessCommand` | Recipe L would give 9.58, but the check does not read a label with its class yet; on lane win's list |
+| `collision/CollisionTestLine.cpp` | 9.29 | bumpy `TestLineOfSight`; complex `TestLineOfSight` |  |
+| `core/ControllerDefaults.cpp` | 9.30 | complex `InitDefaultControlConfigJoyPad`; long `InitDefaultControlConfigJoyPad` |  |
+| `skel/casepath.cpp` | 9.37 | bumpy `casepath`; complex `casepath`; long `casepath` |  |
+| `audio/AudioLogicPedTalk.cpp` | 9.38 | twin `GetCopTalkSfx`, `GetSwatTalkSfx`, `GetFBITalkSfx`, and 1 more | each case calls another function; no recipe takes it |
+| `collision/CollisionVertical.cpp` | 9.38 | complex `HitTrianglesVu`; arguments `RegisterHit`, `ProcessVerticalLine` |  |
+| `control/PickupEffects.cpp` | 9.38 | twin `DoMineEffects`, `DoMoneyEffects`, `DoCollectableEffects` | turning the pickup in a function of its own (M) leaves the twins; the calls of `CShadows::StoreStaticShadow` have to stay as they are |
+| `core/PadCamera.cpp` | 9.38 | twin `IsCameraModeButton`, `IsZoomButton`, `LookAroundLeftRight`, and 1 more | M `MoveOutOfDeadZone(axis, ifRight, ifLeft, scale)` removes one pair of twins and is accepted; `IsCameraModeButton` and `IsZoomButton` are left, and the checks refuse `IsOneOf` for their `switch` |
+| `math/Quaternion.cpp` | 9.38 | twin `operator=`, `operator+=`, `operator-=`, and 1 more | the twins have no form that a recipe takes |
+| `renderer/FluffMessages.cpp` | 9.38 | plain numbers; texts as arguments |  |
+| `renderer/PointLights.cpp` | 9.38 | arguments `AddLight`, `RenderFogNearLight`; plain numbers |  |
+| `renderer/Sprite.cpp` | 9.38 | arguments `CalcScreenCoors`, `RenderBufferedOneXLUSprite`, `RenderBufferedOneXLUSprite_Rotate_Dimension`, and 2 more; plain numbers |  |
+| `renderer/Sprite2d.cpp` | 9.38 | arguments `AddSpriteToBank`, `Draw`, and 5 more; plain numbers |  |
+| `vehicles/VehiclePhysics.cpp` | 9.38 | arguments `ProcessWheel`, `ProcessBikeWheel`; plain numbers |  |
+| `core/Pad.h` | 9.44 | complex `IsAnyButtonPressed` |  |
+| `save/GenericGameStorageFix.cpp` | 9.46 | complex `FixSave`; long `FixSave` | macros hide a `goto`, so the checks can't follow it |
+| `audio/AudioLogicFrontEnd.cpp` | 9.51 | bumpy `ProcessFrontEnd`; complex `ProcessFrontEnd` | no draft raised it |
+| `control/CarAIMission.cpp` | 9.63 | complex `ActByStatus` | Recipe AA fails on the empty cases |
+| `audio/AudioLogicScriptPlaces.cpp` | 9.66 | complex `ProcessPornCinema` |  |
+| `audio/eax/eax-interpolate.cpp` | 9.68 | arguments `EAX3ListenerInterpolate` |  |
+| `collision/ColPoint.h` | 9.68 | arguments `Set` |  |
+| `collision/CollisionSphereTriangle.cpp` | 9.68 | arguments `ProcessSphereTriangle` |  |
+| `control/PathSwitch.cpp` | 9.68 | plain numbers |  |
+| `control/Pickup.cpp` | 9.68 | plain numbers |  |
+| `control/Script5CollectiveLocate.cpp` | 9.68 | plain numbers |  |
+| `control/Script5CollectiveLocateCar.cpp` | 9.68 | plain numbers | **leave it:** lane win has a step to 10 that waits for a check |
+| `control/Script5CollectiveLocateChar.cpp` | 9.68 | plain numbers | **leave it:** lane win has two steps to 10 that wait for a check |
+| `control/Script5CollectiveLocatePlayer.cpp` | 9.68 | plain numbers | **leave it:** lane win has a step to 10 that waits for a check |
+| `core/AnimViewer.cpp` | 9.68 | plain numbers |  |
+| `core/CamCarHeight.cpp` | 9.68 | plain numbers |  |
+| `core/CamFreeHelpers.cpp` | 9.68 | plain numbers |  |
+| `core/CameraFollow.cpp` | 9.68 | plain numbers |  |
+| `core/EventList.cpp` | 9.68 | arguments `ProlongSameEvent`, `RegisterEvent` |  |
+| `core/FileMgr.cpp` | 9.68 | plain numbers |  |
+| `entities/PhysicalMovable.cpp` | 9.68 | arguments `CollideWithMovable` |  |
+| `math/maths.h` | 9.68 | plain numbers |  |
+| `objects/ParticleObjectAdd.cpp` | 9.68 | arguments `AddObject` |  |
+| `renderer/Coronas.cpp` | 9.68 | arguments `RegisterCorona` |  |
+| `renderer/Sprite2dVertices.cpp` | 9.68 | arguments `SetVertices`, and 1 more |  |
+| `rw/NodeName.cpp` | 9.68 | arguments `NodeNameStreamRead`, `NodeNameStreamWrite` |  |
+| `rw/TxdStore.cpp` | 9.68 | plain numbers |  |
+| `save/GenericGameStorage.cpp` | 9.68 | arguments `CopySizeAndPreparePointer` |  |
+| `skel/crossplatform.cpp` | 9.68 | arguments `GetDateFormat` |  |
+| `text/MessageInsertNumber.cpp` | 9.68 | arguments `InsertNumberInString` |  |
+| `weapons/Weapon.cpp` | 9.68 | arguments `ProcessLineOfSight` |  |
+| `weapons/WeaponImpact.cpp` | 9.68 | arguments `DoBulletImpact` |  |
+| `audio/sampman_oal.cpp` | 9.84 | bumpy `PlayMP3s` |  |
+| `control/Record.cpp` | 9.84 | bumpy `SaveOrRetrieveDataForThisFrame` | private members can't go to a static helper |
+| `core/CamAim.cpp` | 9.84 | bumpy `Process_1stPerson` | a draft went down to 9.68 |
+| `core/CamCarWeeCar.cpp` | 9.84 | bumpy `WorkOutCamHeightWeeCar` |  |
+| `core/CameraCutscene.cpp` | 9.84 | bumpy `LoadPathSplines` |  |
+| `core/CdStream_posix.cpp` | 9.84 | bumpy `CdStreamThread` | no draft raised it |
+| `core/ControllerSettingsFile.cpp` | 9.84 | bumpy `LoadSettings` |  |
+| `renderer/Renderer.cpp` | 9.84 | bumpy `RenderWorld` | the helper for `RenderWorld` became a twin |
+| `rw/TexRead.cpp` | 9.84 | bumpy `CreateTxdImageForVideoCard` | the checks refused the draft |
+
 **`CamLook.cpp` 9.38 TO 10: FIVE DRAFTS** (2027-01-01 12:29). Branch `campaign/win-try-cam-look`, for you only, on top of your steps up to `27d62bca1`. In this order, as a series, because the twins `LookLeft` and `LookRight` hold the score down until the last one: D `8fc97b76a` (KeepSideViewClear), D `31de1c046` (FindSideView), M `2bd8ca329` (PlaceCamAtSide), E `3570c2c49` (LookRightFromCar), E `424451182` (LookLeftInCar). All five pass the text checks, the compiler check on Windows and the round's question, and the words are the same.
 
 **`CamDebugView.cpp` 9.05 TO 9.38: EIGHT DRAFTS** (2027-01-01 10:55). Branch `campaign/win-try-debug-view`, for you only, on top of `campaign/win-115`, in which your 25 steps are. In this order, as a series, because the mean complexity holds the file down until the last one: D `83b2d1f45`, D `98e5fa038`, D `496bc3e57`, D `78dd89c84`, E `7bbae9b18` (`Trial: left-out` and `--read-by-eye`; read, the same words), D `8bfb5e9be`, D `ee79d9b5d`, D `42f659fb1`. No game runs the debug camera, so all eight are not proven. What is left are the twins `UpdatePanSpeedX` and `UpdatePanSpeedY`; merging them needs two functions handed in, which Recipe CC does not allow.
