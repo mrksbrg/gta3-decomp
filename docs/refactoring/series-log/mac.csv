@@ -775,4 +775,4 @@ mac-773,src/control/ScriptDebugCommands.cpp,smell Complex Method,2027-01-01 14:2
 mac-774,src/core/CamFree.cpp,smell Complex Method,2027-01-01 14:30,d6f7762b29,8.97,7,2027-01-01 14:37,3b13656b1e,9.23,kept
 mac-775,src/skel/casepath.cpp,smell Complex Method,2027-01-01 14:37,12035db06e,9.37,1,2027-01-01 14:39,c1efb0ea22,8.29,undone
 mac-776,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-01 14:39,e93584c705,8.88,2,2027-01-01 14:41,b85896a7a1,8.92,kept
-mac-777,src/audio/AudioLogicScriptPlaces.cpp,smell Complex Method,2027-01-01 14:41,06f5d14125,9.66,,,,,open
+mac-777,src/audio/AudioLogicScriptPlaces.cpp,smell Complex Method,2027-01-01 14:41,06f5d14125,9.66,0,2027-01-01 14:42,54575ea9ed,9.66,undone
