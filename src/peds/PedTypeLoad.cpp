@@ -6,21 +6,21 @@
 #include "SaveBuf.h"
 
 static bool
-IsReturnOrComma(char *buf, ssize_t bp)
+IsReturnOrComma(char c)
 {
-	return buf[bp] == '\r' || buf[bp] == ',';
+	return c == '\r' || c == ',';
 }
 
 static bool
-IsBeforeLineEnd(char *line, int lp)
+IsBeforeLineEnd(char c)
 {
-	return line[lp] != '\n' && line[lp] != '\0';
+	return c != '\n' && c != '\0';
 }
 
 static void
 SkipWord(char *line, int &lp)
 {
-	while(line[lp] != ' ' && IsBeforeLineEnd(line, lp))
+	while(line[lp] != ' ' && IsBeforeLineEnd(line[lp]))
 		lp++;
 	// skip white space
 	while(line[lp] == ' ')
@@ -28,22 +28,30 @@ SkipWord(char *line, int &lp)
 }
 
 static bool
-IsSeparator(char *buf, ssize_t bp)
+IsSeparator(char c)
 {
-	return IsReturnOrComma(buf, bp) || buf[bp] == '\t';
+	return IsReturnOrComma(c) || c == '\t';
 }
 
+// The text of a file, and how far it has been read
+struct TextOfFile
+{
+	char *buf;
+	ssize_t len;
+	ssize_t bp;
+};
+
 static int
-ReadLine(char *buf, ssize_t buflen, ssize_t &bp, char *line)
+ReadLine(TextOfFile &text, char *line)
 {
 	int linelen;
-	for(linelen = 0; buf[bp] != '\n' && bp < buflen; bp++){
-		if(IsSeparator(buf, bp))
+	for(linelen = 0; text.buf[text.bp] != '\n' && text.bp < text.len; text.bp++){
+		if(IsSeparator(text.buf[text.bp]))
 			line[linelen++] = ' ';
 		else
-			line[linelen++] = buf[bp];
+			line[linelen++] = text.buf[text.bp];
 	}
-	bp++;
+	text.bp++;
 	line[linelen] = '\0';
 	return linelen;
 }
@@ -73,7 +81,6 @@ CPedType::LoadPedData(void)
 	char *buf;
 	char line[256];
 	char word[32];
-	ssize_t bp, buflen;
 	int lp, linelen;
 	int type;
 	uint32 flags;
@@ -83,12 +90,12 @@ CPedType::LoadPedData(void)
 	buf = new char[16 * 1024];
 
 	CFileMgr::SetDir("DATA");
-	buflen = CFileMgr::LoadFile("PED.DAT", (uint8*)buf, 16 * 1024, "r");
+	TextOfFile text = { buf, CFileMgr::LoadFile("PED.DAT", (uint8*)buf, 16 * 1024, "r"), 0 };
 	CFileMgr::SetDir("");
 
-	for(bp = 0; bp < buflen; ){
+	while(text.bp < text.len){
 		// read file line by line
-		linelen = ReadLine(buf, buflen, bp, line);
+		linelen = ReadLine(text, line);
 
 		// skip white space
 		for(lp = 0; line[lp] <= ' '; lp++);
