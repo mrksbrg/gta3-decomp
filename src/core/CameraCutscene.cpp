@@ -33,6 +33,15 @@
 #include "MemoryCard.h"
 #include "Camera.h"
 
+static void
+StoreSplineValue(CCamPathSplines *splines, int i, int j, const char *token)
+{
+#ifdef FIX_BUGS
+	if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
+#endif
+	splines[i].m_arr_PathData[j] = atof(token);
+}
+
 void
 CCamera::LoadPathSplines(int file)
 {
@@ -65,20 +74,14 @@ CCamera::LoadPathSplines(int file)
 			break;
 
 		case ',':
-#ifdef FIX_BUGS
-			if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
-#endif
-			m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+			StoreSplineValue(m_arrPathArray, i, j, token);
 			j++;
 			memset(token, 0, 32);
 			n = 0;
 			break;
 
 		case ';':
-#ifdef FIX_BUGS
-			if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
-#endif
-			m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+			StoreSplineValue(m_arrPathArray, i, j, token);
 			i++;
 			j = 0;
 			memset(token, 0, 32);
