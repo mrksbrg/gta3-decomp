@@ -922,7 +922,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 
 		CurrentPretendGear = Max(1, currentGear);
 	} else if (nCruising > 0) {
-PlayCruising:
 		bAccelSampleStopped = TRUE;
 		CruiseOrStop(this, params, nCruising, { automobile, accelerateState, currentGear, lostTraction, freqModifier, soundOffset, engineSoundType });
 	} else if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
@@ -932,15 +931,16 @@ PlayCruising:
 		FindEnginePosition(this, pos);
 		RestartAccelSample(currentGear, CurrentPretendGear, processedAccelSampleStopped, bAccelSampleStopped);
 
-		if (!channelUsed) {
-			if (MustCruiseFromNow(params, processedAccelSampleStopped, CurrentPretendGear, nCruising))
-				goto PlayCruising;
-
-			if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset))
-				return;
+		if (channelUsed) {
+			PlayAcceleratingEngine(this, pos, GearFreqAdj[CurrentPretendGear], { freqModifier, engineSoundType, channelUsed });
+		} else if (MustCruiseFromNow(params, processedAccelSampleStopped, CurrentPretendGear, nCruising)) {
+			bAccelSampleStopped = TRUE;
+			CruiseOrStop(this, params, nCruising, { automobile, accelerateState, currentGear, lostTraction, freqModifier, soundOffset, engineSoundType });
+		} else if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset)) {
+			return;
+		} else {
+			PlayAcceleratingEngine(this, pos, GearFreqAdj[CurrentPretendGear], { freqModifier, engineSoundType, channelUsed });
 		}
-
-		PlayAcceleratingEngine(this, pos, GearFreqAdj[CurrentPretendGear], { freqModifier, engineSoundType, channelUsed });
 	}
 	LastAccel = accelerateState;
 
