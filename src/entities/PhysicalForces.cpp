@@ -370,6 +370,39 @@ AddFrictionSparks(CColPoint &colpoint, float fOtherSpeed, const CVector &frictio
 	}
 }
 
+static bool
+ApplyFrictionToPed(CPhysical *A, float adhesiveLimit, CColPoint &colpoint)
+{
+	float normalSpeed;
+	CVector vOtherSpeed;
+	float fOtherSpeed;
+	CVector frictionDir;
+	float fImpulse;
+	float impulseLimit;
+
+	normalSpeed = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
+	vOtherSpeed = A->m_vecMoveSpeed - colpoint.normal*normalSpeed;
+
+	fOtherSpeed = vOtherSpeed.Magnitude();
+	if(fOtherSpeed > 0.0f){
+#ifdef FIX_BUGS // division by 0
+		frictionDir = vOtherSpeed;
+		frictionDir.Normalise();
+#else
+		frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
+#endif
+		// not really impulse but speed
+		// maybe use A->ApplyFrictionMoveForce instead?
+		fImpulse = -fOtherSpeed;
+		impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / A->m_fMass;
+		if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
+		CVector vImpulse = frictionDir*fImpulse;
+		A->m_vecMoveFriction += CVector(vImpulse.x, vImpulse.y, 0.0f);
+		return true;
+	}
+	return false;
+}
+
 bool
 CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 {
@@ -382,26 +415,8 @@ CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 	float impulseLimit;
 
 	if(bPedPhysics){
-		normalSpeed = DotProduct(m_vecMoveSpeed, colpoint.normal);
-		vOtherSpeed = m_vecMoveSpeed - colpoint.normal*normalSpeed;
-
-		fOtherSpeed = vOtherSpeed.Magnitude();
-		if(fOtherSpeed > 0.0f){
-#ifdef FIX_BUGS // division by 0
-			frictionDir = vOtherSpeed;
-			frictionDir.Normalise();
-#else
-			frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
-#endif
-			// not really impulse but speed
-			// maybe use ApplyFrictionMoveForce instead?
-			fImpulse = -fOtherSpeed;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / m_fMass;
-			if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
-			CVector vImpulse = frictionDir*fImpulse;
-			m_vecMoveFriction += CVector(vImpulse.x, vImpulse.y, 0.0f);
+		if(ApplyFrictionToPed(this, adhesiveLimit, colpoint))
 			return true;
-		}
 	}else{
 		CVector pointpos = colpoint.point - GetPosition();
 		speed = GetSpeed(pointpos);
