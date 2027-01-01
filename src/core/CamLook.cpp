@@ -202,6 +202,15 @@ CCam::LookLeft(void)
 	}
 }
 
+static void
+LookRightFromCar(CCam *cam)
+{
+	cam->LookingRight = true;
+	LookAheadFromCar(cam);
+	cam->Front = CrossProduct(cam->Front, cam->Up);
+	cam->Front.Normalise();
+}
+
 void
 CCam::LookRight(void)
 {
@@ -215,10 +224,7 @@ CCam::LookRight(void)
 		KeepSideViewClear(this, TargetCoors);
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
-		LookingRight = true;
-		LookAheadFromCar(this);
-		Front = CrossProduct(Front, Up);
-		Front.Normalise();
+		LookRightFromCar(this);
 #ifdef FIX_BUGS
 		// not sure if this is a bug...
 		GetVectorsReadyForRW();
