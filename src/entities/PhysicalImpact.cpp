@@ -104,27 +104,39 @@ struct BodiesInContact
 };
 
 static bool
+HitPedByPed(const BodiesInContact &bodies, CColPoint &colpoint)
+{
+	float eA;
+	float speedA, speedB;
+
+	// negative if A is moving towards B
+	speedA = DotProduct(bodies.A->m_vecMoveSpeed, colpoint.normal);
+	// positive if B is moving towards A
+	// not interested in how much B moves into A apparently?
+	// only interested in cases where A collided into B
+	speedB = DotProduct(bodies.B->m_vecMoveSpeed, colpoint.normal);
+	float speedSum = Max(0.0f, DotProduct(bodies.B->m_vecMoveSpeed, colpoint.normal));
+	// A has moved into B
+	if(speedA < speedSum){
+		eA = GetSpeedAfterHit(bodies.A, bodies.B, speedA, speedSum);
+		*bodies.impulseA = (eA-speedA) * bodies.A->m_fMass * bodies.massFactorA;
+		if(!bodies.A->bInfiniteMass)
+			bodies.A->ApplyMoveForce(colpoint.normal*(*bodies.impulseA/bodies.massFactorA));
+		return true;
+	}
+
+	return false;
+}
+
+static bool
 HitMovingBody(const BodiesInContact &bodies, CColPoint &colpoint)
 {
 	float eA, eB;
 	float speedA, speedB;
 
 	if(bodies.A->bPedPhysics && bodies.B->bPedPhysics){
-		// negative if A is moving towards B
-		speedA = DotProduct(bodies.A->m_vecMoveSpeed, colpoint.normal);
-		// positive if B is moving towards A
-		// not interested in how much B moves into A apparently?
-		// only interested in cases where A collided into B
-		speedB = DotProduct(bodies.B->m_vecMoveSpeed, colpoint.normal);
-		float speedSum = Max(0.0f, DotProduct(bodies.B->m_vecMoveSpeed, colpoint.normal));
-		// A has moved into B
-		if(speedA < speedSum){
-			eA = GetSpeedAfterHit(bodies.A, bodies.B, speedA, speedSum);
-			*bodies.impulseA = (eA-speedA) * bodies.A->m_fMass * bodies.massFactorA;
-			if(!bodies.A->bInfiniteMass)
-				bodies.A->ApplyMoveForce(colpoint.normal*(*bodies.impulseA/bodies.massFactorA));
+		if(HitPedByPed(bodies, colpoint))
 			return true;
-		}
 	}else if(bodies.A->bPedPhysics){
 		CVector pointposB = colpoint.point - bodies.B->GetPosition();
 		speedA = DotProduct(bodies.A->m_vecMoveSpeed, colpoint.normal);
