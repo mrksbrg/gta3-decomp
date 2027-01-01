@@ -62,6 +62,17 @@ NoteFirstFile(int streamId, uint32 posn, FilesToRead &files)
 	}
 }
 
+static void
+NoteFile(int streamId, uint32 posn, int32 lastPosn, FilesToRead &files)
+{
+	NoteFirstFile(streamId, posn, files);
+	if(IsNextOnDisc(lastPosn, posn, files.posnNext)){
+		// find first requested file after last read position
+		files.streamIdNext = streamId;
+		files.posnNext = posn;
+	}
+}
+
 int32
 CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 {
@@ -83,12 +94,7 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 			continue;
 
 		if(ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size)){
-			NoteFirstFile(streamId, posn, files);
-			if(IsNextOnDisc(lastPosn, posn, files.posnNext)){
-				// find first requested file after last read position
-				files.streamIdNext = streamId;
-				files.posnNext = posn;
-			}
+			NoteFile(streamId, posn, lastPosn, files);
 		}else{
 			// empty file
 			DecrementRef(streamId);
