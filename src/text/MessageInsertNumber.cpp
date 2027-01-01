@@ -55,7 +55,7 @@ PrintNextNumber(char *numStr, int32 i, const tNextNumbers &numbers)
 }
 
 void
-CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *outstr)
+CMessages::InsertNumberInString(wchar *str, const CBriefNumbers &numbers, wchar *outstr)
 {
 	char numStr[10];
 	wchar wNumStr[10];
@@ -65,7 +65,7 @@ CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 
 		return;
 	}
 
-	sprintf(numStr, "%d", n1);
+	sprintf(numStr, "%d", numbers.n1);
 	size_t outLen = strlen(numStr);
 	AsciiToUnicode(numStr, wNumStr);
 	if (str[0] == 0) {
@@ -83,7 +83,7 @@ CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 
 			WriteDigits(wNumStr, outLen, outstr);
 
 			i++;
-			PrintNextNumber(numStr, i, { n2, n3, n4, n5, n6 });
+			PrintNextNumber(numStr, i, { numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 });
 			outLen = strlen(numStr);
 			AsciiToUnicode(numStr, wNumStr);
 		} else {

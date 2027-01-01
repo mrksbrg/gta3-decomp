@@ -1208,9 +1208,9 @@ ShowBriefs(CMenuManager *menu)
 		if (brief.m_pText)
 		{
 			CMessages::InsertNumberInString(brief.m_pText,
-				brief.m_nNumber[0], brief.m_nNumber[1],
+				{ brief.m_nNumber[0], brief.m_nNumber[1],
 				brief.m_nNumber[2], brief.m_nNumber[3],
-				brief.m_nNumber[4], brief.m_nNumber[5], StringsToDisplay[i]);
+				brief.m_nNumber[4], brief.m_nNumber[5] }, StringsToDisplay[i]);
 			CMessages::InsertStringInString(StringsToDisplay[i], brief.m_pString);
 
 			newColor = TEXT_COLOR;

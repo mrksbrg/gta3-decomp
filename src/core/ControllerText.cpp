@@ -82,7 +82,7 @@ wchar *CControllerConfigManager::GetControllerSettingTextJoystick(e_ControllerAc
 	static wchar NewStringWithNumber[30];
 
 	CMessages::InsertNumberInString(TheText.Get("FEC_JBO"),		// JOY ~1~
-		m_aSettings[action][JOYSTICK].m_Key, -1, -1, -1, -1, -1,
+		{ m_aSettings[action][JOYSTICK].m_Key, -1, -1, -1, -1, -1 },
 		NewStringWithNumber);
 
 	return NewStringWithNumber;

@@ -132,7 +132,7 @@ C_PcSave::PopulateSlotInfo()
 if (CheckDataNotCorrupt(i, savename)) {
 #ifdef FIX_INCOMPATIBLE_SAVES
 			if (!FixSave(i, GetSaveType(savename))) {
-				CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), i + 1, -1, -1, -1, -1, -1, SlotFileName[i]);
+				CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), { i + 1, -1, -1, -1, -1, -1 }, SlotFileName[i]);
 				Slots[i + 1] = SLOT_CORRUPTED;
 				continue;
 			}
@@ -166,7 +166,7 @@ if (CheckDataNotCorrupt(i, savename)) {
 			AsciiToUnicode(date, SlotSaveDate[i]);
 
 		} else {
-			CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), i + 1, -1, -1, -1, -1, -1, SlotFileName[i]);
+			CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), { i + 1, -1, -1, -1, -1, -1 }, SlotFileName[i]);
 			Slots[i + 1] = SLOT_CORRUPTED;
 		}
 	}

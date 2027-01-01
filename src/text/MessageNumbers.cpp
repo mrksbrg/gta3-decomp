@@ -66,7 +66,7 @@ static void
 FormatTextWithNumbers(wchar *str, const CTextNumbers &numbers)
 {
 	wchar outstr[512]; // unused
-	CMessages::InsertNumberInString(str, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, outstr);
+	CMessages::InsertNumberInString(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 }, outstr);
 	CMessages::InsertPlayerControlKeysInString(outstr);
 	CMessages::GetWideStringLength(outstr);
 }

@@ -79,12 +79,12 @@ CPager::Display()
 	if (pText != nil) {
 		CMessages::InsertNumberInString(
 			pText,
-			m_messages[0].m_nNumber[0],
+			{ m_messages[0].m_nNumber[0],
 			m_messages[0].m_nNumber[1],
 			m_messages[0].m_nNumber[2],
 			m_messages[0].m_nNumber[3],
 			m_messages[0].m_nNumber[4],
-			m_messages[0].m_nNumber[5],
+			m_messages[0].m_nNumber[5] },
 			outstr1);
 		for (; i < m_nNumDisplayLetters; i++) {
 			int pos = m_messages[0].m_nCurrentPosition + i;
@@ -153,7 +153,7 @@ CPager::AddMessageWithNumber(wchar *str, int32 n1, int32 n2, int32 n3, int32 n4,
 {
 	wchar nstr[520];
 
-	CMessages::InsertNumberInString(str, n1, n2, n3, n4, n5, n6, nstr);
+	CMessages::InsertNumberInString(str, { n1, n2, n3, n4, n5, n6 }, nstr);
 	uint16 size = CMessages::GetWideStringLength(nstr);
 	for (int32 i = 0; i < NUMPAGERMESSAGES; i++) {
 		if (m_messages[i].m_pText) {

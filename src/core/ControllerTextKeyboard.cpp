@@ -43,7 +43,7 @@ static wchar *
 WriteNumberOfPadKey(int32 number, wchar *NewStringWithNumber)
 {
 	CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-		number, -1, -1, -1, -1, -1,
+		{ number, -1, -1, -1, -1, -1 },
 		NewStringWithNumber);
 	return NewStringWithNumber;
 }
@@ -151,8 +151,8 @@ GetTextOfKeyWithoutNumber(CControllerConfigManager *self, const ControllerSettin
 	for (const tFunctionKey &functionKey : aFunctionKeys) {
 		if (functionKey.key == key) {
 			CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), // "F~1~"
-				self->GetControllerKeyAssociatedWithAction(setting.action, setting.type) - rsESC,
-				-1, -1, -1, -1, -1,
+				{ self->GetControllerKeyAssociatedWithAction(setting.action, setting.type) - rsESC,
+				-1, -1, -1, -1, -1 },
 				NewStringWithNumber);
 			return NewStringWithNumber;
 		}

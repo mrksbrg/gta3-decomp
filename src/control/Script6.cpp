@@ -794,7 +794,7 @@ DisplayTextWithNumber(CRunningScript *script, int32)
 {
 	wchar* text = PlaceTextOnScreen(script);
 	script->CollectParameters(&script->m_nIp, 1);
-	CMessages::InsertNumberInString(text, ScriptParams[0], -1, -1, -1, -1, -1,
+	CMessages::InsertNumberInString(text, { ScriptParams[0], -1, -1, -1, -1, -1 },
 		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame++].m_Text);
 	return 0;
 }
@@ -804,7 +804,7 @@ DisplayTextWith2Numbers(CRunningScript *script, int32)
 {
 	wchar* text = PlaceTextOnScreen(script);
 	script->CollectParameters(&script->m_nIp, 2);
-	CMessages::InsertNumberInString(text, ScriptParams[0], ScriptParams[1], -1, -1, -1, -1,
+	CMessages::InsertNumberInString(text, { ScriptParams[0], ScriptParams[1], -1, -1, -1, -1 },
 		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame++].m_Text);
 	return 0;
 }

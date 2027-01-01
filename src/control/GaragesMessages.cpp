@@ -34,7 +34,7 @@ void CGarages::PrintMessages()
 #endif
 
 		if (MessageNumberInString2 >= 0) {
-			CMessages::InsertNumberInString(TheText.Get(MessageIDString), MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1, gUString);
+			CMessages::InsertNumberInString(TheText.Get(MessageIDString), { MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1 }, gUString);
 #ifdef FIX_BUGS
 			CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), y_offset - SCREEN_SCALE_Y(40.0f) + SCREEN_SCALE_Y(2.0f), gUString);
 #else
@@ -48,7 +48,7 @@ void CGarages::PrintMessages()
 #endif
 		}
 		else if (MessageNumberInString >= 0) {
-			CMessages::InsertNumberInString(TheText.Get(MessageIDString), MessageNumberInString, -1, -1, -1, -1, -1, gUString);
+			CMessages::InsertNumberInString(TheText.Get(MessageIDString), { MessageNumberInString, -1, -1, -1, -1, -1 }, gUString);
 #ifdef FIX_BUGS
 			CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), y_offset - SCREEN_SCALE_Y(40.0f) + SCREEN_SCALE_Y(2.0f), gUString);
 #else

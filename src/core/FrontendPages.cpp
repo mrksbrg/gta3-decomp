@@ -89,9 +89,9 @@ CMenuManager::PrintBriefs()
 		tPreviousBrief &brief = CMessages::PreviousBriefs[i];
 		if (brief.m_pText) {
 			CMessages::InsertNumberInString(brief.m_pText,
-				brief.m_nNumber[0], brief.m_nNumber[1],
+				{ brief.m_nNumber[0], brief.m_nNumber[1],
 				brief.m_nNumber[2], brief.m_nNumber[3],
-				brief.m_nNumber[4], brief.m_nNumber[5], gUString);
+				brief.m_nNumber[4], brief.m_nNumber[5] }, gUString);
 			CMessages::InsertStringInString(gUString, brief.m_pString);
 			CMessages::InsertPlayerControlKeysInString(gUString);
 			newColor = TEXT_COLOR;

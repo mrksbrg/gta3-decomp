@@ -89,12 +89,12 @@ CMessages::Display()
 	for (int32 i = 0; i < NUMBIGMESSAGES; i++) {
 		InsertNumberInString(
 			BIGMessages[i].m_Stack[0].m_pText,
-			BIGMessages[i].m_Stack[0].m_nNumber[0],
+			{ BIGMessages[i].m_Stack[0].m_nNumber[0],
 			BIGMessages[i].m_Stack[0].m_nNumber[1],
 			BIGMessages[i].m_Stack[0].m_nNumber[2],
 			BIGMessages[i].m_Stack[0].m_nNumber[3],
 			BIGMessages[i].m_Stack[0].m_nNumber[4],
-			BIGMessages[i].m_Stack[0].m_nNumber[5],
+			BIGMessages[i].m_Stack[0].m_nNumber[5] },
 			outstr);
 		InsertStringInString(outstr, BIGMessages[i].m_Stack[0].m_pString);
 		InsertPlayerControlKeysInString(outstr);
@@ -103,12 +103,12 @@ CMessages::Display()
 
 	InsertNumberInString(
 		BriefMessages[0].m_pText,
-		BriefMessages[0].m_nNumber[0],
+		{ BriefMessages[0].m_nNumber[0],
 		BriefMessages[0].m_nNumber[1],
 		BriefMessages[0].m_nNumber[2],
 		BriefMessages[0].m_nNumber[3],
 		BriefMessages[0].m_nNumber[4],
-		BriefMessages[0].m_nNumber[5],
+		BriefMessages[0].m_nNumber[5] },
 		outstr);
 	InsertStringInString(outstr, BriefMessages[0].m_pString);
 	InsertPlayerControlKeysInString(outstr);
