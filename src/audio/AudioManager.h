@@ -379,6 +379,7 @@ public:
 	bool8 ProcessEngineDamage(cVehicleParams &params);
 	bool8 ProcessCarBombTick(cVehicleParams &params);
 	void ProcessVehicleOneShot(cVehicleParams &params, uint16 i, const tVehicleSoundCounters &counters);
+	void ReflectVehicleSound(void);
 	void ProcessVehicleOneShots(cVehicleParams &params);
 	void PlayVehicleOneShot(cVehicleParams &params, uint8 Vol, float maxDist, bool8 bLoop);
 	void PlayNearTrainSound(uint8 Vol);
