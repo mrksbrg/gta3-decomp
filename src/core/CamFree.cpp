@@ -193,6 +193,20 @@ IsCarOnWheels(CVehicle *car, bool isCar)
 	return isCar && ((CAutomobile*)car)->m_nWheelsOnGround > 1;
 }
 
+// What a vehicle may be instead of a car
+struct tOtherKindOfVehicle
+{
+	bool isPlane;
+	bool isHeli;
+	bool isBike;
+};
+
+static bool
+IsCarWithFourWheels(CVehicle *car, const tOtherKindOfVehicle &other)
+{
+	return car->IsCar() && !other.isPlane && !other.isHeli && !other.isBike;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -218,7 +232,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	bool isPlane = car->GetModelIndex() == MI_DODO;
 	bool isHeli = false;
 	bool isBike = false;
-	bool isCar = car->IsCar() && !isPlane && !isHeli && !isBike;
+	bool isCar = IsCarWithFourWheels(car, { isPlane, isHeli, isBike });
 
 	CPad* pad = CPad::GetPad(0);
 
