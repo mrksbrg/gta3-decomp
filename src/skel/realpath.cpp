@@ -153,6 +153,17 @@ StartPath(const char *name, long int path_max, tResolvedPath &path)
    return false;
 }
 
+static bool
+FillPath(const char *name, const char *resolved, long int path_max, tResolvedPath &path)
+{
+   if (StartPath(name, path_max, path))
+      return true;
+
+   if (ResolveComponents(name, resolved, path_max, path))
+      return true;
+   return false;
+}
+
 char *realpath(const char *name, char *resolved)
 {
    long int path_max;
@@ -183,10 +194,7 @@ char *realpath(const char *name, char *resolved)
       path.start = resolved;
    path.limit = path.start + path_max;
 
-   if (StartPath(name, path_max, path))
-      goto error;
-
-   if (ResolveComponents(name, resolved, path_max, path))
+   if (FillPath(name, resolved, path_max, path))
       goto error;
    EndPath(path.start, path.dest);
 
