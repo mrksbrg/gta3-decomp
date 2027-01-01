@@ -116,12 +116,10 @@ MoveMemAndStop(void **ptr, bool onlyOne)
 	return MoveMem(ptr) && onlyOne;
 }
 
-bool
-MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
-{
-	RpGeometry *geo = RpAtomicGetGeometry(atomic);
-
 #if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
+static bool
+MoveArraysOfGeometry(RpGeometry *geo, bool onlyOne)
+{
 	if(MoveMemAndStop((void**)&geo->triangles, onlyOne))
 		return true;
 	if(MoveMemAndStop((void**)&geo->matList.materials, onlyOne))
@@ -131,6 +129,18 @@ MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
 	if(MoveMemAndStop((void**)&geo->texCoords[0], onlyOne))
 		return true;
 	if(MoveMemAndStop((void**)&geo->texCoords[1], onlyOne))
+		return true;
+	return false;
+}
+#endif
+
+bool
+MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
+{
+	RpGeometry *geo = RpAtomicGetGeometry(atomic);
+
+#if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
+	if(MoveArraysOfGeometry(geo, onlyOne))
 		return true;
 
 	// verts and normals of morph target are allocated together
