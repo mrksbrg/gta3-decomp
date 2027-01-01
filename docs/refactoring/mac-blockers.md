@@ -1,6 +1,6 @@
 # What stops the lowest files of lane mac
 
-**Lane mac has no draft waiting** (2027-01-01, 04:55): round 109 is merged, and the eleven steps for `WorldTestSphere.cpp` (8.66 to 10) are pushed and wait for a round.
+**Lane mac is idle** (2027-01-01, 05:30): round 110 is merged, every step is through the test games, and no draft is waiting here.
 
 **`PhysicalSectorList.cpp`, the eleven drafts of `campaign/win-try-coll2`** (2027-01-01, 03:35): one is in, the others need a computer with your compiler. Read line by line here, no mistake found.
 
