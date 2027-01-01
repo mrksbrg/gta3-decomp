@@ -247,16 +247,22 @@ GrowBoundsYZ(int y, int z)
 }
 
 static void
+AddPointIfFree(int x, int y, int z)
+{
+	if(MEM(x, y, z) & FLAG_FREE){
+		SetTestPoint(NumTestPoints, x, y, z);
+		NumTestPoints++;
+	}
+}
+
+static void
 PickPointsAtX(int x)
 {
 	for(Point1 = 0; Point1 < 2; Point1++)
 		for(Point2 = 0; Point2 < 2; Point2++){
 			NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
 			NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-			if(MEM(x, NewPointY, NewPointZ) & FLAG_FREE){
-				SetTestPoint(NumTestPoints, x, NewPointY, NewPointZ);
-				NumTestPoints++;
-			}
+			AddPointIfFree(x, NewPointY, NewPointZ);
 		}
 }
 
@@ -295,10 +301,7 @@ PickPointsAtY(int y)
 		for(Point2 = 0; Point2 < 2; Point2++){
 			NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
 			NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-			if(MEM(NewPointX, y, NewPointZ) & FLAG_FREE){
-				SetTestPoint(NumTestPoints, NewPointX, y, NewPointZ);
-				NumTestPoints++;
-			}
+			AddPointIfFree(NewPointX, y, NewPointZ);
 		}
 }
 
@@ -337,10 +340,7 @@ PickPointsAtZ(int z)
 		for(Point2 = 0; Point2 < 2; Point2++){
 			NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
 			NewPointY = (Point2 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-			if(MEM(NewPointX, NewPointY, z) & FLAG_FREE){
-				SetTestPoint(NumTestPoints, NewPointX, NewPointY, z);
-				NumTestPoints++;
-			}
+			AddPointIfFree(NewPointX, NewPointY, z);
 		}
 }
 
