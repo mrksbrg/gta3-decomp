@@ -83,7 +83,7 @@ void CDigitalClock::RenderCharacter(int c, const char *clockMessage, const CDigi
 			coronaCoord.y = m_Position.y + (8 * c + i) * m_Size.y * m_fScale / 8.0f;
 			coronaCoord.z = m_Position.z + j * m_fScale / 8.0f;
 
-			if (CSprite::CalcScreenCoors(coronaCoord, &screenCoord, &screenW, &screenH, true))
+			if (CSprite::CalcScreenCoors(coronaCoord, &screenCoord, { &screenW, &screenH }, true))
 			{
 				CSprite::RenderBufferedOneXLUSprite(
 					{ screenCoord.x, screenCoord.y, screenCoord.z,

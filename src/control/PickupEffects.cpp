@@ -74,7 +74,7 @@ CPickups::AddPickupMessage(CObject *object, const CVector &pos, int16 colorId)
 	if (dist < MAXDIST && NumMessages < NUMPICKUPMESSAGES) {
 		RwV3d vecOut;
 		float fDistX, fDistY;
-		if (CSprite::CalcScreenCoors(object->GetPosition() + CVector(0.0f, 0.0f, 0.7f), &vecOut, &fDistX, &fDistY, true)) {
+		if (CSprite::CalcScreenCoors(object->GetPosition() + CVector(0.0f, 0.0f, 0.7f), &vecOut, { &fDistX, &fDistY }, true)) {
 			aMessages[NumMessages].m_pos.x = vecOut.x;
 			aMessages[NumMessages].m_pos.y = vecOut.y;
 			aMessages[NumMessages].m_dist.x = fDistX;
