@@ -369,6 +369,14 @@ IsOutOfReach(CPhysical *A, CPhysical *B, const CVUVECTOR &center, float radius)
 	return false;
 }
 
+struct FixedContact
+{
+	CPhysical *A;
+	CPhysical *B;
+	CColPoint *colpoints;
+	int numCollisions;
+};
+
 struct FixedHits
 {
 	CVector moveSpeed;
@@ -377,15 +385,15 @@ struct FixedHits
 };
 
 static void
-HitFixedAgain(CPhysical *A, CPhysical *B, CColPoint *colpoints, int numCollisions, float &impulseA, FixedHits &hits)
+HitFixedAgain(const FixedContact &contact, float &impulseA, FixedHits &hits)
 {
-	for(int i = 0; i < numCollisions; i++){
-		if(!A->ApplyCollisionAlt(B, colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
+	for(int i = 0; i < contact.numCollisions; i++){
+		if(!contact.A->ApplyCollisionAlt(contact.B, contact.colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
 			continue;
 
 		hits.numResponses++;
 
-		ReportHitOnFixed(A, B, colpoints[i], impulseA);
+		ReportHitOnFixed(contact.A, contact.B, contact.colpoints[i], impulseA);
 	}
 }
 
@@ -414,7 +422,7 @@ CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 
 	FixedHits hits = { CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f), 0 };
 	if(A->bHasContacted){
-		HitFixedAgain(A, B, colpoints, numCollisions, impulseA, hits);
+		HitFixedAgain({ A, B, colpoints, numCollisions }, impulseA, hits);
 	}else{
 		HitAndRubFixed(A, B, colpoints, numCollisions, impulseA, hits);
 	}
