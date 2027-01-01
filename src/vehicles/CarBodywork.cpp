@@ -80,30 +80,37 @@ DamageWing(CAutomobile *car, const CDamagedWing &piece, float impulse, float imp
 	return false;
 }
 
-static void
-DamageFrontBumper(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+struct PanelHit
 {
-	if(car->Damage.ApplyDamage(COMPONENT_BUMPER_FRONT, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+	float impulse;
+	float impulseMult;
+	bool *doubleMoney;
+};
+
+static void
+DamageFrontBumper(CAutomobile *car, const PanelHit &hit)
+{
+	if(car->Damage.ApplyDamage(COMPONENT_BUMPER_FRONT, hit.impulse*hit.impulseMult, car->pHandling->fCollisionDamageMultiplier)){
 		car->SetBumperDamage(CAR_BUMP_FRONT, VEHBUMPER_FRONT);
-		doubleMoney = true;
+		*hit.doubleMoney = true;
 	}
 }
 
 static void
-DamageBonnet(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+DamageBonnet(CAutomobile *car, const PanelHit &hit)
 {
-	if(car->Damage.ApplyDamage(COMPONENT_DOOR_BONNET, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+	if(car->Damage.ApplyDamage(COMPONENT_DOOR_BONNET, hit.impulse*hit.impulseMult, car->pHandling->fCollisionDamageMultiplier)){
 		car->SetDoorDamage(CAR_BONNET, DOOR_BONNET);
-		doubleMoney = true;
+		*hit.doubleMoney = true;
 	}
 }
 
 static void
-DamageRearBumper(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+DamageRearBumper(CAutomobile *car, const PanelHit &hit)
 {
-	if(car->Damage.ApplyDamage(COMPONENT_BUMPER_REAR, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+	if(car->Damage.ApplyDamage(COMPONENT_BUMPER_REAR, hit.impulse*hit.impulseMult, car->pHandling->fCollisionDamageMultiplier)){
 		car->SetBumperDamage(CAR_BUMP_REAR, VEHBUMPER_REAR);
-		doubleMoney = true;
+		*hit.doubleMoney = true;
 	}
 }
 
@@ -126,21 +133,21 @@ StoreLightStatus(CAutomobile *car, int *oldLightStatus)
 }
 
 static void
-DamageBoot(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+DamageBoot(CAutomobile *car, const PanelHit &hit)
 {
-	if(car->Damage.ApplyDamage(COMPONENT_DOOR_BOOT, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+	if(car->Damage.ApplyDamage(COMPONENT_DOOR_BOOT, hit.impulse*hit.impulseMult, car->pHandling->fCollisionDamageMultiplier)){
 		car->SetDoorDamage(CAR_BOOT, DOOR_BOOT);
-		doubleMoney = true;
+		*hit.doubleMoney = true;
 	}
 }
 
 static void
-DamageWindscreen(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+DamageWindscreen(CAutomobile *car, const PanelHit &hit)
 {
-	if(car->Damage.ApplyDamage(COMPONENT_PANEL_WINDSCREEN, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+	if(car->Damage.ApplyDamage(COMPONENT_PANEL_WINDSCREEN, hit.impulse*hit.impulseMult, car->pHandling->fCollisionDamageMultiplier)){
 		uint8 oldStatus = car->Damage.GetPanelStatus(VEHPANEL_WINDSCREEN);
 		car->SetPanelDamage(CAR_WINDSCREEN, VEHPANEL_WINDSCREEN);
-		PlayCrackOfWindscreen(car, oldStatus, doubleMoney);
+		PlayCrackOfWindscreen(car, oldStatus, *hit.doubleMoney);
 	}
 }
 
@@ -175,10 +182,10 @@ GetImpulseMult(CAutomobile *car)
 }
 
 static void
-DamageBonnetUnlessDodo(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+DamageBonnetUnlessDodo(CAutomobile *car, const PanelHit &hit)
 {
 	if(car->GetModelIndex() != MI_DODO)
-		DamageBonnet(car, impulse, impulseMult, doubleMoney);
+		DamageBonnet(car, hit);
 }
 
 static void
@@ -237,7 +244,7 @@ DamageWindscreenOrWheel(CAutomobile *car, uint16 damagedPiece, CVector &pos, flo
 		break;
 
 	case CAR_PIECE_WINDSCREEN:
-		DamageWindscreen(car, impulse, impulseMult, doubleMoney);
+		DamageWindscreen(car, { impulse, impulseMult, &doubleMoney });
 		break;
 	default:
 		DamageWingPiece(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
@@ -255,21 +262,21 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 	switch(damagedPiece){
 	case CAR_PIECE_BUMP_FRONT:
 		ShowDebrisOfPiece(car, CAR_BUMP_FRONT, pos, impulse);
-		DamageFrontBumper(car, impulse, impulseMult, doubleMoney);
+		DamageFrontBumper(car, { impulse, impulseMult, &doubleMoney });
 		if(IsBonnetExposed(car)){
 	case CAR_PIECE_BONNET:
 			ShowDebrisOfPiece(car, CAR_BONNET, pos, impulse);
-			DamageBonnetUnlessDodo(car, impulse, impulseMult, doubleMoney);
+			DamageBonnetUnlessDodo(car, { impulse, impulseMult, &doubleMoney });
 		}
 		break;
 
 	case CAR_PIECE_BUMP_REAR:
 		ShowDebrisOfPiece(car, CAR_BUMP_REAR, pos, impulse);
-		DamageRearBumper(car, impulse, impulseMult, doubleMoney);
+		DamageRearBumper(car, { impulse, impulseMult, &doubleMoney });
 		if(IsBootExposed(car)){
 	case CAR_PIECE_BOOT:
 			ShowDebrisOfPiece(car, CAR_BOOT, pos, impulse);
-			DamageBoot(car, impulse, impulseMult, doubleMoney);
+			DamageBoot(car, { impulse, impulseMult, &doubleMoney });
 		}
 		break;
 
