@@ -807,4 +807,4 @@ mac-805,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-01 17:42,699ad850
 mac-806,src/skel/realpath.cpp,smell Complex Method,2027-01-01 17:43,8c5d1658b3,8.68,1,2027-01-01 17:45,65e0426d36,7.69,undone,
 mac-807,src/audio/AudioLogicVehicleOneShots.cpp,smell Complex Method,2027-01-01 17:45,abfc099ab6,8.87,1,2027-01-01 17:48,8f81b6bfc4,8.87,undone,9.0
 mac-808,src/audio/AudioLogicPed.cpp,smell Complex Method,2027-01-01 17:48,af043363ba,7.65,17,2027-01-01 18:09,9ce7a25cf0,8.43,undone,9.0
-mac-809,src/skel/realpath.cpp,smell Complex Method,2027-01-01 18:09,6b949d9660,8.68,,,,,open,
+mac-809,src/skel/realpath.cpp,smell Complex Method,2027-01-01 18:09,6b949d9660,8.68,7,2027-01-01 18:14,8bb523c924,9.24,kept,
