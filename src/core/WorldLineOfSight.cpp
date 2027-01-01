@@ -88,14 +88,20 @@ ScanRowRightwards(const SectorRow &row, const LineSearch &search)
 }
 
 static void
-ScanRow(const SectorRow &row, const LineSearch &search)
+ScanRowLeftwards(const SectorRow &row, const LineSearch &search)
 {
 	int x;
 
+	for(x = row.x1; x >= row.x2; x--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, row.y), CColLine(*search.point1, *search.point2), *search.point, *search.dist, *search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, search.ignoreSomeObjects);
+}
+
+static void
+ScanRow(const SectorRow &row, const LineSearch &search)
+{
 	if(row.x1 < row.x2)
 		ScanRowRightwards(row, search);
 	else
-		for(x = row.x1; x >= row.x2; x--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, row.y), CColLine(*search.point1, *search.point2), *search.point, *search.dist, *search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, search.ignoreSomeObjects);
+		ScanRowLeftwards(row, search);
 }
 
 bool
