@@ -140,41 +140,47 @@ RenderUnlessBehind(RpAtomic *atomic, RwFrame *clumpframe, float distsq)
 	RENDERCALLBACK(atomic);
 }
 
-RpAtomic*
-CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle(RpAtomic *atomic)
+static RpAtomic*
+RenderNearBigVehicle(RpAtomic *atomic, void (*render)(RpAtomic*, RwFrame*, float))
 {
 	RwFrame *clumpframe;
 	float distsq;
 
 	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
-	distsq = GetDistanceSquaredFromCamera(clumpframe);
-	if(distsq < ms_bigVehicleLod0Dist){
-		RenderUnlessBehind(atomic, clumpframe, distsq);
+	distsq = CVisibilityPlugins::GetDistanceSquaredFromCamera(clumpframe);
+	if(distsq < CVisibilityPlugins::ms_bigVehicleLod0Dist){
+		render(atomic, clumpframe, distsq);
 	}
 	return atomic;
 }
 
 RpAtomic*
-CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle(RpAtomic *atomic)
+CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle(RpAtomic *atomic)
 {
-	RwFrame *clumpframe;
-	float distsq, dot;
+	return RenderNearBigVehicle(atomic, RenderUnlessBehind);
+}
+
+static void
+SortUnlessBehind(RpAtomic *atomic, RwFrame *clumpframe, float distsq)
+{
+	float dot;
 	uint32 flags;
 
-	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
-	distsq = GetDistanceSquaredFromCamera(clumpframe);
-	if(distsq < ms_bigVehicleLod0Dist){
-		flags = GetAtomicId(atomic);
-		dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
-			RwFrameGetLTM(clumpframe), flags);
-		if(dot > 0.0f)
-			if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0)
-				return atomic;
+	flags = CVisibilityPlugins::GetAtomicId(atomic);
+	dot = CVisibilityPlugins::GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
+		RwFrameGetLTM(clumpframe), flags);
+	if(dot > 0.0f)
+		if(distsq > CVisibilityPlugins::ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0)
+			return;
 
-		if(!InsertAtomicIntoSortedList(atomic, distsq + dot))
-			RENDERCALLBACK(atomic);
-	}
-	return atomic;
+	if(!CVisibilityPlugins::InsertAtomicIntoSortedList(atomic, distsq + dot))
+		RENDERCALLBACK(atomic);
+}
+
+RpAtomic*
+CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle(RpAtomic *atomic)
+{
+	return RenderNearBigVehicle(atomic, SortUnlessBehind);
 }
 
 static float
