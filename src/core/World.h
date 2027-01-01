@@ -258,8 +258,10 @@ public:
 	static void FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList& list, const CVector& position, const CSearchInRange &search);
 	static void FindObjectsOfTypeInRange(uint32 modelId, const CVector& position, const CSearchInRange &search, const CThingsToFind &things);
 	static float FindGroundZForCoord(float x, float y);
-	static float FindGroundZFor3DCoord(float x, float y, float z, bool *found);
-	static float FindRoofZFor3DCoord(float x, float y, float z, bool *found);
+	static float FindGroundZFor3DCoord(const CVector &pos, bool *found);
+	static float FindGroundZFor3DCoord(float x, float y, float z, bool *found) { return FindGroundZFor3DCoord(CVector(x, y, z), found); }
+	static float FindRoofZFor3DCoord(const CVector &pos, bool *found);
+	static float FindRoofZFor3DCoord(float x, float y, float z, bool *found) { return FindRoofZFor3DCoord(CVector(x, y, z), found); }
 	static void RemoveReferencesToDeletedObject(CEntity*);
 	static void FindObjectsKindaColliding(const CVector &position, const CSearchInRange &search, const CThingsToFind &things);
 	static void FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &position, const CSearchInRange &search);

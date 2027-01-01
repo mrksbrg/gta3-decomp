@@ -30,10 +30,10 @@ HitsBuilding(const CVector &start, float toZ, CColPoint &point)
 }
 
 float
-CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool *found)
+CWorld::FindGroundZFor3DCoord(const CVector &pos, bool *found)
 {
 	CColPoint point;
-	if(HitsBuilding(CVector(x, y, z), -1000.0f, point)) {
+	if(HitsBuilding(pos, -1000.0f, point)) {
 		SetFound(found, true);
 		return point.point.z;
 	} else {
@@ -52,15 +52,15 @@ ReportNoMapBelow(bool *found, float x, float y, float z)
 }
 
 float
-CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *found)
+CWorld::FindRoofZFor3DCoord(const CVector &pos, bool *found)
 {
 	CColPoint point;
 	CEntity *ent;
-	if(ProcessVerticalLine(CVector(x, y, z), 1000.0f, point, ent, true, false, false, false, true, false, nil)) {
+	if(ProcessVerticalLine(pos, 1000.0f, point, ent, true, false, false, false, true, false, nil)) {
 		SetFound(found, true);
 		return point.point.z;
 	} else {
-		ReportNoMapBelow(found, x, y, z);
+		ReportNoMapBelow(found, pos.x, pos.y, pos.z);
 		return 20.0f;
 	}
 }
