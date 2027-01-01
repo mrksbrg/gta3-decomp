@@ -157,9 +157,9 @@ CollideLineWithVolumes(int i, CColModel &modelB, const VolumesNearLines &volumes
 	for(j = 0; j < volumes.numTrianglesB; j++)
 		volumes.aCollided[i] |= CCollision::ProcessLineTriangle(
 			volumes.aLinesA[volumes.aLineIndicesA[i]],
-			modelB.vertices,
-			modelB.triangles[volumes.aTriangleIndicesB[j]],
-			modelB.trianglePlanes[volumes.aTriangleIndicesB[j]],
+			{ modelB.vertices,
+			  &modelB.triangles[volumes.aTriangleIndicesB[j]],
+			  &modelB.trianglePlanes[volumes.aTriangleIndicesB[j]] },
 			volumes.linepoints[volumes.aLineIndicesA[i]],
 			volumes.linedists[volumes.aLineIndicesA[i]]);
 }
