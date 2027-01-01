@@ -69,155 +69,66 @@ void cParticleSystemMgr::LoadParticleData()
 	}
 }
 
-void
-cParticleSystemMgr::FillParticleAnimation(int32 param, char *value, tParticleSystemData *entry)
+template<class T, T tParticleSystemData::*Field> static void
+SetWholeNumber(tParticleSystemData *entry, const char *value)
 {
-	switch (param) {
-
-		case CFG_PARAM_ANIMATION_SPEED:
-			entry->m_nAnimationSpeed = atoi(value);
-			break;
-
-		case CFG_PARAM_START_ANIMATION_FRAME:
-			entry->m_nStartAnimationFrame = atoi(value);
-			break;
-
-		case CFG_PARAM_FINAL_ANIMATION_FRAME:
-			entry->m_nFinalAnimationFrame = atoi(value);
-			break;
-	}
+	entry->*Field = atoi(value);
 }
 
-void
-cParticleSystemMgr::FillParticleMovement(int32 param, char *value, tParticleSystemData *entry)
+template<class T, T tParticleSystemData::*Field> static void
+SetFraction(tParticleSystemData *entry, const char *value)
 {
-	switch (param) {
-
-		case CFG_PARAM_GRAVITATIONAL_ACCELERATION:
-			entry->m_fGravitationalAcceleration = atof(value);
-			break;
-
-		case CFG_PARAM_FRICTION_DECCELERATION:
-			entry->m_nFrictionDecceleration = atoi(value);
-			break;
-
-		case CFG_PARAM_POSITION_RANDOM_ERROR:
-			entry->m_fPositionRandomError = atof(value);
-			break;
-
-		case CFG_PARAM_VELOCITY_RANDOM_ERROR:
-			entry->m_fVelocityRandomError = atof(value);
-			break;
-
-		case CFG_PARAM_TRAIL_LENGTH_MULTIPLIER:
-			entry->m_fTrailLengthMultiplier = atof(value);
-			break;
-
-		case CFG_PARAM_PARTICLE_CREATE_RANGE:
-			entry->m_fCreateRange = SQR(atof(value));
-			break;
-		default:
-			FillParticleAnimation(param, value, entry);
-			break;
-	}
+	entry->*Field = atof(value);
 }
 
-void
-cParticleSystemMgr::FillParticleRotation(int32 param, char *value, tParticleSystemData *entry)
+static void
+SetCreateRange(tParticleSystemData *entry, const char *value)
 {
-	switch (param) {
-
-		case CFG_PARAM_INITIAL_ANGLE:
-			entry->m_nZRotationInitialAngle = atoi(value);
-			break;
-
-		case CFG_PARAM_CHANGE_TIME:
-			entry->m_nZRotationChangeTime = atoi(value);
-			break;
-
-		case CFG_PARAM_ANGLE_CHANGE_AMOUNT:
-			entry->m_nZRotationAngleChangeAmount = atoi(value);
-			break;
-
-		case CFG_PARAM_ROTATION_SPEED:
-			entry->m_nRotationSpeed = atoi(value);
-			break;
-
-		case CFG_PARAM_ROTATION_RATE_ERROR:
-			entry->m_nRotationRateError = atoi(value);
-			break;
-		default:
-			FillParticleMovement(param, value, entry);
-			break;
-	}
+	entry->m_fCreateRange = SQR(atof(value));
 }
 
-void
-cParticleSystemMgr::FillParticleSize(int32 param, char *value, tParticleSystemData *entry)
+// How a column of the file gets into the field of the particle
+struct ParticleColumn
 {
-	switch (param) {
+	int32 param;
+	void (*set)(tParticleSystemData *entry, const char *value);
+};
 
-		case CFG_PARAM_DEFAULT_INITIAL_RADIUS:
-			entry->m_fDefaultInitialRadius = atof(value);
-			break;
+static const ParticleColumn aParticleColumns[] = {
+	{ CFG_PARAM_ANIMATION_SPEED, SetWholeNumber<uint16, &tParticleSystemData::m_nAnimationSpeed> },
+	{ CFG_PARAM_START_ANIMATION_FRAME, SetWholeNumber<uint16, &tParticleSystemData::m_nStartAnimationFrame> },
+	{ CFG_PARAM_FINAL_ANIMATION_FRAME, SetWholeNumber<uint16, &tParticleSystemData::m_nFinalAnimationFrame> },
+	{ CFG_PARAM_GRAVITATIONAL_ACCELERATION, SetFraction<float, &tParticleSystemData::m_fGravitationalAcceleration> },
+	{ CFG_PARAM_FRICTION_DECCELERATION, SetWholeNumber<int32, &tParticleSystemData::m_nFrictionDecceleration> },
+	{ CFG_PARAM_POSITION_RANDOM_ERROR, SetFraction<float, &tParticleSystemData::m_fPositionRandomError> },
+	{ CFG_PARAM_VELOCITY_RANDOM_ERROR, SetFraction<float, &tParticleSystemData::m_fVelocityRandomError> },
+	{ CFG_PARAM_TRAIL_LENGTH_MULTIPLIER, SetFraction<float, &tParticleSystemData::m_fTrailLengthMultiplier> },
+	{ CFG_PARAM_INITIAL_ANGLE, SetWholeNumber<uint16, &tParticleSystemData::m_nZRotationInitialAngle> },
+	{ CFG_PARAM_CHANGE_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nZRotationChangeTime> },
+	{ CFG_PARAM_ANGLE_CHANGE_AMOUNT, SetWholeNumber<int16, &tParticleSystemData::m_nZRotationAngleChangeAmount> },
+	{ CFG_PARAM_ROTATION_SPEED, SetWholeNumber<uint16, &tParticleSystemData::m_nRotationSpeed> },
+	{ CFG_PARAM_ROTATION_RATE_ERROR, SetWholeNumber<int32, &tParticleSystemData::m_nRotationRateError> },
+	{ CFG_PARAM_DEFAULT_INITIAL_RADIUS, SetFraction<float, &tParticleSystemData::m_fDefaultInitialRadius> },
+	{ CFG_PARAM_EXPANSION_RATE, SetFraction<float, &tParticleSystemData::m_fExpansionRate> },
+	{ CFG_PARAM_INITIAL_Z_RADIUS, SetFraction<float, &tParticleSystemData::m_fInitialZRadius> },
+	{ CFG_PARAM_Z_RADIUS_CHANGE_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nZRadiusChangeTime> },
+	{ CFG_PARAM_Z_RADIUS_CHANGE_AMOUNT, SetFraction<float, &tParticleSystemData::m_fZRadiusChangeAmount> },
+	{ CFG_PARAM_EXPANSION_RATE_ERROR, SetFraction<float, &tParticleSystemData::m_fExpansionRateError> },
+	{ CFG_PARAM_INITIAL_INTENSITY, SetWholeNumber<uint8, &tParticleSystemData::m_nFadeToBlackInitialIntensity> },
+	{ CFG_PARAM_FADE_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nFadeToBlackTime> },
+	{ CFG_PARAM_FADE_AMOUNT, SetWholeNumber<int16, &tParticleSystemData::m_nFadeToBlackAmount> },
+	{ CFG_PARAM_INITIAL_ALPHA_INTENSITY, SetWholeNumber<uint8, &tParticleSystemData::m_nFadeAlphaInitialIntensity> },
+	{ CFG_PARAM_FADE_ALPHA_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nFadeAlphaTime> },
+	{ CFG_PARAM_FADE_ALPHA_AMOUNT, SetWholeNumber<int16, &tParticleSystemData::m_nFadeAlphaAmount> },
+	{ CFG_PARAM_PARTICLE_CREATE_RANGE, SetCreateRange },
+};
 
-		case CFG_PARAM_EXPANSION_RATE:
-			entry->m_fExpansionRate = atof(value);
-			break;
-
-		case CFG_PARAM_INITIAL_Z_RADIUS:
-			entry->m_fInitialZRadius = atof(value);
-			break;
-
-		case CFG_PARAM_Z_RADIUS_CHANGE_TIME:
-			entry->m_nZRadiusChangeTime = atoi(value);
-			break;
-
-		case CFG_PARAM_Z_RADIUS_CHANGE_AMOUNT:
-			entry->m_fZRadiusChangeAmount = atof(value);
-			break;
-
-		case CFG_PARAM_EXPANSION_RATE_ERROR:
-			entry->m_fExpansionRateError = atof(value);
-			break;
-		default:
-			FillParticleRotation(param, value, entry);
-			break;
-	}
-}
-
-void
-cParticleSystemMgr::FillParticleFade(int32 param, char *value, tParticleSystemData *entry)
+static void
+FillParticleColumn(int32 param, const char *value, tParticleSystemData *entry)
 {
-	switch (param) {
-
-		case CFG_PARAM_INITIAL_INTENSITY:
-			entry->m_nFadeToBlackInitialIntensity = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_TIME:
-			entry->m_nFadeToBlackTime = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_AMOUNT:
-			entry->m_nFadeToBlackAmount = atoi(value);
-			break;
-
-		case CFG_PARAM_INITIAL_ALPHA_INTENSITY:
-			entry->m_nFadeAlphaInitialIntensity = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_ALPHA_TIME:
-			entry->m_nFadeAlphaTime = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_ALPHA_AMOUNT:
-			entry->m_nFadeAlphaAmount = atoi(value);
-			break;
-		default:
-			FillParticleSize(param, value, entry);
-			break;
-	}
+	for (const ParticleColumn &column : aParticleColumns)
+		if (column.param == param)
+			column.set(entry, value);
 }
 
 void
@@ -241,7 +152,7 @@ cParticleSystemMgr::FillParticleFadeColour(int32 param, char *value, tParticleSy
 			entry->m_ColorFadeTime = atoi(value);
 			break;
 		default:
-			FillParticleFade(param, value, entry);
+			FillParticleColumn(param, value, entry);
 			break;
 	}
 }

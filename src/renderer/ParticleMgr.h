@@ -124,11 +124,6 @@ public:
 	void Initialise();
 	void LoadParticleData();
 	void LoadParticleLine(char *line, tParticleSystemData *&entry, int32 &type);
-	void FillParticleAnimation(int32 param, char *value, tParticleSystemData *entry);
-	void FillParticleMovement(int32 param, char *value, tParticleSystemData *entry);
-	void FillParticleRotation(int32 param, char *value, tParticleSystemData *entry);
-	void FillParticleSize(int32 param, char *value, tParticleSystemData *entry);
-	void FillParticleFade(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticleFadeColour(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticleColour(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type);
