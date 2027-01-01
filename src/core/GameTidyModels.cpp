@@ -116,21 +116,28 @@ MoveMemAndStop(void **ptr, bool onlyOne)
 	return MoveMem(ptr) && onlyOne;
 }
 
+// true: one array was moved, and only one is wanted
+static bool
+MoveRowOfArrays(void **const *arrays, int numArrays, bool onlyOne)
+{
+	for(int i = 0; i < numArrays; i++)
+		if(MoveMemAndStop(arrays[i], onlyOne))
+			return true;
+	return false;
+}
+
 #if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
 static bool
 MoveArraysOfGeometry(RpGeometry *geo, bool onlyOne)
 {
-	if(MoveMemAndStop((void**)&geo->triangles, onlyOne))
-		return true;
-	if(MoveMemAndStop((void**)&geo->matList.materials, onlyOne))
-		return true;
-	if(MoveMemAndStop((void**)&geo->preLitLum, onlyOne))
-		return true;
-	if(MoveMemAndStop((void**)&geo->texCoords[0], onlyOne))
-		return true;
-	if(MoveMemAndStop((void**)&geo->texCoords[1], onlyOne))
-		return true;
-	return false;
+	void **const arrays[] = {
+		(void**)&geo->triangles,
+		(void**)&geo->matList.materials,
+		(void**)&geo->preLitLum,
+		(void**)&geo->texCoords[0],
+		(void**)&geo->texCoords[1],
+	};
+	return MoveRowOfArrays(arrays, ARRAY_SIZE(arrays), onlyOne);
 }
 #endif
 
@@ -191,19 +198,15 @@ MoveColModelMemory(CColModel &colModel, bool onlyOne)
 		return false;
 #endif
 
-	if(MoveMemAndStop((void**)&colModel.spheres, onlyOne))
-		return true;
-	if(MoveMemAndStop((void**)&colModel.lines, onlyOne))
-		return true;
-	if(MoveMemAndStop((void**)&colModel.boxes, onlyOne))
-		return true;
-	if(MoveMemAndStop((void**)&colModel.vertices, onlyOne))
-		return true;
-	if(MoveMemAndStop((void**)&colModel.triangles, onlyOne))
-		return true;
-	if(MoveMemAndStop((void**)&colModel.trianglePlanes, onlyOne))
-		return true;
-	return false;
+	void **const arrays[] = {
+		(void**)&colModel.spheres,
+		(void**)&colModel.lines,
+		(void**)&colModel.boxes,
+		(void**)&colModel.vertices,
+		(void**)&colModel.triangles,
+		(void**)&colModel.trianglePlanes,
+	};
+	return MoveRowOfArrays(arrays, ARRAY_SIZE(arrays), onlyOne);
 }
 
 RpAtomic*
