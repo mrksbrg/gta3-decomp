@@ -418,6 +418,32 @@ ChooseVehicleHitsPedOneShot(cAudioManager *audio, cVehicleParams &params, tVehic
 }
 
 static bool
+ChooseHydraulicsOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot &shot)
+{
+	switch (shot.event) {
+	case SOUND_CAR_JERK: 
+		audio->m_sQueueSample.m_nSampleIndex = SFX_SHAG_SUSPENSION;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nCounter = 87;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SHAG_SUSPENSION);
+		shot.maxDist = SetHydraulicsSample(audio);
+		shot.volume = audio->m_anRandomTable[1] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
+		break;
+	case SOUND_CAR_HYDRAULIC_1:
+	case SOUND_CAR_HYDRAULIC_2:
+		SetFastHydraulicsSound(audio, shot.event, shot.volume, shot.maxDist);
+		break;
+	case SOUND_CAR_HYDRAULIC_3:
+		SetSlowHydraulicsSound(audio, shot.loop, shot.maxDist);
+		shot.volume = audio->m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
+		break;
+	default:
+		return ChooseVehicleHitsPedOneShot(audio, params, shot);
+	}
+	return false;
+}
+
+static bool
 ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
 {
 	switch (shot.event) {
@@ -473,22 +499,6 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		break;
 	case SOUND_PLANE_ON_GROUND: 
 		SetPlaneLandingSound(audio, shot.volume, shot.maxDist);
-		break;
-	case SOUND_CAR_JERK: 
-		audio->m_sQueueSample.m_nSampleIndex = SFX_SHAG_SUSPENSION;
-		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		audio->m_sQueueSample.m_nCounter = 87;
-		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SHAG_SUSPENSION);
-		shot.maxDist = SetHydraulicsSample(audio);
-		shot.volume = audio->m_anRandomTable[1] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
-		break;
-	case SOUND_CAR_HYDRAULIC_1:
-	case SOUND_CAR_HYDRAULIC_2:
-		SetFastHydraulicsSound(audio, shot.event, shot.volume, shot.maxDist);
-		break;
-	case SOUND_CAR_HYDRAULIC_3:
-		SetSlowHydraulicsSound(audio, shot.loop, shot.maxDist);
-		shot.volume = audio->m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
 		break;
 	case SOUND_WATER_FALL:
 		SetWaterFallSound(audio, shot.maxDist);
@@ -554,7 +564,7 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		SetTurretRotationSound(audio, shot);
 		break;
 	default:
-		return ChooseVehicleHitsPedOneShot(audio, params, shot);
+		return ChooseHydraulicsOneShot(audio, params, shot);
 	}
 	return false;
 }
