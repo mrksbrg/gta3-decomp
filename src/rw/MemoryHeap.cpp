@@ -106,6 +106,30 @@ RoundUpSize(uint32 size)
 	return size;
 }
 
+static void
+RemoveLevelData(bool &removeCollision, bool &removeIslands, bool removeBigBuildings)
+{
+	if (!removeCollision && !CGame::playingIntro) {
+		CModelInfo::RemoveColModelsFromOtherLevels(LEVEL_GENERIC);
+		removeCollision = true;
+	}
+	else if (!removeIslands && !CGame::playingIntro) {
+		CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
+		CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
+		CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
+		removeIslands = true;
+	}
+	else if (!removeBigBuildings) {
+		CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
+		CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
+		CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
+	}
+	else {
+		LoadingScreen("NO MORE MEMORY", nil, nil);
+		LoadingScreen("NO MORE MEMORY", nil, nil);
+	}
+}
+
 void*
 CMemoryHeap::Malloc(uint32 size)
 {
@@ -172,25 +196,7 @@ CMemoryHeap::Malloc(uint32 size)
 	else if (recursion > 6)
 		CGame::TidyUpMemory(false, true);
 	if (initialMemoryUsed == CStreaming::ms_memoryUsed && recursion > 11) {
-		if (!removeCollision && !CGame::playingIntro) {
-			CModelInfo::RemoveColModelsFromOtherLevels(LEVEL_GENERIC);
-			removeCollision = true;
-		}
-		else if (!removeIslands && !CGame::playingIntro) {
-			CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
-			CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
-			CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
-			removeIslands = true;
-		}
-		else if (!removeBigBuildings) {
-			CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
-			CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
-			CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
-		}
-		else {
-			LoadingScreen("NO MORE MEMORY", nil, nil);
-			LoadingScreen("NO MORE MEMORY", nil, nil);
-		}
+		RemoveLevelData(removeCollision, removeIslands, removeBigBuildings);
 		CGame::TidyUpMemory(true, false);
 	}
 	void *mem = Malloc(size);
