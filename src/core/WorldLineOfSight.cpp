@@ -30,6 +30,13 @@ struct SectorColumn
 	int y2;
 };
 
+struct SectorRow
+{
+	int x1;
+	int x2;
+	int y;
+};
+
 struct LineSearch
 {
 	const CVector *point1;
@@ -73,16 +80,14 @@ ScanColumn(const SectorColumn &column, const LineSearch &search)
 }
 
 static void
-ScanRow(int x1, int x2, int y, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
-        CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
-        bool ignoreSeeThrough, bool ignoreSomeObjects)
+ScanRow(const SectorRow &row, const LineSearch &search)
 {
 	int x;
 
-	if(x1 < x2)
-		for(x = x1; x <= x2; x++) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+	if(row.x1 < row.x2)
+		for(x = row.x1; x <= row.x2; x++) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, row.y), CColLine(*search.point1, *search.point2), *search.point, *search.dist, *search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, search.ignoreSomeObjects);
 	else
-		for(x = x1; x >= x2; x--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+		for(x = row.x1; x >= row.x2; x--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, row.y), CColLine(*search.point1, *search.point2), *search.point, *search.dist, *search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, search.ignoreSomeObjects);
 }
 
 bool
@@ -118,7 +123,7 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 		return dist < 1.0f;
 	} else if(ystart == yend) {
 		// Only step in x
-		ScanRow(xstart, xend, ystart, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+		ScanRow({ xstart, xend, ystart }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 		return dist < 1.0f;
 	} else {
 		if(point1.x < point2.x) {
