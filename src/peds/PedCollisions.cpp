@@ -656,6 +656,17 @@ GetCarSpeedOnRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist, float v
 }
 
 static float
+GetCarSpeedOnLeftSide(CPed *ped, CVehicle *veh, const CVector &vehDist, float vehSpeedSqr)
+{
+	float vehRightVecAndSpeedDotProd = DotProduct(-1.0f * veh->GetRight(), veh->m_vecMoveSpeed);
+
+	if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
+		StepAwayFromLeftSide(ped, veh, vehDist);
+	}
+	return vehRightVecAndSpeedDotProd;
+}
+
+static float
 GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
 {
 	CVector colMinVec = collidingCol->boundingBox.min;
@@ -681,11 +692,7 @@ GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float v
 		if (angleDiffFromLookingFrontTLVC <= 0.0f) {
 			vehRightVecAndSpeedDotProd = GetCarSpeedOnRightSide(ped, veh, vehDist, vehSpeedSqr);
 		} else {
-			vehRightVecAndSpeedDotProd = DotProduct(-1.0f * veh->GetRight(), veh->m_vecMoveSpeed);
-
-			if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-				StepAwayFromLeftSide(ped, veh, vehDist);
-			}
+			vehRightVecAndSpeedDotProd = GetCarSpeedOnLeftSide(ped, veh, vehDist, vehSpeedSqr);
 		}
 	} else {
 		vehRightVecAndSpeedDotProd = DotProduct(vehDist, veh->m_vecMoveSpeed);
