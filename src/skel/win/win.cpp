@@ -1075,6 +1075,141 @@ SkipMovieOnInput(void)
 		++gGameState;
 }
 
+static void
+ProcessGameState(int cmdShow, WINDOWPLACEMENT &wp)
+{
+	switch ( gGameState )
+	{
+		case GS_START_UP:
+		{
+#ifdef NO_MOVIES
+			gGameState = gbNoMovies ? GS_INIT_ONCE : GS_INIT_LOGO_MPEG;
+#else
+			gGameState = GS_INIT_LOGO_MPEG;
+#endif
+			TRACE("gGameState = GS_INIT_LOGO_MPEG");
+			break;
+		}
+		
+		case GS_INIT_LOGO_MPEG:
+		{
+			StartLogoMovie(cmdShow);
+			break;
+		}
+		
+		case GS_LOGO_MPEG:
+		{
+			SkipMovieOnInput();
+
+			break;
+		}
+		
+		case GS_INIT_INTRO_MPEG:
+		{
+			StartIntroMovie(cmdShow);
+			
+			gGameState = GS_INTRO_MPEG;
+			TRACE("gGameState = GS_INTRO_MPEG;");
+			break;
+		}
+		
+		case GS_INTRO_MPEG:
+		{
+			SkipMovieOnInput();
+
+			break;
+		}
+		
+		case GS_INIT_ONCE:
+		{
+			StartGameEngine();
+	
+#ifdef PS2_MENU
+			gGameState = GS_INIT_PLAYING_GAME;
+#else
+			gGameState = GS_INIT_FRONTEND;
+			TRACE("gGameState = GS_INIT_FRONTEND;");
+#endif
+			break;
+		}
+		
+#ifndef PS2_MENU
+		case GS_INIT_FRONTEND:
+		{
+			LoadingScreen(nil, nil, "loadsc0");
+
+#ifdef REPLAY_HARNESS
+			if ( CHarness::IsActive() )
+			{
+				// no menu: straight into a new game, or into the requested save
+				if ( CHarness::PrepareStart() )
+				{
+					InitialiseGame();
+					FrontEndMenuManager.m_bGameNotLoaded = false;
+					gGameState = GS_PLAYING_GAME;
+				}
+				else
+					gGameState = GS_INIT_PLAYING_GAME;
+				break;
+			}
+#endif
+
+			FrontEndMenuManager.m_bGameNotLoaded = true;
+			
+			CMenuManager::m_bStartUpFrontEndRequested = true;
+			
+			SetDefaultResolution();
+			
+			gGameState = GS_FRONTEND;
+			TRACE("gGameState = GS_FRONTEND;");
+			break;
+		}
+		
+		case GS_FRONTEND:
+		{
+			RunMenuUnlessMinimized(wp);
+
+#ifdef PS2_MENU
+			if ( !FrontEndMenuManager.m_bMenuActive || TheMemoryCard.m_bWantToLoad )
+#else
+			if ( !FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bWantToLoad )
+#endif
+			{
+				gGameState = GS_INIT_PLAYING_GAME;
+				TRACE("gGameState = GS_INIT_PLAYING_GAME;");
+			}
+
+#ifdef PS2_MENU
+			if (TheMemoryCard.m_bWantToLoad )
+#else
+			if ( FrontEndMenuManager.m_bWantToLoad )
+#endif
+			{
+				InitialiseGame();
+				FrontEndMenuManager.m_bGameNotLoaded = false;
+				gGameState = GS_PLAYING_GAME;
+				TRACE("gGameState = GS_PLAYING_GAME;");
+			}
+			break;
+		}
+#endif
+		
+		case GS_INIT_PLAYING_GAME:
+		{
+			InitPlayingGame();
+			gGameState = GS_PLAYING_GAME;
+			TRACE("gGameState = GS_PLAYING_GAME;");
+			break;
+		}
+		
+		case GS_PLAYING_GAME:
+		{
+			PlayGameFrame();
+			break;
+		}
+	}
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1259,136 +1394,7 @@ WinMain(HINSTANCE instance,
 #endif
 			else if( ForegroundApp )
 			{
-				switch ( gGameState )
-				{
-					case GS_START_UP:
-					{
-#ifdef NO_MOVIES
-						gGameState = gbNoMovies ? GS_INIT_ONCE : GS_INIT_LOGO_MPEG;
-#else
-						gGameState = GS_INIT_LOGO_MPEG;
-#endif
-						TRACE("gGameState = GS_INIT_LOGO_MPEG");
-						break;
-					}
-					
-					case GS_INIT_LOGO_MPEG:
-					{
-						StartLogoMovie(cmdShow);
-						break;
-					}
-					
-					case GS_LOGO_MPEG:
-					{
-						SkipMovieOnInput();
-
-						break;
-					}
-					
-					case GS_INIT_INTRO_MPEG:
-					{
-						StartIntroMovie(cmdShow);
-						
-						gGameState = GS_INTRO_MPEG;
-						TRACE("gGameState = GS_INTRO_MPEG;");
-						break;
-					}
-					
-					case GS_INTRO_MPEG:
-					{
-						SkipMovieOnInput();
-
-						break;
-					}
-					
-					case GS_INIT_ONCE:
-					{
-						StartGameEngine();
-				
-#ifdef PS2_MENU
-						gGameState = GS_INIT_PLAYING_GAME;
-#else
-						gGameState = GS_INIT_FRONTEND;
-						TRACE("gGameState = GS_INIT_FRONTEND;");
-#endif
-						break;
-					}
-					
-#ifndef PS2_MENU
-					case GS_INIT_FRONTEND:
-					{
-						LoadingScreen(nil, nil, "loadsc0");
-
-#ifdef REPLAY_HARNESS
-						if ( CHarness::IsActive() )
-						{
-							// no menu: straight into a new game, or into the requested save
-							if ( CHarness::PrepareStart() )
-							{
-								InitialiseGame();
-								FrontEndMenuManager.m_bGameNotLoaded = false;
-								gGameState = GS_PLAYING_GAME;
-							}
-							else
-								gGameState = GS_INIT_PLAYING_GAME;
-							break;
-						}
-#endif
-
-						FrontEndMenuManager.m_bGameNotLoaded = true;
-						
-						CMenuManager::m_bStartUpFrontEndRequested = true;
-						
-						SetDefaultResolution();
-						
-						gGameState = GS_FRONTEND;
-						TRACE("gGameState = GS_FRONTEND;");
-						break;
-					}
-					
-					case GS_FRONTEND:
-					{
-						RunMenuUnlessMinimized(wp);
-
-#ifdef PS2_MENU
-						if ( !FrontEndMenuManager.m_bMenuActive || TheMemoryCard.m_bWantToLoad )
-#else
-						if ( !FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bWantToLoad )
-#endif
-						{
-							gGameState = GS_INIT_PLAYING_GAME;
-							TRACE("gGameState = GS_INIT_PLAYING_GAME;");
-						}
-
-#ifdef PS2_MENU
-						if (TheMemoryCard.m_bWantToLoad )
-#else
-						if ( FrontEndMenuManager.m_bWantToLoad )
-#endif
-						{
-							InitialiseGame();
-							FrontEndMenuManager.m_bGameNotLoaded = false;
-							gGameState = GS_PLAYING_GAME;
-							TRACE("gGameState = GS_PLAYING_GAME;");
-						}
-						break;
-					}
-#endif
-					
-					case GS_INIT_PLAYING_GAME:
-					{
-						InitPlayingGame();
-						gGameState = GS_PLAYING_GAME;
-						TRACE("gGameState = GS_PLAYING_GAME;");
-						break;
-					}
-					
-					case GS_PLAYING_GAME:
-					{
-						PlayGameFrame();
-						break;
-					}
-				}
+				ProcessGameState(cmdShow, wp);
 			}
 			else
 			{
