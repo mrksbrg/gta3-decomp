@@ -833,3 +833,4 @@ mac-831,src/core/CamDebugView.cpp,smell Complex Method,2027-01-01 22:42,0cb17365
 mac-832,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2027-01-01 22:45,a8da82ee68,9.38,4,2027-01-01 22:52,9e0f5293d2,9.38,undone,9.6
 mac-833,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2027-01-01 22:53,0ca04f716b,9.38,5,2027-01-01 23:04,6bf9be5f49,9.68,kept,9.6
 mac-834,src/core/CamDebugView.cpp,smell Complex Method,2027-01-01 23:34,f6300dbf38,9.05,22,2027-01-01 23:50,9d89177a6d,9.38,kept,9.3
+mac-835,src/text/MessageInsertNumber.cpp,smell Excess Number of Function Arguments,2027-01-01 23:51,6d7ed0719f,9.68,,,,,open,9.9
