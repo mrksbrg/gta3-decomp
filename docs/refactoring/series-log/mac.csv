@@ -803,4 +803,4 @@ mac-801,src/rw/RwMatFX.cpp,smell Complex Method,2027-01-01 17:35,bafbacfe6f,8.83
 mac-802,src/rw/TexturePools.cpp,smell Complex Method,2027-01-01 17:38,0a570060bb,7.55,4,2027-01-01 17:40,ecaef4beea,9.38,kept,
 mac-803,src/control/Script5CollectiveLocateCar.cpp,smell Primitive Obsession,2027-01-01 17:40,480924e18c,10.0,1,2027-01-01 17:41,fe9e5aab19,10.0,undone,
 mac-804,src/control/Script5CollectiveLocatePlayer.cpp,smell Primitive Obsession,2027-01-01 17:41,f0c2878439,10.0,1,2027-01-01 17:41,0b36823362,10.0,undone,
-mac-805,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-01 17:42,699ad85070,8.92,,,,,open,
+mac-805,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-01 17:42,699ad85070,8.92,1,2027-01-01 17:43,4241bf216f,8.95,kept,
