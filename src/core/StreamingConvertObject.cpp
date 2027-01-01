@@ -206,13 +206,25 @@ IsTxdUnneeded(int32 streamId, RwStream *stream, RwMemory &mem)
 	return false;
 }
 
+static void
+ReportIfSlow(int32 streamId, uint32 startTime)
+{
+	uint32 endTime, timeDiff;
+
+	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
+	timeDiff = endTime - startTime;
+	if(timeDiff > 5){
+		ReportSlowLoad(streamId, timeDiff);
+	}
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
 	RwMemory mem;
 	RwStream *stream;
 	int cdsize;
-	uint32 startTime, endTime, timeDiff;
+	uint32 startTime;
 	CBaseModelInfo *mi;
 	bool success;
 
@@ -280,11 +292,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	// Mark objects as loaded
 	MarkAsLoaded(streamId);
 
-	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
-	timeDiff = endTime - startTime;
-	if(timeDiff > 5){
-		ReportSlowLoad(streamId, timeDiff);
-	}
+	ReportIfSlow(streamId, startTime);
 
 	return true;
 }
