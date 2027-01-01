@@ -3020,3 +3020,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,D,RaiseCamForVehicles,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,D,RaiseCamForVehicles,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,E,RaiseCamForVehicles,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,D,RememberHighestCar,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
