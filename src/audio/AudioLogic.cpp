@@ -348,6 +348,13 @@ StartExplosions(cAudioManager *audio, int32 id)
 		audio->ProcessExplosions(id);
 }
 
+static void
+StartFires(cAudioManager *audio, int32 id)
+{
+	if (StartWithReverb(audio))
+		audio->ProcessFires(id);
+}
+
 void
 cAudioManager::ProcessEntity(int32 id)
 {
@@ -363,8 +370,7 @@ cAudioManager::ProcessEntity(int32 id)
 		StartExplosions(this, id);
 		break;
 	case AUDIOTYPE_FIRE:
-		if (StartWithReverb(this))
-			ProcessFires(id);
+		StartFires(this, id);
 		break;
 	case AUDIOTYPE_WEATHER:
 		if (StartWithReverb(this))
