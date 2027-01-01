@@ -746,4 +746,4 @@ mac-744,src/core/WorldFindInCubeSectors.cpp,smell Excess Number of Function Argu
 mac-745,src/renderer/EntityLights.cpp,smell Primitive Obsession,2027-01-01 08:17,b97764d878,9.68,1,2027-01-01 08:18,4c17be871c,10.0,kept
 mac-746,src/entities/PhysicalMovable.cpp,smell Excess Number of Function Arguments,2027-01-01 08:18,6727ee8d2f,9.38,1,2027-01-01 08:19,801cd2dd49,9.68,kept
 mac-747,src/core/mainEvents.cpp,smell Complex Method,2027-01-01 08:19,e9fb2bb41b,9.37,3,2027-01-01 08:23,91c0f7ea52,10.0,kept
-mac-748,src/renderer/Clouds.cpp,smell Excess Number of Function Arguments,2027-01-01 08:23,f8e48ff945,9.68,,,,,open
+mac-748,src/renderer/Clouds.cpp,smell Excess Number of Function Arguments,2027-01-01 08:23,f8e48ff945,9.68,3,2027-01-01 08:25,612a4ceeae,10.0,kept
