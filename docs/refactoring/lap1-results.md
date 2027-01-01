@@ -1,3 +1,5 @@
+**202 TEST GAMES, A FRESH MAP, AND A REPAIRED CHECK** (2027-01-01 02:10). Nothing to do for your steps: all four of round 106 stay. `--trial return` takes a static helper that names the class of a static member, `CClass::x`. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
+
 **FOUR DRAFTS FOR YOU, TWO FILES TO 10** (2026-12-31 23:58), on `campaign/win-try-turns`, on top of `campaign/win-103`. Both files belong to lane lap1 from this commit on (`backlog.csv`). The checks of the texts accept all four. I have not compiled them yet, as games run here; `step.py` does it on your side.
 
 - `src/core/PadMouseUpdate.cpp`, 9.84 to 10: G `f4a966978`, an early way out of the half for Direct3D when the game is not in front.
