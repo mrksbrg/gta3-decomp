@@ -45,6 +45,7 @@ WORK = os.path.join(machine.cache("everyswitch"), str(os.getpid()))  # step.py, 
 atexit.register(shutil.rmtree, WORK, ignore_errors=True)
 CONFIG = "src/core/config.h"
 VERSION = r"(?m)^#[ \t]*define[ \t]+GTA_VERSION[ \t]+(\w+)[^\n]*$"
+OUTSIDE = re.compile(r"__[A-Z]\w*_INCLUDED__$")  # __DINPUT_INCLUDED__: dinput.h sets it. Set by us, the compiler would skip that header and know none of its types
 LOW_PRIORITY = 0x4000 if machine.WINDOWS else 0  # games may be playing
 
 
@@ -134,7 +135,9 @@ def defined(cc, tree, names, flag=None):
 
 def flags(cc, tree, names, versions, now=None):
     """({flag: switch}, [switches that nothing here can change])"""
-    on, out, fixed = defined(cc, tree, names), {}, []
+    on, out = defined(cc, tree, names), {}
+    fixed = [n for n in names if OUTSIDE.match(n) and n not in on]
+    names = [n for n in names if n not in fixed]
     turned = [("OFF_" if n in on else "ON_") + n for n in names]
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         found = list(pool.map(lambda flag: defined(cc, tree, names, flag), turned))
