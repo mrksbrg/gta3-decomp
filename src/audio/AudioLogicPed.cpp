@@ -284,10 +284,27 @@ SetSoundOfFight(cAudioManager *audio, uint8 &iSound, tPedOneShot &shot)
 }
 
 static void
-ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
+SetSoundOfStep(cAudioManager *audio, cPedParams &params, tPedOneShot &shot)
 {
 	uint32 sampleIndex;
 
+	shot.volume = audio->m_anRandomTable[3] % 15 + PED_ONE_SHOT_STEP_VOLUME;
+	HalveVolumeUnlessPlayer(audio, shot.volume);
+	shot.maxDist = SQR(PED_ONE_SHOT_STEP_MAX_DIST);
+	sampleIndex = FindFootstepSample(audio, params.m_pPed->m_nSurfaceTouched);
+	audio->m_sQueueSample.m_nSampleIndex = sampleIndex;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index] - SOUND_STEP_START + 1;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency / 17);
+	AdjustFootstepToMoveState(audio, params.m_pPed->m_nMoveState, shot.volume);
+	audio->m_sQueueSample.m_nPriority = 5;
+	audio->SetSoundOnGround(PED_ONE_SHOT_STEP_MAX_DIST, shot.volume);
+}
+
+static void
+ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
+{
 	shot.sound = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index];
 	switch (shot.sound) {
 	case SOUND_FALL_LAND:
@@ -300,18 +317,7 @@ ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedO
 	case SOUND_STEP_END:
 		if (params.m_pPed->bIsInTheAir)
 			return;
-		shot.volume = audio->m_anRandomTable[3] % 15 + PED_ONE_SHOT_STEP_VOLUME;
-		HalveVolumeUnlessPlayer(audio, shot.volume);
-		shot.maxDist = SQR(PED_ONE_SHOT_STEP_MAX_DIST);
-		sampleIndex = FindFootstepSample(audio, params.m_pPed->m_nSurfaceTouched);
-		audio->m_sQueueSample.m_nSampleIndex = sampleIndex;
-		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		audio->m_sQueueSample.m_nCounter = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index] - SOUND_STEP_START + 1;
-		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
-		audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency / 17);
-		AdjustFootstepToMoveState(audio, params.m_pPed->m_nMoveState, shot.volume);
-		audio->m_sQueueSample.m_nPriority = 5;
-		audio->SetSoundOnGround(PED_ONE_SHOT_STEP_MAX_DIST, shot.volume);
+		SetSoundOfStep(audio, params, shot);
 		break;
 	case SOUND_WEAPON_AK47_BULLET_ECHO:
 	case SOUND_WEAPON_UZI_BULLET_ECHO:
