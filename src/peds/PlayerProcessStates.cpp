@@ -324,20 +324,11 @@ ActInFight(CPlayerPed *player, CPad *padUsed)
 bool
 ActByState(CPlayerPed *player, CPad *padUsed)
 {
-	switch (player->m_nPedState) {
+	if (IsOneOf(player->m_nPedState, PED_FALL, PED_GETUP, PED_ENTER_TRAIN, PED_EXIT_TRAIN, PED_CARJACK, PED_DRAG_FROM_CAR, PED_ENTER_CAR, PED_STEAL_CAR, PED_EXIT_CAR)) {
+		player->ClearWeaponTarget();
+	} else switch (player->m_nPedState) {
 		case PED_SNIPER_MODE:
 			ControlFirstPersonWeapon(player, padUsed);
-			break;
-		case PED_FALL:
-		case PED_GETUP:
-		case PED_ENTER_TRAIN:
-		case PED_EXIT_TRAIN:
-		case PED_CARJACK:
-		case PED_DRAG_FROM_CAR:
-		case PED_ENTER_CAR:
-		case PED_STEAL_CAR:
-		case PED_EXIT_CAR:
-			player->ClearWeaponTarget();
 			break;
 		case PED_ARRESTED:
 			BeDraggedWhenArrested(player);
