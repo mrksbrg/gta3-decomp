@@ -52,17 +52,23 @@ FindDirectionOfPiece(float fDirectionZ)
 	return CVector(fRandomX, fRandomY, fRandomZ + fDirectionZ);
 }
 
+struct PlaceOfDamage
+{
+	const CVector *vecPos;
+	float fDirectionZ;
+};
+
 static void
-ThrowCardboardPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+ThrowCardboardPieces(const PlaceOfDamage &place, int8 &nFrameGen)
 {
 	const RwRGBA color = { 96, 48, 0, 255 };
 	for (int32 i = 0; i < 25; i++) {
-		CVector vecDir = FindDirectionOfPiece(fDirectionZ);
+		CVector vecDir = FindDirectionOfPiece(place.fDirectionZ);
 		++nFrameGen;
 		int32 currentFrame = nFrameGen & 3;
 		float fRandom = CGeneral::GetRandomNumberInRange(0.01f, 1.0f);
 		RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom) , color.blue, color.alpha };
-		AddPiece(vecPos, vecDir, randomColor, currentFrame);
+		AddPiece(*place.vecPos, vecDir, randomColor, currentFrame);
 	}
 }
 
@@ -150,7 +156,7 @@ SmashIntoPieces(CObject *object, const CVector &vecPos, float fDirectionZ, int8 
 	{
 	case DAMAGE_EFFECT_SMASH_CARDBOARD_COMPLETELY: {
 		HideAtRest(object);
-		ThrowCardboardPieces(vecPos, fDirectionZ, nFrameGen);
+		ThrowCardboardPieces({ &vecPos, fDirectionZ }, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_2, vecPos);
 		break;
 	}
