@@ -418,6 +418,7 @@ public:
 	int32 GetPedCommentSfx(CPed *ped, uint16 sound);
 	void GetPhrase(uint32 &phrase, uint32 &prevPhrase, uint32 sample, uint32 maxOffset); // inlined on PS2
 	uint32 GetPlayerTalkSfx(uint16 sound);                                               // inlined on PS2
+	uint32 GetPoliceTalkSfx(uint16 sound, const struct tPoliceVoices &voices, uint32 &lastSfx);
 	uint32 GetCopTalkSfx(uint16 sound);
 	uint32 GetSwatTalkSfx(uint16 sound);
 	uint32 GetFBITalkSfx(uint16 sound);
