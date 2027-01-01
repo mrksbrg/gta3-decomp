@@ -527,6 +527,16 @@ RaisePed(CPed *ped, CVector &neededPos, CVector &autoZPos, const tSeatAnimation 
 	RaiseToSeat(ped, neededPos, autoZPos, seat.vehAnim);
 }
 
+static void
+StepOutOfCar(CPed *ped, bool vehIsUpsideDown, CVector &neededPos, CVector &autoZPos)
+{
+	neededPos.z = ped->GetPosition().z;
+
+	if (ShouldFallToGround(ped->m_pMyVehicle, vehIsUpsideDown)) {
+		FallTowardsGround(ped, neededPos, autoZPos);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -555,14 +565,8 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 	FindGroundOrWaterZ(veh, autoZPos);
 
-	if (IsGettingOut(phase)) {
-		neededPos.z = GetPosition().z;
-
-		// Getting out
-		if (ShouldFallToGround(veh, vehIsUpsideDown)) {
-			FallTowardsGround(this, neededPos, autoZPos);
-		}
-	}
+	if (IsGettingOut(phase))
+		StepOutOfCar(this, vehIsUpsideDown, neededPos, autoZPos);
 
 	if (autoZPos.z > neededPos.z) {
 		LowerPed(this, neededPos, autoZPos, seat);
