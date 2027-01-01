@@ -84,6 +84,16 @@ IsSkippedAction(bool skipVehicleFireWeapon, int32 action)
 #endif
 
 #ifdef GTA_PC_CONTROLS
+#ifdef BIND_VEHICLE_FIREWEAPON
+static void
+SetVehicleFireWeaponIfSkipped(CControllerConfigManager *manager, bool skipVehicleFireWeapon)
+{
+	if (skipVehicleFireWeapon) {
+		SetDefaultVehicleFireWeapon(manager);
+	}
+}
+#endif
+
 void CControllerConfigManager::LoadSettings(int32 file)
 {
 	bool bValid = true;
@@ -115,9 +125,7 @@ void CControllerConfigManager::LoadSettings(int32 file)
 
 #ifdef BIND_VEHICLE_FIREWEAPON
 	// Set the default settings of VEHICLE_FIREWEAPON
-	if (skipVehicleFireWeapon) {
-		SetDefaultVehicleFireWeapon(this);
-	}
+	SetVehicleFireWeaponIfSkipped(this, skipVehicleFireWeapon);
 #endif
 
 	for (int32 i = 0; i < MAX_CONTROLLERTYPES; i++)
