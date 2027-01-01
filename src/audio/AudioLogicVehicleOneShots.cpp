@@ -491,7 +491,7 @@ ChooseBombOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot 
 }
 
 static bool
-ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
+ChooseDamageOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot &shot)
 {
 	switch (shot.event) {
 	case SOUND_CAR_WINDSHIELD_CRACK:
@@ -505,6 +505,25 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 		audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST;
 		break;
+	case SOUND_WEAPON_HIT_VEHICLE:
+		SetVehicleHitSound(audio, shot.volume, shot.maxDist);
+		break;
+	case SOUND_CAR_LIGHT_BREAK:
+		SetLightBreakSound(audio, shot.volume, shot.maxDist);
+		break;
+	case SOUND_CAR_TANK_TURRET_ROTATE:
+		SetTurretRotationSound(audio, shot);
+		break;
+	default:
+		return ChooseBombOneShot(audio, params, shot);
+	}
+	return false;
+}
+
+static bool
+ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
+{
+	switch (shot.event) {
 	case SOUND_CAR_DOOR_OPEN_BONNET:
 	case SOUND_CAR_DOOR_OPEN_BUMPER:
 	case SOUND_CAR_DOOR_OPEN_FRONT_LEFT:
@@ -531,12 +550,6 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 	case SOUND_CAR_ENGINE_START: 
 		SetEngineStartSound(audio, shot.volume, shot.maxDist);
 		audio->ReflectVehicleSound();
-		break;
-	case SOUND_WEAPON_HIT_VEHICLE:
-		SetVehicleHitSound(audio, shot.volume, shot.maxDist);
-		break;
-	case SOUND_CAR_LIGHT_BREAK:
-		SetLightBreakSound(audio, shot.volume, shot.maxDist);
 		break;
 	case SOUND_CAR_SPLASH:
 		shot.eventVolume = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index];
@@ -580,11 +593,8 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		audio->ReflectVehicleSound();
 		break;
 	}
-	case SOUND_CAR_TANK_TURRET_ROTATE:
-		SetTurretRotationSound(audio, shot);
-		break;
 	default:
-		return ChooseBombOneShot(audio, params, shot);
+		return ChooseDamageOneShot(audio, params, shot);
 	}
 	return false;
 }
