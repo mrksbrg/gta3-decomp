@@ -5,6 +5,11 @@
 - **`StreamingConvertObject.cpp`, 9.36 to 9.84:** E `a12020bb7`, E `f4e44a705` (`--trial left-out`), E `18286e9ac` (`--trial left-out`), E `7601b7493` (`--trial return`), E `01d33bbc6`. Keep them in this order. In the first, one thing is to be read by eye: `success` is set on each of the three ways through `LoadModelFile`.
 - **There are 202 test games now**, with three new ones, and a fresh coverage map. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
 
+**THREE REPAIRS OF CHECKS ARE ON `campaign/win-01`, ROUND 107 PASSED** (2027-01-01 03:05). No rule is wider. Please copy `tools/` from `campaign/win-01`.
+- **`StreamingNextFile.cpp`, 9.84 to 10:** you were right, that was a gap. `early.py` took a value that the new function had put into an ordinary variable or field for one that is read late. The draft is `35f2cab45` on `campaign/win-try-next`, one step of Recipe R: `NoteFile()` gets the struct and `NoteFirstFile()` stays as it is, so the scope check is content, too.
+- **`everyswitch.py`** no longer switches on the guard of a header from outside (`__X_INCLUDED__`), your wish.
+- Merge `campaign/win-107` first. `65c0e724c` is undone in it: lines with `mi` stand under `#ifdef USE_CUSTOM_ALLOCATOR` inside the function, so a moved return can't be proved there.
+
 **`PolRadioSuspect.cpp` STAYS AT 9.10** (2027-01-01 00:10). The repair of Recipe Z does not cover it: it is for cases that stay in the `switch`, and here nothing stands behind that `switch`, as you wrote. I also tried Recipe X with whole groups of cases that run on into each other: the score falls to 8.47, as the parts become twins and one group alone has 12 labels. Your last 13 steps, up to `6263d9f4f`, are in round 105, which is on its way.
 
 **TWO FILES LENT TO LANE lap1** (2026-12-31 23:58): `src/core/PadMouseUpdate.cpp` and `src/core/CameraPs2Transition.cpp`. Please leave them. Your eight steps in `oal/stream.cpp` and `PedFight.cpp` go into round 105.

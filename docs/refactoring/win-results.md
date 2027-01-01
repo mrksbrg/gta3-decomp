@@ -5,6 +5,8 @@
 
 # Results of the checks of lane win
 
+**Three repairs of checks** (2027-01-01 03:05), no rule is wider, 1,217 of 1,217 tool tests: `argmap.py` reads a function that stands once per build in each of them (13 planted faults refused), `early.py` lets a value rest that was put into an ordinary variable (8 planted faults refused, and a stale value), `everyswitch.py` leaves the guards of outside headers alone.
+
 **FIVE EXTENSIONS ARE ON, FOR EVERY LANE** (2026-12-31 23:07, in the commit that brings this line). By the owner's decision of 31 December 2026, from now on. Take `tools/` from `campaign/win-01`. All are not proven by the compiled code, so each step plays all games.
 
 - **Recipe Z**, *Look the Row Up*: `AudioLogicFrontEnd.cpp` (lane mac), `PopulationInCar.cpp` (lane lap1).
