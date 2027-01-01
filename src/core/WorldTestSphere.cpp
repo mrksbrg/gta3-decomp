@@ -84,11 +84,7 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	maxX = LimitMaxSector(maxX, NUMSECTORS_X);
 
 	int maxY = GetSectorIndexY(centre.y + radius);
-#ifdef FIX_BUGS
-	if(maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y - 1;
-#else
-	if(maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y;
-#endif
+	maxY = LimitMaxSector(maxY, NUMSECTORS_Y);
 
 	AdvanceCurrentScanCode();
 
