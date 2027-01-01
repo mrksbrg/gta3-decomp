@@ -447,4 +447,4 @@ lap1-441,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments
 lap1-442,src/entities/PhysicalSectorList.cpp,function CPhysical::ProcessCollisionSectorList,2027-01-01 03:43,a1f30cf971,8.28,11,2027-01-01 03:53,6b9b308daa,10.0,kept,
 lap1-443,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2027-01-01 06:16,5adff3f853,7.57,0,2027-01-01 06:16,98fb7bcafe,7.57,undone,10.0
 lap1-444,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2027-01-01 06:17,1d5c1c4ba8,7.57,6,2027-01-01 06:23,bab8785815,7.57,undone,10.0
-lap1-445,src/core/CamHeight.cpp,smell Complex Method,2027-01-01 06:23,4e4b81ac96,7.57,,,,,open,10.0
+lap1-445,src/core/CamHeight.cpp,smell Complex Method,2027-01-01 06:23,4e4b81ac96,7.57,22,2027-01-01 06:39,1762ab62f7,10.0,kept,10.0
