@@ -815,4 +815,4 @@ mac-813,src/audio/AudioLogicPed.cpp,smell Complex Method,2027-01-01 18:25,3d6b45
 mac-814,src/audio/AudioLogicVehicleOneShots.cpp,smell Complex Method,2027-01-01 18:49,9a922565cd,8.87,15,2027-01-01 19:02,319053d3c1,10.0,kept,9.0
 mac-815,src/rw/RwMatFX.cpp,smell Excess Number of Function Arguments,2027-01-01 19:12,2d0ef25f22,9.68,1,2027-01-01 19:13,b28960f010,10.0,kept,
 mac-816,src/peds/PedFightStrike.cpp,smell Complex Method,2027-01-01 19:28,a79e79762e,8.73,12,2027-01-01 19:40,02bec9dfc9,10.0,kept,
-mac-817,src/core/ZoneCullPoints.cpp,smell Code Duplication,2027-01-01 19:40,f023d12f79,8.81,,,,,open,
+mac-817,src/core/ZoneCullPoints.cpp,smell Code Duplication,2027-01-01 19:40,f023d12f79,8.81,8,2027-01-01 19:49,c66b016ef8,9.68,kept,
