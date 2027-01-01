@@ -108,6 +108,12 @@ FindMultipliers(cTransmission *transmission, uint8 gear, float &speedMul, float 
 	}
 }
 
+static bool
+CanShiftDown(uint8 gear, float gasPedal)
+{
+	return gear != 0 && (gear != 1 || gasPedal < 0.0f);
+}
+
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse &inUse, const float &velocity, bool cheat)
 {
@@ -136,12 +142,10 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse
 			*inUse.time = 0.0f;
 			return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
 		}
-	}else if(fVelocity < pGearRatio->fShiftDownVelocity && *inUse.gear != 0){
-		if(*inUse.gear != 1 || gasPedal < 0.0f){
-			(*inUse.gear)--;
-			*inUse.time = 0.0f;
-			return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
-		}
+	}else if(fVelocity < pGearRatio->fShiftDownVelocity && CanShiftDown(*inUse.gear, gasPedal)){
+		(*inUse.gear)--;
+		*inUse.time = 0.0f;
+		return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
 	}
 
 	if(*inUse.time > 0.0f){
