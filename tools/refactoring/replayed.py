@@ -1368,6 +1368,7 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
     """The text after a step without the new structs that only store: they make no code. `elsewhere`:
     is this name used in another file? Two structs of one name in a program get mixed up. `enum`: is
     this the name of an enum? Such a field is a number too."""
+    import taken
     text = cppscan.blank(after)
     for m in reversed(list(STRUCT.finditer(text))):
         fields = [" ".join(x.split()) for x in m.group(2).split(";")]
@@ -1376,7 +1377,8 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
             continue
         if re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
             continue
-        after = after[:m.start()] + "\n" * after[m.start():m.end()].count("\n") + after[m.end():]
+        start, end = taken.with_its_if(text, m.start(), m.end())
+        after = after[:start] + "\n" * after[start:end].count("\n") + after[end:]
     # with one constructor that only stores: its code is that of its calls, which logic.py reads with packed.py
     import packed
     text = cppscan.blank(after)
@@ -1386,7 +1388,8 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
         if not end or not it or it[1] is None or not all(FIELD.fullmatch("%s %s" % f) for f in it[0]) or re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
             continue
         stop = packed.fields.closing(text, m.end() - 1) + 1 + end.end()
-        after = after[:m.start()] + "\n" * after[m.start():stop].count("\n") + after[stop:]
+        start, stop = taken.with_its_if(text, m.start(), stop)
+        after = after[:start] + "\n" * after[start:stop].count("\n") + after[stop:]
     return after
 
 
@@ -1770,16 +1773,18 @@ def other_logic(files, base, tip):
     return odd if odd and argmap.check(files, base, tip)[0] else []
 
 
-def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None, away=False, followed=(), branches=False):
+def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None, away=False, followed=(), branches=False, twins=False):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
     `every_unset`: refuse also functions that read an unset variable only according to a warning.
     `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?
     `away`: ask the same questions of a file that is empty in the played build, for a caller that compiles it with its own switch.
     `followed`: new structs with an #if inside, whose fields own.py has compared in every setting; structif.py says which lines they bring.
     `branches`: own.py, or for Recipe E logic.py, has compared the step in every way to choose the #if lines, so an #if may be cut in two (cut_in_two).
+    `twins`: logic.py has compared a step of Recipe D so, and one of two equal helpers may go (everybranch.without_twins).
     `put_back`: will the code be shown to be the same with the new function put back? Not for unproven.py, which leaves out the same questions."""
     import argmap
     import callorder
+    import everybranch
     import identical
     import members
     import leftout
@@ -1836,7 +1841,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
         more = cut_in_two(more, before, plain) if branches else more
         if more:
             problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
-        odd = other_ifs(before, after)
+        odd = other_ifs(*everybranch.without_twins(before, after) if twins and f.endswith(".cpp") else (before, after))
         if odd:
             problems.append("%s: a line stands under other #ifs than before: %s" % (f, odd[:70]))
         now = state(f, base)

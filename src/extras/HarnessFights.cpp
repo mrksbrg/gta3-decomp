@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -576,12 +577,12 @@ static void
 StrikePedAndPlayer(CPlayerPed *player, const Blow &blow, int32 turn)
 {
 	CEntity *attackers[] = { player, gLeader, nil };
-	gWoundHash.I32(gFollower->InflictDamage(attackers[turn % 3], blow.method, blow.damage, blow.piece, turn / 7 % 4));
+	gWoundHash.I32(HurtPed<CPed>(Wound{ gFollower, attackers[turn % 3], blow.method, blow.damage, blow.piece, (uint8)(turn / 7 % 4) }, 0));
 	HashWounds(); // before the next blow hides it
-	gWoundHash.I32(gFollower->InflictDamage(player, WEAPONTYPE_COLT45, 1.0f, PEDPIECE_TORSO, 0)); // often dead by now
+	gWoundHash.I32(HurtPed<CPed>(Wound{ gFollower, player, WEAPONTYPE_COLT45, 1.0f, PEDPIECE_TORSO, 0 }, 0)); // often dead by now
 	bool canBeDamaged = player->m_bCanBeDamaged;
 	player->m_bCanBeDamaged = false;
-	gWoundHash.I32(player->InflictDamage(gLeader, blow.method, blow.damage, blow.piece, 0));
+	gWoundHash.I32(HurtPed<CPed>(Wound{ player, gLeader, blow.method, blow.damage, blow.piece, 0 }, 0));
 	player->m_bCanBeDamaged = canBeDamaged;
 }
 

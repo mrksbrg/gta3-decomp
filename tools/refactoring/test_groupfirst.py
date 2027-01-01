@@ -73,10 +73,10 @@ class GroupFirst(unittest.TestCase):
         return groupfirst.check({f: (old, new)})[0][1]
 
     def test_off(self):
-        self.assertFalse(self.was)
+        self.assertTrue(self.was)  # on since 31 December 2026
         groupfirst.ON = False
         self.assertIn("off", self.said(OLD, NEW))
-        self.assertNotIn("groupfirst.py", own.RECIPES.values())
+        self.assertIn("groupfirst.py", own.RECIPES.values())
 
     def test_only_three_files(self):
         self.assertEqual({"src/control/CarCtrlChooseModel.cpp", "src/core/ControllerTextKeyboard.cpp", "src/skel/events.cpp"}, self.files)

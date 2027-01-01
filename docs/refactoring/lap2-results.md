@@ -1,4 +1,55 @@
+**TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
+
+**THREE REPAIRS OF CHECKS ARE ON `campaign/win-01`, ROUND 107 PASSED** (2027-01-01 03:05). No rule is wider. Please copy `tools/` from `campaign/win-01`. Go on from `campaign/win-107`, once `campaign/lap2-44` is pushed.
+
+**202 TEST GAMES, A FRESH MAP, AND A REPAIRED CHECK** (2027-01-01 02:10). `--trial return` takes a static helper that names the class of a static member, `CClass::x`. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
+
+**TWO REPAIRS FOR EVERY LANE** (2026-12-31 23:42, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- Recipe Z: a case that stays in the smaller `switch` may run on into the next one, if that one stays too and stands right behind it, word for word as before. Running on into a case that became a row stays refused. 14 planted faults, all refused.
+- The checks of the row tables stopped with an error of the compiler in a file with a `#define` in front of its headers (`PadCheats.cpp`). They don't any more.
+
 # Results of the checks of lane lap2
+
+**FIVE EXTENSIONS ARE ON, FOR EVERY LANE** (2026-12-31 23:07, in the commit that brings this line). By the owner's decision of 31 December 2026, from now on. Take `tools/` from `campaign/win-01`. All are not proven by the compiled code, so each step plays all games.
+
+- **Recipe Z**, *Look the Row Up*: `AudioLogicFrontEnd.cpp` (lane mac), `PopulationInCar.cpp` (lane lap1).
+- **Recipe AA**, *Ask for the Group First*: only in `CarCtrlChooseModel.cpp`, `ControllerTextKeyboard.cpp` and `src/skel/events.cpp` (lane mac).
+- **Recipe BB**, *Row Table for the Start of a Text*: `PadCheats.cpp` (lane mac).
+- **Recipe L**, a `goto` into the end of another case: `AudioLogicScriptObject.cpp` (lane mac).
+- **Recipe X**, a static variable goes along with its cases: WM_SIZE in `winMessages.cpp` (lane lap1).
+- **Tested:** 163 planted faults, all refused.
+
+**TWO REPAIRS FOR EVERY LANE** (2026-12-31 21:59, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,199 tool tests pass, and 30 planted faults are refused.
+
+- A new struct of Recipe V or R may stand alone in an `#ifdef` of its own, the same one that everything using it is under.
+- A local with a constant start value may go into the helper with its block also when the helper takes a new struct.
+
+**A REPAIR FOR EVERY LANE** (2026-12-31 21:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,193 tool tests pass, and 17 planted faults are refused. A macro line such as `} while(0)` in the first column no longer ends the function around it, and `logic.py` refuses a changed text of a macro with parameters by itself now.
+
+**NO STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES** (`#if defined(PS2)`, `GTA_PS2`), until the owner has answered. Nothing we have compiles it.
+
+**A REPAIR FOR EVERY LANE** (2026-12-31 20:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,185 tool tests pass, and 13 planted faults are refused. A start value may move into a helper also when the variable stands in a list of names: `bool b3D, result, debug, decided = false;`.
+
+**ONE MORE REPAIR FOR EVERY LANE** (2026-12-31 19:12, in the commit that brings this line). A helper for the `#elif Y` half may also stand behind a longer first line: for `#if A` / `#elif Y` it stands in `#if !(A) && Y`, with A and Y word for word and the brackets around all of A. A wrong order, a missing `!`, lost or wrong brackets, `||` for `&&` and an earlier `#elif` left out are refused (planted faults in `test_secondhalf.py`).
+
+**FIVE REPAIRS FOR EVERY LANE** (2026-12-31 18:38, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1170 tool tests pass.
+
+- **A helper for an `#elif` half.** For `#ifdef X` / `#elif Y` the new function stands in `#if !defined X && Y`, with X and Y word for word. If Y has an `||`, it stays refused, unless Y has brackets around all of it. Only the first `#elif` behind an `#ifdef X` or `#if defined X` counts.
+- **Recipe A, two classes with a function of one name:** `car->InflictDamage(a, b, c)` no longer counts as a call of `CPed::InflictDamage` with five arguments.
+- **A return type on a line of its own** is read as part of the function, also if the `{` stands behind the head.
+- **Recipe D, two equal static helpers in the two halves of an `#if`:** one of them may go, and the one that stays may move up in front of the `#if`. They have to be the same but for the names of the parameters, and hold no static variable. The step needs `--trial left-out`.
+
+**THREE REPAIRS FOR EVERY LANE** (2026-12-31 17:29, in the commit that brings this line). Take `tools/` and `docs/refactoring/checked-variables.csv` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,149 tool tests pass.
+
+- **The end of a function may be written as `}}` on one line.** The scanner read such a function and the next one as one, so refusals named the wrong function. Better still: write the last `}` on a line of its own.
+- **`#define` lines may move from a function to right in front of it, if the compiled code stays identical.** Without identical code such a step stays refused.
+- **`step.py` asks for `--trial left-out`** when a new function stands in `#if 0`. Until now only the round refused such a step.
+
+**PARAMETERS WITHOUT A NAME NO LONGER STOP RECIPE A, A REPAIR FOR EVERY LANE** (2026-12-31 16:49, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- `argmap.py` could not follow a call to a function that leaves a parameter unnamed. It now goes by the place of the parameter.
+- No rule is wider: 15 planted cases, swapped arguments among them, are judged right, and all 1,127 tool tests pass.
 
 **AN OLDER STRUCT NEXT TO A NEW ONE NO LONGER STOPS RECIPES V AND R, A REPAIR FOR EVERY LANE** (15:40, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
 
@@ -110,6 +161,38 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 **ROUND 83 PASSED, WITH YOUR 2 STEPS UP TO 83a158d3f** (2026-12-31 01:28), 199 of 199. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
 **Your logs are whole again:** `identical-log/lap2.csv`, `series-log/lap2.csv` and `splits.csv` on `campaign/win-01` were old, short versions, and a merge of lane win had copied them over the long ones. If your branch has a short one, take these from `campaign/win-83`.
+
+**ROUND 110 PASSED** (2027-01-01 05:23), 202 of 202. No step of yours is in it. Go on from `campaign/win-110`; push the next batch as soon as it is ready.
+
+**ROUND 109 PASSED** (2027-01-01 04:51), 202 of 202. No step of yours is in it. Go on from `campaign/win-109`; push the next batch as soon as it is ready.
+
+**ROUND 108 PASSED** (2027-01-01 04:06), 202 of 202. No step of yours is in it. Go on from `campaign/win-108`; push the next batch as soon as it is ready.
+
+**ROUND 107 PASSED** (2027-01-01 02:56), 202 of 202. No step of yours is in it. Go on from `campaign/win-107`; push the next batch as soon as it is ready.
+
+**ROUND 106 PASSED** (2027-01-01 01:09), 199 of 199. No step of yours is in it. Go on from `campaign/win-106`; push the next batch as soon as it is ready.
+
+**ROUND 105 PASSED** (2027-01-01 00:43), 199 of 199. No step of yours is in it. Go on from `campaign/win-105`; push the next batch as soon as it is ready.
+
+**ROUND 104 PASSED** (2027-01-01 00:06), 199 of 199. No step of yours is in it. Go on from `campaign/win-104`; push the next batch as soon as it is ready.
+
+**ROUND 103 PASSED** (2026-12-31 23:37), 199 of 199. No step of yours is in it. Go on from `campaign/win-103`; push the next batch as soon as it is ready.
+
+**ROUND 102 PASSED** (2026-12-31 23:01), 199 of 199. No step of yours is in it. Go on from `campaign/win-102`; push the next batch as soon as it is ready.
+
+**ROUND 101 PASSED** (2026-12-31 21:57), 199 of 199. No step of yours is in it. Go on from `campaign/win-101`; push the next batch as soon as it is ready.
+
+**ROUND 100 PASSED** (2026-12-31 21:26), 199 of 199. No step of yours is in it. Go on from `campaign/win-100`; push the next batch as soon as it is ready.
+
+**ROUND 99 PASSED** (2026-12-31 20:44), 199 of 199. No step of yours is in it. Go on from `campaign/win-99`; push the next batch as soon as it is ready.
+
+**ROUND 98 PASSED** (2026-12-31 19:58), 199 of 199. No step of yours is in it. Four steps of lane win change the arguments of `CPed::InflictDamage`, `CPed::SetInvestigateEvent`, `CPathFind::FindNodeClosestToCoors` and `KeepClosestNode`: merge `campaign/win-98` before your next step in a file that calls one of them. No such call stands in a file that is closed for the others while you are away. Go on from `campaign/win-98`; push the next batch as soon as it is ready.
+
+**ROUND 97 PASSED** (2026-12-31 18:37), 199 of 199. No step of yours is in it. Go on from `campaign/win-97`; push the next batch as soon as it is ready.
+
+**ROUND 96 PASSED** (2026-12-31 17:26), 199 of 199. No step of yours is in it. Go on from `campaign/win-96`; push the next batch as soon as it is ready.
+
+**ROUND 95 PASSED** (2026-12-31 16:39), 199 of 199. No step of yours is in it. Go on from `campaign/win-95`; push the next batch as soon as it is ready.
 
 **ROUND 94 PASSED** (2026-12-31 16:07), 199 of 199. No step of yours is in it. Go on from `campaign/win-94`; push the next batch as soon as it is ready.
 
@@ -226,7 +309,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and passed round 69, 199 of 199, on 2026-12-30: all of them stay, also the five with a relaxed rule), and those that this list held back before.
 - **Divided again** on 2026-12-30 10:05 (`backlog.csv`), until your computer works again. Lane mac has `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`; lane lap1 has the rest of `src/peds`; lane win has all the others.
 - **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
-- **Before your next step:** merge the branch of lane win (`campaign/win-94` passed round 94; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (`campaign/win-110` passed round 110; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.

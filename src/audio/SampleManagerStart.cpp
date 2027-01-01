@@ -356,59 +356,46 @@ int8 cSampleManager::SetCurrent3DProvider(uint8 nProvider)
 		return curprovider;
 }
 
-static bool8
-_ResolveLink(char const *path, char *out)
-{
 #ifdef _WIN32
-	size_t len = strlen(path);
-	if (len < 4 || strcmp(&path[len - 4], ".lnk") != 0)
-		return FALSE;
-		
-	IShellLink* psl;
+static bool8
+ReadPathOfLink(IShellLink *psl, IPersistFile *ppf, char const *path, char *out)
+{
 	WIN32_FIND_DATA fd;
 	char filepath[MAX_PATH];
+	WCHAR wpath[MAX_PATH];
 	
-	CoInitialize(NULL);
-									   
-	if (SUCCEEDED( CoCreateInstance(CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, IID_IShellLink, (LPVOID*)&psl ) ))
+	MultiByteToWideChar(CP_ACP, 0, path, -1, wpath, MAX_PATH);
+	
+	if (SUCCEEDED(ppf->Load(wpath, STGM_READ)))
 	{
-		IPersistFile *ppf;
-
-		if (SUCCEEDED(psl->QueryInterface(IID_IPersistFile, (LPVOID*)&ppf)))
+		/* Resolve the link */
+		if (SUCCEEDED(psl->Resolve(NULL, SLR_ANY_MATCH|SLR_NO_UI|SLR_NOSEARCH)))
 		{
-			WCHAR wpath[MAX_PATH];
+			strcpy(filepath, path);
 			
-			MultiByteToWideChar(CP_ACP, 0, path, -1, wpath, MAX_PATH);
-			
-			if (SUCCEEDED(ppf->Load(wpath, STGM_READ)))
+			if (SUCCEEDED(psl->GetPath(filepath, MAX_PATH, &fd, SLGP_UNCPRIORITY)))
 			{
-				/* Resolve the link */
-				if (SUCCEEDED(psl->Resolve(NULL, SLR_ANY_MATCH|SLR_NO_UI|SLR_NOSEARCH)))
-				{
-					strcpy(filepath, path);
-					
-					if (SUCCEEDED(psl->GetPath(filepath, MAX_PATH, &fd, SLGP_UNCPRIORITY)))
-					{
-						OutputDebugString(fd.cFileName);
-						
-						strcpy(out, filepath);
-						// FIX: Release the objects. Taken from SA.
+				OutputDebugString(fd.cFileName);
+				
+				strcpy(out, filepath);
+				// FIX: Release the objects. Taken from SA.
 #ifdef FIX_BUGS
-						ppf->Release();
-						psl->Release();
+				ppf->Release();
+				psl->Release();
 #endif
-						return TRUE;
-					}
-				}
+				return TRUE;
 			}
-			
-			ppf->Release();
 		}
-		psl->Release();
 	}
 	
 	return FALSE;
-#else
+}
+#endif
+
+#ifndef _WIN32
+static bool8
+ReadTargetOfLink(char const *path, char *out)
+{
 	struct stat sb;
 
 	if (lstat(path, &sb) == -1) {
@@ -433,6 +420,38 @@ _ResolveLink(char const *path, char *out)
 	} else {
 		return FALSE;
 	}
+}
+#endif
+
+static bool8
+_ResolveLink(char const *path, char *out)
+{
+#ifdef _WIN32
+	size_t len = strlen(path);
+	if (len < 4 || strcmp(&path[len - 4], ".lnk") != 0)
+		return FALSE;
+		
+	IShellLink* psl;
+	
+	CoInitialize(NULL);
+									   
+	if (SUCCEEDED( CoCreateInstance(CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, IID_IShellLink, (LPVOID*)&psl ) ))
+	{
+		IPersistFile *ppf;
+
+		if (SUCCEEDED(psl->QueryInterface(IID_IPersistFile, (LPVOID*)&ppf)))
+		{
+			if (ReadPathOfLink(psl, ppf, path, out))
+				return TRUE;
+			
+			ppf->Release();
+		}
+		psl->Release();
+	}
+	
+	return FALSE;
+#else
+	return ReadTargetOfLink(path, out);
 #endif
 }
 
@@ -532,6 +551,47 @@ ResolveFirstLink(char *filepath, size_t filepathlen, bool8 &bShortcut)
 	return true;
 }
 
+static bool
+MeasureMP3(char *filepath, int &total_ms)
+{
+	if (aStream[0] && aStream[0]->Open(filepath))
+	{
+		total_ms = aStream[0]->GetLengthMS();
+		aStream[0]->Close();
+		return true;
+	}
+
+	strcat(filepath, " - NOT A VALID MP3");
+	OutputDebugString(filepath);
+	return false;
+}
+
+static bool
+StartMP3List(const WIN32_FIND_DATA &fd, char *filepath, int total_ms, bool8 bShortcut)
+{
+	OutputDebugString(fd.cFileName);
+
+	_pMP3List = new tMP3Entry;
+
+	if (_pMP3List == NULL)
+		return false;
+
+	nNumMP3s = 1;
+
+	strcpy(_pMP3List->aFilename, fd.cFileName);
+
+	FillNewEntry(bShortcut, total_ms, fd, filepath);
+	return true;
+}
+
+static void
+FillMP3(tMP3Entry *e, const WIN32_FIND_DATA &fd, int total_ms)
+{
+	strcpy(e->aFilename, fd.cFileName);
+	e->nTrackLength = total_ms;
+	e->pNext = NULL;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -569,79 +629,45 @@ _FindMP3s(void)
 
 		if ( bInitFirstEntry )
 		{
-			if (filepathlen > 0)
-			{
-				if (!ResolveFirstLink(filepath, filepathlen, bShortcut))
-					continue;
-				if (aStream[0] && aStream[0]->Open(filepath))
-				{
-					total_ms = aStream[0]->GetLengthMS();
-					aStream[0]->Close();
-					
-					OutputDebugString(fd.cFileName);
-
-					_pMP3List = new tMP3Entry;
-
-					if (_pMP3List == NULL)
-						break;
-
-					nNumMP3s = 1;
-
-					strcpy(_pMP3List->aFilename, fd.cFileName);
-
-					FillNewEntry(bShortcut, total_ms, fd, filepath);
-
-					pList = _pMP3List;
-
-					bInitFirstEntry = FALSE;
-				}
-				else
-				{
-					strcat(filepath, " - NOT A VALID MP3");
-					OutputDebugString(filepath);
-				}
-			}
-			else
+			if (!(filepathlen > 0))
 				break;
+			if (!ResolveFirstLink(filepath, filepathlen, bShortcut))
+				continue;
+			if ( !MeasureMP3(filepath, total_ms) )
+				continue;
+			if ( !StartMP3List(fd, filepath, total_ms, bShortcut) )
+				break;
+
+			pList = _pMP3List;
+
+			bInitFirstEntry = FALSE;
 		}
 		else
 		{
-			if ( filepathlen > 0 )
-			{
-				ResolveShortcut(bShortcut, filepath);
-				
-				if (aStream[0] && aStream[0]->Open(filepath))
-				{
-					total_ms = aStream[0]->GetLengthMS();
-					aStream[0]->Close();
-
-					OutputDebugString(fd.cFileName);
-					
-					pList->pNext = new tMP3Entry;
-					
-					tMP3Entry *e = pList->pNext;
-					
-					if ( e == NULL )
-						break;
-					
-					pList = pList->pNext;
-					
-					strcpy(e->aFilename, fd.cFileName);
-					e->nTrackLength = total_ms;
-					e->pNext = NULL;
-					
-					SetLinkPath(e, bShortcut, fd, filepath);
-					
-					nNumMP3s++;
-					
-					OutputDebugString(fd.cFileName);
-				}
-				else
-				{
-					strcat(filepath, " - NOT A VALID MP3");
-					OutputDebugString(filepath);
-				}
-			}
+			if ( !(filepathlen > 0) )
+				continue;
+			ResolveShortcut(bShortcut, filepath);
+			
+			if ( !MeasureMP3(filepath, total_ms) )
+				continue;
+			OutputDebugString(fd.cFileName);
+			
+			pList->pNext = new tMP3Entry;
+			
+			tMP3Entry *e = pList->pNext;
+			
+			if ( e == NULL )
+				break;
+			
+			pList = pList->pNext;
+			
+			FillMP3(e, fd, total_ms);
+			
+			SetLinkPath(e, bShortcut, fd, filepath);
+			
+			nNumMP3s++;
+			
+			OutputDebugString(fd.cFileName);
 		}
 	} while (FindNextFile(hFind, &fd));
 
@@ -932,6 +958,28 @@ ResetSamples(tSample *samples)
 	}
 }
 
+static bool
+OpenStreamToMeasure(int32 i)
+{
+	return
+#ifdef PS2_AUDIO_PATHS
+		aStream[0]->Open(PS2StreamedNameTable[i], IsThisTrackAt16KHz(i) ? 16000 : 32000) || 
+#endif
+		aStream[0]->Open(StreamedNameTable[i], IsThisTrackAt16KHz(i) ? 16000 : 32000);
+}
+
+static void
+MeasureStream(int32 i)
+{
+	if(aStream[0] && OpenStreamToMeasure(i))
+	{
+		uint32 tatalms = aStream[0]->GetLengthMS();
+		aStream[0]->Close();
+		nStreamLength[i] = tatalms;
+	} else
+		USERERROR("Can't open '%s'\n", StreamedNameTable[i]);
+}
+
 static void
 FindStreamLengths(void)
 {
@@ -948,17 +996,7 @@ FindStreamLengths(void)
 
 		for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
 		{	
-			if(aStream[0] && (
-#ifdef PS2_AUDIO_PATHS
-				aStream[0]->Open(PS2StreamedNameTable[i], IsThisTrackAt16KHz(i) ? 16000 : 32000) || 
-#endif
-				aStream[0]->Open(StreamedNameTable[i], IsThisTrackAt16KHz(i) ? 16000 : 32000)))
-			{
-				uint32 tatalms = aStream[0]->GetLengthMS();
-				aStream[0]->Close();
-				nStreamLength[i] = tatalms;
-			} else
-				USERERROR("Can't open '%s'\n", StreamedNameTable[i]);
+			MeasureStream(i);
 		}
 #ifdef AUDIO_CACHE
 		cacheFile = fcaseopen("audio\\sound.cache", "wb");

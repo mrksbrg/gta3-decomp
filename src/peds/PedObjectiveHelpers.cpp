@@ -369,7 +369,7 @@ FindCarToHuntWith(CPed *ped)
 	float closestVehDist = 60.0f;
 	int16 lastVehicle;
 	CEntity* vehicles[8];
-	CWorld::FindObjectsInRange(ped->GetPosition(), 25.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(ped->GetPosition(), { 25.0f, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 	CVehicle *foundVeh = nil;
 	for(int i = 0; i < lastVehicle; i++) {
 		CVehicle *nearVeh = (CVehicle*)vehicles[i];
@@ -392,7 +392,7 @@ static void
 GetNewCarOffScreen(CPed *ped)
 {
 	CVector ourPos = ped->GetPosition();
-	int closestNode = ThePaths.FindNodeClosestToCoors(ourPos, PATH_CAR, 20.0f);
+	int closestNode = ThePaths.FindNodeClosestToCoors(ourPos, { PATH_CAR, 20.0f });
 	if (closestNode >= 0) {
 		int16 colliding;
 		CWorld::FindObjectsKindaColliding(ThePaths.m_pathNodes[closestNode].GetPosition(),
@@ -438,7 +438,7 @@ FindCarToTravelWith(CPed *ped)
 	float closestVehDist = SQR(60.0f);
 	int16 lastVehicle;
 	CEntity* vehicles[8];
-	CWorld::FindObjectsInRange(ped->GetPosition(), 25.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(ped->GetPosition(), { 25.0f, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 	CVehicle* foundVeh = nil;
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* nearVeh = (CVehicle*)vehicles[i];

@@ -68,7 +68,7 @@ ReactToFarExplosion(CCivilianPed *civilian, const CVector2D &eventDistVec)
 {
 	if (civilian->bGonnaInvestigateEvent) {
 		if (civilian->CharCreatedBy != MISSION_CHAR && !civilian->IsGangMember())
-			civilian->SetInvestigateEvent(EVENT_EXPLOSION, civilian->m_eventOrThreat, 6.0f, 30000, 0.0f);
+			civilian->SetInvestigateEvent(EVENT_EXPLOSION, civilian->m_eventOrThreat, { 6.0f, 30000 }, 0.0f);
 
 	} else {
 		WalkAwayFromExplosion(civilian, eventDistVec);
@@ -225,7 +225,7 @@ InvestigateDeadPed(CCivilianPed *civilian)
 	if (civilian->IsGangMember() || DoesNotReport(civilian, crime, eligibleToReport))
 #endif
 	if (investigateDeadPed)
-		civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
+		civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), { 1.0f, 20000 }, 0.0f);
 }
 
 static void
@@ -286,6 +286,26 @@ ReportCrimeOrFlee(CCivilianPed *civilian, bool youShouldRunEventually)
 }
 #endif
 
+static bool
+FightOrFlee(CCivilianPed *civilian, CPed *threatPed)
+{
+	bool dontGoToPhone = false;
+	if (IsPlayerChasedByPolice(threatPed)) {
+		if (IsAttackingSomeone(civilian)) {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+			dontGoToPhone = true;
+#endif
+			civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000);
+		}
+	} else {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+		dontGoToPhone = true;
+#endif
+		civilian->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, civilian->m_threatEntity);
+	}
+	return dontGoToPhone;
+}
+
 static void
 ReactToOtherThreat(CCivilianPed *civilian)
 {
@@ -297,19 +317,11 @@ ReactToOtherThreat(CCivilianPed *civilian)
 		CPed *threatPed = (CPed*)civilian->m_threatEntity;
 		if (DaresToFight(civilian, threatPed)) {
 			if (HasEnoughWeapon(civilian, threatPed)) {
-				if (IsPlayerChasedByPolice(threatPed)) {
-					if (IsAttackingSomeone(civilian)) {
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
-						dontGoToPhone = true;
+				dontGoToPhone = FightOrFlee(civilian, threatPed);
+#else
+				FightOrFlee(civilian, threatPed);
 #endif
-						civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000);
-					}
-				} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-					dontGoToPhone = true;
-#endif
-					civilian->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, civilian->m_threatEntity);
-				}
 			}
 		} else {
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE

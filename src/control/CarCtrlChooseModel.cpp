@@ -1,4 +1,5 @@
 #include "common.h"
+#include "OneOf.h"
 
 #include "CarCtrl.h"
 
@@ -37,19 +38,7 @@ int32
 CCarCtrl::ChooseCarModel(int32 vehclass)
 {
 	int32 model = -1;
-	switch (vehclass) {
-	case POOR:
-	case RICH:
-	case EXEC:
-	case WORKER:
-	case SPECIAL:
-	case BIG:
-	case TAXI:
-	{
+	if (IsOneOf(vehclass, POOR, RICH, EXEC, WORKER, SPECIAL, BIG, TAXI))
 		model = TakeNextCarOfRating(vehclass);
-	}
-	default:
-		break;
-	}
 	return model;
 }

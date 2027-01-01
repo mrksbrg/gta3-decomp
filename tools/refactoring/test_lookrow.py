@@ -108,10 +108,10 @@ class LookRow(unittest.TestCase):
         return lookrow.check({f: (old, new)})[0][1]
 
     def test_off(self):
-        self.assertFalse(self.was)
+        self.assertTrue(self.was)  # on since 31 December 2026
         lookrow.ON = False
         self.assertIn("off", self.said(OLD, NEW))
-        self.assertNotIn("lookrow.py", own.RECIPES.values())
+        self.assertIn("lookrow.py", own.RECIPES.values())
 
     def test_the_same(self):
         self.assertEqual(self.said(OLD, NEW), "")
@@ -148,6 +148,34 @@ class LookRow(unittest.TestCase):
         self.assertIn("(long long)(uint8)(SFX_BELL) == (long long)(SFX_BELL)", asked)
         self.assertIn("(long long)(int16)(BELL) == (long long)(BELL)", asked)
         self.assertTrue(callable(rowtable.refused))
+
+    def test_a_case_that_stays_and_runs_on(self):
+        talk = "\t\tsample = Pick(i);\n\t\tbreak;\n"
+        taxi = "\t\tif(Ask()) {\n\t\t\tsample = SFX_CAB;\n\t\t\tbreak;\n\t\t}\n\t\tloud = TRUE;\n"
+        last = "\tdefault:\n\t\treturn;\n"
+        rest = "\tdefault:\n\t\tsample = SFX_REST;\n\t\tbreak;\n"
+        old, new = [t.replace(talk, taxi).replace(last, rest) for t in (OLD, NEW)]
+        self.assertEqual(self.said(old, new), "")
+        self.assertEqual(self.said(old.replace(taxi, taxi + "\t\tbreak;\n"), new.replace(taxi, taxi + "\t\tbreak;\n")), "")  # only an early break
+        more = "\tcase HUM:\n\t\tsample = SFX_HUM;\n\t\tbreak;\n"
+        door = "\tcase DOOR:\n\tcase GATE:\n\t\tsample = SFX_DOOR;\n\t\tbreak;\n"
+        swap = "\tcase TALK:\n" + taxi
+        for a, b in ((old, new.replace("\t\tloud = TRUE;\n\tdefault", "\t\tloud = TRUE;\n\t\tbreak;\n\tdefault")),  # it no longer runs on
+                     (old.replace(taxi, taxi + "\t\tbreak;\n"), new),  # now it does
+                     (old.replace(taxi, taxi + more), new.replace(rest, rest + more)),  # into another case
+                     (old.replace(taxi, taxi + more), new),  # one is lost
+                     (old.replace(rest, rest + more), new.replace(taxi, taxi + more)),
+                     (old, new.replace("\t\t\tbreak;\n\t\t}", "\t\t}")),  # no early end
+                     (old, new.replace("if(Ask())", "if(!Ask())")),
+                     (old, new.replace("SFX_REST", "SFX_CAB")),
+                     (old, new.replace(rest, "")),  # nothing left to run on into
+                     (old, new.replace(swap, "").replace(rest, rest + swap)),
+                     (old.replace(door, "").replace(swap, swap + door), new),  # it ran on into a case that is a row now
+                     (old.replace(door, "").replace(rest, rest.replace("\tdefault:\n", "\tdefault:\n\tcase DOOR:\n\tcase GATE:\n").replace("REST", "DOOR")), new.replace("REST", "DOOR")),
+                     (old.replace("SFX_BELL;\n\t\tloud = TRUE;\n\t\tbreak;\n", "SFX_BELL;\n\t\tloud = TRUE;\n"), new),  # a row that ran on
+                     (old.replace("\t\tloud = TRUE;\n\tdefault", "\t\tgoto Out;\n\tdefault"), new.replace("\t\tloud = TRUE;\n\tdefault", "\t\tgoto Out;\n\tdefault"))):
+            self.assertNotEqual((a, b), (old, new))
+            self.assertNotEqual(self.said(a, b), "", b)
 
 
 if __name__ == "__main__":

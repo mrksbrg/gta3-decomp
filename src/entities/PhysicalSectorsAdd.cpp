@@ -23,6 +23,42 @@ IsMiddleSector(int x, int xmid, int y, int ymid)
 	return x == xmid && y == ymid;
 }
 
+static void
+FindListOfSector(uint32 type, CSector *s, CPtrList *&list)
+{
+	switch(type){
+	case ENTITY_TYPE_VEHICLE:
+		list = &s->m_lists[ENTITYLIST_VEHICLES];
+		break;
+	case ENTITY_TYPE_PED:
+		list = &s->m_lists[ENTITYLIST_PEDS];
+		break;
+	case ENTITY_TYPE_OBJECT:
+		list = &s->m_lists[ENTITYLIST_OBJECTS];
+		break;
+	default:
+		assert(0);
+	}
+}
+
+static void
+FindOverlapListOfSector(uint32 type, CSector *s, CPtrList *&list)
+{
+	switch(type){
+	case ENTITY_TYPE_VEHICLE:
+		list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
+		break;
+	case ENTITY_TYPE_PED:
+		list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
+		break;
+	case ENTITY_TYPE_OBJECT:
+		list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
+		break;
+	default:
+		assert(0);
+	}
+}
+
 void
 CPhysical::Add(void)
 {
@@ -46,31 +82,10 @@ CPhysical::Add(void)
 	for(y = ystart; y <= yend; y++)
 		for(x = xstart; x <= xend; x++){
 			s = CWorld::GetSector(x, y);
-			if(IsMiddleSector(x, xmid, y, ymid)) switch(m_type){
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS];
-				break;
-			default:
-				assert(0);
-			}else switch(m_type){
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
-				break;
-			default:
-				assert(0);
-			}
+			if(IsMiddleSector(x, xmid, y, ymid))
+				FindListOfSector(m_type, s, list);
+			else
+				FindOverlapListOfSector(m_type, s, list);
 			CPtrNode *node = list->InsertItem(this);
 			assert(node);
 			m_entryInfoList.InsertItem(list, node, s);

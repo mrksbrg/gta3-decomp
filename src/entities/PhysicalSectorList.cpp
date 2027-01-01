@@ -357,6 +357,122 @@ DecideHowToPass(CPhysical *A, CPhysical *B, bool &skipCollision, bool &altcollis
 		PassThroughPed(A, B, skipCollision, altcollision);
 }
 
+static bool
+IsOutOfReach(CPhysical *A, CPhysical *B, const CVUVECTOR &center, float radius)
+{
+	if(CannotCollide(A, B))
+		return true;
+	if(!B->GetIsTouching(center, radius)){
+		ForgetCollidingEntity(A, B);
+		return true;
+	}
+	return false;
+}
+
+struct FixedContact
+{
+	CPhysical *A;
+	CPhysical *B;
+	CColPoint *colpoints;
+	int numCollisions;
+};
+
+struct FixedHits
+{
+	CVector moveSpeed;
+	CVector turnSpeed;
+	int numResponses;
+};
+
+static void
+HitFixedAgain(const FixedContact &contact, float &impulseA, FixedHits &hits)
+{
+	for(int i = 0; i < contact.numCollisions; i++){
+		if(!contact.A->ApplyCollisionAlt(contact.B, contact.colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
+			continue;
+
+		hits.numResponses++;
+
+		ReportHitOnFixed(contact.A, contact.B, contact.colpoints[i], impulseA);
+	}
+}
+
+static void
+HitAndRubFixed(const FixedContact &contact, float &impulseA, FixedHits &hits)
+{
+	for(int i = 0; i < contact.numCollisions; i++){
+		if(!contact.A->ApplyCollisionAlt(contact.B, contact.colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
+			continue;
+
+		hits.numResponses++;
+
+		ReportHitOnFixed(contact.A, contact.B, contact.colpoints[i], impulseA);
+
+		RubAgainstFixed(contact.A, contact.colpoints[i], impulseA, contact.numCollisions);
+	}
+}
+
+// This is the case where B doesn't move
+static bool
+CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impulseA)
+{
+	int numCollisions = CollideOnce(A, B, colpoints);
+	if(numCollisions <= 0)
+		return false;
+
+	FixedHits hits = { CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f), 0 };
+	if(A->bHasContacted){
+		HitFixedAgain({ A, B, colpoints, numCollisions }, impulseA, hits);
+	}else{
+		HitAndRubFixed({ A, B, colpoints, numCollisions }, impulseA, hits);
+	}
+
+	if(hits.numResponses){
+		AddAverageSpeed(A, hits.moveSpeed, hits.turnSpeed, hits.numResponses);
+		SlowFastPlayerCar(A, hits.moveSpeed, hits.turnSpeed, numCollisions);
+		return true;
+	}
+	return false;
+}
+
+// B can move
+static bool
+CollideWithLoose(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impulseA)
+{
+	float impulseB = -1.0f;
+
+	int numCollisions = CollideOnce(A, B, colpoints);
+	if(numCollisions <= 0)
+		return false;
+
+	CollideWithMovable(A, B, colpoints, numCollisions, impulseA, impulseB);
+
+	LeaveSimplePhysics(B);
+
+	return true;
+}
+
+static bool
+CollideWithOne(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impulseA)
+{
+	A->bSkipLineCol = false;
+	bool skipCollision = false;
+	bool altcollision = false;
+
+	DecideHowToPass(A, B, skipCollision, altcollision);
+
+	if(!A->bUsesCollision || skipCollision){
+		B->m_scanCode = CWorld::GetCurrentScanCode();
+		A->ProcessEntityCollision(B, colpoints);
+	}else if(IsImmovable(B, altcollision)){
+		if(CollideWithFixed(A, B, colpoints, impulseA))
+			return true;
+	}else if(CollideWithLoose(A, B, colpoints, impulseA))
+		return true;
+
+	return false;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -367,12 +483,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 	CPhysical *A, *B;
 	CObject *Aobj, *Bobj;
 	CPed *Aped, *Bped;
-	int numCollisions;
-	int numResponses;
-	int i, j;
-	bool skipCollision, altcollision;
+	int j;
 	float impulseA = -1.0f;
-	float impulseB = -1.0f;
 
 	A = (CPhysical*)this;
 	Aobj = (CObject*)A;
@@ -391,77 +503,11 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			Bped = (CPed*)B;
 
 			bool isTouching = true;
-			if(CannotCollide(A, B))
+			if(IsOutOfReach(A, B, center, radius))
 				continue;
-			if(!B->GetIsTouching(center, radius)){
-				ForgetCollidingEntity(A, B);
-				continue;
-			}
 
-			A->bSkipLineCol = false;
-			skipCollision = false;
-			altcollision = false;
-
-			DecideHowToPass(A, B, skipCollision, altcollision);
-
-
-
-			if(!A->bUsesCollision || skipCollision){
-				B->m_scanCode = CWorld::GetCurrentScanCode();
-				A->ProcessEntityCollision(B, aColPoints);
-			}else if(IsImmovable(B, altcollision)){
-
-				// This is the case where B doesn't move
-
-				numCollisions = CollideOnce(A, B, aColPoints);
-				if(numCollisions <= 0)
-					continue;
-
-				CVector moveSpeed = CVector(0.0f, 0.0f, 0.0f);
-				CVector turnSpeed = CVector(0.0f, 0.0f, 0.0f);
-				numResponses = 0;
-				if(A->bHasContacted){
-					for(i = 0; i < numCollisions; i++){
-						if(!A->ApplyCollisionAlt(B, aColPoints[i], impulseA, moveSpeed, turnSpeed))
-							continue;
-
-						numResponses++;
-
-						ReportHitOnFixed(A, B, aColPoints[i], impulseA);
-					}
-				}else{
-					for(i = 0; i < numCollisions; i++){
-						if(!A->ApplyCollisionAlt(B, aColPoints[i], impulseA, moveSpeed, turnSpeed))
-							continue;
-
-						numResponses++;
-
-						ReportHitOnFixed(A, B, aColPoints[i], impulseA);
-
-						RubAgainstFixed(A, aColPoints[i], impulseA, numCollisions);
-					}
-				}
-
-				if(numResponses){
-					AddAverageSpeed(this, moveSpeed, turnSpeed, numResponses);
-					SlowFastPlayerCar(A, moveSpeed, turnSpeed, numCollisions);
-					return true;
-				}
-			}else{
-
-				// B can move
-
-				numCollisions = CollideOnce(A, B, aColPoints);
-				if(numCollisions <= 0)
-					continue;
-
-				CollideWithMovable(A, B, aColPoints, numCollisions, impulseA, impulseB);
-
-				LeaveSimplePhysics(B);
-
+			if(CollideWithOne(A, B, aColPoints, impulseA))
 				return true;
-			}
-			
 		}
 	}
 

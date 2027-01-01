@@ -423,6 +423,14 @@ def taken_in_full(t, c, known, takers):
     return out
 
 
+def with_places(parameters):
+    """The parameters, one without a name called `?1`, `?2`, ... by its place among those: no body can read it, but its calls still give a value"""
+    out = []
+    for t, n in parameters:
+        out.append((t, n or "?%d" % (1 + sum(x[0] == "?" for _, x in out))))
+    return out
+
+
 def changed_functions(old, new, known):
     """[Changed] for the functions whose parameters a step packs. `old`, `new`: {file: text}"""
     out = []
@@ -436,8 +444,9 @@ def changed_functions(old, new, known):
             (was, alone), (now, _) = a[name], b[name]
             if was == now:
                 continue
+            was, now = with_places(was), with_places(now)
             kinds = [struct_of(t, known) if (t, n) not in was else "" for t, n in now]
-            if not any(kinds) or any(not n for _, n in was + now):
+            if not any(kinds):
                 raise Refused("%s: %s has other parameters, but no arguments packed into a struct" % (f, name))
             leaves = [leaf for (t, n), s in zip(now, kinds) for leaf in ([(known[s][0][i][0], (n, known[s][0][i][1])) for i in known[s][1]] if s else [(t, (n,))])]
             plain = lambda k: like(heldcopy.value_type(k) or k)  # map_of() compares each one exactly  # noqa: E731
@@ -560,11 +569,23 @@ def is_call_of(t, i, c):
     return True if not c.owner else None
 
 
-def classes_around(t):
-    """For each word the class between whose brackets it stands directly, as in a declaration of a member, or \"\""""
-    out, opened, start = [], [], 0
+def of_another_number(t, i, c):
+    """Does a call `p->F(...)` have a number of arguments that neither the old nor the new form of this function takes? Then it calls the
+    function of another class, since it would not compile otherwise. Its words have to stay as they are."""
+    if t[i - 1:i] != ["->"]:
+        return False
+    given = len(pieces(t[i + 2:closing(t, i + 1)]))
+    return not any(len(form) - c.optional <= given <= len(form) for form in (c.old, c.new))
+
+
+def classes_around(t, shorts=()):
+    """For each word the class between whose brackets it stands directly, as in a declaration of a member, or \"\". One of `shorts` that is called
+    by its bare name in a body inside of a class gets that class too, if the class itself declares such a function: C++ looks there first."""
+    out, opened, start, inside = [], [], 0, {}
     for i, x in enumerate(t):
         out.append(opened[-1] if opened else "")
+        if x in shorts and not out[-1] and any(opened) and t[i + 1:i + 2] == ["("] and t[i - 1] not in ("::", ".", "->"):
+            inside[i] = [c for c in opened if c][-1]
         if x == "{":
             head = [w for w in t[start:i] if not w.startswith("#")]
             named = head[:1] in (["class"], ["struct"]) and len(head) > 1 and "(" not in head and "=" not in head
@@ -573,6 +594,10 @@ def classes_around(t):
             opened.pop()
         if x in ("{", "}", ";") or x.startswith("#"):
             start = i + 1
+    member = {(out[i], x) for i, x in enumerate(t) if x in shorts and out[i] and t[i + 1:i + 2] == ["("] and i and re.match(r"[A-Za-z_]\w*$|[*&]$", t[i - 1])}
+    for i, c in inside.items():
+        if (c, t[i]) in member:
+            out[i] = c
     return out
 
 
@@ -637,7 +662,7 @@ def unpacked(text, functions, known, maps, notes, takers=(), safe=lambda name, v
     w = words(text)
     t, lines = [x for x, _ in w], [n for _, n in w]
     spans = [(g.start, g.end, next((c for c in functions if c.name == g.name), None), g.start + cppscan.blank(g.text).split("{")[0].count("\n")) for g in splits.functions(text)]
-    by, classes = {c.short: c for c in functions}, classes_around(t)
+    by, classes = {c.short: c for c in functions}, classes_around(t, {c.short for c in functions})
 
     def values(i, c, around):
         """The arguments of the call at i, in the order of the new parameters, all structs written out"""
@@ -657,7 +682,7 @@ def unpacked(text, functions, known, maps, notes, takers=(), safe=lambda name, v
                 out.append(t[i])
                 i += 1
                 continue
-            if c and i + 1 < len(t) and t[i + 1] == "(" and is_call_of(t, i, c) is not False:
+            if c and i + 1 < len(t) and t[i + 1] == "(" and is_call_of(t, i, c) is not False and not of_another_number(t, i, c):
                 found = declaration(t, i, c.new, c.name) if not around else None
                 if found:
                     left = len(c.old) - c.optional
@@ -707,7 +732,7 @@ def unpacked(text, functions, known, maps, notes, takers=(), safe=lambda name, v
             c = span[2]
             start = i + t[i:j].index("(")
             end = closing(t, start)
-            out += t[i:start] + ["("] + [x for n, (k, name) in enumerate(c.old) for x in ([","] if n else []) + k.split() + [name]] + [")"]
+            out += t[i:start] + ["("] + [x for n, (k, name) in enumerate(c.old) for x in ([","] if n else []) + k.split() + ([name] if name[0] != "?" else [])] + [")"]
             out += names_back(taken_in_full(turn(end + 1, j, c), c, known, takers), c, maps[c.name])
         i = j
     return out
@@ -811,7 +836,7 @@ def map_of(c, old, new, known, by, takers=()):
 def old_words(text, functions, maps):
     """The old text as unpacked() writes the new one: a declaration by its types only, and what goes into a struct now without_cast()"""
     t, by, out, i = [w for w, _ in words(text)], {c.short: c for c in functions}, [], 0
-    classes = classes_around(t)
+    classes = classes_around(t, by)
     while i < len(t):
         c = by.get(t[i])
         c = None if c and of_another_class(t, i, c, classes) else c
@@ -904,7 +929,7 @@ def beside(c, texts):
         if p[0] == run[-1][0]:
             run.append(p)
             continue
-        if len(run) > 1 and not all(re.search(r"(?<!\.)(?<!->)\b%s\b" % n, body) for _, n in run):
+        if len(run) > 1 and not all(re.search(r"(?<!\.)(?<!->)\b%s\b" % re.escape(n), body) for _, n in run):
             out.append("%s: %s are all %s, are they in their places at every call?" % (c.name, ", ".join(n for _, n in run), run[0][0]))
         run = [p]
     return out
@@ -1095,7 +1120,56 @@ def in_one_way(text, truth):
     return "\n".join(rows)
 
 
+def same_heads(text):
+    """{function: [(first line, last line, words up to the body, the #ifs around it)]} of the functions that stand more than once with the same
+    parameters, each under #ifs of its own. No build has two of them: the compiler would refuse the second."""
+    text, found, now, around = text.replace("\r\n", "\n"), collections.defaultdict(list), [], []
+    for l in cppscan.blank(text, True).split("\n"):
+        m = BRANCH.match(l)
+        if m and m.group(1).startswith("if"):
+            now = now + [" ".join(l.split())]
+        elif m:
+            now = now[:-1] + ([now[-1] + " | " + " ".join(l.split())] if m.group(1) != "endif" and now else [])
+        around.append(tuple(now))
+    for g in splits.functions(text):
+        t = [w for w, _ in words(g.text)]
+        head = t[:t.index("{")] if "{" in t else t
+        found[g.name].append((g.start, g.end, head, around[g.start - 1]))
+    return {n: x for n, x in found.items() if len(x) > 1 and all(y[2] == x[0][2] for y in x) and len({y[3] for y in x}) == len(x) and all(y[3] for y in x)}
+
+
+def one_of_each(old, new):
+    """[(old, new)] with only one of the functions that stand once per build: every line keeps its number, and the first pair has the first
+    of them, and so on. Each body is in one pair, so nothing stays unread. None if there are none, or not the same number before and after."""
+    twins = [(f, n) for f in new for n, x in same_heads(new[f]).items() if len(same_heads(old.get(f, "")).get(n, ())) == len(x)
+             and [y[3] for y in same_heads(old[f])[n]] == [y[3] for y in x] and same_heads(old[f])[n][0][2] != x[0][2]]
+    if len(twins) != 1:
+        return None
+    (f, n), out = twins[0], []
+    for k in range(len(same_heads(new[f])[n])):
+        pair = []
+        for texts in old, new:
+            rows = texts[f].replace("\r\n", "\n").split("\n")
+            for i, (first, last, _, _) in enumerate(same_heads(texts[f])[n]):
+                if i != k:
+                    rows[first - 1:last] = [""] * (last - first + 1)
+            pair.append({**texts, f: "\n".join(rows)})
+        out.append(tuple(pair))
+    return out
+
+
 def compare(old, new, others, effects, safe=lambda name, var: False):
+    """compare_texts(), once for each function that stands once per build"""
+    pairs, reads = one_of_each(old, new), []
+    for a, b in pairs or [(old, new)]:
+        bad, read = compare_texts(a, b, others, effects, safe)
+        if bad:
+            return bad, read
+        reads += [x for x in read if x not in reads]
+    return [], reads
+
+
+def compare_texts(old, new, others, effects, safe):
     """-> (problems, what a person has to read). `old`, `new`: {file: text} of the step, `others`: the rest of src/. With an #if between
     the arguments of a call, all is asked once for each way to choose those lines (the owner, 30 December 2026). `safe`: see held()."""
     new = {f: with_lists(t, old.get(f)) if f.endswith(".cpp") else t for f, t in new.items()}

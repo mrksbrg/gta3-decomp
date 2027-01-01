@@ -555,6 +555,15 @@ def tidy(t, owners):
         t = new
 
 
+def its_place(t, i):
+    """Is t[i:] `(&place)`, a plain place in brackets with nothing behind that binds closer than the `*` before it?"""
+    e = end_of(t, i)
+    inside = outside(t[i + 2:e])
+    return bool(inside) and word(inside[0]) and inside[0] not in KEYWORDS and t[e + 1:e + 2] not in (["["], ["."], ["->"], ["("], ["++"], ["--"]) \
+        and all(word(x) or x in ("->", ".", "::", "[", "]", "(", ")") for x in inside) \
+        and not any(word(x) and word(y) for x, y in zip(inside, inside[1:]))
+
+
 def simpler(t, owners):
     t = list(t)
     while True:
@@ -577,6 +586,10 @@ def simpler(t, owners):
                 i += 2
             elif x == "*" and t[i + 1:i + 2] == ["&"]:
                 i += 2
+            elif x == "*" and t[i + 1:i + 3] == ["(", "&"] and (not last or last in KEYWORDS or not (word(last) or last[0].isdigit() or last in (")", "]"))) and its_place(t, i + 1):
+                e = end_of(t, i + 1)
+                out += t[i + 3:e]
+                i = e + 1
             elif x == "(" and t[i + 2:i + 3] == [")"] and not (word(last) and last not in KEYWORDS or last in (")", "]", ">")) \
                     and not (t[i + 3:i + 4] and (word(t[i + 3]) or t[i + 3][0].isdigit() or t[i + 3] in ("(", "-", "*", "&", "!"))) :
                 out.append(t[i + 1])
@@ -1811,7 +1824,7 @@ STEADY = []  # not empty: somebody asks many times about one working tree (stead
 
 
 def forget():
-    for x in (places_of, bodies, only_reads_it, fills, keeps_no_index, ownrefs.private, ownrefs.only_values, ownrefs.bodies):
+    for x in (places_of, bodies, from_header, only_reads_it, fills, keeps_no_index, ownrefs.private, ownrefs.only_values, ownrefs.bodies):
         x.cache_clear()
 
 
@@ -1849,7 +1862,13 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None,
     first = {} if lines is not None else None
     if structs:
         both = taken.both_apart(texts_of)[0]  # start values may stand in another order (Recipe R), or go on into the struct (V)
-        return compared(files, base, tip, both, beside=beside, deep=True, begin=True) and compared(files, base, tip, both, beside=beside, deep=True)
+        out = compared(files, base, tip, both, beside=beside, deep=True, begin=True) and compared(files, base, tip, both, beside=beside, deep=True)
+        if out:  # a local with a constant start value may go into the helper with its block, as in Recipe E
+            values = functools.lru_cache(None)(lambda name, k: takes_a_value(name, k, tip))
+            less = {f: starts.without(*ab, values, f, lambda name: bodies(name, tip)) for f, ab in both.items()}
+            if less != both and not compared(files, base, tip, less, beside=beside, deep=True):
+                return []
+        return out
     out = compared(files, base, tip, texts_of, runs_of, first, beside=beside)
     if out:  # look into the functions that take a variable by a reference: do they only read it?
         again = {} if lines is not None else None
@@ -1870,9 +1889,32 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None,
             again = {} if lines is not None else None
             if not compared(files, base, tip, less, runs_of, again, bool(texts_of), beside, deep=True):
                 out, first = [], again
+    if out:  # once more with the structs of headers that the step does not touch
+        again = {} if lines is not None else None
+        if not compared(files, base, tip, texts_of, runs_of, again, beside=beside, deep=True, outer=True):
+            out, first = [], again
     if lines is not None:
         lines.update(first)
     return out
+
+
+def other_macros(texts):
+    """[macros with parameters that are not the same before and after]. `texts`: [(before, after)] of all files of the step. The comparison
+    of the functions shows a call of such a macro only as a call, so its own text must be the old one. If a name is defined several
+    times in a file with different texts, they must stand in the old order as well."""
+    found = [[], []]
+    for pair in texts:
+        for out, text in zip(found, pair):
+            out.append([(m.group(1), " ".join(re.sub(r"\\\n", " ", m.group(0)).split()))
+                        for m in re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)\((?:.*\\\n)*.*$", cppscan.blank((text or "").replace("\r\n", "\n")))])
+    counts = [collections.Counter(x for f in out for x in f) for out in found]
+    names = {n for a, b in (counts, counts[::-1]) for n, _ in a - b}
+    for was, now in zip(*found):
+        for name in {n for n, _ in was + now} - names:
+            a, b = [[t for n, t in x if n == name] for x in (was, now)]
+            if len(set(a + b)) > 1 and a != b:
+                names.add(name)
+    return ["the macro `%s` is not the old one" % n for n in sorted(names)]
 
 
 def packed_calls(text, plain, pairs, runs_of):
@@ -1888,10 +1930,44 @@ def packed_calls(text, plain, pairs, runs_of):
     return out
 
 
-def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, alone=None, beside=None, deep=False, begin=False):
+def lines_with(names_, tip):
+    """[(file, line)] of the lines of src/ with one of these words"""
+    tip = tip or splits.READ_AT
+    found = guard.git("grep", "-w", "-F", *[a for n in sorted(names_) for a in ("-e", n)], *([tip] if tip else ["--untracked"]), "--", "src/*.h", "src/*.c", "src/*.cpp") or ""
+    return [tuple(l[len(tip) + 1 if tip else 0:].split(":", 1)) for l in found.replace("\r\n", "\n").split("\n") if ":" in l]
+
+
+@functools.lru_cache(None)
+def from_header(names_, tip):
+    """{name: (file, packed.struct())} of the plain structs with these names that src/ defines exactly once, in a header."""
+    places = collections.defaultdict(list)
+    for f, line in lines_with(names_, tip) if names_ else ():
+        line = re.sub(r"//.*|/\*.*?\*/", " ", line)
+        for n in names_:
+            if re.search(r"\b(?:struct|class|union|enum)\s+(?:\w+\s+)*%s\b\s*(?:final\b\s*)?(?:[{:]|$)|\btypedef\b.*\b%s\b|\busing\s+%s\s*=|#\s*define\s+%s\b|(?:^|\})\s*%s\s*;" % ((n,) * 5), line):
+                places[n].append(f)
+    out = {}
+    for n, fs in places.items():
+        own = packed.structs([splits.text_of(fs[0], tip).replace("\r\n", "\n")]).get(n) if len(fs) == 1 and fs[0].endswith(".h") else None
+        if own:
+            out[n] = fs[0], own
+    return out
+
+
+def from_headers(texts, tip, files):
+    """{name: struct} of the structs that these texts only use, as the type of a `const X &` argument, and that a header defines which the
+    step leaves alone. A call that writes such a struct there and then, `F({ a, b })`, can be read field by field like one of a new struct."""
+    if not any(re.search(r"[(,]\s*\{", cppscan.blank(t or "")) for t in texts):
+        return {}
+    names_ = {m.group(1) for t in texts for m in re.finditer(r"[(,]\s*const\s+(%s)\s*&\s*\w+\s*(?=[,)])" % packed.NAME, cppscan.blank(t or ""))} - {"CVector", "CVector2D"}
+    found = from_header(frozenset(n for n in names_ if not any(re.search(r"\b(?:struct|class|union|typedef|using|define)\b[^;\n]*\b%s\b" % n, cppscan.blank(t or "")) for t in texts)), tip)
+    return {n: x[1] for n, x in found.items() if x[0] not in files}
+
+
+def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, alone=None, beside=None, deep=False, begin=False, outer=False):
     """[what is not certainly the same] in the functions that a step changes. `texts_of`: {file: (before,
     after)} instead of the commits, and no commits are there to ask if `alone`; `runs_of` and `lines`: see executed(), whose result goes into `lines`.
-    `deep`: see looked_into(). `begin`: see begins_with().
+    `deep`: see looked_into(). `begin`: see begins_with(). `outer`: see from_headers().
     `beside`: {file: (before, after)} of other files of the step. Only their new structs count, the functions in them are not compared."""
     import replayed
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
@@ -1899,6 +1975,9 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
     given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
     given, beside = [{f: tuple(t and cppscan.const_first(t) for t in ab) for f, ab in x.items()} for x in (given, beside or {})]
     beside = {f: t for f, t in beside.items() if f not in given}
+    changed = other_macros([*given.values(), *beside.values()])
+    if changed:
+        return changed
     raw = given
     given = packed.unpacked({**given, **beside}, (lambda n: {}) if alone or texts_of else lambda n: splits.grep(n, tip))
     for f in files:
@@ -1919,6 +1998,11 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
     source = early.Source(tip, read_)
     arrays = {f: [source.arrays_in(t) for t in read_[2 * i:2 * i + 2]] for i, f in enumerate(files)}
     plain = [packed.structs(read_[i::2] + [t[i] for t in beside.values()]) for i in (0, 1)]
+    if outer:
+        known_ = from_headers(read_ + [t for ab in beside.values() for t in ab], tip, set(given) | set(beside))
+        if not known_:
+            return ["no struct of a header"]
+        plain = [{**known_, **x} for x in plain]
     texts = lambda fs: collections.Counter((k[1], k[2], g.text) for k, g in fs.items())  # noqa: E731
     was, now = texts(old), texts(new)
     a = {k: g for k, g in old.items() if not now[k[1], k[2], g.text]}

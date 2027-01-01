@@ -73,12 +73,22 @@ def alternatives(lines, endif):
     return endif + 1
 
 
+def macros_aside(lines):
+    """The lines, those that go on from a # line with a backslash one tab further in"""
+    out, goes_on = [], False
+    for line in lines:
+        out.append("\t" + line if goes_on and line[:1] in "{}" and line.strip() else line)
+        goes_on = (goes_on or line.lstrip().startswith("#")) and line.rstrip().endswith("\\")
+    return out
+
+
 def functions(text):
     """The function definitions in a file, by re3's layout: the closing brace of a
-    function is in column 0. Lines are 1-based, start is the line of the header.
+    function is in column 0, or it stands behind that of its last block (a line with a tab and `}}`). Lines are 1-based, start is the line of the header.
     Functions with a body of several lines inside a class or a namespace count as well, as CGeneral::LimitAngle: there the
-    closing brace is one tab further in for each of them. Their text is that of the file, tabs included."""
-    lines, raw = blank(text).split("\n"), text.split("\n")
+    closing brace is one tab further in for each of them. Their text is that of the file, tabs included. A line of a macro
+    that goes on, as `} while(0)`, begins and ends nothing."""
+    lines, raw = macros_aside(blank(text).split("\n")), text.split("\n")
     inner = [l for l in lines if l.strip() and not l.startswith("#")]
     if inner and all(l.startswith("\t") for l in inner):  # the text of such a function by itself
         tabs = min(len(l) - len(l.lstrip("\t")) for l in inner)
@@ -88,6 +98,10 @@ def functions(text):
 
 SCOPE = re.compile(r"(?:template\s*<[^<>{}()]*>\s*)?(?:(?:inline\s+)?namespace\b\s*(\w*)|(?:class|struct)\s+(?:alignas\s*\([^()]*\)\s*)?(\w+)(?:\s+final)?(?:\s*:(?!:)[^{}();]*)?|extern\s+\"[^\"]*\")\s*\{?\s*$")
 ACCESS = re.compile(r"(?:public|private|protected)\s*:$")
+
+
+BARE_HEAD = re.compile(r"(?:\w+\s*::\s*)*\w+\s*\(")
+ONLY_TYPE = re.compile(r"(?!(?:else|do|public|private|protected)\b)[A-Za-z_][\w:<>, \t]*[\w>][ \t*&]*$")
 
 
 def functions_in(lines, raw):
@@ -109,9 +123,11 @@ def functions_in(lines, raw):
                 if not prev or prev[0] in "#}" or prev.endswith((";", "}")) or ACCESS.match(prev):
                     break
                 first -= 1
+        elif first and BARE_HEAD.match(line) and ONLY_TYPE.match(lines[first - 1].rstrip()):
+            first -= 1  # `CVector` and then `LocalPosForWalkAround(const WayAroundObject &way) {`
         header = " ".join(l.strip() for l in lines[first:i + 1] if not l.startswith("#"))
         end = i
-        while end < len(lines) - 1 and not (end > i and lines[end].startswith("}")):
+        while end < len(lines) - 1 and not (end > i and (lines[end].startswith("}") or lines[end].rstrip() == "\t}}")):
             end += 1
         m = re.search(r"((?:\w+\s*::\s*)*(?:~?\w+|operator\s*[^\s\w(]+|operator\s*\(\s*\)))\s*\(", header)
         if lines[first].startswith("#") and re.match(r"(class|struct)\b", header):
@@ -147,12 +163,45 @@ def turned(condition):
     return m.group(1).strip() if m and not depth else ""
 
 
+def second_half(condition):
+    """`elif Y after ifdef X` for the #elif of `#ifdef X` / `#elif Y`, and for `#if !defined X && Y`, which says the same; so with `#if A` for any A
+    and `#if !(A) && Y`, all of A in the brackets. A and Y stay word for word; with an `||` or `?` outside of its brackets the second one says
+    something else. \"\" for any other condition, as one behind two #elif."""
+    m = re.match(r"elif (?P<rest>(?:(?! after ).)+) after (?P<first>(?:ifdef|if) .+)$", condition)
+    if m:
+        first = plainly(m.group("first"))
+        return "elif %s after %s" % (m.group("rest"), first) if re.match(r"(?:ifdef \w+|if (?!.* after ).+)$", first) else ""
+    m = re.match(r"if ! ?defined(?: (?P<a>[A-Za-z_]\w*)| ?\( ?(?P<b>[A-Za-z_]\w*) ?\)) ?&& ?(?P<rest>.+)$", condition)
+    first, rest = ("ifdef " + (m.group("a") or m.group("b")), m.group("rest")) if m else in_brackets(condition)
+    depth = 0
+    for c in rest:
+        depth += (c == "(") - (c == ")")
+        if depth < 0 or not depth and c in "|?,":
+            return ""
+    return "elif %s after %s" % (rest, first) if rest.strip() and not depth else ""
+
+
+def in_brackets(condition):
+    """(`if A` in its plain way of writing, Y) of `if !(A) && Y`, else two empty texts"""
+    m = re.match(r"if ! ?\(", condition)
+    depth = 1
+    for n in range(m.end(), len(condition)) if m else ():
+        depth += (condition[n] == "(") - (condition[n] == ")")
+        if not depth:
+            behind = re.match(r" ?&& ?(.+)$", condition[n + 1:])
+            first = plainly("if " + condition[m.end():n].strip())
+            return (first, behind.group(1)) if behind and re.match(r"(?:ifdef \w+|if (?!.* after ).+)$", first) else ("", "")
+    return "", ""
+
+
 def plainly(condition):
     """One switch that is or is not defined, in one way of writing: the #else of `#ifdef X` is `#ifndef X`, and
     `#if defined(X)` is `#ifdef X`. `#if !(X)`, with all of it in the brackets, is the #else of `#if X`. Any other condition as it is."""
     elses, rest = 0, condition
     while rest.startswith("else of "):
         elses, rest = elses + 1, rest[len("else of "):]
+    if not elses and second_half(rest):
+        return second_half(rest)
     inner = turned(rest)
     if inner:
         return plainly("else of " * (1 - elses % 2) + "if " + inner)
@@ -167,6 +216,11 @@ def plainly(condition):
 def branch(conditions):
     """The same for a branch: the directives from its #if to the one that begins it, without the #."""
     one = plainly("else of " + conditions[0]) if conditions[1:] == ["else"] else plainly(conditions[0])
+    if len(conditions) == 2 and conditions[1].startswith("elif"):
+        one = second_half("elif %s after %s" % (conditions[1][len("elif"):].strip(), conditions[0]))
+    if one.startswith("elif "):
+        rest, _, first = one[len("elif "):].partition(" after ")
+        return "%s / elif %s" % (first, rest)
     if conditions[1:] in ([], ["else"]):
         return one[len("else of "):] + " / else" if one.startswith("else of ") else one
     return " / ".join(conditions)

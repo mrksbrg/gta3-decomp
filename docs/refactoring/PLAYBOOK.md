@@ -635,6 +635,8 @@ the compiler refuse all but 75, and those change nothing: rows with different la
 
 ---
 
+**A `goto` into the end of another case** may be written out in the same step, by the owner's decision of 31 December 2026: each `goto Shared;` stands for the plain statements from `Shared:` to the `break;` behind them. Not when the label is outside the switch, or an `if`, a loop, a declaration or an `#if` stands behind it. `gotocase.py` writes it out, and `rowtable.py` compares the table with that.
+
 ## Recipe X - Split Switch
 
 It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 29 December 2026: wherever it raises the score, also where the moved cases form no group.
@@ -684,6 +686,8 @@ switch and behind it, at the variables that are handed on (by reference if a mov
 10,593 of 10,651 refused. The other 58 change nothing: 48 leave out the last `break` of a `switch`, 10 hand on a copy of a value that nobody writes.
 
 ---
+
+**A static variable of the old function** may go along with the cases that use it, by the owner's decision of 31 December 2026: `static BOOL noMemory = 0;` stands with the same words at the start of the one new function, nothing that stays behind names it, and the function is called once (`splitswitch.py`).
 
 ## Recipe O - One of These
 
@@ -785,6 +789,55 @@ After that the language says the order, and the next steps can't change it. Alon
 **What it doesn't:** the order in a build by another compiler. That one was never fixed, and is now the same everywhere.
 
 ---
+
+## Recipe Z - Look the Row Up
+
+It needs the relaxed rule (*Not proven*). By the owner's decision of 31 December 2026.
+
+**Use when:** a long `switch` only picks constants, and the function goes on with them behind it. In Recipe L a row that is found leaves the function, so L does not fit.
+
+**How:** the struct and the table of Recipe L, one row per label, the constants word for word, an `#if` around cases now around their rows. Directly behind them one function that returns the row or `nil`, in exactly these words:
+
+```cpp
+static const tFrontEndSound *
+FindFrontEndSound(int16 sound)
+{
+	for(const tFrontEndSound &row : aFrontEndSounds)
+		if(row.sound == sound)
+			return &row;
+	return nil;
+}
+```
+
+`if(row != nil) { sample = row->sample; ... } else switch(sound) { ... }` takes the place of the old switch. Cases that do more than set constants stay in the smaller switch.
+
+A case that stays may run on into the next one if that one stays too and still stands right behind it, word for word as before. A case that runs on into one that became a row is refused.
+
+**Not when** a case reads a variable, or some row leaves a value unset that the code behind the switch reads.
+
+**The check:** `lookrow.py`. **What it proves:** for each label, in every way to choose the `#if` lines, the same constant stands in the same place as before.
+
+## Recipe AA - Ask for the Group First
+
+It needs the relaxed rule (*Not proven*). By the owner's decision of 31 December 2026, **in three files only**: `CarCtrlChooseModel.cpp`, `ControllerTextKeyboard.cpp` and `src/skel/events.cpp`, where the `switch` goes away.
+
+**Use when:** many labels of a `switch` do the same thing and the rest is its `default`.
+
+**How:** `if(IsOneOf(value, A, B, C)) { ... }` with `src/core/OneOf.h`, the labels in their order, the lines word for word without their `break;`. What the `default` did stands in the `else` or behind the `if`.
+
+**The check:** `groupfirst.py`. **What it proves:** for each label and for every other value the same statements run, up to the end of the function.
+
+## Recipe BB - Row Table for the Start of a Text
+
+It needs the relaxed rule (*Not proven*). By the owner's decision of 31 December 2026.
+
+**Use when:** a chain of `if(!strncmp("...", typed, length)) DoThis(); else if ...` calls another function without arguments in each link (`CPad::AddToCheatString`).
+
+**How:** one row per link, `{ "URDLURDL4144", WeaponCheat }`, in the old order, and one loop that stops at the first text that fits: `if(strncmp(row.buttons, typed, strlen(row.buttons)) == 0) { row.cheat(); break; }`. A `#define` that only stood for the comparison goes.
+
+**Not when** a link has a second condition, a last `else` does something, or the length is not that of the whole text.
+
+**The check:** `starttable.py`. **What it proves:** the same texts and functions in the same order, and that each name is a plain function without arguments.
 
 ## Recipe V - Shared Values
 
@@ -1039,6 +1092,9 @@ python tools/refactoring/replayed.py                       # only this check: wh
   operands that changed places. What it cannot settle needs identical code. `python tools/refactoring/logic.py`
   shows the first difference and works on a Mac. 64 older steps that it cannot settle were read by hand:
   `docs/refactoring/read-steps.csv`.
+- **Two forms that `logic.py` reads since 2027-01-01:** `*(&place)` is the place itself, so a helper may take `CPtrList *list` for a list that was
+  named directly; and a struct written at the call, `F({ a, b })`, is read field by field also if a header defines the struct, as long as `src/`
+  defines its name once and the step leaves that header alone.
 - **A write that outlives the function** (part of `logic.py` since 2026-12-30). `last = now;` to a `static` variable, a reference
   parameter or a local whose address somebody holds has to stand at the same place, for the same variable, with the same value.
   Before, the check took it for a copy that nobody reads any more, and let it vanish. `test_lasting.py` plants such faults for
@@ -1470,3 +1526,15 @@ And later that morning: a struct of Recipe R or V may be made right behind an `#
 | 2026-12-31 09:02 | win | Three repairs. `taken.py`: only the structs that a step of Recipe V or R brings have to meet the recipe, not older ones that the function names, too. `ownrefs.py`: a parameter `const S &` counts as unchangeable if every call writes the struct there and then, `{ i, n }`, S has only numbers and pointers, and nobody takes the address of one, points to one or casts to one. `replayed.py`: in Recipes V and R, whose own check has compared every way to choose the #if lines, one #if may be cut in two between caller and helper, with a condition that the old text has. And one check is stricter: `step.py` wants `--trial left-out` for a step in `src/skel/glfw` that puts a function under an #if. | `ExplosionParties` stopped a step in `ExplosionAdd.cpp`, `page.i` one in `DrawRow`, a second `#endif` one in `SetDirectionToWalkAroundObject`. 39 planted faults, all refused. A step in `glfwVideoMode.cpp` was only refused in its round, as no build on Windows compiles that file. |
 | 2026-12-31 12:47 | win | Repairs, no new rule. `replayed.py`, `unproven.py`: one #if may be cut in two between caller and helper in Recipe E, too, if `logic.py` finds both texts the same in every way to choose the #if lines. `argmap.py`: writes out a macro that only stands for a list of arguments; a struct that a function got as `const S &` may be handed on as a whole where the old text gave its fields, if nothing can change it (`ownrefs.py`, which now follows such a struct through its callers); a default value of a parameter that goes into a struct may go if every call wrote the value. `logic.py`: a `case` that leads just where the default leads, as `case 3: break;` without a default, is no case. `drawn.py`: tries copies that stay calls when the named ones change the code. `replayed.py`: a struct may have an `RwRGBA` field, four plain bytes. Stricter, `leftout.py`: the #else of a condition that is not in `played-ifs.csv` counts as left out, too; no file has one. | `FindKindsAtCorners`, `GetIsLineOfSightSectorClear`, `ExplodeByType`, the shoulder buttons in `FrontendPs2Input.cpp` and `CarRender.cpp`. 62 planted faults, all refused. |
 | 2026-12-31 13:46 | win | Stricter, `sameif.py`: a new `static` function has to stand under the same #if as all its calls, as a new struct already has to. `#ifndef X` and the `#else` of `#ifdef X` are the same condition. Repair, `early.py`: the name of an array that is a member of a class (`m_...`) is an address, as that of the file's own arrays, if every declaration of that name in `src/` is an array. Repair, `argmap.py`: a macro for a list of arguments that the step wrote out may stay behind unused, with the same words. Repair, `logic.py`: a `switch` with one value is `if(x == value)`. | `84b0650ab` in `glfw.cpp` did not compile with PS2_MENU on. `m_szCDRomRootPath` in `sampman_miles.cpp`. `ReadLeftShoulder` in `FrontendPs2Input.cpp`. `LOSARGS` in `WorldLineOfSightClear.cpp`: `guard.py` lets no `#define` go, and `argmap.py` refused it when it stayed. 38 planted faults, all refused. |
+| 2026-12-31 16:21 | win | No rule changed: 44 older commits asked again with the `callorder.py` of today. No swapped call was found. | The check had a gap when they went in. It could not decide 159 places. 155 are in the test driver, whose recordings all play the same; four are in `Renderer.cpp` and `Frontend.cpp` and were read. |
+| 2026-12-31 16:49 | win | Repair, no new rule. `argmap.py`: a parameter without a name in the definition is known by its place, and a function called by its bare name inside a class body belongs to that class if the class declares it. | It refused every Recipe A step next to an unnamed parameter, such as `ColTriangle.cpp`. 15 planted cases, swapped arguments among them; all 1,127 tool tests pass. |
+| 2026-12-31 17:29 | win | Three repairs, no new rule. `cppscan.py`: a line with a tab and `}}` ends a function, too. `identical.py` with `movedmacros.py`: it compares the compiled code also if `#define` lines went from a function to the place right in front of it, word for word and in the same order, if no other line could tell. `step.py` asks for `--trial left-out` when a new function stands in `#if 0`. | Two functions were read as one in `Script5Collective.cpp` and `FileLoaderScene.cpp`; `PadReconcile.cpp` could not be compared; a step in `ScriptCommands0.cpp` was refused only in the round. 22 new tests with planted faults; all 1,149 tool tests pass. |
+| 2026-12-31 18:38 | win | Five repairs, no new rule. `cppscan.py`: a helper for the `#elif Y` half of `#ifdef X` / `#elif Y` stands in `#if !defined X && Y`, X and Y word for word, as one for the `#else` half stands in `#if !(X)`. `argmap.py`: `p->F(...)` through a pointer with a number of arguments that neither the old nor the new form of a changed function takes is a call of another class. `cppscan.py`: a return type on a line of its own belongs to the function also if the `{` stands behind the head. `everybranch.py`: Recipe D may take away a static helper that has an equal twin; in each combination of the #if lines its calls are read as calls of the twin. `replayed.py`: the twin that stays may move up, out of an #if, for that; every other line stays under this question. | `ControllerJoyButtons.cpp` and `ControllerConfig.cpp` were refused; `CVehicle::InflictDamage` was read as `CPed::InflictDamage`; drafts of lane lap1 for `PedWalkAround.cpp` and `FrontendBackground.cpp` were refused. Refused in the tests: X and Y swapped, a missing `!`, `||` for `&&`, an `||` in Y without brackets, an earlier `#elif` left out, lines of another half, a copy with one word, type or constant changed, a static variable in it, its address taken. 21 new tests; all 1170 tool tests pass. |
+| 2026-12-31 19:12 | win | `cppscan.py`: the helper for `#elif Y` behind `#if A` stands in `#if !(A) && Y`, for any A, all of it in the brackets. | a draft of lane lap1 for `MenuScreensCustom.cpp`: `#if defined RW_GL3 && !defined LIBRW_SDL2` / `#elif defined XINPUT` | new tests in `test_secondhalf.py`; planted: another order, no `!`, lost and wrong brackets, `||` for `&&`, an earlier `#elif` left out |
+| 2026-12-31 20:06 | win | A repair, no new rule. `starts.py`: a start value counts also when the variable stands in a list of names, as `decided` in `bool b3D, result, debug, decided = false;`. Everything else stays as it was: the same type and value in the helper, set before its first use, no use outside the block. | The loop of `CollectiveInAreaCheckCommand` was refused for `decided`. 13 planted faults are refused (`test_startlist.py`). |
+| 2026-12-31 21:06 | win | A repair, no new rule. `cppscan.py`: a line of a macro over several lines, as `} while(0)` in the first column, no longer ends the function around it. `logic.py` refuses a step that changes the text of a macro with parameters, or that puts two of one name in each other's place; until now only `guard.py` saw that. | `FixCars` in `GenericGameStorageHelpers.cpp` was read as half a function. 17 planted faults are refused (`test_cppscan_ends.py`). |
+| 2026-12-31 21:59 | win | Two repairs, no new rule. (1) A new struct of Recipe V or R may stand alone in an `#if` of its own, the one that everything using it is under, as `step.py` asks (`sameif.py`); the empty `#if` left without the struct no longer counts as a new line (`taken.py`, `replayed.py`). (2) A local with a constant start value may go into the helper with its block also when the helper takes a NEW struct (`logic.py` with `starts.py`); with an older struct it could already. | `LooksOfTransition` in `CameraProcess.cpp` and the loop of `Script5CollectiveLocate.cpp` were refused. 30 planted faults are refused (`test_taken.py`). |
+| 2026-12-31 23:07 | win | Five extensions, the owner's decision of 31 December, for all lanes: **Recipe Z**, *Look the Row Up* (`lookrow.py`); **Recipe AA**, *Ask for the Group First* (`groupfirst.py`), in three files only; **Recipe BB**, *Row Table for the Start of a Text* (`starttable.py`); in Recipe L a `goto` into the end of another case (`gotocase.py`); in Recipe X a static variable that goes along with its cases (`splitswitch.py`). | 163 planted faults, all refused; the drafts of lane mac pass. |
+| 2026-12-31 23:42 | win | Two repairs, no new rule. (1) `lookrow.py` and `groupfirst.py`: a case that stays in the smaller `switch` of Recipe Z may run on into the next case that stays, and may have an early `break;`. (2) `constants.py`: the small question to the compiler, which `#if` lines hold, keeps the `#define` lines in front of the `#include` lines, as `#define WITHDINPUT` in `PadCheats.cpp`; without it the check stopped with an error. | 14 planted faults, all refused; the drafts of `PopulationInCar.cpp` and `PadCheats.cpp` pass. |
+| 2027-01-01 01:22 | win | Three more runs, 202 in all: s146 (`strays`), s147 (`opcodes,outlines`) and s148 (`songs`: the player's own music). BASE is a new commit: the original with the longer driver. **After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.** | Code that no run reached. 14 of 16 planted faults showed; the two others are named in the driver's README. Each was played three times with the original, once with delays, and once with the version of round 106: the same every time. |
+| 2027-01-01 02:10 | win | A repair, no new rule. `--trial return`: a static helper may write `CClass::x` for the static member `x` that the member function named without its class (`trial.py`). Each such name has to be a member of that class and no variable of the old function or of the helper; a member that stands without the class is refused. `logic.py` still has to find old and new the same. | Two checks disagreed: one asked for a static function, the other refused the class name that it then needs. 31 planted faults refused, all 1,207 tool tests pass. Tried on `ConvertBufferToObject`. |

@@ -216,8 +216,9 @@ class Guard(unittest.TestCase):
         long = "defined A || defined(B)"
         self.assertEqual([plainly(c) for c in ("if !(%s)" % long, "if ! (%s)" % long, "else of if !(%s)" % long, "if !(defined A)", "if !(A > 2)", "if !(!(A))", "if !((A) && (B))")],
                          ["else of if " + long, "else of if " + long, "if " + long, "ifndef A", "else of if A > 2", "if A", "else of if (A) && (B)"])
-        for c in ("if !(A) && B", "if !(A) && (B)", "if !(A) || !(B)", "if !A", "if (!(A))", "if !defined A && !defined B", "elif !(A)", "if !()"):
+        for c in ("if !(A) || B", "if !(A) || !(B)", "if !A", "if (!(A))", "elif !(A)", "if !()"):
             self.assertEqual(plainly(c), c)
+        self.assertEqual([plainly(c) for c in ("if !(A) && B", "if !(A) && (B)")], ["elif B after if A", "elif (B) after if A"])  # test_secondhalf.py
         self.assertEqual(branch(["if " + long, "else"]), branch(["if !(%s)" % long]))
         self.assertEqual(branch(["if !(%s)" % long, "else"]), branch(["if " + long]))
         self.assertEqual([branch(c) for c in (["ifdef X", "else"], ["if !(defined X)"], ["ifndef X"], ["if X"], ["if X", "elif Y"], ["if X", "elif Y", "else"])],
@@ -5747,6 +5748,18 @@ class EverySwitch(unittest.TestCase):
         self.assertEqual({"A", "B", "GTA_VERSION", "GTA3_PC_11"}, everyswitch.mentioned(text))
         self.assertEqual([(9, "C2 y")], everyswitch.new_errors([(4, "C1 x"), (9, "C2 y")], [(70, "C1 x")]))
 
+    def test_the_guard_of_an_outside_header(self):
+        """Set by us, __DINPUT_INCLUDED__ makes the compiler skip dinput.h: no error says anything then. Every other switch is turned over."""
+        import everyswitch
+        names = ["FIX_BUGS", "MY_INCLUDED", "__DINPUT_INCLUDED__", "__SWITCH__"]
+
+        def found(on):
+            turn = lambda cc, tree, names, flag=None: set(on) ^ {flag.partition("_")[2]} if flag else set(on)  # noqa: E731
+            with mock.patch.object(everyswitch, "defined", turn):
+                return everyswitch.flags(None, None, names, ["V1", "V2"], "V1")
+        self.assertEqual(({"OFF_FIX_BUGS": "FIX_BUGS", "ON_MY_INCLUDED": "MY_INCLUDED", "ON___SWITCH__": "__SWITCH__", "VERSION_V2": "GTA_VERSION"}, ["__DINPUT_INCLUDED__"]), found(["FIX_BUGS"]))
+        self.assertIn("OFF___DINPUT_INCLUDED__", found(["__DINPUT_INCLUDED__"])[0])  # where the header is there, off says something
+
     def test_a_new_file_of_the_driver(self):
         """2026-12-28: HarnessDraws.cpp was called broken with LIBRW off, which harness.cpp had been all along."""
         import everyswitch
@@ -6420,6 +6433,22 @@ class InBothHalves(unittest.TestCase):
                          ("three", self.KEYS.replace("#else", "#elif defined Y\nstatic void\nInitKeys(void)\n{\n\tn = 5;\n}\n#else")), ("the same in both", self.KEYS.replace("n = 2", "n = 1")),
                          ("one deeper", self.KEYS.replace("#else\n", "#else\n#ifdef Y\n").replace("#endif\n", "#endif\n#endif\n"))):
             self.assertTrue(self.go(old=old, keys=old.replace("static ", ""))[0], why)
+
+    def test_one_of_them_on_a_single_line(self):
+        """`static void _psInitializeVibration() {}` in the #else, as in glfw.cpp"""
+        old = self.KEYS.replace("InitKeys(void)\n{\n\tn = 2;\n}", "InitKeys(void) {}").replace("static void\nInitKeys(void) {}", "static void InitKeys(void) {}")
+        new = old.replace("static ", "")
+        self.assertIn("void InitKeys(void) {}\n#endif", new)
+        why, found, keys, text = self.go(old=old, keys=new)
+        self.assertEqual((why, found, keys.split("\n", 1)[1]), (None, ["InitKeys"], old))
+        self.assertNotIn("InitKeys", text)
+        first, second = new.split("#else\n")
+        for why, keys in (("does something", new.replace("{}", "{ n = 2; }")), ("keeps static", first + "#else\nstatic " + second), ("is gone", first + "#endif\n"), ("the other is gone", "#ifdef X11\n" + second),
+                          ("turned round", new.replace("ifndef", "ifdef")), ("one more", new + "void InitKeys(void) {}\n"), ("another argument", new.replace("InitKeys(void) {}", "InitKeys(int) {}")), ("the first changed", new.replace("n = 1", "n = 3"))):
+            self.assertTrue(self.go(old=old, keys=keys)[0], why)
+        for why, was in (("one not static", old.replace("#else\nstatic ", "#else\n")), ("one inline", old.replace("#else\nstatic ", "#else\nstatic inline ")), ("both may be on", old.replace("#else", "#endif\n#ifdef Y")), ("an #elif", old.replace("#else", "#elif defined Y")),
+                         ("another type", old.replace("#else\nstatic void", "#else\nstatic int")), ("three", old + "static void InitKeys(void) {}\n")):
+            self.assertTrue(self.go(old=was, keys=was.replace("static ", ""))[0], why)
 
 
 class CasesBesideAnIfOfTwoFunctions(unittest.TestCase):

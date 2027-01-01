@@ -115,7 +115,7 @@ CPed::FindBestCoordsFromNodes(CVector unused, CVector *bestCoords)
 
 	CVector ourPos = GetPosition();
 
-	int closestNodeId = ThePaths.FindNodeClosestToCoors(GetPosition(), 1, 999999.9f);
+	int closestNodeId = ThePaths.FindNodeClosestToCoors(GetPosition(), { 1, 999999.9f });
 
 	CVector seekObjPos = m_vecSeekPos;
 	seekObjPos.z += 1.0f;

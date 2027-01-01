@@ -155,15 +155,15 @@ static void
 InflictMeleeDamage(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeBlow &blow)
 {
 	if ( shooterPed->IsPlayer() && IsSecondBatSwing(blow.isBat, blow.anim2Playing) )
-		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 100.0f, PEDPIECE_TORSO, blow.localDir);
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 100.0f, { PEDPIECE_TORSO, (uint8)blow.localDir });
 	else if ( IsOnAdrenaline(shooterPed) )
-		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 3.5f*blow.info->m_nDamage, PEDPIECE_TORSO, blow.localDir);
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 3.5f*blow.info->m_nDamage, { PEDPIECE_TORSO, (uint8)blow.localDir });
 	else
 	{
 		if ( IsHitByBat(victimPed, blow.isBat) ) // wtf, it's not fair
-			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 2.0f*blow.info->m_nDamage, PEDPIECE_TORSO, blow.localDir);
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 2.0f*blow.info->m_nDamage, { PEDPIECE_TORSO, (uint8)blow.localDir });
 		else
-			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType,      blow.info->m_nDamage, PEDPIECE_TORSO, blow.localDir);
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType,      blow.info->m_nDamage, { PEDPIECE_TORSO, (uint8)blow.localDir });
 	}
 }
 

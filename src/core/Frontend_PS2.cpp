@@ -309,7 +309,7 @@ CMenuManager::LoadAllTextures(void)
 
 	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_STARTING, 0);
 	DMAudio.Service();
-	DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+	DoRWStuffStartOfFrame({ 0, 0, 0, 0, 0, 0 }, 255);
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
 	CSprite2d *splash = LoadSplash(nil);
 	if(splash)
@@ -1843,7 +1843,7 @@ DrawSplashForAWhile(void)
 #ifdef GTA_PC
 		HandleExit();
 #endif
-		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+		DoRWStuffStartOfFrame({ 0, 0, 0, 0, 0, 0 }, 255);
 
 		DrawFirstSplash();
 
@@ -1919,7 +1919,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 			UpdateWarning(MCMenu);
 		}
 
-		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+		DoRWStuffStartOfFrame({ 0, 0, 0, 0, 0, 0 }, 255);
 		CFont::InitPerFrame();
 
 		DrawFirstSplash();

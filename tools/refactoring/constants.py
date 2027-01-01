@@ -565,13 +565,21 @@ def results(said, found):
     return out
 
 
+def asked_lines(text):
+    """The lines that decide which #if holds: each #include under its own #if lines, as a header of another machine is not there, and
+    up to the last #include the plain #defines, as `#define WITHDINPUT` in front of common.h asks for a header"""
+    lines = text.split("\n")
+    last = max([i for i, l in enumerate(lines) if re.match(r"\s*#\s*include\b", l)] + [-1])
+    return [l for i, l in enumerate(lines) if re.match(r"\s*#\s*(include|if|ifdef|ifndef|elif|else|endif)\b", l) or
+            i < last and re.match(r"\s*#\s*(define\s+\w+(\s.*)?|undef\s+\w+\s*)$", l) and not l.rstrip().endswith("\\")]
+
+
 def defined(text, cc, root, rel, folder):
     """{condition: is it true in the played build}, told by the compiler"""
     found = commandtable.conditions(text)
     if not found:
         return {}
-    # each #include under its own #if lines: a header of another machine is not there
-    lines = [l for l in text.split("\n") if re.match(r"\s*#\s*(include|if|ifdef|ifndef|elif|else|endif)\b", l)]
+    lines = asked_lines(text)
     probe = "\n".join(lines) + "".join("\n#%s\nPROOF_%d_YES\n#endif" % ("ifdef " + c[8:] if c.startswith("defined ") and re.match(r"\w+$", c[8:]) else "if " + c, i) for i, c in enumerate(found))
     path = os.path.join(folder, "defined.cpp")
     with open(path, "w", encoding="utf-8", newline="\n") as f:

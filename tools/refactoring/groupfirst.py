@@ -3,7 +3,7 @@
 
     python tools/refactoring/groupfirst.py [COMMIT]     # the working tree, or a commit
 
-The check of a recipe that is only a draft (AA). OFF until the owner allows it: check() refuses everything while ON is False.
+The check of Recipe AA, on since 31 December 2026 by the owner's decision. While ON is False, check() refuses everything.
 
 For each label, and for "no label fits", the check writes down which statements run from the place of the switch to the end of the
 function, in the old and in the new code, with every way to choose the #if lines. All these lists have to be the same, word for word. So
@@ -24,7 +24,7 @@ import oneof  # noqa: E402
 import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
-ON = False  # the owner decides
+ON = True  # since 31 December 2026, by the owner's decision
 RECIPE = "AA"
 FILES = {"src/control/CarCtrlChooseModel.cpp", "src/core/ControllerTextKeyboard.cpp", "src/skel/events.cpp"}  # only here does the switch go away
 LEAVE = {"return", "break", "continue", "goto", "throw"}
@@ -76,8 +76,21 @@ def declares(t):
     return False
 
 
-def cases(t):
-    """{label: (its statements without the last break, do they leave the function or the loop, had they brackets that count)}"""
+def as_it_stands(t, i, j, leaves):
+    """A case that a step leaves where it is, word for word: it may run on into the next one, if that is the same one as before, and
+    may end early in the middle. (its words, the labels of the next case if it can run on into it, "as it stands")"""
+    if set(t[i:j]) & {"case", "default", "goto"}:
+        raise Refused("a label or a goto in the middle of a case")
+    labels, k = [], j
+    while not leaves and k < len(t) and t[k] in ("case", "default"):
+        labels.append(tuple(t[k + 1:t.index(":", k)]) if t[k] == "case" else DEFAULT)
+        k = t.index(":", k) + 1
+    return t[i:j], tuple(labels), "as it stands"
+
+
+def cases(t, stays=lambda labels: False):
+    """{label: (its statements without the last break, do they leave the function or the loop, had they brackets that count)}
+    `stays` says of the labels of a case whether the step leaves it as it stands: then as_it_stands() reads what is refused otherwise."""
     out, labels, i = {}, [], 0
     while i < len(t):
         while i < len(t) and t[i] in ("case", "default"):
@@ -99,7 +112,16 @@ def cases(t):
             body = part
         if part != body:
             raise Refused("a case with lines that never run")
-        if not leaves and j < len(t) and not re.match(r"(?:(?:case [^:]*(?: :: [^:]+)*|default) : )+break ;$", " ".join(t[j:])):  # into a last `default: break;`
+        runs_on = not leaves and j < len(t) and not re.match(r"(?:(?:case [^:]*(?: :: [^:]+)*|default) : )+break ;$", " ".join(t[j:]))  # into a last `default: break;`
+        inner = body[:-2] if body[-2:] == ["break", ";"] and leaves else body
+        if stays(labels) and (runs_on or "break" in inner):
+            for l in labels:
+                if l in out:
+                    raise Refused("%s twice" % " ".join(l))
+                out[l] = as_it_stands(t, i, j, leaves)
+            labels, i = [], j
+            continue
+        if runs_on:
             raise Refused("a case runs on into the next one")
         if body[-2:] == ["break", ";"] and leaves:
             body, leaves = body[:-2], False
@@ -116,7 +138,7 @@ def cases(t):
     return out
 
 
-def switch_at(t, i):
+def switch_at(t, i, stays=lambda labels: False):
     """(what it asks for, its cases, the place behind it)"""
     if t[i] != "switch":
         raise Refused("there is no switch")
@@ -124,7 +146,7 @@ def switch_at(t, i):
     if t[a + 1] != "{":
         raise Refused("a switch without brackets")
     end = closing(t, a + 1)
-    return t[i + 2:a], cases(t[a + 2:end]), end + 1
+    return t[i + 2:a], cases(t[a + 2:end], stays), end + 1
 
 
 def block_at(t, i):

@@ -91,7 +91,7 @@ StealMostExpensiveCar(CPed *ped)
 	CVector pos = ped->GetPosition();
 	int16 lastVehicle;
 	CEntity *vehicles[8];
-	CWorld::FindObjectsInRange(pos, 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(pos, { 10.0f, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* veh = (CVehicle*)vehicles[i];
@@ -221,7 +221,7 @@ SolicitNearCar(CPed *ped)
 	CVector pos = ped->GetPosition();
 	int16 lastVehicle;
 	CEntity* vehicles[8];
-	CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(pos, { CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* veh = (CVehicle*)vehicles[i];
@@ -250,7 +250,7 @@ BuyIceCreamNearby(CPed *ped)
 	CVector pos = ped->GetPosition();
 	int16 lastVehicle;
 	CEntity* vehicles[8];
-	CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(pos, { CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* veh = (CVehicle*)vehicles[i];
@@ -404,11 +404,10 @@ InvestigateAttractor(CPed *ped, C2dEffect *effect, const CVector2D &effectPos, f
 {
 	switch (effect->attractor.type) {
 		case ATTRACTORTYPE_ICECREAM:
-			ped->SetInvestigateEvent(EVENT_ICECREAM, effectPos, 0.1f, 15000, angleToFace);
+			ped->SetInvestigateEvent(EVENT_ICECREAM, effectPos, { 0.1f, 15000 }, angleToFace);
 			break;
 		case ATTRACTORTYPE_STARE:
-			ped->SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, 1.0f,
-								CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500),
+			ped->SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, { 1.0f, (uint16)CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500) },
 								angleToFace);
 			break;
 		default:

@@ -63,6 +63,18 @@ IsJoyButtonJustDown(CControllerConfigManager *self, int32 i)
 #endif
 
 #ifdef GTA_PC_CONTROLS
+#if !defined __DINPUT_INCLUDED__ && defined RW_GL3
+static int32
+FindGamepadButtonJustDown(CControllerConfigManager *self)
+{
+	for (int32 i = 0; i < MAX_BUTTONS; i++) {
+		if (self->m_NewState.mappedButtons[i] && !(self->m_OldState.mappedButtons[i]))
+			return MapIdToButtonId(i);
+	}
+	return 0;
+}
+#endif
+
 int32 CControllerConfigManager::GetJoyButtonJustDown()
 {
 #ifdef __DINPUT_INCLUDED__
@@ -77,10 +89,7 @@ int32 CControllerConfigManager::GetJoyButtonJustDown()
 	}
 #elif defined RW_GL3
 	if (m_NewState.isGamepad) {
-		for (int32 i = 0; i < MAX_BUTTONS; i++) {
-			if (m_NewState.mappedButtons[i] && !(m_OldState.mappedButtons[i]))
-				return MapIdToButtonId(i);
-		}
+		return FindGamepadButtonJustDown(this);
 	} else {
 		for (int32 i = 0; i < Min(m_NewState.numButtons, MAX_BUTTONS); i++) {
 			if (m_NewState.buttons[i] && !(m_OldState.buttons[i]))

@@ -1045,6 +1045,8 @@ RunOpcode(int32 command, const char *args, int32 way)
 	gOpScript.SetIP(OP_CODE);
 	gOpNow = args;
 	gOpNowCommand = command;
+	if(IsPlaceOutlined())
+		CTheScripts::DbgFlag = true;
 	gOpHash.I32(gOpScript.ProcessOneCommand());
 	HashOpResult(globals);
 	CheckOpEnd({ command, args });

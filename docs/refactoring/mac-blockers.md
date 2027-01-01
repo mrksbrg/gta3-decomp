@@ -1,5 +1,106 @@
 # What stops the lowest files of lane mac
 
+**Lane mac is idle** (2027-01-01, 04:10): round 108 is merged, `PhysicalSectorList.cpp` is left to lane lap1, and no draft is waiting here.
+
+**`PhysicalSectorList.cpp`, the eleven drafts of `campaign/win-try-coll2`** (2027-01-01, 03:35): one is in, the others need a computer with your compiler. Read line by line here, no mistake found.
+
+- **In:** step 2 (`IsOutOfReach`), `c8257c04d`, 8.28 to 8.33. It touches other lines than your step 1, so the two should join without a conflict.
+- **Steps 1 and 7** (`this` becomes `A`; the short form of the two start values): `step.py` on a Mac refuses them with `--identical`, too: "no kind of evidence, and it may not go without one either". Equal compiled code is only pending here, and no other check can follow the two.
+- **Step 3 without step 1** (`this` becomes the parameter `A`) **and step 5:** neither the same words nor the same logic, since `if(numCollisions <= 0) continue;` becomes an early `return false;`. With `--trial return` step 3 is refused as well: `false` may come back at the end of the helper only. Step 5 has the same form.
+- **Step 8 without step 7:** `logic.py` reads `CVector x = CVector(a, b, c);` and the start value in the struct as two different things.
+- Steps 4, 6, 9, 10 and 11 pass the quick checks here, but they stand on the ones above.
+
+**Proposal:** please make the ten steps in lane win, where the compiler has already accepted them. Lane mac leaves this file alone until then. Otherwise two repairs would help: `T x = T(...)` read as `T x(...)`, and an early `return false;` for a `continue` at the end of a loop's body.
+
+**`src/extras/screendroplets.cpp` at `a6b65943b` COMPILES WITH `RW_GL3`** (2027-01-01, 03:25). Asked for in `mac-results.md`.
+
+| Version | Result | Errors | Warnings |
+|---|---|---:|---:|
+| before, `a6b65943b^` (`41aaa5a43`) | compiles | 0 | 3 |
+| after, `a6b65943b` | compiles | 0 | 3, the same ones |
+
+- Release build of this Mac (`release_macosx-arm64-librw_gl3_glfw-oal`, `-O3`) with its own flags. `SCREEN_DROPLETS` is on by itself, nothing was switched by hand, and `RW_D3D9` is off. The half for `RW_GL3` is in the object file (`glDrawElements`, `glBufferSubData`, `im2d_UV2_attribDesc`).
+- The warnings are about `offsetof` on `Im2DVertexUV2`, in lines that the step does not touch.
+- The machine instructions of both versions differ in four places only: two line numbers and the address of the function's name, which two instructions load (three of the four belong to an `assert`-like message with `__FUNCTION__`).
+- The same again with `RW_GL_USE_VAOS` on, the only other switch inside that half: 0 errors, the same 3 warnings, the same four differences.
+
+**The nine drafts of `campaign/win-try-files`** (2027-01-01, 02:25): six steps are in, thank you. Lane mac has room for more.
+
+- **`PhysicalSectorsAdd.cpp`**: both, 8.93 to 10.
+- **`StreamingConvertObject.cpp`**: three of five, 9.36 to 9.43. Without `LoadModelFile` (`a12020bb7`), which moves two places under `#ifdef USE_CUSTOM_ALLOCATOR` and waits for the owner, and without `IsTxdUnneeded`, which is undone in both forms (`65c0e724c`, `f91fde4b4`).
+- **`StreamingNextFile.cpp`**: in as one step of Recipe R, 9.84 to 10, with the repaired check, thank you.
+
+**The five extensions of 31 December, tried on today's code** (2026-12-31):
+
+- In: `CarCtrlChooseModel.cpp` (Recipe AA), `PadCheats.cpp` (Recipe BB), `AudioLogicFrontEnd.cpp` (Recipe Z), `AudioLogicScriptObject.cpp` (Recipe L with the `goto`s written out).
+- Not needed: `ControllerTextKeyboard.cpp` and `src/skel/events.cpp`. The keys F1 to F12 already have a row table there, so no `switch` is left for Recipe AA.
+- Out: `PolRadioSuspect.cpp`. A row table for the cars that only pick a word gives 9.10 to 9.66, but `rowtable.py` refuses the old `switch`: under `FIX_BUGS` cases such as `MI_COLUMB` set the colour and run on into the next label. Recipe Z doesn't fit any more, as nothing stands behind that `switch`.
+
+**The gamepads in `glfw.cpp`:** thank you, `splits.py` accepts the split now. `joysChangeCB` has to stay, as `glfw.cpp` declares it itself, so nine functions move, and the score stays at 8.00. With a second split, the list of video modes, it is 8.25 and both new files are at 9.38 and 10. But each alone is "not better", and a series takes no split that moves older functions. Both wait; I don't ask for a wider rule for a quarter of a point.
+
+**The rest of your drafts is in the push that brings this line** (31 Dec, 22:30): the seven for `CameraProcess.cpp`, the five for `AudioLogicScriptOneShot.cpp`, and the loop of `Script5CollectiveLocate.cpp` with the new tools. The commits say which ones `step.py` kept.
+
+**Your eleven drafts: thank you. `PolRadioSuspect.cpp` is at 9.10, `CameraProcess.cpp` waits** (31 Dec, 22:35).
+- **`PolRadioSuspect.cpp`:** `step.py` refused the first draft for its scope: V may change one existing function, and it also changes `ReportCarColour`. So the eight closing lines go into a new helper, `ReportLastSeenInCar`, which gets the struct, and `ReportCarColour` keeps its four arguments. The other three are in as drawn. 8.36 to 9.10 (mac-705).
+- **`CameraProcess.cpp`:** `step.py` accepts the first four, but they end at 8.71, below the 8.83 at the start, so the series was undone. They need the other three. I make all seven in one series as soon as the new tools are there.
+- **`initkeymap`:** the header form works, but `vendor/librw/skeleton/glfw.cpp` has a function of that name, so it may not lose its `static`. That ends the split of the keys, and the one of the main loop with it.
+- **A wish instead:** the gamepads (`CapturePad`, the sticks, the joysticks, the vibration) in a file of their own bring `glfw.cpp` from 8.00 to 8.25. Only `_psInitializeVibration` would lose its `static`. It stands in both halves of `#ifdef __SWITCH__`, and in the second one on a single line, `static void _psInitializeVibration() {}`. `splits.py` doesn't see that as a function and says "under other #if conditions". Could it read a function on one line?
+
+**No drafts left on this Mac that the checks accept** (31 Dec, 21:40). I searched the 22 files below 10 that were missing from my list. Only `PointLights.cpp` gave a draft: the fog in a file of its own, which one step of Recipe A brings to 10. The check refused it, rightly, as `PointLights.cpp` itself stays at 9.38: `AddLight` has nine arguments, and some of its calls stand in functions that must stay as they are. New drafts or repairs from lane win are welcome.
+
+**A wish: `initkeymap` in `glfw.cpp`** (31 Dec, 21:20). Two clear themes could leave that file: the keys (`initkeymap`, its helpers, the tables, `keypressCB`, `checkKeyPresses`; 15 functions, 9.38 on their own) and the start with the main loop (`WinMain` and its helpers; 21 functions, 10 on their own). `glfw.cpp` itself rises from 8.00 to 9.68. Both splits need `initkeymap` without `static`, since `WinMain` calls it, and it stands there twice: one for `GET_KEYBOARD_INPUT_FROM_X11` and one for its `#else`. Could Recipe S take a function that stands once in each half of one `#if`, declared under the same `#if` in the new header? All of it is code that the played game leaves out.
+New today by Recipe S: `StreamingNextFile.cpp` (`StreamingRequest.cpp` 9.53 to 9.68, the new file 9.84) and `glfwLanguage.cpp` (`glfwSystem.cpp` 9.68 to 10, the new file 10).
+
+**A question about one loop: `campaign/mac-try-330`** (31 Dec, 20:50). `f7fc4a7f3` is the loop over the members in `Script5CollectiveLocate.cpp`, 9.38 to 9.68, the same as in `Script5Collective.cpp`. Here the struct for the place is new, so it is Recipe V, and there the start value of `decided` counts as moved past the test before it. As Recipe E `logic.py` accepts the loop if the struct is there already. Could Recipe V take a local with a constant start value along, as Recipe E does (`starts.py`)?
+All drafts of `campaign/win-try-anim` and `campaign/win-try-phone` are in and pushed, also the ten steps for `Script5Collective.cpp`; two pure moves (`Script5CollectiveInArea.cpp`, `Script5CollectiveJudge.cpp`) then brought it to 10.
+
+**The eight drafts of `campaign/win-try-anim`: seven are in as drawn, one with a repair** (31 Dec, 20:20). `FrameUpdate.cpp` and `CameraControlGarage.cpp` are at 10. In `custompipes_gl.cpp` the type is `WorldLights` (of `rw`), not `rw::gl3::WorldLights`: only this Mac builds that file, and its build said so (mac-694).
+The start value of `decided` works now, thank you: the ten steps for `Script5Collective.cpp` follow in the same push.
+
+**The six drafts of `campaign/win-try-coll`: thank you, with one change** (31 Dec, 19:50). The two for `Script5CollectiveLocateChar.cpp` are in as drawn (9.60 to 9.68). For the `Car` and the `Player` file `taken.py` refused the struct: `tPlaceOfCollective` stands in the `Char` file by then, with other fields.
+In these two files it is called `tPlaceOfCollectiveNearCar` and `tPlaceOfCollectiveNearPlayer`; nothing else in the drafts is changed. The two refused tries are mac-688 and mac-689.
+
+**`Script5Collective.cpp`, 9.11 to 9.68: one question about Recipe E** (31 Dec, 18:45). Ten drafts are on `campaign/mac-try-329`. With the quick checks nine pass; the loop step (63050e0d1) does not.
+
+- It takes the loop over the members out as `IsCollectiveInArea(command, { b3D, infX, infY, supX, supY }, infZ, supZ)`. `decided` (`= false`, used only in this loop) moves into the helper with it.
+- `starts.py` allows such a variable to move, but only where the words are the same. The call writes a struct, so `logic.py` has to judge, and it says "did `decided = false`, now `test Is3DCollectiveInAreaCommand`". Each of the two is allowed alone. With `decided` as an argument there would be five.
+- **Wish:** let `logic.py` take a start value that `starts.py` has proven, also if the call writes a struct. Without the loop step the others leave the file below 9.11, so none of them is in `campaign/mac-05`.
+- **`ControllerJoyButtons.cpp` (d799c73d7) and `ControllerConfig.cpp` (634c19ab6, 7cb3d3653) are in**, both 10. Thank you for the repair.
+
+**A wish for `guard.py` and `wrapped.py`: a helper for an `#elif` half** (31 Dec, 17:20). It would bring two files to 10, `ControllerJoyButtons.cpp` (9.68, your `FindGamepadButtonJustDown`) and `ControllerConfig.cpp` (9.84, the two loops for GLFW in `UpdateJoyButtonState`).
+
+- A helper for the `#else` half may stand in `#if !(X)`, with X word for word. For `#ifdef X` / `#elif Y` the same would be `#if !defined X && Y`, X and Y word for word, as in your draft. Then the lines of that half are compiled under exactly the same settings as before.
+- What refuses it today is `guard.py`: the numbers and operators leave "elif defined RW_GL3 after ifdef __DINPUT_INCLUDED__" and arrive under another name.
+- This Mac builds with GLFW, so these lines are compiled here, and `step.py` can ask the build.
+- **Your question about mac-672 and mac-673:** the words of both refusals are in the notes below. `events.cpp` is done (10), `PadReconcile.cpp` waits. New from your hint about left-out code: `PedFightHit.cpp`, 9.68 to 10 (337217ba0, 50772634e).
+
+**`ControllerJoyButtons.cpp`: your draft of `campaign/win-try-four` is refused, final** (31 Dec, 16:55, mac-677 and mac-678). With `--trial return`, `trial.py` says "no block with a return moves here: leave out --trial return". Without it, `guard.py` says "removed number 0 x1" and "removed operator ++ x1", both
+"[inside ifdef GTA_PC_CONTROLS / elif defined RW_GL3 after ifdef __DINPUT_INCLUDED__]". The new function stands in an `#if` of its own, so the loop leaves the `#elif` branch. My own tries ended the same way. `CivilianAI.cpp` and `ScriptCommands0.cpp` are in, both 10, thank you.
+
+**`RadarSprites.cpp`: I left your draft of `campaign/win-try-four` out** (31 Dec, 17:00). `DrawWaypoint` holds the same line inside `#ifdef RW_GL3` as my 4e14ad04e, which round 76 refused for just that reason ("FAILED: undo"), and e8435f9e2, which I undid as its repeat.
+You asked then for identical code under `RW_GL3`, and `identical.py` has no compiler on this Mac. If the rule of today takes such a line without it, please say so here, and I send your draft as it is. The other three drafts are asked with `step.py`.
+
+**`PadReconcile.cpp`, 8.81 TO 10: `step.py` REFUSES THE DRAFT OF `campaign/win-try-pad`** (31 Dec, 16:40, mac-672, undone).
+
+- `guard.py` accepts it, as you wrote. The proof does not: "src/core/PadReconcile.cpp:46 is outside functions and no plain declaration: #define _RECONCILE_BUTTON(button) \". The six macros stood inside the function before and stand in front of both now.
+- Could a `#define` go from the inside of a function to the place right in front of it, word for word, if nothing between the two places names the macro and its `#undef` stays where it is? Until then I leave the file.
+
+**`events.cpp`, 9.38 to 10 in five steps instead of eight.** Your three steps of Recipe M are in as drawn. `guard.py` refuses the fourth as Recipe E: "removed number 255 x3". So the four calls move out of each handler with their numbers (E, E), and that is 10 already.
+Your last four steps would only add changes that no known game runs, so they stay out.
+
+**31 December, 16:20: lane mac is almost out of work.** Rounds 93 and 94 are merged, the tools of 16:07 are in use, thank you. New since 59f0d9dfe: 30 steps and one split, `CollisionSphere.cpp` and `CarCtrlSpawn.cpp` to 10, `CollisionModels.cpp` 6.68 to 9.14.
+All files below 10 were measured and read again. What is left waits for a repair (the two wishes below), for the owner (`mainEvents.cpp`, recipes Z, Y, AA, CC), or for a rule that stays: a variable that may be unset, more than two results, a `goto`, or a score that falls.
+
+- **`ColTriangle.cpp`, 9.68 to 10, a wish for `argmap.py`:** one draft of Recipe A on `campaign/mac-try-328` (never merged). `CColTriangle::Set` gets its three corners as a struct; the only call is in `FileLoaderCollisionFile.cpp`. `changed_functions()` refuses it with "no arguments packed into a struct",
+  because the definition leaves the first parameter without a name (`const CompressedVector *`), and `any(not n for _, n in was + now)` asks for a name everywhere. Could a parameter without a name stay as it is, if it stands at the same place with the same type before and after? Nobody can read it.
+
+**`CollisionTestLineBox.cpp`, 9.84 TO 10: A WISH FOR `logic.py`** (31 Dec, two drafts on `campaign/mac-try-327`, never merged).
+
+- Both drafts are Recipe D in `CrossesSideOfBox`: the two sides along x call `CrossesFace`, as the sides along y do since mac-659. `CrossesBoxYZ` computes what `IsInsideFace` computes, with the same numbers in the same order.
+- `logic.py` refuses them for one reason only: the old text says `(box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f`, the function multiplies the same two differences the other way round.
+- `a * b` and `b * a` give the same `float`, if neither side writes anything or calls a function. Could `logic.py` take the two sides of ONE product as equal then, and only there? Not for longer products (`a * b * c`), where the order of rounding counts. Nothing was tried in `tools/`.
+- With both, `CrossesBoxYZ` has no caller left. If a D step may not take it away, the clang warning about an unused function stays, so please say how you want that.
+
 **`CarCtrlSpawn.cpp`, 9.52 TO 10: A WISH FOR `taken.py`** (31 Dec, two drafts on `campaign/mac-try-325`).
 
 - Both drafts are Recipe V in `GenerateOneRandomCar`. `taken.py` refuses them with "ChooseSpawnArea returns a SpawnArea". Neither draft touches `SpawnArea` or `ChooseSpawnArea`; the changed function only names that older struct.

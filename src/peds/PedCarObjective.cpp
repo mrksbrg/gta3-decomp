@@ -78,7 +78,7 @@ StealNearestCar(CPed *ped)
 	CEntity *vehicles[8];
 
 	// NB: This should've been ENTER_CAR_MAX_DIST actually, and is fixed in VC.
-	CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(pos, { CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 	for(int i = 0; i < lastVehicle; i++) {
 		CVehicle *nearVeh = (CVehicle*)vehicles[i];
 		if (nearVeh->VehicleCreatedBy != MISSION_VEHICLE) {
@@ -105,7 +105,7 @@ FindNearestTrain(CPed *ped)
 	int16 lastVehicle;
 	CEntity* vehicles[8];
 
-	CWorld::FindObjectsInRange(pos, 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(pos, { 10.0f, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* nearVeh = (CVehicle*)vehicles[i];
 		if (nearVeh->IsTrain()) {

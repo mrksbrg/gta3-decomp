@@ -652,6 +652,7 @@ def late(graph, free, may_set, source=None):
     inner = collections.defaultdict(list)
     for mark, what, _ in graph.taken:
         inner[id(mark)].append(what)
+    parameters = {name for _, _, name in graph.taken}
     for mark, what, name in graph.taken:
         seen, todo = set(), [(n, "", frozenset([name] if name else []), frozenset()) for n in after(mark)]
         while todo:
@@ -664,7 +665,9 @@ def late(graph, free, may_set, source=None):
                 copied |= {w.number for w in inner.get(id(n), ()) if what.number in w.holds}
             has = lambda x: what.number in getattr(x, "of", ()) and not copied & set(x.of)  # noqa: E731
             if n.kind == "copy":
-                names = names | {n.t[0]} if n.t[1] in names or has(n.t[1]) else names - {n.t[0]}
+                # put into an ordinary variable it is safe there, and logic.compare() itself follows which variable holds what
+                stays = not dirty and not what.memory and len(what.locals) == 1 and re.fullmatch(r"\w+", what.text) and n.t[0] not in parameters and n.t[0] not in graph.kept_places
+                names = names | {n.t[0]} if (n.t[1] in names or has(n.t[1])) and not stays else names - {n.t[0]}
             else:
                 t = text(n)
                 put_in = len(t) > 1 and local(t[0]) and t[1] == "="

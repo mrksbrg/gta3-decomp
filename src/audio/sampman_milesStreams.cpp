@@ -258,8 +258,16 @@ FindCurrentMP3(uint32 nPos, uint32 &position, tMP3Entry *&e)
 	return TRUE;
 }
 
+// Where the MP3s start, on which stream, and room for a path
+struct StartOfMP3s
+{
+	char *filename;
+	uint32 nPos;
+	uint8 nStream;
+};
+
 static bool8
-PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nFile)
+PlayMP3s(const StartOfMP3s &start, uint32 &position, uint8 &nFile)
 {
 	uint32 i = 0;
 
@@ -269,13 +277,13 @@ PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nF
 		if ( !_bIsMp3Active && i == 0 )
 		{
 			tMP3Entry *e;
-			if ( !FindCurrentMP3(nPos, position, e) )
+			if ( !FindCurrentMP3(start.nPos, position, e) )
 			{
 				nFile = 0;
 				return FALSE;
 			}
 			
-			if ( ResumeMP3(filename, e, nStream, position) )
+			if ( ResumeMP3(start.filename, e, start.nStream, position) )
 				return TRUE;
 			// fall through, start playing from another song
 		} else {
@@ -286,7 +294,7 @@ PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nF
 				_bIsMp3Active = FALSE;
 				return FALSE;
 			}
-			if ( PlayMP3FromStart(filename, mp3, nStream) )
+			if ( PlayMP3FromStart(start.filename, mp3, start.nStream) )
 				return TRUE;
 
 		}
@@ -310,7 +318,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 	CloseStream(nStream);
 	if ( nFile == STREAMED_SOUND_RADIO_MP3_PLAYER )
 	{
-		if ( PlayMP3s(filename, nPos, nStream, position, nFile) )
+		if ( PlayMP3s({ filename, nPos, nStream }, position, nFile) )
 			return TRUE;
 	}
 	OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);

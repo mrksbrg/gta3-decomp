@@ -60,56 +60,52 @@ GetLastSectorY(Const CVector &centre, float radius)
 }
 
 void
-CWorld::FindObjectsInRange(Const CVector &centre, float radius, bool ignoreZ, int16 *numObjects, int16 lastObject,
-                           CEntity **objects, bool checkBuildings, bool checkVehicles, bool checkPeds,
-                           bool checkObjects, bool checkDummies)
+CWorld::FindObjectsInRange(Const CVector &centre, const CSearchInRange &search, const CThingsToFind &things)
 {
-	int minX = GetSectorIndexX(centre.x - radius);
-	int minY = LimitMinSector(centre, radius, minX);
+	int minX = GetSectorIndexX(centre.x - search.radius);
+	int minY = LimitMinSector(centre, search.radius, minX);
 
-	int maxX = GetLastSectorX(centre, radius);
+	int maxX = GetLastSectorX(centre, search.radius);
 
-	int maxY = GetLastSectorY(centre, radius);
+	int maxY = GetLastSectorY(centre, search.radius);
 
 	AdvanceCurrentScanCode();
 
-	*numObjects = 0;
+	*search.count = 0;
 	for(int curY = minY; curY <= maxY; curY++) {
 		for(int curX = minX; curX <= maxX; curX++) {
 			CSector *sector = GetSector(curX, curY);
-			if(checkBuildings) {
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], centre, { radius, ignoreZ, numObjects, lastObject, objects });
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], centre, { radius, ignoreZ, numObjects, lastObject, objects });
+			if(things.buildings) {
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(checkVehicles) {
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_VEHICLES], centre, { radius, ignoreZ, numObjects, lastObject, objects });
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], centre, { radius, ignoreZ, numObjects, lastObject, objects });
+			if(things.vehicles) {
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_VEHICLES], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(checkPeds) {
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_PEDS], centre, { radius, ignoreZ, numObjects, lastObject, objects });
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_PEDS_OVERLAP], centre, { radius, ignoreZ, numObjects, lastObject, objects });
+			if(things.peds) {
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_PEDS], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_PEDS_OVERLAP], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(checkObjects) {
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_OBJECTS], centre, { radius, ignoreZ, numObjects, lastObject, objects });
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], centre, { radius, ignoreZ, numObjects, lastObject, objects });
+			if(things.objects) {
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_OBJECTS], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(checkDummies) {
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_DUMMIES], centre, { radius, ignoreZ, numObjects, lastObject, objects });
-				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], centre, { radius, ignoreZ, numObjects, lastObject, objects });
+			if(things.dummies) {
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_DUMMIES], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsInRangeSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], centre, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
 		}
 	}
 }
 
 void
-CWorld::FindObjectsOfTypeInRange(uint32 modelId, const CVector &position, float radius, bool bCheck2DOnly,
-                                 int16 *nEntitiesFound, int16 maxEntitiesToFind, CEntity **aEntities, bool bBuildings,
-                                 bool bVehicles, bool bPeds, bool bObjects, bool bDummies)
+CWorld::FindObjectsOfTypeInRange(uint32 modelId, const CVector &position, const CSearchInRange &search, const CThingsToFind &things)
 {
 	AdvanceCurrentScanCode();
-	*nEntitiesFound = 0;
-	const CVector2D vecSectorStartPos(position.x - radius, position.y - radius);
-	const CVector2D vecSectorEndPos(position.x + radius, position.y + radius);
+	*search.count = 0;
+	const CVector2D vecSectorStartPos(position.x - search.radius, position.y - search.radius);
+	const CVector2D vecSectorEndPos(position.x + search.radius, position.y + search.radius);
 	const int32 nStartX = Max(GetSectorIndexX(vecSectorStartPos.x), 0);
 	const int32 nStartY = Max(GetSectorIndexY(vecSectorStartPos.y), 0);
 	const int32 nEndX = Min(GetSectorIndexX(vecSectorEndPos.x), NUMSECTORS_X - 1);
@@ -117,25 +113,25 @@ CWorld::FindObjectsOfTypeInRange(uint32 modelId, const CVector &position, float 
 	for(int32 y = nStartY; y <= nEndY; y++) {
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
-			if(bBuildings) {
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_BUILDINGS], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
+			if(things.buildings) {
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_BUILDINGS], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], position, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(bVehicles) {
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_VEHICLES], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
+			if(things.vehicles) {
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_VEHICLES], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], position, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(bPeds) {
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_PEDS], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
+			if(things.peds) {
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_PEDS], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], position, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(bObjects) {
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_OBJECTS], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
+			if(things.objects) {
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_OBJECTS], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], position, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(bDummies) {
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_DUMMIES], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
-				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], position, { radius, bCheck2DOnly, nEntitiesFound, maxEntitiesToFind, aEntities });
+			if(things.dummies) {
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_DUMMIES], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsOfTypeInRangeSectorList(modelId, pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], position, { search.radius, search.only2D, search.count, search.max, search.entities });
 			}
 		}
 	}

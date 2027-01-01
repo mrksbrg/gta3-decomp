@@ -127,24 +127,29 @@ CVisibilityPlugins::RenderVehicleHiDetailAlphaCB(RpAtomic *atomic)
 	return atomic;
 }
 
+static void
+RenderUnlessBehind(RpAtomic *atomic, RwFrame *clumpframe, float distsq)
+{
+	uint32 flags = CVisibilityPlugins::GetAtomicId(atomic);
+	if(distsq > CVisibilityPlugins::ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
+		float dot = CVisibilityPlugins::GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
+			RwFrameGetLTM(clumpframe), flags);
+		if(dot > 0.0f)
+			return;
+	}
+	RENDERCALLBACK(atomic);
+}
+
 RpAtomic*
 CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle(RpAtomic *atomic)
 {
 	RwFrame *clumpframe;
-	float distsq, dot;
-	uint32 flags;
+	float distsq;
 
 	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
 	distsq = GetDistanceSquaredFromCamera(clumpframe);
 	if(distsq < ms_bigVehicleLod0Dist){
-		flags = GetAtomicId(atomic);
-		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
-			dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
-				RwFrameGetLTM(clumpframe), flags);
-			if(dot > 0.0f)
-				return atomic;
-		}
-		RENDERCALLBACK(atomic);
+		RenderUnlessBehind(atomic, clumpframe, distsq);
 	}
 	return atomic;
 }

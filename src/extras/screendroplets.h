@@ -5,6 +5,15 @@
 
 class CParticleObject;
 
+struct NewScreenDrop
+{
+	float x;
+	float y;
+	float size;
+	float lifetime;
+	bool fades;
+};
+
 class ScreenDroplets
 {
 public:
@@ -62,7 +71,7 @@ public:
 	static void AddToRenderList(ScreenDrop *drop);
 
 	static void Clear(void);
-	static ScreenDrop *NewDrop(float x, float y, float size, float lifetime, bool fades, int r = 255, int g = 255, int b = 255);
+	static ScreenDrop *NewDrop(const NewScreenDrop &newDrop, int r = 255, int g = 255, int b = 255);
 	static void SetMoving(ScreenDroplets::ScreenDrop *drop);
 	static void FillScreen(int n);
 	static void FillScreenMoving(float amount, bool isBlood = false);

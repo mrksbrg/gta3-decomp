@@ -372,6 +372,100 @@ class UnclearClass(MembersOfThis):
         self.assertIn("word by word", self.why(OLD_MEMBER, NEW_MEMBER))
 
 
+OLD_STATIC = """
+int ms_nFree;
+bool
+CPool::Load(int id, CPool *other)
+{
+	int near = 0;
+	if(!HasLoaded(ms_aInfo[id].next)){
+		Remove(id);
+		Request(other->id, KIND_A);
+		ms_nLast = near + ms_nFree;
+		return false;
+	}
+	near = ms_nUsed;
+	return near > 1;
+}
+"""
+NEW_STATIC = """
+int ms_nFree;
+static bool
+IsMissing(int id, CPool *other, int near)
+{
+	if(!CPool::HasLoaded(CPool::ms_aInfo[id].next)){
+		CPool::Remove(id);
+		CPool::Request(other->id, CPool::KIND_A);
+		CPool::ms_nLast = near + ms_nFree;
+		return true;
+	}
+	return false;
+}
+
+bool
+CPool::Load(int id, CPool *other)
+{
+	int near = 0;
+	if(IsMissing(id, other, near))
+		return false;
+	near = ms_nUsed;
+	return near > 1;
+}
+"""
+POOL = """
+class CStore { public: static void Discard(int); static int ms_nLast; static void Remove(int); };
+class CPool : public CStore
+{
+public:
+	enum { KIND_A, KIND_B };
+	int id, next;
+	static CPool ms_aInfo[8];
+	static int ms_nLast, ms_nUsed;
+	static bool HasLoaded(int id) { return ms_aInfo[id].next != 0; }
+	static void Remove(int);
+	static void Request(int, int);
+	static void Withdraw(int);
+	static bool Load(int id, CPool *other);
+};
+"""
+
+
+class StaticMembers(unittest.TestCase):
+    """`CPool::Remove(id)` in a static helper for the `Remove(id)` of the member function that it came from"""
+    FAULTS = (("CPool::Remove(id)", "CPool::Withdraw(id)"), ("CPool::Remove(id)", "CStore::Remove(id)"), ("CPool::Remove(id)", "Remove(id)"), ("CPool::Remove(id)", "CPool::Remove(near)"), ("\t\tCPool::Remove(id);\n", ""),
+              ("CPool::ms_nLast", "CStore::ms_nLast"), ("CPool::ms_nLast", "ms_nLast"), ("CPool::ms_nLast", "CPool::ms_nUsed"), ("CPool::ms_nLast", "other->ms_nLast"), ("+ ms_nFree", "+ CPool::ms_nFree"),
+              ("CPool::KIND_A", "CPool::KIND_B"), ("CPool::KIND_A", "KIND_A"), ("!CPool::HasLoaded", "CPool::HasLoaded"), ("CPool::ms_aInfo[id]", "CPool::ms_aInfo[near]"), ("[id].next", "[id].id"), ("other->id", "id"),
+              ("return true;", "return false;"), ("return false;\n}", "return true;\n}"), ("if(IsMissing", "if(!IsMissing"), ("static bool\nIsMissing", "bool\nIsMissing"), ("CPool::Remove(id)", "::Remove(id)"),
+              ("CPool::Remove(id)", "Other::CPool::Remove(id)"), ("IsMissing(int id, CPool *other, int near)\n{\n", "IsMissing(int id, CPool *other, int near)\n{\n\tint Remove = 0;\n"),
+              ("\t\tCPool::Remove(id);\n\t\tCPool::Request(other->id, CPool::KIND_A);\n", "\t\tCPool::Request(other->id, CPool::KIND_A);\n\t\tCPool::Remove(id);\n"))
+
+    def why(self, old, new, header=POOL):
+        import names
+        classes = names.Classes(lambda word: {f: t for f, t in {"src/Pool.h": header, "src/Pool.cpp": old}.items() if word in t}) if header else None
+        found = trial.moved_returns(old, new, classes)
+        return found[0][1] if found else None
+
+    def test_the_block(self):
+        self.assertEqual(self.why(OLD_STATIC, NEW_STATIC), "")
+
+    def test_planted_faults(self):
+        for a, b in self.FAULTS:
+            self.assertIn(a, NEW_STATIC)
+            self.assertNotEqual(self.why(OLD_STATIC, NEW_STATIC.replace(a, b, 1)), "", (a, b))
+
+    def test_without_the_class(self):
+        for header in (None, "class CPool;", POOL + POOL, POOL.replace("static void Remove(int);\n\tstatic void Request", "static void Request").replace("static void Remove(int); };", "};")):
+            self.assertIn("word by word", self.why(OLD_STATIC, NEW_STATIC, header))
+
+    def test_a_variable_that_hides_a_member(self):
+        for a, b in (("int near = 0;", "int near = 0, ms_nLast = 1;"), ("int id, CPool *other)", "int id, CPool *other, int ms_nLast)")):
+            self.assertIn("word by word", self.why(OLD_STATIC.replace(a, b), NEW_STATIC.replace("other, near))", "other, near))")))
+
+    def test_another_class(self):  # the block came from CStore, where Remove() is another function
+        self.assertIn("word by word", self.why(OLD_STATIC.replace("CPool::Load", "CStore::Load"), NEW_STATIC.replace("CPool::Load", "CStore::Load")))
+        self.assertIn("word by word", self.why(OLD_STATIC.replace("CPool::Load", "Load"), NEW_STATIC.replace("CPool::Load", "Load")))
+
+
 TABLES = """#include "common.h"
 
 const char Files[][6+1] = {
@@ -437,6 +531,18 @@ Second(const char *name)
         self.assertEqual(ask(f, "#ifdef B\n" + under[len("#ifdef A\n"):]), f)  # under another #if: refused in any case, and here, too
         for path, new, was in ((f, plain, old), (f, old, old), (f, under, ""), ("src/skel/win/win.cpp", under, old), ("src/skel/glfw/glfw.h", under, old)):
             self.assertEqual(ask(path, new, was), "", (path, new[:20]))
+
+    def test_a_function_in_if_0_needs_the_rule(self):
+        old = "void\nF(int a)\n{\n#if 0\n\tif(a > 1 && a < 9)\n\t\tOne();\n#endif\n}\n"
+        new = "#if 0\nstatic bool\nG(int a)\n{\n\treturn a > 1 && a < 9;\n}\n#endif\n\n" + old.replace("a > 1 && a < 9", "G(a)")
+        ask = lambda now, was=old: wrapped.needs_the_rule(["src/control/a.cpp"], lambda x: (was, now))  # noqa: E731
+        self.assertEqual(ask(new), "src/control/a.cpp")
+        self.assertEqual(ask(old), "")
+        self.assertEqual(ask(new.replace("#if 0", "#ifdef B"), old.replace("#if 0", "#ifdef B")), "")  # a build may have it
+        self.assertEqual(ask(new.replace("#if 0", "#ifndef B"), old.replace("#if 0", "#ifndef B")), "")
+        self.assertTrue(wrapped.under_zero("#if 0\n#ifdef B\n", 2))
+        self.assertFalse(wrapped.under_zero("#if 0\n#else\n#ifdef B\n", 3))
+        self.assertFalse(wrapped.under_zero("#if 0\n#endif\n#ifdef B\n", 3))
 
     def test_only_in_the_trial(self):
         self.assertTrue(self.why())

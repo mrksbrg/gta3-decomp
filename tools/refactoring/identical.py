@@ -1112,12 +1112,13 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
         if a is None or b is None:
             raise Refused("%s is new or deleted: only changes inside existing files can be compared" % f)
         import enums
+        import movedmacros
         import wrapped
         try:
             plain = enums.hoisted(a, wrapped.without(a, b), enums.reader(cc, old, f)) if f.endswith(".cpp") else b
         except (enums.Refused, wrapped.Refused) as e:
             raise Refused("%s, %s" % (f, e))
-        odd = first_change(outside(a), outside(plain))
+        odd = first_change(outside(a), outside(movedmacros.put_back(a, plain)))
         if odd:
             raise Refused("%s:%d is outside functions and no plain declaration: %s" % ((f,) + odd))
     import unset

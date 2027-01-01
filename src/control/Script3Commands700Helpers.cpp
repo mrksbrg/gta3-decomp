@@ -45,7 +45,7 @@ CheckForProjectileInArea(CRunningScript *script)
 	}
 	script->UpdateCompareFlag(CProjectileInfo::IsProjectileInRange({ infX, supX, infY, supY, infZ, supZ }, false));
 	if (CTheScripts::DbgFlag)
-		CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
+		CTheScripts::DrawDebugCube({ infX, infY, infZ, supX, supY, supZ });
 }
 
 void
