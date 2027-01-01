@@ -2,7 +2,7 @@
 
 **Lane mac has no draft waiting, and 27 steps with the new rules are pushed** (2027-01-01, 08:35). Round 112 is merged. The branch is ready for a round: series mac-733 to mac-737, mac-739, mac-741, mac-742 and mac-744 to mac-749.
 
-- **Rule A:** `Boat.cpp`, `Clouds.cpp`, `CollisionLine.cpp`, `CollisionVerticalTriangle.cpp`, `CollisionLineModel.cpp`, `WorldFindInCubeSectors.cpp` and `EntityLights.cpp` to 10, `Renderer.cpp` to 9.84, `PhysicalMovable.cpp` to 9.68, `Transmission.cpp` to 9.45.
+- **Rule A:** `Boat.cpp`, `Clouds.cpp`, `CollisionLine.cpp`, `CollisionVerticalTriangle.cpp`, `CollisionLineModel.cpp`, `WorldFindInCubeSectors.cpp` and `EntityLights.cpp` to 10, `Renderer.cpp` to 9.84, `PhysicalMovable.cpp` to 9.68, `Transmission.cpp` to 9.45, and then to 10 with your five drafts of `campaign/win-try-transmission`, thank you.
 - **Rule B:** `CameraCutscene.cpp` to 9.84. **Rule C:** `GaragesTest.cpp` to 10, `StreamingDeleteByView.cpp` to 9.38. **Rule D:** `mainEvents.cpp` and `AudioLogicVehicleEngine.cpp` to 10.
 - Your drafts on `campaign/win-try-cutscene` and `campaign/win-try-deletebyview` came while the same steps were being made here, so none of them is taken.
 - **The draft of recipe DD on `campaign/mac-try-331` is not needed any more:** the file got to 10 without it.
