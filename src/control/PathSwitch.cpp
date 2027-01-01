@@ -7,10 +7,17 @@
 #include "Lines.h"	// for debug
 #include "PathFind.h"
 
-static bool
-IsBetween(float x, float min, float max)
+// From where to where something reaches, along one axis
+struct tRangeOfPlaces
 {
-	return min < x && x < max;
+	float min;
+	float max;
+};
+
+static bool
+IsBetween(float x, const tRangeOfPlaces &range)
+{
+	return range.min < x && x < range.max;
 }
 
 void
@@ -19,8 +26,8 @@ CPathFind::SetLinksBridgeLights(const BridgeArea &area, bool enable)
 	int i;
 	for(i = 0; i < m_numCarPathLinks; i++){
 		CVector2D pos = m_carPathLinks[i].GetPosition();
-		if(IsBetween(pos.x, area.x1, area.x2) &&
-		   IsBetween(pos.y, area.y1, area.y2))
+		if(IsBetween(pos.x, { area.x1, area.x2 }) &&
+		   IsBetween(pos.y, { area.y1, area.y2 }))
 			m_carPathLinks[i].bBridgeLights = enable;
 	}
 }
@@ -205,9 +212,9 @@ CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId)
 static bool
 IsStrictlyInsideArea(const CVector &pos, const RoadArea &area)
 {
-	return IsBetween(pos.x, area.x1, area.x2) &&
-		   IsBetween(pos.y, area.y1, area.y2) &&
-		   IsBetween(pos.z, area.z1, area.z2);
+	return IsBetween(pos.x, { area.x1, area.x2 }) &&
+		   IsBetween(pos.y, { area.y1, area.y2 }) &&
+		   IsBetween(pos.z, { area.z1, area.z2 });
 }
 
 void
