@@ -53,6 +53,12 @@ IsGlobalVariable(uint16 varIndex)
 	return varIndex >= 8 && varIndex < CTheScripts::GetSizeOfVariableSpace();
 }
 
+static bool
+IsLocalVariable(CRunningScript *script, uint16 varIndex)
+{
+	return varIndex >= 0 && varIndex < ARRAY_SIZE(script->m_anLocalVariables);
+}
+
 void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 {
 	for (int16 i = 0; i < total; i++){
@@ -69,7 +75,7 @@ void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 			break;
 		case ARGUMENT_LOCALVAR:
 			varIndex = CTheScripts::Read2BytesFromScript(pIp);
-			script_assert(varIndex >= 0 && varIndex < ARRAY_SIZE(m_anLocalVariables));
+			script_assert(IsLocalVariable(this, varIndex));
 			ScriptParams[i] = m_anLocalVariables[varIndex];
 			break;
 		case ARGUMENT_INT8:
