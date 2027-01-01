@@ -184,7 +184,7 @@ struct tFootstepSound
 {
 	uint8 surface;
 	int32 random;
-	int32 sample;
+	eSfxSample sample;
 };
 
 static const tFootstepSound aFootstepSounds[] = {
