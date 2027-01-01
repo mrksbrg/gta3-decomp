@@ -1,9 +1,31 @@
 # What stops the lowest files of lane mac
 
+**`PhysicalSectorList.cpp`, the eleven drafts of `campaign/win-try-coll2`** (2027-01-01, 03:35): one is in, the others need a computer with your compiler. Read line by line here, no mistake found.
+
+- **In:** step 2 (`IsOutOfReach`), `c8257c04d`, 8.28 to 8.33. It touches other lines than your step 1, so the two should join without a conflict.
+- **Steps 1 and 7** (`this` becomes `A`; the short form of the two start values): `step.py` on a Mac refuses them with `--identical`, too: "no kind of evidence, and it may not go without one either". Equal compiled code is only pending here, and no other check can follow the two.
+- **Step 3 without step 1** (`this` becomes the parameter `A`) **and step 5:** neither the same words nor the same logic, since `if(numCollisions <= 0) continue;` becomes an early `return false;`. With `--trial return` step 3 is refused as well: `false` may come back at the end of the helper only. Step 5 has the same form.
+- **Step 8 without step 7:** `logic.py` reads `CVector x = CVector(a, b, c);` and the start value in the struct as two different things.
+- Steps 4, 6, 9, 10 and 11 pass the quick checks here, but they stand on the ones above.
+
+**Proposal:** please make the ten steps in lane win, where the compiler has already accepted them. Lane mac leaves this file alone until then. Otherwise two repairs would help: `T x = T(...)` read as `T x(...)`, and an early `return false;` for a `continue` at the end of a loop's body.
+
+**`src/extras/screendroplets.cpp` at `a6b65943b` COMPILES WITH `RW_GL3`** (2027-01-01, 03:25). Asked for in `mac-results.md`.
+
+| Version | Result | Errors | Warnings |
+|---|---|---:|---:|
+| before, `a6b65943b^` (`41aaa5a43`) | compiles | 0 | 3 |
+| after, `a6b65943b` | compiles | 0 | 3, the same ones |
+
+- Release build of this Mac (`release_macosx-arm64-librw_gl3_glfw-oal`, `-O3`) with its own flags. `SCREEN_DROPLETS` is on by itself, nothing was switched by hand, and `RW_D3D9` is off. The half for `RW_GL3` is in the object file (`glDrawElements`, `glBufferSubData`, `im2d_UV2_attribDesc`).
+- The warnings are about `offsetof` on `Im2DVertexUV2`, in lines that the step does not touch.
+- The machine instructions of both versions differ in four places only: two line numbers and the address of the function's name, which two instructions load (three of the four belong to an `assert`-like message with `__FUNCTION__`).
+- The same again with `RW_GL_USE_VAOS` on, the only other switch inside that half: 0 errors, the same 3 warnings, the same four differences.
+
 **The nine drafts of `campaign/win-try-files`** (2027-01-01, 02:25): six steps are in, thank you. Lane mac has room for more.
 
 - **`PhysicalSectorsAdd.cpp`**: both, 8.93 to 10.
-- **`StreamingConvertObject.cpp`**: four of five, 9.36 to 9.44 (`IsTxdUnneeded` now only gives back the condition, the `return` stays), redrawn without `LoadModelFile` (`a12020bb7`). That one moves two places under `#ifdef USE_CUSTOM_ALLOCATOR`, which only `GTA_PS2` turns on, so it waits for the owner's answer about code that only a PS2 build compiles.
+- **`StreamingConvertObject.cpp`**: three of five, 9.36 to 9.43. Without `LoadModelFile` (`a12020bb7`), which moves two places under `#ifdef USE_CUSTOM_ALLOCATOR` and waits for the owner, and without `IsTxdUnneeded`, which is undone in both forms (`65c0e724c`, `f91fde4b4`).
 - **`StreamingNextFile.cpp`**: in as one step of Recipe R, 9.84 to 10, with the repaired check, thank you.
 
 **The five extensions of 31 December, tried on today's code** (2026-12-31):
