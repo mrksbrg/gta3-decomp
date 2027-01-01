@@ -398,6 +398,7 @@ public:
 	void ProcessPed(CPhysical *ped); // inlined on PS2
 	void ProcessPedHeadphones(cPedParams &params);
 	void ProcessPedOneShots(cPedParams &params);
+	void SetFlamethrowerLoop(void);
 	void SetRangeOfFire(float &maxDist, uint8 &Vol);
 	void SetReflectedPedVolume(uint8 volume);
 	void SetPedSoundVolume(uint8 volume);
