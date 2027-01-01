@@ -3015,3 +3015,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: MinHeightAboveRoad in CCam::ProcessSpecialHeightRoutines is gone; MinHeightAboveRoad in RaiseCamForRoad is new; CCam::ProcessSpecialHeightRoutines differs
 2027-01-01,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs; RaiseCamForNearPeds is new
 2027-01-01,,G,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,E,RaiseCamForNearPeds,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
