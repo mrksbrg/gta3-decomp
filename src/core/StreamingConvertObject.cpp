@@ -149,13 +149,48 @@ MarkAsLoaded(int32 streamId)
 	}
 }
 
+static bool
+LacksTxd(CBaseModelInfo *mi)
+{
+#ifdef FIX_BUGS
+	return !CStreaming::HasTxdLoaded(mi->GetTxdSlot());
+#else
+	// texDict will exist even if only first part has loaded
+	return CTxdStore::GetSlot(mi->GetTxdSlot())->texDict == nil;
+#endif
+}
+
+static void
+TryAgainWithTxd(CBaseModelInfo *mi, int32 streamId)
+{
+	debug("failed to load %s because TXD %s is not in memory\n", mi->GetModelName(), CTxdStore::GetTxdName(mi->GetTxdSlot()));
+	CStreaming::RemoveModel(streamId);
+#ifndef FIX_BUGS
+	// if we're just waiting for it to load, don't remove this
+	CStreaming::RemoveTxd(mi->GetTxdSlot());
+#endif
+	CStreaming::ReRequestModel(streamId);
+}
+
+static void
+ReportIfSlow(int32 streamId, uint32 startTime)
+{
+	uint32 endTime, timeDiff;
+
+	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
+	timeDiff = endTime - startTime;
+	if(timeDiff > 5){
+		ReportSlowLoad(streamId, timeDiff);
+	}
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
 	RwMemory mem;
 	RwStream *stream;
 	int cdsize;
-	uint32 startTime, endTime, timeDiff;
+	uint32 startTime;
 	CBaseModelInfo *mi;
 	bool success;
 
@@ -171,19 +206,8 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 		mi = CModelInfo::GetModelInfo(streamId);
 
 		// Txd has to be loaded
-#ifdef FIX_BUGS
-		if(!HasTxdLoaded(mi->GetTxdSlot())){
-#else
-		// texDict will exist even if only first part has loaded
-		if(CTxdStore::GetSlot(mi->GetTxdSlot())->texDict == nil){
-#endif
-			debug("failed to load %s because TXD %s is not in memory\n", mi->GetModelName(), CTxdStore::GetTxdName(mi->GetTxdSlot()));
-			RemoveModel(streamId);
-#ifndef FIX_BUGS
-			// if we're just waiting for it to load, don't remove this
-			RemoveTxd(mi->GetTxdSlot());
-#endif
-			ReRequestModel(streamId);
+		if(LacksTxd(mi)){
+			TryAgainWithTxd(mi, streamId);
 			RwStreamClose(stream, &mem);
 			return false;
 		}
@@ -252,11 +276,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	// Mark objects as loaded
 	MarkAsLoaded(streamId);
 
-	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
-	timeDiff = endTime - startTime;
-	if(timeDiff > 5){
-		ReportSlowLoad(streamId, timeDiff);
-	}
+	ReportIfSlow(streamId, startTime);
 
 	return true;
 }

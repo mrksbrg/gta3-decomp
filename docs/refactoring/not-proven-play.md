@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1751 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1759 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -156,10 +156,13 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 
 - risk 88: `cSampleManager::StartStreamedFile`, `OpenAndStartFromPosition` in `sampman_oal.cpp`, d0d1c49f8d, compared only by eye
 - risk 85: `cSampleManager::StartStreamedFile`, `PlayMP3s` in `sampman_oal.cpp`, 3ba9458276, compared only by eye
+- risk 70: `CWavFile::CWavFile`, `CWavFile::HasUnsupportedFormat` in `stream.cpp`, d0e0fe0224
 - risk 67: `cSampleManager::StartStreamedFile`, `PlaySongFromStart` in `sampman_oal.cpp`, 9bcbf430f2
 - risk 65: `CStream::Open`, `IsFileOpen` in `stream.cpp`, 48cce6a0d1, compared only by eye
 - risk 63: `CStream::Open`, `CopyFilename` in `stream.cpp`, 41025116c3
 - risk 63: `cSampleManager::StartStreamedFile`, `ResumeSong` in `sampman_oal.cpp`, 375e0671f3
+- risk 58: `CVbFile::Decode`, `CVbFile::DecodeVagLine` in `stream.cpp`, 7da9a3ca8b
+- risk 52: `CWavFile::Decode`, `CWavFile::DecodeAdpcm` in `stream.cpp`, 1d4ee180fd
 - risk 45: `EAX3ListenerInterpolate`, `BlendLinear` in `eax-util.cpp`, 09407b4545, compared only by eye
 - risk 45: `EAX3ListenerInterpolate`, `BlendLogarithmic` in `eax-util.cpp`, 37141fb63d, compared only by eye
 - risk 45: `EAX3ListenerInterpolate`, `BlendLevel` in `eax-util.cpp`, 6d81c0064b, compared only by eye
@@ -214,6 +217,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 7: `cMusicManager::ServiceGameMode`, `SetRadioVolume` in `MusicInGame.cpp`, b971c8fa5e
 - risk 5: `cAudioManager::SetupCrimeReport`, `AnnounceCrimeInZone` in `PolRadio.cpp`, d0ce4f32f5
 - risk 4: `cAudioManager::ProcessActiveQueues`, `FindPositionOfNewSample` in `AudioActive.cpp`, 2f1498d15b
+- risk 4: `SetFireSample`, `SetDefaultFireSample` in `AudioLogicScriptObject.cpp`, 09dac977a7
 - risk 4: `cAudioManager::ProcessPlayersVehicleEngine`, `StartAccelChannel` in `AudioLogicVehicleEngine.cpp`, ba9348a20c
 - risk 4: `cAudioManager::ServicePoliceRadioChannel`, `PlayPoliceMessage` in `PolRadioChannel.cpp`, 28c8e102ac
 - risk 3: `cMusicManager::GetRadioInCar`, `IsRadioSilent` in `RadioStation.cpp`, 81bd8b2f69
@@ -1586,6 +1590,7 @@ Drive fast through all three islands by day and by night, turn round often, and 
 - risk 1: `CPopulation::AddToPopulation`, `ChoosePed` in `PopulationAdd.cpp`, 840c58539a
 - risk 0: `CPopulation::AddPed`, `AddPedWithJob`, `AddGangPed` in `PopulationAddPed.cpp`, 4d01a245ca
 - risk 0: `AddGangPed` in `PopulationAddPed.cpp`, 7dd4edb539
+- risk 0: `CPopulation::AddPedInCar`, `FindDriverOfServiceCar` in `PopulationInCar.cpp`, 59c879eb93
 - risk 0: `DecreasePedCount` in `PopulationPedCount.cpp`, 0a90a54960
 - risk 0: `IncreasePedCount` in `PopulationPedCount.cpp`, 4b9db1db69
 
@@ -2279,6 +2284,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionModels.cpp`, 5f98e3ed10: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, 9df4de3715: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, e22ed3e74d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraPs2Transition.cpp`, af3f45a8d3: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/ControllerConfig.cpp`, 7cb3d3653a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendButtons.cpp`, 80b8d0b370: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameRestart.cpp`, 5c136946ae: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2316,6 +2322,8 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/control/ScriptCommands0.cpp`, cafcc375e4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/ScriptDebugCommands.cpp`, b010e5cab8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/ScriptDebugCommands.cpp`, e2b336f390: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraPs2Transition.cpp`, 1cc5f5b966: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraPs2Transition.cpp`, 3eb792dcf6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, f0a54e2a4e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendButtons.cpp`, 7ebed80f9e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendProcess.cpp`, 86d22218ec: the same in every #if branch, also in those that the played build leaves out (samewords.py)
