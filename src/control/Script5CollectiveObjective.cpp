@@ -16,19 +16,30 @@ ForgetCollectiveMember(int i)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static bool
+PrepareMemberForObjective(int colIndex, int i, CPed *&pPed)
+{
+	if (CTheScripts::CollectiveArray[i].colIndex == colIndex) {
+		pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
+		if (pPed == nil) {
+			ForgetCollectiveMember(i);
+		}
+		else {
+			pPed->bScriptObjectiveCompleted = false;
+			return true;
+		}
+	}
+	return false;
+}
+#endif
+
+#ifdef GTA_SCRIPT_COLLECTIVE
 void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective objective, int16 p1, int16 p2)
 {
 	for (int i = 0; i < MAX_NUM_COLLECTIVES; i++) {
-		if (CollectiveArray[i].colIndex == colIndex) {
-			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
-			if (pPed == nil) {
-				ForgetCollectiveMember(i);
-			}
-			else {
-				pPed->bScriptObjectiveCompleted = false;
-				pPed->SetObjective(objective, p1, p2);
-			}
-		}
+		CPed* pPed;
+		if (PrepareMemberForObjective(colIndex, i, pPed))
+			pPed->SetObjective(objective, p1, p2);
 	}
 }
 #endif
@@ -37,16 +48,9 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective objective, CVector p1, float p2)
 {
 	for (int i = 0; i < MAX_NUM_COLLECTIVES; i++) {
-		if (CollectiveArray[i].colIndex == colIndex) {
-			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
-			if (pPed == nil) {
-				ForgetCollectiveMember(i);
-			}
-			else {
-				pPed->bScriptObjectiveCompleted = false;
-				pPed->SetObjective(objective, p1, p2);
-			}
-		}
+		CPed* pPed;
+		if (PrepareMemberForObjective(colIndex, i, pPed))
+			pPed->SetObjective(objective, p1, p2);
 	}
 }
 #endif
@@ -55,16 +59,9 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective objective, CVector p1)
 {
 	for (int i = 0; i < MAX_NUM_COLLECTIVES; i++) {
-		if (CollectiveArray[i].colIndex == colIndex) {
-			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
-			if (pPed == nil) {
-				ForgetCollectiveMember(i);
-			}
-			else {
-				pPed->bScriptObjectiveCompleted = false;
-				pPed->SetObjective(objective, p1);
-			}
-		}
+		CPed* pPed;
+		if (PrepareMemberForObjective(colIndex, i, pPed))
+			pPed->SetObjective(objective, p1);
 	}
 }
 #endif
@@ -73,16 +70,9 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective objective, void* p1)
 {
 	for (int i = 0; i < MAX_NUM_COLLECTIVES; i++) {
-		if (CollectiveArray[i].colIndex == colIndex) {
-			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
-			if (pPed == nil) {
-				ForgetCollectiveMember(i);
-			}
-			else {
-				pPed->bScriptObjectiveCompleted = false;
-				pPed->SetObjective(objective, p1);
-			}
-		}
+		CPed* pPed;
+		if (PrepareMemberForObjective(colIndex, i, pPed))
+			pPed->SetObjective(objective, p1);
 	}
 }
 #endif
@@ -91,16 +81,9 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective objective)
 {
 	for (int i = 0; i < MAX_NUM_COLLECTIVES; i++) {
-		if (CollectiveArray[i].colIndex == colIndex) {
-			CPed* pPed = CPools::GetPedPool()->GetAt(CollectiveArray[i].pedIndex);
-			if (pPed == nil) {
-				ForgetCollectiveMember(i);
-			}
-			else {
-				pPed->bScriptObjectiveCompleted = false;
-				pPed->SetObjective(objective);
-			}
-		}
+		CPed* pPed;
+		if (PrepareMemberForObjective(colIndex, i, pPed))
+			pPed->SetObjective(objective);
 	}
 }
 #endif
