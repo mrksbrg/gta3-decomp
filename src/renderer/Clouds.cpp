@@ -344,20 +344,20 @@ RenderRainbowStripe(const SkySprite &sprite, int i)
 }
 
 static void
-RenderMoon(const SkySprite &sprite, int brightness)
+RenderMoon(RwV3d &worldpos, RwV3d &screenpos, float &szx, float &szy, int brightness)
 {
-	if(CSprite::CalcScreenCoors(*sprite.worldpos, &*sprite.screenpos, &*sprite.szx, &*sprite.szy, false)){
+	if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[2]));
 		if(CCoronas::bSmallMoon){
-			*sprite.szx *= 4.0f;
-			*sprite.szy *= 4.0f;
+			szx *= 4.0f;
+			szy *= 4.0f;
 		}else{
-			*sprite.szx *= 10.0f;
-			*sprite.szy *= 10.0f;
+			szx *= 10.0f;
+			szy *= 10.0f;
 		}
-		CSprite::RenderOneXLUSprite({ sprite.screenpos->x, sprite.screenpos->y, sprite.screenpos->z, *sprite.szx, *sprite.szy },
+		CSprite::RenderOneXLUSprite({ screenpos.x, screenpos.y, screenpos.z, szx, szy },
 			{ (uint8)brightness, (uint8)brightness, (uint8)brightness, 255, 255 },
-			1.0f/sprite.screenpos->z);
+			1.0f/screenpos.z);
 	}
 }
 
@@ -390,7 +390,7 @@ CClouds::Render(void)
 		int brightness = (1.0f - coverage) * (180 - moonfadeout);
 		RwV3d pos = { 0.0f, -100.0f, 15.0f };
 		RwV3dAdd(&worldpos, &campos, &pos);
-		RenderMoon({ &worldpos, &screenpos, &szx, &szy }, brightness);
+		RenderMoon(worldpos, screenpos, szx, szy, brightness);
 	}
 
 	// The R* logo
