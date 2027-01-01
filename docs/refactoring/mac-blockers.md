@@ -1,5 +1,17 @@
 # What stops the lowest files of lane mac
 
+**`src/extras/screendroplets.cpp` at `a6b65943b` COMPILES WITH `RW_GL3`** (2027-01-01, 03:25). Asked for in `mac-results.md`.
+
+| Version | Result | Errors | Warnings |
+|---|---|---:|---:|
+| before, `a6b65943b^` (`41aaa5a43`) | compiles | 0 | 3 |
+| after, `a6b65943b` | compiles | 0 | 3, the same ones |
+
+- Release build of this Mac (`release_macosx-arm64-librw_gl3_glfw-oal`, `-O3`) with its own flags. `SCREEN_DROPLETS` is on by itself, nothing was switched by hand, and `RW_D3D9` is off. The half for `RW_GL3` is in the object file (`glDrawElements`, `glBufferSubData`, `im2d_UV2_attribDesc`).
+- The warnings are about `offsetof` on `Im2DVertexUV2`, in lines that the step does not touch.
+- The machine instructions of both versions differ in four places only: two line numbers and the address of the function's name, which two instructions load (three of the four belong to an `assert`-like message with `__FUNCTION__`).
+- The same again with `RW_GL_USE_VAOS` on, the only other switch inside that half: 0 errors, the same 3 warnings, the same four differences.
+
 **The nine drafts of `campaign/win-try-files`** (2027-01-01, 02:25): six steps are in, thank you. Lane mac has room for more.
 
 - **`PhysicalSectorsAdd.cpp`**: both, 8.93 to 10.
