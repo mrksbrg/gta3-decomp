@@ -586,6 +586,12 @@ skyFtell(void *fptr)
 	return sceLseek(fp->gdfs, 0, SCE_SEEK_CUR);
 }
 
+static RwBool
+IsNextNewLine(const RwChar *buffer, RwInt32 i, RwInt32 numBytesRead)
+{
+	return (i < (numBytesRead - 1)) && (buffer[i + 1] == '\n');
+}
+
 static RwChar      *
 skyFgets(RwChar * buffer, int maxLen, void *fptr)
 {
@@ -619,7 +625,7 @@ skyFgets(RwChar * buffer, int maxLen, void *fptr)
 
 			return (buffer);
 		} else if (buffer[i] == 0x0D) {
-			if ((i < (numBytesRead - 1)) && (buffer[i + 1] == '\n')) {
+			if (IsNextNewLine(buffer, i, numBytesRead)) {
 				memcpy(&buffer[i], &buffer[i + 1],
 				       (numBytesRead - i - 1));
 				numBytesRead--;
