@@ -798,3 +798,4 @@ mac-796,src/core/CamFree.cpp,smell Complex Method,2027-01-01 16:47,057e954ebf,8.
 mac-797,src/audio/AudioLogicPed.cpp,smell Complex Method,2027-01-01 16:56,ab26a397ec,7.65,5,2027-01-01 17:03,86a5bcf3c5,7.73,undone,9.0
 mac-798,src/audio/AudioLogicPed.cpp,smell Complex Method,2027-01-01 17:07,7f62784b8f,7.65,10,2027-01-01 17:19,8e7b9e2bcf,7.73,undone,9.0
 mac-799,src/audio/AudioLogicVehicleOneShots.cpp,smell Complex Method,2027-01-01 17:20,21e0130ea4,8.87,0,2027-01-01 17:21,4c0e662ec4,8.87,undone,9.0
+mac-800,src/rw/RwPS2AlphaTest.cpp,smell Complex Method,2027-01-01 17:27,f687b43f94,7.74,,,,,open,
