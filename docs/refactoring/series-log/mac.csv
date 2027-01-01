@@ -720,4 +720,4 @@ mac-718,src/audio/oal/stream.cpp,smell Bumpy Road Ahead,2026-12-31 23:45,1fdf22e
 mac-719,src/peds/PedFight.cpp,smell Bumpy Road Ahead,2026-12-31 23:49,e2a934c841,8.46,3,2026-12-31 23:51,94bd6a655f,9.68,kept
 mac-720,src/audio/oal/stream.cpp,smell Bumpy Road Ahead,2026-12-31 23:54,3eb8aa63d6,9.53,1,2026-12-31 23:55,7da9a3ca8b,10.0,kept
 mac-721,src/audio/AudioLogicScriptObject.cpp,smell Bumpy Road Ahead,2026-12-31 23:58,2b935c041c,9.84,3,2027-01-01 00:00,6263d9f4fd,10.0,kept
-mac-722,src/core/StreamingNextFile.cpp,smell Bumpy Road Ahead,2027-01-01 02:08,40b6c44b01,9.84,,,,,open
+mac-722,src/core/StreamingNextFile.cpp,smell Bumpy Road Ahead,2027-01-01 02:08,40b6c44b01,9.84,0,2027-01-01 02:08,f324546155,9.84,undone
