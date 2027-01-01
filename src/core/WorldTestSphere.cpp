@@ -35,6 +35,17 @@ LimitMinSector(const CVector &centre, float radius, int &minX)
 	return minY;
 }
 
+static bool
+FindsInTwoLists(CPtrList *list, CPtrList *overlapList, const CSphereToTest &sphere, CEntity *&foundE)
+{
+	foundE = CWorld::TestSphereAgainstSectorList(*list, sphere);
+	if(foundE) return true;
+
+	foundE = CWorld::TestSphereAgainstSectorList(*overlapList, sphere);
+	if(foundE) return true;
+	return false;
+}
+
 CEntity *
 CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, const CThingsToHit &things)
 {
@@ -63,11 +74,8 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 		for(int curX = minX; curX <= maxX; curX++) {
 			CSector *sector = GetSector(curX, curY);
 			if(things.checkBuildings) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
-
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
+				if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_BUILDINGS], &sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
+					return foundE;
 			}
 			if(things.checkVehicles) {
 				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES], { centre, radius, entityToIgnore, false });
