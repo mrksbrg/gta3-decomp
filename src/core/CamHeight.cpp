@@ -219,13 +219,14 @@ CCam::ProcessSpecialHeightRoutines(void)
 	CVector CamToTarget;
 	float DistOnGround, BetaAngle;
 	CPed *Player;
-	float PedZDist;
+	float ClosestPedDist, PedZDist;
 	CColPoint colPoint;
 
 	CamToTarget = TheCamera.pTargetEntity->GetPosition() - TheCamera.GetGameCamPosition();
 	DistOnGround = CamToTarget.Magnitude2D();
 	BetaAngle = CGeneral::GetATanOfXY(CamToTarget.x, CamToTarget.y);
 	m_bTheHeightFixerVehicleIsATrain = false;
+	ClosestPedDist = 0.0f;
 	// CGeneral::GetATanOfXY(TheCamera.GetForward().x, TheCamera.GetForward().y);
 	Player = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
 
@@ -238,7 +239,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 
 		// Move up the camera if there is a ped close to it
 		if(Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM){
-			RaiseCamForNearPeds(this, Player, CamToTarget, 0.0f);
+			RaiseCamForNearPeds(this, Player, CamToTarget, ClosestPedDist);
 		}else
 			PedZDist = 0.0f;
 
