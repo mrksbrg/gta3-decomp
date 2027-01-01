@@ -134,15 +134,10 @@ MoveArraysOfGeometry(RpGeometry *geo, bool onlyOne)
 }
 #endif
 
-bool
-MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
-{
-	RpGeometry *geo = RpAtomicGetGeometry(atomic);
-
 #if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
-	if(MoveArraysOfGeometry(geo, onlyOne))
-		return true;
-
+static bool
+MoveMorphTarget(RpGeometry *geo, bool onlyOne)
+{
 	// verts and normals of morph target are allocated together
 	int vertDiff;
 	if(geo->morphTarget->normals)
@@ -153,6 +148,21 @@ MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
 		if(onlyOne)
 			return true;
 	}
+	return false;
+}
+#endif
+
+bool
+MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
+{
+	RpGeometry *geo = RpAtomicGetGeometry(atomic);
+
+#if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
+	if(MoveArraysOfGeometry(geo, onlyOne))
+		return true;
+
+	if(MoveMorphTarget(geo, onlyOne))
+		return true;
 
 	RpMeshHeader *oldmesh = geo->mesh;
 	if(MoveMem((void**)&geo->mesh)){
