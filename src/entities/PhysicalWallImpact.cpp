@@ -51,6 +51,20 @@ IsPushedHarderByWall(CPhysical *physical, CEntity *B)
 	        IsSlowAtFixedEntity(physical, B));
 }
 
+static bool
+StopAtWall(CPhysical *physical, CColPoint &colpoint, float &impulse)
+{
+	float normalSpeed;
+
+	normalSpeed = DotProduct(physical->m_vecMoveSpeed, colpoint.normal);
+	if(normalSpeed < 0.0f){
+		impulse = -normalSpeed * physical->m_fMass;
+		physical->ApplyMoveForce(colpoint.normal * impulse);
+		return true;
+	}
+	return false;
+}
+
 bool
 CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
 {
@@ -60,12 +74,7 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 	CVector vImpulse;
 
 	if(bPedPhysics){
-		normalSpeed = DotProduct(m_vecMoveSpeed, colpoint.normal);
-		if(normalSpeed < 0.0f){
-			impulse = -normalSpeed * m_fMass;
-			ApplyMoveForce(colpoint.normal * impulse);
-			return true;
-		}
+		return StopAtWall(this, colpoint, impulse);
 	}else{
 		CVector pointpos = colpoint.point - GetPosition();
 		speed = GetSpeed(pointpos);
