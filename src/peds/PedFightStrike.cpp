@@ -149,6 +149,14 @@ RememberStrike(CPed *ped, const CVector &touchedNodePos)
 	ped->m_vecHitLastPos = touchedNodePos;
 }
 
+static void
+HurtIfAlive(CPed *ped, CPed *nearPed, int damageMult, const tHitPart &hit)
+{
+	if (!nearPed->DyingOrDead()) {
+		nearPed->InflictDamage(ped, WEAPONTYPE_UNARMED, damageMult * 3.0f, hit);
+	}
+}
+
 static CColModel *
 FindColModelToHit(CPed *ped, CPed *nearPed)
 {
@@ -266,9 +274,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		PlayHitSound(nearPed);
 		m_fightState = FIGHTSTATE_JUST_ATTACKED;
 		RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId)->speed = 0.6f;
-		if (!nearPed->DyingOrDead()) {
-			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, damageMult * 3.0f, { closestPedPiece, (uint8)direction });
-		}
+		HurtIfAlive(this, nearPed, damageMult, { closestPedPiece, (uint8)direction });
 
 		SpillBloodOfDying(this, nearPed, bloodPos, attackDistance);
 		KnockDownWeakPed(this, oldVictimHealth, direction, nearPed);
