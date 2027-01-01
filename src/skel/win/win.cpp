@@ -1110,6 +1110,36 @@ StartFrontEnd(void)
 }
 #endif
 
+#ifndef PS2_MENU
+static void
+RunFrontEnd(WINDOWPLACEMENT &wp)
+{
+	RunMenuUnlessMinimized(wp);
+
+#ifdef PS2_MENU
+	if ( !FrontEndMenuManager.m_bMenuActive || TheMemoryCard.m_bWantToLoad )
+#else
+	if ( !FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bWantToLoad )
+#endif
+	{
+		gGameState = GS_INIT_PLAYING_GAME;
+		TRACE("gGameState = GS_INIT_PLAYING_GAME;");
+	}
+
+#ifdef PS2_MENU
+	if (TheMemoryCard.m_bWantToLoad )
+#else
+	if ( FrontEndMenuManager.m_bWantToLoad )
+#endif
+	{
+		InitialiseGame();
+		FrontEndMenuManager.m_bGameNotLoaded = false;
+		gGameState = GS_PLAYING_GAME;
+		TRACE("gGameState = GS_PLAYING_GAME;");
+	}
+}
+#endif
+
 static void
 ProcessGameState(int cmdShow, WINDOWPLACEMENT &wp)
 {
@@ -1177,29 +1207,7 @@ ProcessGameState(int cmdShow, WINDOWPLACEMENT &wp)
 		
 		case GS_FRONTEND:
 		{
-			RunMenuUnlessMinimized(wp);
-
-#ifdef PS2_MENU
-			if ( !FrontEndMenuManager.m_bMenuActive || TheMemoryCard.m_bWantToLoad )
-#else
-			if ( !FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bWantToLoad )
-#endif
-			{
-				gGameState = GS_INIT_PLAYING_GAME;
-				TRACE("gGameState = GS_INIT_PLAYING_GAME;");
-			}
-
-#ifdef PS2_MENU
-			if (TheMemoryCard.m_bWantToLoad )
-#else
-			if ( FrontEndMenuManager.m_bWantToLoad )
-#endif
-			{
-				InitialiseGame();
-				FrontEndMenuManager.m_bGameNotLoaded = false;
-				gGameState = GS_PLAYING_GAME;
-				TRACE("gGameState = GS_PLAYING_GAME;");
-			}
+			RunFrontEnd(wp);
 			break;
 		}
 #endif
