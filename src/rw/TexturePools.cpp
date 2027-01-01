@@ -175,6 +175,12 @@ GiveToPool(CTexturePool &pool, IDirect3DTexture8 *texture)
 	}
 }
 
+static bool
+CanAddPool(int levels)
+{
+	return numTexturePools < 12 && bUsePaletteIndex && levels != 0;
+}
+
 void
 ReleaseTexture(IDirect3DTexture8 *texture)
 {
@@ -194,7 +200,7 @@ ReleaseTexture(IDirect3DTexture8 *texture)
 			}
 		}
 	}
-	if (numTexturePools < 12 && bUsePaletteIndex && levels != 0 && HasPoolSize(SURFACE_DESC)) {
+	if (CanAddPool(levels) && HasPoolSize(SURFACE_DESC)) {
 		aTexturePools[numTexturePools].Create(SURFACE_DESC.Format, SURFACE_DESC.Width, 1, 16);
 		aTexturePools[numTexturePools].AddTexture(texture);
 		numTexturePools++;
