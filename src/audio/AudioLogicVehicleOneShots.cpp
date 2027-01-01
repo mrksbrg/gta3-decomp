@@ -382,10 +382,20 @@ SetTurretRotationSound(cAudioManager *audio, tVehicleOneShot &shot)
 	shot.loop = TRUE;
 }
 
+static void
+SetCarSplashSound(cAudioManager *audio, uint8 &WaveIndex, tVehicleOneShot &shot)
+{
+	float eventRelVol;
+
+	eventRelVol = FindSplashVolume(audio, shot.index, shot.eventVolume);
+	SetCarSplashSample(audio, eventRelVol, WaveIndex);
+	shot.volume = (VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME * eventRelVol);
+	shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
+}
+
 void
 cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVehicleSoundCounters &counters)
 {
-	float eventRelVol;
 	tVehicleOneShot shot;
 	shot.index = i;
 
@@ -477,10 +487,7 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 		shot.eventVolume = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index];
 		if (shot.eventVolume <= 300)
 			return;
-		eventRelVol = FindSplashVolume(this, shot.index, shot.eventVolume);
-		SetCarSplashSample(this, eventRelVol, *counters.wave);
-		shot.volume = (VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME * eventRelVol);
-		shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
+		SetCarSplashSound(this, *counters.wave, shot);
 		break;
 	case SOUND_BOAT_SLOWDOWN:
 		SetBoatSlowdownSound(this, shot.index, shot.volume, shot.maxDist);
