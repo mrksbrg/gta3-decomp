@@ -250,6 +250,14 @@ IsRaisedForRoadOnly(CCam *cam, bool PreviouslyFailedRoadHeightCheck)
 	return PreviouslyFailedRoadHeightCheck && cam->m_fCloseInPedHeightOffset < 0.0001f;
 }
 
+static void
+SetHeightsForBoat(CCam *cam)
+{
+	cam->m_fRoadOffSet = 0.0f;
+	cam->m_fDimensionOfHighestNearCar = 1.0f;
+	cam->m_fPedBetweenCameraHeightOffset = 0.0f;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -294,9 +302,6 @@ CCam::ProcessSpecialHeightRoutines(void)
 		}
 	}
 
-	if(StandingOnBoat){
-		m_fRoadOffSet = 0.0f;
-		m_fDimensionOfHighestNearCar = 1.0f;
-		m_fPedBetweenCameraHeightOffset = 0.0f;
-	}
+	if(StandingOnBoat)
+		SetHeightsForBoat(this);
 }
