@@ -158,6 +158,18 @@ SetVertexAlpha(RxD3D8InstanceData *instancedData, RwBool &vertexAlphaBlend)
 	}
 }
 
+static void
+SetMeshLighting(RxD3D8InstanceData *instancedData, RwUInt32 flags)
+{
+	if (instancedData->vertexAlpha) {
+		RwD3D8SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_COLOR1);
+	} else {
+		RwD3D8SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_MATERIAL);
+	}
+
+	RwD3D8SetSurfaceProperties(&instancedData->material->color, &instancedData->material->surfaceProps, (flags & rxGEOMETRY_MODULATE));
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -243,13 +255,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 		SetVertexAlpha(instancedData, vertexAlphaBlend);
 
 		if (lighting) {
-			if (instancedData->vertexAlpha) {
-				RwD3D8SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_COLOR1);
-			} else {
-				RwD3D8SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_MATERIAL);
-			}
-
-			RwD3D8SetSurfaceProperties(&instancedData->material->color, &instancedData->material->surfaceProps, (flags & rxGEOMETRY_MODULATE));
+			SetMeshLighting(instancedData, flags);
 		}
 
 		/*
