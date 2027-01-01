@@ -126,6 +126,20 @@ DrawWithAlphaTest(RxD3D8InstanceData *instancedData)
 	}
 }
 
+static void
+DrawWithoutAlphaTest(RxD3D8InstanceData *instancedData)
+{
+	/* Set the Index buffer */
+	if (instancedData->indexBuffer != NULL) {
+		RwD3D8SetIndices(instancedData->indexBuffer, instancedData->baseIndex);
+
+		/* Draw the indexed primitive */
+		RwD3D8DrawIndexedPrimitive((D3DPRIMITIVETYPE)instancedData->primType, 0, instancedData->numVertices, 0, instancedData->numIndices);
+	} else {
+		RwD3D8DrawPrimitive((D3DPRIMITIVETYPE)instancedData->primType, instancedData->baseIndex, instancedData->numVertices);
+	}
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -243,15 +257,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 			lastVertexBuffer = instancedData->vertexBuffer;
 		}
 		if (!gPS2alphaTest) {
-			/* Set the Index buffer */
-			if (instancedData->indexBuffer != NULL) {
-				RwD3D8SetIndices(instancedData->indexBuffer, instancedData->baseIndex);
-
-				/* Draw the indexed primitive */
-				RwD3D8DrawIndexedPrimitive((D3DPRIMITIVETYPE)instancedData->primType, 0, instancedData->numVertices, 0, instancedData->numIndices);
-			} else {
-				RwD3D8DrawPrimitive((D3DPRIMITIVETYPE)instancedData->primType, instancedData->baseIndex, instancedData->numVertices);
-			}
+			DrawWithoutAlphaTest(instancedData);
 		} else {
 			DrawWithAlphaTest(instancedData);
 		}
