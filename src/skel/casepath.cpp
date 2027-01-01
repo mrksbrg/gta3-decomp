@@ -57,12 +57,6 @@ OpenStartFolder(char* p, char* out, size_t &rl)
     return d;
 }
 
-static void
-CloseFolder(DIR* d)
-{
-    if (d) closedir(d);
-}
-
 // Case-insensitivity on linux (from https://github.com/OneSadCookie/fcaseopen)
 // Returned string should freed manually (if exists)
 char* casepath(char const* path, bool checkPathFirst)
@@ -151,7 +145,7 @@ char* casepath(char const* path, bool checkPathFirst)
         }
     }
 
-    CloseFolder(d);
+    if (d) closedir(d);
     if (mayBeTrailingSlash) {
         out[rl] = '/';  rl += 1;
         out[rl] = '\0';
