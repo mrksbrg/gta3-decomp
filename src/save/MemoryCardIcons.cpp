@@ -47,6 +47,24 @@ extern char icon_two[16];
 extern char icon_three[16];
 extern char HostFileLocationOfIcons[64];
 
+#if defined(PS2)
+static void
+SetTitle(sceMcIconSys &icon, const char *title)
+{
+	unsigned short *titleName = (unsigned short *)icon.TitleName;
+	
+	uint32 titlec = 0;
+	while ( titlec < strlen(title) )
+	{
+		unsigned short sjis = Ascii2Sjis(title[titlec]);
+		titleName[titlec] = (sjis << 8) | (sjis >> 8);
+		titlec++;
+	}
+	
+	titleName[titlec] = L'\0';
+}
+#endif
+
 int32
 CMemoryCard::CreateIconFiles(int32 cardID, char *icon_one, char *icon_two, char *icon_three)
 {
@@ -82,17 +100,7 @@ CMemoryCard::CreateIconFiles(int32 cardID, char *icon_one, char *icon_two, char 
 	icon.OffsLF = 24;
 	icon.TransRate = 0x60;
 	
-	unsigned short *titleName = (unsigned short *)icon.TitleName;
-	
-	uint32 titlec = 0;
-	while ( titlec < strlen(title) )
-	{
-		unsigned short sjis = Ascii2Sjis(title[titlec]);
-		titleName[titlec] = (sjis << 8) | (sjis >> 8);
-		titlec++;
-	}
-	
-	titleName[titlec] = L'\0';
+	SetTitle(icon, title);
 
 	char icon1[80];
 	char icon2[80];
