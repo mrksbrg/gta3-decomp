@@ -642,6 +642,20 @@ LeaveSlowCar(CPed *ped, CVehicle *veh)
 
 #ifdef VC_PED_PORTS
 static float
+GetCarSpeedOnRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist, float vehSpeedSqr)
+{
+	float vehRightVecAndSpeedDotProd = DotProduct(veh->GetRight(), veh->m_vecMoveSpeed);
+
+	// vehRightVecAndSpeedDotProd < 0.1f = Vehicle being overturned or spinning to it's right?
+	if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
+
+		// Car's right faces towards us and isn't coming directly to us
+		StepAwayFromRightSide(ped, veh, vehDist);
+	}
+	return vehRightVecAndSpeedDotProd;
+}
+
+static float
 GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
 {
 	CVector colMinVec = collidingCol->boundingBox.min;
@@ -665,14 +679,7 @@ GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float v
 
 	if (Abs(angleDiffFromLookingFrontTLVC) >= vehTopRightHeading && Abs(angleDiffFromLookingFrontTLVC) < PI - vehTopRightHeading) {
 		if (angleDiffFromLookingFrontTLVC <= 0.0f) {
-			vehRightVecAndSpeedDotProd = DotProduct(veh->GetRight(), veh->m_vecMoveSpeed);
-
-			// vehRightVecAndSpeedDotProd < 0.1f = Vehicle being overturned or spinning to it's right?
-			if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-
-				// Car's right faces towards us and isn't coming directly to us
-				StepAwayFromRightSide(ped, veh, vehDist);
-			}
+			vehRightVecAndSpeedDotProd = GetCarSpeedOnRightSide(ped, veh, vehDist, vehSpeedSqr);
 		} else {
 			vehRightVecAndSpeedDotProd = DotProduct(-1.0f * veh->GetRight(), veh->m_vecMoveSpeed);
 

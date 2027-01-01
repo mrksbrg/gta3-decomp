@@ -3033,3 +3033,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,G,IsObjectiveRepeated,src/peds/PedSetEntityObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedSetEntityObjective.cpp: CPed::SetObjective differs
 2027-01-01,,D,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCollisions.cpp:788 is outside functions and no plain declaration: #ifdef VC_PED_PORTS
 2027-01-01,,D,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCollisions.cpp:777 is outside functions and no plain declaration: #ifdef VC_PED_PORTS
+2027-01-01,,E,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
