@@ -76,10 +76,7 @@ IsObjectiveRepeated(CPed *ped, eObjective newObj, void *entity)
 		case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
 		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
 		case OBJECTIVE_GUARD_ATTACK:
-			if (ped->m_pedInObjective == entity)
-				return true;
-
-			break;
+			return ped->m_pedInObjective == entity;
 		case OBJECTIVE_LEAVE_CAR:
 		case OBJECTIVE_FLEE_CAR:
 #ifdef VC_PED_PORTS
@@ -87,10 +84,7 @@ IsObjectiveRepeated(CPed *ped, eObjective newObj, void *entity)
 #endif
 			return true;
 		case OBJECTIVE_SET_LEADER:
-			if (ped->m_leader == entity)
-				return true;
-
-			break;
+			return ped->m_leader == entity;
 		default:
 			return IsCarObjectiveRepeated(ped, newObj, entity);
 	}
