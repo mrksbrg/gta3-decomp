@@ -751,4 +751,4 @@ mac-749,src/vehicles/Transmission.cpp,smell Excess Number of Function Arguments,
 mac-750,src/vehicles/Transmission.cpp,smell Complex Method,2027-01-01 08:58,55fdf76503,9.45,5,2027-01-01 09:00,7ab59a8343,10.0,kept
 mac-751,src/weapons/WeaponMelee.cpp,smell Complex Method,2027-01-01 10:14,b782abcfd4,9.68,2,2027-01-01 10:16,c06b001f6a,10.0,kept
 mac-752,src/control/CarAISiren.cpp,smell Complex Method,2027-01-01 10:16,aa2f2942bc,9.68,4,2027-01-01 10:20,613280a98b,10.0,kept
-mac-753,src/control/ScriptParameters.cpp,smell Complex Method,2027-01-01 10:20,c007ead784,9.68,,,,,open
+mac-753,src/control/ScriptParameters.cpp,smell Complex Method,2027-01-01 10:20,c007ead784,9.68,4,2027-01-01 10:24,7410826c93,10.0,kept
