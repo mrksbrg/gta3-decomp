@@ -188,55 +188,64 @@ DamageBonnetUnlessDodo(CAutomobile *car, const PanelHit &hit)
 		DamageBonnet(car, hit);
 }
 
-static void
-DamageDoorPiece(CAutomobile *car, uint16 damagedPiece, CVector &pos, float impulse, float impulseMult, bool &doubleMoney)
+struct PieceHit
 {
-	switch(damagedPiece){
+	uint16 damagedPiece;
+	CVector *pos;
+	float impulse;
+	float impulseMult;
+	bool *doubleMoney;
+};
+
+static void
+DamageDoorPiece(CAutomobile *car, const PieceHit &hit)
+{
+	switch(hit.damagedPiece){
 	case CAR_PIECE_DOOR_LF:
-		ShowDebrisOfPiece(car, CAR_DOOR_LF, pos, impulse);
-		DamageDoor(car, { CAR_DOOR_LF, COMPONENT_DOOR_FRONT_LEFT, DOOR_FRONT_LEFT }, impulse*impulseMult, doubleMoney);
+		ShowDebrisOfPiece(car, CAR_DOOR_LF, *hit.pos, hit.impulse);
+		DamageDoor(car, { CAR_DOOR_LF, COMPONENT_DOOR_FRONT_LEFT, DOOR_FRONT_LEFT }, hit.impulse*hit.impulseMult, *hit.doubleMoney);
 		break;
 	case CAR_PIECE_DOOR_RF:
-		ShowDebrisOfPiece(car, CAR_DOOR_RF, pos, impulse);
-		DamageDoor(car, { CAR_DOOR_RF, COMPONENT_DOOR_FRONT_RIGHT, DOOR_FRONT_RIGHT }, impulse*impulseMult, doubleMoney);
+		ShowDebrisOfPiece(car, CAR_DOOR_RF, *hit.pos, hit.impulse);
+		DamageDoor(car, { CAR_DOOR_RF, COMPONENT_DOOR_FRONT_RIGHT, DOOR_FRONT_RIGHT }, hit.impulse*hit.impulseMult, *hit.doubleMoney);
 		break;
 	case CAR_PIECE_DOOR_LR:
-		ShowDebrisOfPiece(car, CAR_DOOR_LR, pos, impulse);
-		DamageDoor(car, { CAR_DOOR_LR, COMPONENT_DOOR_REAR_LEFT, DOOR_REAR_LEFT }, impulse*impulseMult, doubleMoney);
+		ShowDebrisOfPiece(car, CAR_DOOR_LR, *hit.pos, hit.impulse);
+		DamageDoor(car, { CAR_DOOR_LR, COMPONENT_DOOR_REAR_LEFT, DOOR_REAR_LEFT }, hit.impulse*hit.impulseMult, *hit.doubleMoney);
 		break;
 	case CAR_PIECE_DOOR_RR:
-		ShowDebrisOfPiece(car, CAR_DOOR_RR, pos, impulse);
-		DamageDoor(car, { CAR_DOOR_RR, COMPONENT_DOOR_REAR_RIGHT, DOOR_REAR_RIGHT }, impulse*impulseMult, doubleMoney);
+		ShowDebrisOfPiece(car, CAR_DOOR_RR, *hit.pos, hit.impulse);
+		DamageDoor(car, { CAR_DOOR_RR, COMPONENT_DOOR_REAR_RIGHT, DOOR_REAR_RIGHT }, hit.impulse*hit.impulseMult, *hit.doubleMoney);
 		break;
 	}
 }
 
 static void
-DamageWingPiece(CAutomobile *car, uint16 damagedPiece, CVector &pos, float impulse, float impulseMult, bool &doubleMoney)
+DamageWingPiece(CAutomobile *car, const PieceHit &hit)
 {
-	switch(damagedPiece){
+	switch(hit.damagedPiece){
 	case CAR_PIECE_WING_LF:
-		doubleMoney = DamageWing(car, { CAR_WING_LF, COMPONENT_PANEL_FRONT_LEFT, VEHPANEL_FRONT_LEFT }, impulse, impulseMult);
+		*hit.doubleMoney = DamageWing(car, { CAR_WING_LF, COMPONENT_PANEL_FRONT_LEFT, VEHPANEL_FRONT_LEFT }, hit.impulse, hit.impulseMult);
 		break;
 	case CAR_PIECE_WING_RF:
-		doubleMoney = DamageWing(car, { CAR_WING_RF, COMPONENT_PANEL_FRONT_RIGHT, VEHPANEL_FRONT_RIGHT }, impulse, impulseMult);
+		*hit.doubleMoney = DamageWing(car, { CAR_WING_RF, COMPONENT_PANEL_FRONT_RIGHT, VEHPANEL_FRONT_RIGHT }, hit.impulse, hit.impulseMult);
 		break;
 	case CAR_PIECE_WING_LR:
-		doubleMoney = DamageWing(car, { CAR_WING_LR, COMPONENT_PANEL_REAR_LEFT, VEHPANEL_REAR_LEFT }, impulse, impulseMult);
+		*hit.doubleMoney = DamageWing(car, { CAR_WING_LR, COMPONENT_PANEL_REAR_LEFT, VEHPANEL_REAR_LEFT }, hit.impulse, hit.impulseMult);
 		break;
 	case CAR_PIECE_WING_RR:
-		doubleMoney = DamageWing(car, { CAR_WING_RR, COMPONENT_PANEL_REAR_RIGHT, VEHPANEL_REAR_RIGHT }, impulse, impulseMult);
+		*hit.doubleMoney = DamageWing(car, { CAR_WING_RR, COMPONENT_PANEL_REAR_RIGHT, VEHPANEL_REAR_RIGHT }, hit.impulse, hit.impulseMult);
 		break;
 	default:
-		DamageDoorPiece(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
+		DamageDoorPiece(car, hit);
 		break;
 	}
 }
 
 static void
-DamageWindscreenOrWheel(CAutomobile *car, uint16 damagedPiece, CVector &pos, float impulse, float impulseMult, bool &doubleMoney)
+DamageWindscreenOrWheel(CAutomobile *car, const PieceHit &hit)
 {
-	switch(damagedPiece){
+	switch(hit.damagedPiece){
 	case CAR_PIECE_WHEEL_LF:
 	case CAR_PIECE_WHEEL_LR:
 	case CAR_PIECE_WHEEL_RF:
@@ -244,10 +253,10 @@ DamageWindscreenOrWheel(CAutomobile *car, uint16 damagedPiece, CVector &pos, flo
 		break;
 
 	case CAR_PIECE_WINDSCREEN:
-		DamageWindscreen(car, { impulse, impulseMult, &doubleMoney });
+		DamageWindscreen(car, { hit.impulse, hit.impulseMult, &*hit.doubleMoney });
 		break;
 	default:
-		DamageWingPiece(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
+		DamageWingPiece(car, hit);
 		break;
 	}
 }
@@ -281,7 +290,7 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 		break;
 
 	default:
-		DamageWindscreenOrWheel(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
+		DamageWindscreenOrWheel(car, { damagedPiece, &pos, impulse, impulseMult, &doubleMoney });
 		break;
 	}
 }
