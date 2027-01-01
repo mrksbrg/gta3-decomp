@@ -70,15 +70,6 @@ void
 ActByStatus(CVehicle *pVehicle)
 {
 	switch (pVehicle->GetStatus()){
-	case STATUS_PLAYER:
-	case STATUS_PLAYER_PLAYBACKFROMBUFFER:
-	case STATUS_TRAIN_MOVING:
-	case STATUS_TRAIN_NOT_MOVING:
-	case STATUS_HELI:
-	case STATUS_PLANE:
-	case STATUS_PLAYER_REMOTE:
-	case STATUS_PLAYER_DISABLED:
-		break;
 	case STATUS_SIMPLE:
 	case STATUS_PHYSICS:
 		CarryOutMission(pVehicle);
