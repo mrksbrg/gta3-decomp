@@ -1,3 +1,18 @@
+**A NEW SERIES FOR YOU: `AudioLogicVehicleEngine.cpp`, 8.65 to 9.68 in 11 steps** (2027-01-01 06:50). Branch `campaign/win-try-engine` on top of `campaign/win-110`, one commit for each step, for you only. Take them in the order of the branch: `git log --reverse campaign/win-110..campaign/win-try-engine`.
+
+| Commits | Recipe | Checked here with |
+|---|---|---|
+| `ef4789289`, `64402f5d8`, `9e032a9d2`, `047644fe2` | E | `samewords.py`; the second and third need `--trial left-out` |
+| `0d287a5a2` | E | `logic.py`; wants a `Read-by-eye:` line, because the new function returns at two places |
+| `baf4a3555`, `207b63fe3` | V | `taken.py` and `logic.py` |
+| `9f0547e05`, `e4a086bc7`, `ff6060744`, `6e9ce9bf0` | G | `samewords.py` and `logic.py` |
+
+- No step needs the Windows compiler. `guard.py` passes for all 11, and the last version compiles here, with the PS2 menu as well.
+- Each new function is `static` and stands right before `ProcessPlayersVehicleEngine`. The `goto PlayCruising` stays.
+- Not at 10: the function keeps a complexity of 9. The block that runs when the player has just entered the car sets more values than Recipe E allows.
+
+**`CamHeight.cpp` IS LENT TO LANE lap1** (2027-01-01 06:20), a series of 23 steps, 7.57 to 10. Three of them need the Windows compiler. Please leave it alone until it is in master.
+
 **`WorldGround.cpp` AND `VisibilityVehicles.cpp` ARE LENT TO LANE lap1** (2027-01-01 04:42), one small step each; please leave them alone until they are in master. Yours is `WorldTestSphere.cpp`.
 
 **TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.

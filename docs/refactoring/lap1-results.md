@@ -1,3 +1,15 @@
+**A NEW SERIES FOR YOU: `CamHeight.cpp`, 7.57 to 10 in 23 steps** (2027-01-01 06:20). Branch `campaign/win-try-camheight` on top of `campaign/win-110`, one commit for each step, for you only; the file is lent to lane lap1. Start the series with `--target 10`: the score falls to 6.94 at first and comes back.
+
+| Steps | Commits | How they were checked here |
+|---|---|---|
+| unused `PedZDist` goes (G); `0.0f` written at the call (G); `way` handed on as it is (G) | `d116a03ca`, `c229f4051`, `2a38824a3` | only the compiler can prove them: identical machine code, so make them with `--identical` |
+| the other E, D and P steps | 16 commits | the same words (`samewords.py`) |
+| three structs for arguments (A) | `e1b42fdd4`, `2f6d2d2d8`, `82213e16c` | `argmap.py` |
+| `PedClosestToCam` (R) | `0f3c41cc3` | `taken.py` and `logic.py` |
+
+- Take them in the order of the branch: `git log --reverse campaign/win-110..campaign/win-try-camheight`.
+- `colPoint` may be unset in `ProcessSpecialHeightRoutines`, in the old code as well. Each step hands it on by reference, so nobody reads it earlier than before. If a check still asks for identical code because of it, leave that step out and write down which one it was.
+
 **TWO SMALL DRAFTS FOR YOU** (2027-01-01 04:42), both files lent to lane lap1, for you only. Each is one step, Recipe E; the text checks accept both here, the compiler has not seen them yet.
 
 - `WorldGround.cpp` 9.09 to 9.68: `HitsBuilding(start, toZ, point)` for the line test of `FindGroundZFor3DCoord`, branch `campaign/win-try-ground`. Stop there: more steps add nothing.
