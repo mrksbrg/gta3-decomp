@@ -95,14 +95,6 @@ void CSceneEdit::PlayBack(void)
 		return;
 	}
 	switch (m_nCurrentCommand) {
-	case MOVIE_DO_NOTHING:
-	case MOVIE_MOVE_ACTOR:
-	case MOVIE_SELECT_ACTOR:
-	case MOVIE_DELETE_ACTOR:
-	case MOVIE_MOVE_VEHICLE:
-	case MOVIE_SELECT_VEHICLE:
-	case MOVIE_DELETE_VEHICLE:
-		break;
 	case MOVIE_NEW_ACTOR:
 	{
 		PlayNewActor();
