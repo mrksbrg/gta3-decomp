@@ -135,6 +135,14 @@ SkyPostProcessFilename(char *buf, const char *file)
 }
 
 #ifdef SCE_FILES
+static RwBool
+StaysInBuffer(RwInt32 oldFPos, long offset, RwInt32 bufStart, RwBool noBuffer)
+{
+	return ((oldFPos + offset >= bufStart) &&
+	        (oldFPos + offset < bufStart + READBUFFERSIZE)) &&
+	       (!noBuffer);
+}
+
 static int
 skyTransMode(const RwChar *access)
 {
@@ -554,9 +562,7 @@ skyFseek(void *fptr, long offset, int origin)
 		switch (origin) {
 		case SEEK_CUR:
 			/* Does the seek stay in the buffer */
-			if (((oldFPos + offset >= bufStart) &&
-			(oldFPos + offset < bufStart + READBUFFERSIZE)) &&
-			(!noBuffer)) {
+			if (StaysInBuffer(oldFPos, offset, bufStart, noBuffer)) {
 				fp->bufferPos = (oldFPos + offset) - bufStart;
 				fp->POS += offset;
 			} else {
