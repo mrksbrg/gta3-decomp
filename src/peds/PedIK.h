@@ -57,7 +57,7 @@ public:
 
 	CPedIK(CPed *ped);
 	bool PointGunInDirection(float targetYaw, float targetPitch);
-	bool PointGunInDirectionUsingArm(float targetYaw, float targetPitch);
+	bool PointGunInDirectionUsingArm(const LimbTarget &target);
 	bool PointGunAtPosition(CVector const& position);
 	void GetComponentPosition(RwV3d &pos, uint32 node);
 	static RwMatrix *GetWorldMatrix(RwFrame *source, RwMatrix *destination);

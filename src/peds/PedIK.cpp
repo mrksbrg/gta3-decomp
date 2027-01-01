@@ -404,7 +404,7 @@ CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 	m_flags &= (~GUN_POINTED_SUCCESSFULLY);
 	m_flags |= LOOKAROUND_HEAD_ONLY;
 	if (m_flags & AIMS_WITH_ARM) {
-		armPointedToGun = PointGunInDirectionUsingArm(angle, targetPitch);
+		armPointedToGun = PointGunInDirectionUsingArm({ angle, targetPitch });
 		angle = CGeneral::LimitRadianAngle(angle - m_upperArmOrient.yaw);
 	}
 	if (armPointedToGun) {
@@ -450,7 +450,7 @@ TurnUpperArm(CPedIK *ik, RwV3d &rightVector, RwV3d &upVector)
 }
 
 bool
-CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
+CPedIK::PointGunInDirectionUsingArm(const LimbTarget &target)
 {
 	bool result = false;
 
@@ -484,13 +484,13 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 	float uaYaw, uaPitch;
 #ifdef PED_SKIN
 	if(IsClumpSkinned(m_ped->GetClump())){
-		uaYaw = targetYaw;
-		uaPitch = targetPitch + DEGTORAD(10.0f);
+		uaYaw = target.targetYaw;
+		uaPitch = target.targetPitch + DEGTORAD(10.0f);
 	}else
 #endif
 	{
-		uaYaw = targetYaw - m_torsoOrient.yaw - DEGTORAD(15.0f);
-		uaPitch = CGeneral::LimitRadianAngle(targetPitch - pitch);
+		uaYaw = target.targetYaw - m_torsoOrient.yaw - DEGTORAD(15.0f);
+		uaPitch = CGeneral::LimitRadianAngle(target.targetPitch - pitch);
 	}
 	LimbMoveStatus uaStatus = MoveLimb(m_upperArmOrient, uaYaw, uaPitch, ms_upperArmInfo);
 	if (uaStatus == ANGLES_SET_EXACTLY) {
