@@ -47,6 +47,12 @@ IsNotOrdinaryTraffic(CVehicle *vehicle)
 }
 
 static bool
+IsOnOtherLevel(CVehicle *pVehicle, CVehicle *vehicle)
+{
+	return Abs(pVehicle->GetPosition().z - vehicle->GetPosition().z) >= 5.0f;
+}
+
+static bool
 CanMakeWay(CVehicle *pVehicle, CVehicle *vehicle)
 {
 	if (!vehicle)
@@ -55,7 +61,7 @@ CanMakeWay(CVehicle *pVehicle, CVehicle *vehicle)
 		return false;
 	if (vehicle == pVehicle)
 		return false;
-	if (Abs(pVehicle->GetPosition().z - vehicle->GetPosition().z) >= 5.0f)
+	if (IsOnOtherLevel(pVehicle, vehicle))
 		return false;
 	return true;
 }
