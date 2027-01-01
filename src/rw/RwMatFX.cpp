@@ -230,6 +230,35 @@ _rwD3D8EnableClippingIfNeeded(void *object, RwUInt8 type)
 	RwD3D8SetRenderState(D3DRS_CLIPPING, clip);
 }
 
+static void
+RenderEffect(RxD3D8InstanceData *inst, RwUInt32 flags)
+{
+	MatFX *matfx = *RWPLUGINOFFSET(MatFX *, inst->material, MatFXMaterialDataOffset);
+	int effect = matfx ? matfx->effects : rpMATFXEFFECTNULL;
+	switch (effect) {
+	case rpMATFXEFFECTNULL:
+	default:
+		_rpMatFXD3D8AtomicMatFXDefaultRender(inst, flags, inst->material->texture);
+		break;
+	case rpMATFXEFFECTBUMPMAP:
+		_rpMatFXD3D8AtomicMatFXBumpMapRender(inst, flags, inst->material->texture, matfx->fx[0].b.bumpedTex, nil);
+		break;
+	case rpMATFXEFFECTENVMAP:
+	{
+		// TODO: matfx switch in the settings
+		//_rpMatFXD3D8AtomicMatFXEnvRender(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
+		_rpMatFXD3D8AtomicMatFXEnvRender_ps2(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
+		break;
+	}
+	case rpMATFXEFFECTBUMPENVMAP:
+		_rpMatFXD3D8AtomicMatFXBumpMapRender(inst, flags, inst->material->texture, matfx->fx[0].b.bumpedTex, matfx->fx[1].e.envTex);
+		break;
+	case rpMATFXEFFECTDUAL:
+		_rpMatFXD3D8AtomicMatFXDualPassRender(inst, flags, inst->material->texture, matfx->fx[0].d.dualTex);
+		break;
+	}
+}
+
 void
 _rwD3D8AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -268,30 +297,7 @@ _rwD3D8AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 typ
 		else {
 			if (lighting)
 				RwD3D8SetSurfaceProperties(&inst->material->color, &inst->material->surfaceProps, flags & rpGEOMETRYMODULATEMATERIALCOLOR);
-			MatFX *matfx = *RWPLUGINOFFSET(MatFX *, inst->material, MatFXMaterialDataOffset);
-			int effect = matfx ? matfx->effects : rpMATFXEFFECTNULL;
-			switch (effect) {
-			case rpMATFXEFFECTNULL:
-			default:
-				_rpMatFXD3D8AtomicMatFXDefaultRender(inst, flags, inst->material->texture);
-				break;
-			case rpMATFXEFFECTBUMPMAP:
-				_rpMatFXD3D8AtomicMatFXBumpMapRender(inst, flags, inst->material->texture, matfx->fx[0].b.bumpedTex, nil);
-				break;
-			case rpMATFXEFFECTENVMAP:
-			{
-				// TODO: matfx switch in the settings
-				//_rpMatFXD3D8AtomicMatFXEnvRender(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
-				_rpMatFXD3D8AtomicMatFXEnvRender_ps2(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
-				break;
-			}
-			case rpMATFXEFFECTBUMPENVMAP:
-				_rpMatFXD3D8AtomicMatFXBumpMapRender(inst, flags, inst->material->texture, matfx->fx[0].b.bumpedTex, matfx->fx[1].e.envTex);
-				break;
-			case rpMATFXEFFECTDUAL:
-				_rpMatFXD3D8AtomicMatFXDualPassRender(inst, flags, inst->material->texture, matfx->fx[0].d.dualTex);
-				break;
-			}
+			RenderEffect(inst, flags);
 		}
 		inst++;
 	}
