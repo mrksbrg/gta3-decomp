@@ -732,6 +732,17 @@ PlayRevvingEngine(cAudioManager *manager, const RevvingEngine &engine, float acc
 	manager->AddPlayerCarSample(vol, CPlayerCarSound(freq, (engine.engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_REV_1), SFX_BANK_0, 2), TRUE);
 }
 
+static void
+RestartAccelSample(uint8 currentGear, uint8 &CurrentPretendGear, bool8 &processedAccelSampleStopped, bool8 &bAccelSampleStopped)
+{
+	if (bAccelSampleStopped) {
+		if (CurrentPretendGear != 1 || currentGear != 2)
+			CurrentPretendGear = Max(1, currentGear - 1);
+		processedAccelSampleStopped = TRUE;
+		bAccelSampleStopped = FALSE;
+	}
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -809,12 +820,7 @@ PlayCruising:
 #ifndef EXTERNAL_3D_SOUND
 				m_sQueueSample.m_nPan = ComputePan(m_sQueueSample.m_fDistance, &pos);
 #endif
-				if (bAccelSampleStopped) {
-					if (CurrentPretendGear != 1 || currentGear != 2)
-						CurrentPretendGear = Max(1, currentGear - 1);
-					processedAccelSampleStopped = TRUE;
-					bAccelSampleStopped = FALSE;
-				}
+				RestartAccelSample(currentGear, CurrentPretendGear, processedAccelSampleStopped, bAccelSampleStopped);
 
 				if (!channelUsed) {
 					if (!processedAccelSampleStopped) {
