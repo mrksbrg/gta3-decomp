@@ -827,3 +827,8 @@ mac-825,src/skel/realpath.cpp,smell Primitive Obsession,2027-01-01 22:20,58d03b0
 mac-826,src/entities/PhysicalMovable.cpp,smell Excess Number of Function Arguments,2027-01-01 22:25,33bf3218d4,9.68,1,2027-01-01 22:27,5283576c27,10.0,kept,9.9
 mac-827,src/entities/PhysicalWallImpact.cpp,smell Excess Number of Function Arguments,2027-01-01 22:27,95ea012190,9.68,1,2027-01-01 22:29,5526aacf69,10.0,kept,9.9
 mac-828,src/collision/CollisionVertical.cpp,smell Excess Number of Function Arguments,2027-01-01 22:29,afbb8a6d1c,9.38,2,2027-01-01 22:32,c76ee75700,9.68,undone,9.9
+mac-829,src/collision/CollisionVertical.cpp,smell Excess Number of Function Arguments,2027-01-01 22:36,02bda6cadb,9.38,2,2027-01-01 22:38,0938f91360,9.68,kept,
+mac-830,src/collision/CollisionSphereTriangle.cpp,smell Excess Number of Function Arguments,2027-01-01 22:39,c55439105d,9.68,1,2027-01-01 22:41,35b514d7d3,10.0,kept,9.9
+mac-831,src/core/CamDebugView.cpp,smell Complex Method,2027-01-01 22:42,0cb17365ed,9.05,3,2027-01-01 22:44,e2d3ae550d,8.15,undone,9.3
+mac-832,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2027-01-01 22:45,a8da82ee68,9.38,4,2027-01-01 22:52,9e0f5293d2,9.38,undone,9.6
+mac-833,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2027-01-01 22:53,0ca04f716b,9.38,5,2027-01-01 23:04,6bf9be5f49,9.68,kept,9.6

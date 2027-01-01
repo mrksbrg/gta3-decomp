@@ -1,10 +1,51 @@
 # What stops the lowest files of lane mac
 
-**A MISTAKE IN A STEP THAT HAS PASSED A ROUND: `3158224b2`, `src/core/mainPS2.cpp`** (found 1 January 2027, 23:00). `RenderGame` calls `IsBlurOfScreenNeeded()` in line 197, but the function stands further down, in line 266, and nothing declares it above. A PS2 compiler stops there. No PC build compiles the file, so nobody who plays notices it. Only the order is wrong: put the predicate in front of `RenderGame`, or declare it there. I left it alone, as you asked. I then looked through all 10,225 static functions in `src` for the same mistake: this is the only one. **A wish:** `step.py` could refuse a new function that stands below its first call.
+**A MISTAKE IN A STEP THAT HAS PASSED A ROUND: `3158224b2`, `src/core/mainPS2.cpp`** (found 1 January 2027, 22:30). `RenderGame` calls `IsBlurOfScreenNeeded()` in line 197, but the function stands further down, in line 266, and nothing declares it above. A PS2 compiler stops there. No PC build compiles the file, so nobody who plays notices it. Only the order is wrong: put the predicate in front of `RenderGame`, or declare it there. I left it alone, as you asked. I then looked through all 10,225 static functions in `src` for the same mistake: this is the only one. **A wish:** `step.py` could refuse a new function that stands below its first call.
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 1 January 2027, 23:10:** working through the list of 22:12.
+**State on 1 January 2027, 23:04:** working through the list of 22:12. The three new rules are in use here.
+
+**A WISH FOR `guard.py`, AND `CamDebugView.cpp` CAN GO ON (9.05 to 9.38).** Your rule N works, but three of the seven pairs of twins can't become one. `from_both_halves()` asks that the token is gone from the other half (`not b[other]`). In `CamDebugView.cpp` the upper half uses `-=`, `+=` and `70.0f` in another place too, so `removed operator -= x2 [inside ifndef IMPROVED_CAMERA]` comes up for `StayInsideSectors`, and the same for `LimitSpeed` and `TurnWithLeftStick`. The other four pass. To compare how many went away in each half (`a[other] - b[other]`) would be enough. The 22 steps wait in `campaign/mac-try-335`. Nothing of them is in `campaign/mac-05`: the series was undone as a whole.
+
+**IDEAS FOR NEW RECIPES, WITH WHAT THEY BRING** (drafts, never merged; nothing of it is a step). Measured with `tools/ch.py`, compiled here in six settings.
+
+| Idea | Files and score | Draft | What the checks say today | Risk in one line |
+|---|---|---|---|---|
+| **1. Recipe AA in more files** ("ask for the group first") | `AudioLogicScriptOneShot.cpp` 9.66 to 10 (with one guard clause), `CameraTrainNodes.cpp` 9.52 to 9.84, `SpecialFXLights.cpp` 9.13 to 9.47 | `campaign/mac-try-338`: `e7577864f`, `e1e99c2c8`, `5c27336db`, `73c29f4bf` | `groupfirst.py` knows six files only | low: each label runs the same lines as before |
+| **2. Cases that do nothing go**, in a `switch` without a `default` | `CarAIMission.cpp` 9.63 to 10, `SceneEditPlay.cpp` 9.39 to 9.58 | `83c699e68`, `fa9e52859` | no recipe | very low; but a reader no longer sees that these states were thought of |
+| **3. The form with a vector holds the code**, and the form with loose numbers hands on to it in the header. Today it is the other way round | `WaterLevelFind.cpp` 9.68 to 10, `WorldGround.cpp` 9.68 to 10, `PhysicalForces.cpp` 9.38 to 10 (with a struct for the spring, which Recipe A allows today) | `campaign/mac-try-339`: `63a3ef7d4`, `696c48203`, `d69b3fa79`, `c879b698b`, `15fed0c2f` | no recipe | low: no call changes and the numbers are the same; `GetWaterLevel` has to take its vector by value, because callers pass `&pos.z` for the answer |
+| **4. Recipe A for a virtual function in all its classes, or for all functions of a table** | `custompipes.cpp` 9.68 to 10, `ScriptDebugCommands.cpp` 9.68 to 10 | `87f7cfd83`, `2be0bf3e8` | `argmap.py`: virtual, several of one name; `PrintLabel` is used without a call | low: the compiler refuses a class or a row that was forgotten, if `override` is checked by the tool |
+| **5. Recipe F for a local table that nobody writes** | `mainPS2.cpp` 9.43 to 10 | `098096726` | Recipe F asks for `static const` | very low: the same words, made once and not at each call |
+| **6. Earlier is later the other way round** | `Date.cpp` 9.68 to 10: the second half of `operator<` becomes `return IsLaterInDay(right, *this);` | `c08a2c0a3` | "not the same words" | very low: whole numbers only, and a program can try every order of two dates |
+| **7. One function for a pair of twins**, and what differs goes into a struct: the axis, the direction, the corner, the label or the row | `StreamingDelete.cpp` **8.81 to 10**, `StreamingDeleteByView.cpp`, `CollisionLineBox.cpp`, `PedWayAround.cpp`, `PadCamera.cpp`, `AudioLogicPedTalk.cpp` and `Quaternion.cpp` **9.38 to 10** each, `WorldLineOfSight.cpp` 9.53 to 9.68, `WorldLineOfSightClear.cpp` 9.24 to 9.38 | `campaign/mac-try-340`: `2b055f5b6`, `23522344a`, `cadde165d`, `af4f3ed61`, `9ae957301` with `ad0d295b9`, `f45989392`, `39382b89d`, `031f6d9bc`, `ade6db908` | no recipe; nothing that reads the text can prove it | medium by reading, low with a program that compares both forms, see below |
+| **8. A switch with many labels becomes a table, also where it runs on from case to case under an `#ifdef`** (Recipe Z, wider) | `PedLineUp.cpp` **8.59 to 10**, `PolRadioSuspect.cpp` **9.10 to 10** | `campaign/mac-try-341`: `526af21c5`, `8cbd8006d`, `9925ca9ac`; `623ee55ff` | `lookrow.py` and `rowtable.py` refuse: old cases run on | medium: the rows are written by hand from the labels; a small program compares them with the old `switch` for every number |
+| **9. A block that no way leads to goes** | `StreamingConvertObject.cpp` 9.53 to 9.84: both halves before it have returned if the load failed | `107880dd3` | no recipe | very low |
+| **10. A switch that only runs on becomes comparisons** | `PadMouse.cpp` 9.68 to 10, in the build for the original library on Windows | `60c808397` | no recipe | very low: every number can be tried |
+
+Number 7 opens the most files (nine, seven of them to 10), then 1, 3 and 4. I would take these first.
+
+**How number 7 can be proven without a game:** a small program holds the old and the new functions side by side, calls both with the same input and compares everything they do, in order. I ran it here and found no difference: `StreamingDelete` 38,416 moves of the old sector (also at the edges of the map), `StreamingDeleteByView` 11,760 views, each also stopped early at several places, `WorldLineOfSightClear` 2.5 million lines, `CollisionLineBox` 5 million lines with 189,311 hits, compared bit by bit, `PedWayAround` 3.9 million cases, `PadCamera` every mode and every place of the stick. The program for the first four is in the draft branch (`docs/refactoring/drafts/compare-twins.cpp`). It was built with the compiler of this Mac, so the Windows compiler has to run it too before it counts. Not compared yet: `AudioLogicPedTalk`, `Quaternion` and `WorldLineOfSight`. `Quaternion` gives up the PS2 assembler of the minus.
+
+**One idea I don't recommend:** with the trick of number 3, every function with a long list could keep the list in the header and hand a struct on. That would bring about 15 files to 10 without touching a call, but the callers would still write 14 values in a row. It only pleases the score.
+
+**FILES OF LANE LAP2, DRAFTS ONLY** (`campaign/mac-try-337`, compiled in six settings):
+
+| File | Score | Steps |
+|---|---|---|
+| `ParticleUpdate.cpp` | 8.33 to 10 | `84b6c96f6`, `d541fd3a0`, `77e799a92`, `dfa91a6f7` (V, V, C, E). The first one passes the checks that I can ask without a step. Two earlier steps in this function failed a replay in December: the order of the random numbers needs the Windows computer |
+| `WaterLevelRender.cpp` | 9.23 to 10 | `cb32fa914`, `79720a0dc`, `3032ffbc8` (V, A, A) |
+| `WaterLevelVisibility.cpp` | 9.84 to 10 | `c4359f390`, `ca16f10f0` |
+| `MBlur.cpp` | 9.68 to 10 | `467933a47`, three functions in one draft; one call in `CameraFade.cpp` |
+| `WaterLevelFind.cpp` | 9.68 to 10 | number 3 above |
+| `VuVector.cpp` | 9.68 to 10 | measured on the head only: `TransformPoints` has two forms of one name, 6 calls |
+| `ParticleObjectAdd.cpp` | 9.68 to 10 | measured on the heads only: four forms of one name, and the driver calls the longest |
+| `ParticleAdd.cpp` | stays | the last four values have a default and may not go into a struct, so more than four stay |
+| `ShadowsPermanent`, `ShadowsStatic`, `ShadowsStore` | stay | every call of `CShadows` stays as it is |
+
+**SMALLER NOTES.** `Sprite.cpp` is at 9.68 with five steps; somebody who did not draw them read all five whole and found the same behaviour. `CalcScreenCoors` now takes the two places for the size in braces. My compiler says since then that `szx` in `Clouds.cpp` and `screenW` in `FluffScrollBar.cpp` may be unset. I looked at both: they are read only after `CalcScreenCoors` has said yes, as before; the compiler loses sight of that where the call with braces stands behind `&&`. `realpath.cpp`: your draft with `FindMemory` passes here too, but the file stays at 9.24, so I made no step of it. `skyFgets`: not needed, `skyfs.c` is at 10 since tonight. `CollisionVertical.cpp` is at 9.68 with two steps (`8db0ba643`, `0938f9136`) in the half for the PS2; somebody who did not draw them read both whole and found the same behaviour. Their one remark: the assembler in `GetVUresult` doesn't tell the compiler that it writes to memory. That was so before. `PhysicalWallImpact.cpp` and `PhysicalMovable.cpp` are at 10; in `PhysicalSectorList.cpp` of lane lap1 only the calls changed. The same holds for the callers of the two sprite functions.
+
+**WHERE I SEE NO WAY TO 10:** the files that fall short only because of many plain numbers (`AnimViewer`, `PedFight`, `CamFreeHelpers`, `CamCarHeight`, `ZoneCullPoints`, `ZoneCullHidden`, `FileMgr`, `re3`, `StreamingRequest`, `CameraFollow`). I counted again: even with every struct that means something they stay far above the limit.
 
 **DRAFTS: A STRUCT THAT IS THERE ALREADY, USED AGAIN** (`campaign/mac-try-336`, starts at `33bf3218d`, compiled here in six settings). I looked at all functions with five or more parameters in `src`.
 
