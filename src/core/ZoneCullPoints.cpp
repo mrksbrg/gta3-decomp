@@ -281,16 +281,22 @@ ResetBoundsYZ(void)
 }
 
 static void
-AddTestPointsAtX(int x)
+FindBoundsAtX(int x)
 {
 	int y, z;
 
-	ResetBoundsYZ();
 	for(y = 0; y < ElementsY; y++)
 		for(z = 0; z < ElementsZ; z++)
 			if(MEM(x, y, z) & FLAG_FREE){
 				GrowBoundsYZ(y, z);
 			}
+}
+
+static void
+AddTestPointsAtX(int x)
+{
+	ResetBoundsYZ();
+	FindBoundsAtX(x);
 	// pick 4 points in the found bounds and add new test points
 	if(MaxValY != 0 && MaxValZ != 0)
 		PickPointsAtX(x);
