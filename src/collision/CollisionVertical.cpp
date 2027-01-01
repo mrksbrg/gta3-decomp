@@ -76,7 +76,7 @@ HitTriangles(const VerticalLineAtModel &at, CColPoint &point, float &coldist, CS
 	int i;
 	for(i = 0; i < at.model->numTriangles; i++){
 		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
-		CCollision::ProcessVerticalLineTriangle(*at.line, at.model->vertices, at.model->triangles[i], at.model->trianglePlanes[i], point, coldist, poly);
+		CCollision::ProcessVerticalLineTriangle(*at.line, { at.model->vertices, &at.model->triangles[i], &at.model->trianglePlanes[i] }, { &point, &coldist, poly });
 	}
 }
 #endif
