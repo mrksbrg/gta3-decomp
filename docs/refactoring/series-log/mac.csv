@@ -731,3 +731,4 @@ mac-729,src/entities/PhysicalSectorList.cpp,smell Complex Method,2027-01-01 03:2
 mac-730,src/entities/PhysicalSectorList.cpp,smell Complex Method,2027-01-01 03:30,868c9df111,8.28,1,2027-01-01 03:30,c8257c04d7,8.33,kept
 mac-731,src/core/WorldTestSphere.cpp,smell Complex Method,2027-01-01 04:32,a5629df961,8.66,11,2027-01-01 04:42,623f4441d1,10.0,kept
 mac-732,src/audio/AudioLogicVehicleEngine.cpp,smell Complex Method,2027-01-01 06:50,20f6565c4b,8.65,11,2027-01-01 07:00,7abba89dbb,9.68,kept
+mac-733,src/core/StreamingDeleteByView.cpp,smell Code Duplication,2027-01-01 07:47,bb40763f27,8.54,,,,,open
