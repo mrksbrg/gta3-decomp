@@ -165,11 +165,8 @@ char *realpath(const char *name, char *resolved)
       {
          AddSeparatorIfMissing(path.dest);
 
-         if (path.dest + (end - start) >= path.limit)
-         {
-            if (MakeRoom(resolved, end - start, path_max, path))
-               goto error;
-         }
+         if (path.dest + (end - start) >= path.limit && MakeRoom(resolved, end - start, path_max, path))
+            goto error;
 
          CopyComponent(start, end, path);
       }
