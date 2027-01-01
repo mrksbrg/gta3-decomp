@@ -372,14 +372,20 @@ PickPointsAtZ(int z)
 }
 
 static void
-AddTestPointsAtZ(int z)
+ResetBoundsXY(void)
 {
-	int x, y;
-
 	MinValX = 999999;
 	MinValY = 999999;
 	MaxValX = 0;
 	MaxValY = 0;
+}
+
+static void
+AddTestPointsAtZ(int z)
+{
+	int x, y;
+
+	ResetBoundsXY();
 	for(x = 0; x < ElementsX; x++)
 		for(y = 0; y < ElementsY; y++)
 			if(MEM(x, y, z) & FLAG_FREE){
