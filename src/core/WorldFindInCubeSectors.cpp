@@ -38,10 +38,17 @@ IsInCube(const CVector &entityPos, float fRadius, const CVector &vecStartPos, co
 	       fRadius + entityPos.z >= vecStartPos.z && entityPos.z - fRadius <= vecEndPos.z;
 }
 
-static bool
-IsWantedInCube(bool bIsWanted, const CVector &entityPos, float fRadius, const CVector &vecStartPos, const CVector &vecEndPos)
+// Two corners of a cube
+struct CubeToSearch
 {
-	return bIsWanted && IsInCube(entityPos, fRadius, vecStartPos, vecEndPos);
+	const CVector *start;
+	const CVector *end;
+};
+
+static bool
+IsWantedInCube(bool bIsWanted, const CVector &entityPos, float fRadius, const CubeToSearch &cube)
+{
+	return bIsWanted && IsInCube(entityPos, fRadius, *cube.start, *cube.end);
 }
 
 void
@@ -94,7 +101,7 @@ CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVec
 				bIsMissionEntity = ((CObject *)pEntity)->ObjectCreatedBy == MISSION_OBJECT;
 			float fRadius = pEntity->GetBoundRadius();
 			const CVector &entityPos = pEntity->GetPosition();
-			if(IsWantedInCube(bIsMissionEntity, entityPos, fRadius, vecStartPos, vecEndPos) && *search.count < search.max) {
+			if(IsWantedInCube(bIsMissionEntity, entityPos, fRadius, { &vecStartPos, &vecEndPos }) && *search.count < search.max) {
 				AddFoundEntity(search.entities, search.count, pEntity);
 			}
 		}
