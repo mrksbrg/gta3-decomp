@@ -80,6 +80,14 @@ TurnWithLeftStick(CCam *cam)
 	cam->Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
 }
 
+static void
+LookAhead(CCam *cam, CVector &TargetCoors)
+{
+	TargetCoors.x = cam->Source.x + Cos(cam->Alpha) * Sin(cam->Beta) * 7.0f;
+	TargetCoors.y = cam->Source.y + Cos(cam->Alpha) * Cos(cam->Beta) * 7.0f;
+	TargetCoors.z = cam->Source.z + Sin(cam->Alpha) * 3.0f;
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -135,14 +143,6 @@ UpdateSpeed(float &Speed)
 	else
 		Speed = 0.0f;
 	LimitSpeed(Speed);
-}
-
-static void
-LookAhead(CCam *cam, CVector &TargetCoors)
-{
-	TargetCoors.x = cam->Source.x + Cos(cam->Alpha) * Sin(cam->Beta) * 7.0f;
-	TargetCoors.y = cam->Source.y + Cos(cam->Alpha) * Cos(cam->Beta) * 7.0f;
-	TargetCoors.z = cam->Source.z + Sin(cam->Alpha) * 3.0f;
 }
 
 void
@@ -223,14 +223,6 @@ UpdateSpeed(float &Speed)
 	else
 		Speed = 0.0f;
 	LimitSpeed(Speed);
-}
-
-static void
-LookAhead(CCam *cam, CVector &TargetCoors)
-{
-	TargetCoors.x = cam->Source.x + Cos(cam->Alpha) * Sin(cam->Beta) * 7.0f;
-	TargetCoors.y = cam->Source.y + Cos(cam->Alpha) * Cos(cam->Beta) * 7.0f;
-	TargetCoors.z = cam->Source.z + Sin(cam->Alpha) * 3.0f;
 }
 
 void
