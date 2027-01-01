@@ -3042,3 +3042,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,E,ScanRow,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,AA,ActByState,src/peds/PlayerProcessStates.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerProcessStates.cpp: ActByState differs
 2027-01-01,,G,IsObjectiveRepeated,src/peds/PedSetEntityObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedSetEntityObjective.cpp: CPed::SetObjective differs
+2027-01-01,,AA,IsObjectiveRepeated,src/peds/PedSetEntityObjective.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedSetEntityObjective.cpp:22 is outside functions and no plain declaration: #include ""OneOf.h"""
