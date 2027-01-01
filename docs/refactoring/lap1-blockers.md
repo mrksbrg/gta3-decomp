@@ -15,7 +15,6 @@ column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brin
 | `peds/PopulationInCar.cpp` | 9.68 | 9.68 (two more helpers, Recipe E, for the missing model and for the gang) | no refusal: Complex Method of `AddPedInCar` goes, Primitive Obsession comes | fewer plain numbers as arguments; `pedType` and `preferredModel` have no start value for a struct (Recipe R) | |
 | `core/FrontendOptionTexts.cpp` | 9.38 | not scored again | "FindNameOfMap, line 109: `tMapName map` became `Row row`" | a template for two types of row: the owner's decision | |
 | `core/FrontendStats.cpp` | 8.59 | not scored | the macros of `ConstructStatLine` hold a `return 0;` | a rule for a `return` inside a macro: the owner's decision | |
-| `peds/PedProcess.cpp` | 9.84 | 10 | `DriveInCar` would give back four values | the owner's decision | |
 | `peds/PedDamage.cpp` | 9.68 | not scored again | "CPed::InflictDamage: did `do FindAnimOfHit ( direction , dieAnim )`, now `do FindAnimOfHit ( hit__direction , dieAnim )`" | `logic.py`: a field of a new struct handed on as a value | |
 | `save/MemoryCard.cpp` | 9.68 | 10 | `stmp` may be read before it is set, so it may not be handed on (`Ascii2Sjis`) | identical code only | |
 
