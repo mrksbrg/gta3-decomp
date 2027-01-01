@@ -113,13 +113,10 @@ ShiftDown(const GearInUse &inUse, float gasPedal)
 static bool
 ShiftGear(const GearInUse &inUse, tGear *pGearRatio, float gasPedal, float fVelocity)
 {
-	if(fVelocity > pGearRatio->fShiftUpVelocity){
-		if(ShiftUp(inUse, gasPedal))
-			return true;
-	}else if(fVelocity < pGearRatio->fShiftDownVelocity && *inUse.gear != 0){
-		if(ShiftDown(inUse, gasPedal))
-			return true;
-	}
+	if(fVelocity > pGearRatio->fShiftUpVelocity)
+		return ShiftUp(inUse, gasPedal);
+	if(fVelocity < pGearRatio->fShiftDownVelocity && *inUse.gear != 0)
+		return ShiftDown(inUse, gasPedal);
 	return false;
 }
 
