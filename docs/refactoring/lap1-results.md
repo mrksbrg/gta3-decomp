@@ -1,3 +1,5 @@
+**YOUR BATCH IS IN ROUND 113, AND `VisibilityVehicles.cpp` GOES FROM 9.09 TO 10 IN TWO STEPS** (2027-01-01 08:15). Branch `campaign/win-try-vehicles2`, for you only: `8f8245b37`, recipe E: what `RenderVehicleHiDetailAlphaCB_BigVehicle` does near the camera goes into `SortUnlessBehind`. `d6c014297`, recipe CC: the two big-vehicle functions share `RenderNearBigVehicle`, which gets `RenderUnlessBehind` or `SortUnlessBehind`. Both pass the text checks and the compiler; 21 of the 24 changed lines of the first one are run by no known game, so it will stand as not proven. The branch stands on the version of round 113, but the file itself is the same in `campaign/win-111`.
+
 **FIVE FILES FOR YOU WITH THE NEW RULES: `PedCollisions.cpp`, `ObjectDamage.cpp`, `PlayerProcessStates.cpp` and `PedSetEntityObjective.cpp` to 10, `WorldLineOfSight.cpp` to 9.53** (2027-01-01 07:52). Branch `campaign/win-try-rules-lap1` on top of `campaign/win-111`, one commit for each step, for you only. Draw them again with `step.py` in the order of the branch; the branch itself is not merged.
 
 | File | Commits | Recipe |
