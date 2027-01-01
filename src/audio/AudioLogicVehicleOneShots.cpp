@@ -322,12 +322,6 @@ FindSplashVolume(cAudioManager *audio, uint16 i, float eventVol)
 }
 
 void
-cAudioManager::ReflectVehicleSound(void)
-{
-	SET_SOUND_REFLECTION(TRUE);
-}
-
-void
 cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVehicleSoundCounters &counters)
 {
 	int16 event;
@@ -368,7 +362,7 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 		m_sQueueSample.m_nCounter = event + 10;
 #endif
 		SetDoorFrequencyAndRange(this);
-		ReflectVehicleSound();
+		SET_SOUND_REFLECTION(TRUE);
 		break;
 	case SOUND_CAR_DOOR_CLOSE_BONNET:
 	case SOUND_CAR_DOOR_CLOSE_BUMPER:
@@ -386,11 +380,11 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 		m_sQueueSample.m_nCounter = event + 22;
 #endif
 		SetDoorFrequencyAndRange(this);
-		ReflectVehicleSound();
+		SET_SOUND_REFLECTION(TRUE);
 		break;
 	case SOUND_CAR_ENGINE_START: 
 		SetEngineStartSound(this, Vol, maxDist);
-		ReflectVehicleSound();
+		SET_SOUND_REFLECTION(TRUE);
 		break;
 	case SOUND_WEAPON_HIT_VEHICLE:
 		SetVehicleHitSound(this, Vol, maxDist);
@@ -401,7 +395,7 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 	case SOUND_BOMB_TICK:
 		SetSampleAndFrequency(this, SFX_ARM_BOMB, 36);
 		SetPriorityAndRange(this, 0, 0.0f, VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST);
-		ReflectVehicleSound();
+		SET_SOUND_REFLECTION(TRUE);
 		Vol = VEHICLE_ONE_SHOT_BOMB_ARMED_VOLUME;
 		maxDist = SQR(VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST);
 		break;
@@ -429,13 +423,13 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 		break;
 	case SOUND_WATER_FALL:
 		SetWaterFallSound(this, maxDist);
-		ReflectVehicleSound();
+		SET_SOUND_REFLECTION(TRUE);
 		Vol = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_WATER_FALL_VOLUME;
 		break;
 	case SOUND_CAR_BOMB_TICK:
 		SetBombTickSample(this);
 		maxDist = SQR(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
-		ReflectVehicleSound();
+		SET_SOUND_REFLECTION(TRUE);
 		Vol = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_VOLUME;
 		break;
 	case SOUND_CAR_SPLASH:
@@ -487,7 +481,7 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 		maxDist = SQR(VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST);
 		Vol = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_SPLATTER_VOLUME;
 		CrunchOffset %= 2;
-		ReflectVehicleSound();
+		SET_SOUND_REFLECTION(TRUE);
 		break;
 	}
 	case SOUND_CAR_PED_COLLISION:
