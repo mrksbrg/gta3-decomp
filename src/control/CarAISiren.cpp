@@ -53,6 +53,12 @@ IsOnOtherLevel(CVehicle *pVehicle, CVehicle *vehicle)
 }
 
 static bool
+IsStanding(CVehicle *vehicle)
+{
+	return vehicle->GetMoveSpeed().Magnitude2D() <= 0.05f;
+}
+
+static bool
 CanMakeWay(CVehicle *pVehicle, CVehicle *vehicle)
 {
 	if (!vehicle)
@@ -81,7 +87,7 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 		CVector2D distance = vehicle->GetPosition() - pVehicle->GetPosition();
 		if (distance.Magnitude() >= projection)
 			continue;
-		if (vehicle->GetMoveSpeed().Magnitude2D() <= 0.05f)
+		if (IsStanding(vehicle))
 			continue;
 		float correlation = DotProduct2D(forward, distance) / distance.Magnitude();
 		if (correlation <= 0.0f)
