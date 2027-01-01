@@ -19,6 +19,13 @@ SwerveOutOfTheWay(CVehicle *vehicle, const CVector2D &forward, const CVector2D &
 }
 
 static void
+WaitForAWhile(CVehicle *vehicle)
+{
+	vehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+	vehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+}
+
+static void
 MakeWay(CVehicle *vehicle, const CVector2D &forward, const CVector2D &distance, float correlation)
 {
 	if (correlation > 0.8f && DotProduct2D(forward, vehicle->GetForward()) > 0.7f){
@@ -26,8 +33,7 @@ MakeWay(CVehicle *vehicle, const CVector2D &forward, const CVector2D &distance, 
 		vehicle->SetStatus(STATUS_PHYSICS);
 	}else{
 		if (DotProduct2D(vehicle->GetMoveSpeed(), distance) < 0.0f && vehicle->AutoPilot.m_nTempAction != TEMPACT_WAIT){
-			vehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
-			vehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+			WaitForAWhile(vehicle);
 		}
 	}
 }
