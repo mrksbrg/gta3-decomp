@@ -348,6 +348,26 @@ CountBufferedBytes(skyFile *fp, size_t numBytesToRead)
 	return bytesRead;
 }
 
+static int
+ReadDirectly(skyFile *fp, void *addr, int bytesRead2)
+{
+	int rd, numsec;
+
+	// read directly into destination
+	numsec = bytesRead2>>11;
+	bytesRead2 = numsec<<11;
+	SyncDCache(addr, (RwUInt8*)addr + bytesRead2);
+	rd = CdStreamRead(4, addr, fp->cdoffset + (fp->POS>>11), numsec);
+	while(CdStreamSync(4) != 0 || rd == 0) {
+		WaitVBlank();
+		rd = CdStreamRead(4, addr, fp->cdoffset + (fp->POS>>11), numsec);
+	}
+	// BUGFIX: invalidate buffer
+	fp->bufferPos = READBUFFERSIZE;
+
+	return bytesRead2;
+}
+
 static size_t
 skyFread(void *addr, size_t size, size_t count, void *fptr)
 {
@@ -401,21 +421,11 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 #endif
 	{
 		while (numBytesToRead - bytesRead > 0) {
-			int rd, cdpos, numsec;
+			int rd, cdpos;
 
 			bytesRead2 = numBytesToRead - bytesRead;
 			if(bytesRead2 >= READBUFFERSIZE && ((uint)addr&0x3F)==0 && (fp->POS % 2048)==0) {
-				// read directly into destination
-				numsec = bytesRead2>>11;
-				bytesRead2 = numsec<<11;
-				SyncDCache(addr, (RwUInt8*)addr + bytesRead2);
-				rd = CdStreamRead(4, addr, fp->cdoffset + (fp->POS>>11), numsec);
-				while(CdStreamSync(4) != 0 || rd == 0) {
-					WaitVBlank();
-					rd = CdStreamRead(4, addr, fp->cdoffset + (fp->POS>>11), numsec);
-				}
-				// BUGFIX: invalidate buffer
-				fp->bufferPos = READBUFFERSIZE;
+				bytesRead2 = ReadDirectly(fp, addr, bytesRead2);
 			} else {
 				// go through buffer.
 				// read exactly one buffer at cdoffset + cdpos
