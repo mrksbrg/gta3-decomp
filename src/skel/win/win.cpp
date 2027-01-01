@@ -1271,6 +1271,17 @@ PrepareRestart(void)
 }
 #endif
 
+static void
+HandOverCommandLine(RsEvent event, RwInt32 argc, RwChar **argv)
+{
+	RwInt32 i;
+
+	for(i=1; i<argc; i++)
+	{
+		RsEventHandler(event, argv[i]);
+	}
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1279,7 +1290,7 @@ WinMain(HINSTANCE instance,
 {
 	MSG message;
 	RwV2d pos;
-	RwInt32 argc, i;
+	RwInt32 argc;
 	RwChar **argv;
 #ifdef REPLAY_HARNESS
 	// Harness runs leave the user's system settings alone. These calls broadcast to every
@@ -1337,10 +1348,7 @@ WinMain(HINSTANCE instance,
 	 * Parse command line parameters (except program name) one at 
 	 * a time BEFORE RenderWare initialization...
 	 */
-	for(i=1; i<argc; i++)
-	{
-		RsEventHandler(rsPREINITCOMMANDLINE, argv[i]);
-	}
+	HandOverCommandLine(rsPREINITCOMMANDLINE, argc, argv);
 
 	/*
 	 * Create the window...
@@ -1369,10 +1377,7 @@ WinMain(HINSTANCE instance,
 	 * Parse command line parameters (except program name) one at 
 	 * a time AFTER RenderWare initialization...
 	 */
-	for(i=1; i<argc; i++)
-	{
-		RsEventHandler(rsCOMMANDLINE, argv[i]);
-	}
+	HandOverCommandLine(rsCOMMANDLINE, argc, argv);
 
 	/* 
 	 * Force a camera resize event...
