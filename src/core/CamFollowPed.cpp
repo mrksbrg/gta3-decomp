@@ -559,6 +559,23 @@ SetFixedTarget(CCam *cam, const CPedCamAvoiding &avoiding, float &FixedTargetOri
 		FixedTargetOrientation = cam->Beta + avoiding.AngleToGoTo;
 }
 
+// From where the player is seen if the camera does not rotate
+struct CPedCamDirect
+{
+	float RotDistance;
+	float TargetOrientation;
+	bool StandingInTrain;
+};
+
+static void
+PlaceCamDirectly(CCam *cam, const CVector &TargetCoors, const CPedCamDirect &direct)
+{
+	SetSourceForDirectView(cam, direct.RotDistance, TargetCoors, direct.TargetOrientation);
+	if(direct.StandingInTrain){
+		PlaceCamInTrain(cam, TargetCoors, direct.TargetOrientation, direct.RotDistance);
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -719,10 +736,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 
 	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
-		SetSourceForDirectView(this, RotDistance, TargetCoors, TargetOrientation);
-		if(StandingInTrain){
-			PlaceCamInTrain(this, TargetCoors, TargetOrientation, RotDistance);
-		}
+		PlaceCamDirectly(this, TargetCoors, { RotDistance, TargetOrientation, StandingInTrain });
 		// Beta and Source already set in the rotation code
 	}else{
 		Source = IdealSource;
