@@ -106,6 +106,17 @@ UpdateSpeed(float &Speed)
 	if(Speed < -70.0f) Speed = -70.0f;
 }
 
+static void
+WriteWhereCamLooks(CCam *cam)
+{
+	if(CHud::m_Wants_To_Draw_Hud){
+		char str[256];
+		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", cam->Source.x, cam->Source.y, cam->Source.z);
+		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", cam->Front.x, cam->Front.y, cam->Front.z);
+		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", cam->Front.x + cam->Source.x, cam->Front.y + cam->Source.y, cam->Front.z + cam->Source.z);
+	}
+}
+
 void
 CCam::Process_Debug(const CVector&, float, float, float)
 {
@@ -168,12 +179,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 			12.0f, 0.0f, 0.0f, -12.0f,
 			128, 128, 128, 128, 1000.0f, false, 1.0f);
 
-	if(CHud::m_Wants_To_Draw_Hud){
-		char str[256];
-		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", Source.x, Source.y, Source.z);
-		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", Front.x, Front.y, Front.z);
-		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", Front.x + Source.x, Front.y + Source.y, Front.z + Source.z);
-	}
+	WriteWhereCamLooks(this);
 }
 #else
 static void
