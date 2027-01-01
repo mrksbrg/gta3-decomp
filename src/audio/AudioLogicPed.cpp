@@ -570,6 +570,9 @@ void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
 	tPedOneShot shot;
+#ifdef FIX_BUGS
+	shot.maxDist = 0.0f; // uninitialized variable
+#endif
 
 	static uint8 iSound = 21;
 
