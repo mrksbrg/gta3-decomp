@@ -770,3 +770,4 @@ mac-768,src/control/Pickup.cpp,smell Primitive Obsession,2027-01-01 14:14,07e71a
 mac-769,src/renderer/FluffMessages.cpp,smell Primitive Obsession,2027-01-01 14:16,31ce531132,9.38,1,2027-01-01 14:17,a898207bac,10.0,kept
 mac-770,src/control/PathSwitch.cpp,smell Primitive Obsession,2027-01-01 14:17,f4ad8e14c4,9.68,3,2027-01-01 14:20,b68cfddaa1,9.68,undone
 mac-771,src/control/Script5CollectiveLocate.cpp,smell Primitive Obsession,2027-01-01 14:21,4c68842d89,9.68,3,2027-01-01 14:23,daa70b61a9,10.0,kept
+mac-772,src/control/SceneEditCommand.cpp,smell Complex Method,2027-01-01 14:23,2c0d92f122,9.26,,,,,open
