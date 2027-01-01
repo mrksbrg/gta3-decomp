@@ -257,98 +257,100 @@ ShineWithSiren(CAutomobile *car, CVector &pos, const tSirenLight &light)
 		light.r*0.02f, light.g*0.02f, light.b*0.02f, CPointLights::FOG_NONE, true);
 }
 
+// The two ends of the siren of a car and their colours
+struct tSirenOfModel
+{
+	int32 modelIndex;
+	float x;
+	float y;
+	float z;
+	tSirenLight light1;
+	tSirenLight light2;
+};
+
+static const tSirenOfModel aSirens[] = {
+	{ MI_FIRETRUCK, 1.1f, 1.7f, 2.0f, { 255, 0, 0 }, { 255, 255, 0 } },
+	{ MI_AMBULAN, 1.1f, 0.9f, 1.6f, { 255, 0, 0 }, { 255, 255, 255 } },
+	{ MI_POLICE, 0.7f, -0.4f, 1.0f, { 255, 0, 0 }, { 0, 0, 255 } },
+	{ MI_ENFORCER, 1.1f, 0.8f, 1.2f, { 255, 0, 0 }, { 0, 0, 255 } },
+};
+
+static const tSirenOfModel &
+FindSirenOfModel(int32 modelIndex)
+{
+	uint32 i = 0;
+	while(i < ARRAY_SIZE(aSirens)-1 && aSirens[i].modelIndex != modelIndex)
+		i++;
+	return aSirens[i];
+}
+
+static void
+DimSirenLight(tSirenLight &light, float f)
+{
+	light.r *= f;
+	light.g *= f;
+	light.b *= f;
+}
+
+static tSirenLight
+FindSirenLightNow(const tSirenOfModel &siren)
+{
+	uint32 t = CTimer::GetTimeInMilliseconds() & 0x3FF; // 1023
+	tSirenLight light = t < 512 ? siren.light1 : siren.light2;
+	light.r /= 6;
+	light.g /= 6;
+	light.b /= 6;
+
+	t = CTimer::GetTimeInMilliseconds() & 0x1FF; // 511
+	if(t < 100)
+		DimSirenLight(light, t/100.0f);
+	else if(t > (512-100))
+		DimSirenLight(light, (512-t)/100.0f);
+	return light;
+}
+
+static void
+RegisterSirenCorona(uint32 id, const CVector &pos, const tSirenLight &light, int8 flareType)
+{
+	CCoronas::RegisterCorona(id,
+		light.r, light.g, light.b, 255,
+		pos, 0.4f, 50.0f,
+		CCoronas::TYPE_STAR,
+		flareType,
+		CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+}
+
+static void
+ShowSirenCorona(CAutomobile *car, int i, const CVector &pos, const tSirenOfModel &siren)
+{
+	uint8 sirenTimer = ((CTimer::GetTimeInMilliseconds() + (i<<6))>>8) & 3;
+
+	switch(sirenTimer){
+	case 0:
+		RegisterSirenCorona((uintptr)car + 21 + i, pos, siren.light1, i == 1 ? CCoronas::FLARE_HEADLIGHTS : CCoronas::FLARE_NONE);
+		break;
+	case 2:
+		RegisterSirenCorona((uintptr)car + 21 + i, pos, siren.light2, CCoronas::FLARE_NONE);
+		break;
+	default:
+		CCoronas::UpdateCoronaCoors((uintptr)car + 21 + i, pos, 50.0f, 0.0f);
+		break;
+	}
+}
+
 static void
 ShowSiren(CAutomobile *car)
 {
-	int i;
-	CVector pos1, pos2;
-	uint8 r1, g1, b1;
-	uint8 r2, g2, b2;
-	uint8 r, g, b;
-
-	switch(car->GetModelIndex()){
-	case MI_FIRETRUCK:
-		pos1 = CVector(1.1f,  1.7f, 2.0f);
-		pos2 = CVector(-1.1f, 1.7f, 2.0f);
-		r1 = 255; g1 = 0; b1 = 0;
-		r2 = 255; g2 = 255; b2 = 0;
-		break;
-	case MI_AMBULAN:
-		pos1 = CVector(1.1f,  0.9f, 1.6f);
-		pos2 = CVector(-1.1f, 0.9f, 1.6f);
-		r1 = 255; g1 = 0; b1 = 0;
-		r2 = 255; g2 = 255; b2 = 255;
-		break;
-	case MI_POLICE:
-		pos1 = CVector(0.7f,  -0.4f, 1.0f);
-		pos2 = CVector(-0.7f, -0.4f, 1.0f);
-		r1 = 255; g1 = 0; b1 = 0;
-		r2 = 0; g2 = 0; b2 = 255;
-		break;
-	case MI_ENFORCER:
-		pos1 = CVector(1.1f,  0.8f, 1.2f);
-		pos2 = CVector(-1.1f, 0.8f, 1.2f);
-		r1 = 255; g1 = 0; b1 = 0;
-		r2 = 0; g2 = 0; b2 = 255;
-		break;
-	}
-
-	uint32 t = CTimer::GetTimeInMilliseconds() & 0x3FF; // 1023
-	if(t < 512){
-		r = r1/6;
-		g = g1/6;
-		b = b1/6;
-	}else{
-		r = r2/6;
-		g = g2/6;
-		b = b2/6;
-	}
-
-	t = CTimer::GetTimeInMilliseconds() & 0x1FF; // 511
-	if(t < 100){
-		float f = t/100.0f;
-		r *= f;
-		g *= f;
-		b *= f;
-	}else if(t > (512-100)){
-		float f = (512-t)/100.0f;
-		r *= f;
-		g *= f;
-		b *= f;
-	}
+	const tSirenOfModel &siren = FindSirenOfModel(car->GetModelIndex());
 
 	CVector pos = car->GetPosition();
-	ShineWithSiren(car, pos, { r, g, b });
+	ShineWithSiren(car, pos, FindSirenLightNow(siren));
 
-	pos1 = car->GetMatrix() * pos1;
-	pos2 = car->GetMatrix() * pos2;
+	CVector pos1 = car->GetMatrix() * CVector(siren.x, siren.y, siren.z);
+	CVector pos2 = car->GetMatrix() * CVector(-siren.x, siren.y, siren.z);
 
-	for(i = 0; i < 4; i++){
-		uint8 sirenTimer = ((CTimer::GetTimeInMilliseconds() + (i<<6))>>8) & 3;
-		pos = (pos1*i + pos2*(3.0f-i))/3.0f;
-
-		switch(sirenTimer){
-		case 0:
-			CCoronas::RegisterCorona((uintptr)car + 21 + i,
-				r1, g1, b1, 255,
-				pos, 0.4f, 50.0f,
-				CCoronas::TYPE_STAR,
-				i == 1 ? CCoronas::FLARE_HEADLIGHTS : CCoronas::FLARE_NONE,
-				CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-			break;
-		case 2:
-			CCoronas::RegisterCorona((uintptr)car + 21 + i,
-				r2, g2, b2, 255,
-				pos, 0.4f, 50.0f,
-				CCoronas::TYPE_STAR,
-				CCoronas::FLARE_NONE,
-				CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-			break;
-		default:
-			CCoronas::UpdateCoronaCoors((uintptr)car + 21 + i, pos, 50.0f, 0.0f);
-			break;
-		}
-	}
+	for(int i = 0; i < 4; i++)
+		ShowSirenCorona(car, i, (pos1*i + pos2*(3.0f-i))/3.0f, siren);
 }
 
 static void
@@ -520,10 +522,32 @@ SmokeFromWheels(CAutomobile *car, float fwdSpeed)
 	}
 }
 
+static void
+SplashOnTriangle(CAutomobile *car, CColModel *colModel, int triangle)
+{
+	int j, n;
+	CVector p1, p2, p3, c;
+
+	colModel->GetTrianglePoint(p1, colModel->triangles[triangle].a);
+	p1 = car->GetMatrix() * p1;
+	colModel->GetTrianglePoint(p2, colModel->triangles[triangle].b);
+	p2 = car->GetMatrix() * p2;
+	colModel->GetTrianglePoint(p3, colModel->triangles[triangle].c);
+	p3 = car->GetMatrix() * p3;
+	c = (p1 + p2 + p3)/3.0f;
+
+	n = 6.0f*CWeather::Rain;
+	for(j = 0; j <= n; j++)
+		CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
+			c + CVector(CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), 0.0f),
+			CVector(0.0f, 0.0f, 0.0f),
+			nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1);
+}
+
 void
 CAutomobile::PreRender(void)
 {
-	int i, j, n;
+	int i;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 
 	if(GetModelIndex() == MI_RCBANDIT){
@@ -552,22 +576,7 @@ CAutomobile::PreRender(void)
 		CColModel *colModel = GetColModel();
 
 		for(i = 0; i < colModel->numTriangles; i++){
-			CVector p1, p2, p3, c;
-
-			colModel->GetTrianglePoint(p1, colModel->triangles[i].a);
-			p1 = GetMatrix() * p1;
-			colModel->GetTrianglePoint(p2, colModel->triangles[i].b);
-			p2 = GetMatrix() * p2;
-			colModel->GetTrianglePoint(p3, colModel->triangles[i].c);
-			p3 = GetMatrix() * p3;
-			c = (p1 + p2 + p3)/3.0f;
-
-			n = 6.0f*CWeather::Rain;
-			for(j = 0; j <= n; j++)
-				CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
-					c + CVector(CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), 0.0f),
-					CVector(0.0f, 0.0f, 0.0f),
-					nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1);
+			SplashOnTriangle(this, colModel, i);
 		}
 	}
 
