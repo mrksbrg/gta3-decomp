@@ -394,6 +394,30 @@ SetCarSplashSound(cAudioManager *audio, uint8 &WaveIndex, tVehicleOneShot &shot)
 }
 
 static bool
+ChooseVehicleHitsPedOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot &shot)
+{
+	switch (shot.event) {
+	case SOUND_CAR_PED_COLLISION:
+		shot.eventVolume = Min(20.0f, audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index]);
+		shot.volume = (shot.eventVolume / 20 * MAX_VOLUME);
+		if (shot.volume == 0)
+			return true;
+
+		SetPedCollisionSound(audio, shot.maxDist);
+		break;
+	case SOUND_PED_HELI_PLAYER_FOUND:
+		SetupPedCommentsAboutVehicle(audio, params, SOUND_PED_HELI_PLAYER_FOUND);
+		return true;
+	case SOUND_PED_BODYCAST_HIT:
+		SetupPedCommentsAboutVehicle(audio, params, SOUND_PED_BODYCAST_HIT);
+		return true;
+	default:
+		return true;
+	}
+	return false;
+}
+
+static bool
 ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
 {
 	switch (shot.event) {
@@ -526,25 +550,11 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		audio->ReflectVehicleSound();
 		break;
 	}
-	case SOUND_CAR_PED_COLLISION:
-		shot.eventVolume = Min(20.0f, audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index]);
-		shot.volume = (shot.eventVolume / 20 * MAX_VOLUME);
-		if (shot.volume == 0)
-			return true;
-
-		SetPedCollisionSound(audio, shot.maxDist);
-		break;
-	case SOUND_PED_HELI_PLAYER_FOUND:
-		SetupPedCommentsAboutVehicle(audio, params, SOUND_PED_HELI_PLAYER_FOUND);
-		return true;
-	case SOUND_PED_BODYCAST_HIT:
-		SetupPedCommentsAboutVehicle(audio, params, SOUND_PED_BODYCAST_HIT);
-		return true;
 	case SOUND_CAR_TANK_TURRET_ROTATE:
 		SetTurretRotationSound(audio, shot);
 		break;
 	default:
-		return true;
+		return ChooseVehicleHitsPedOneShot(audio, params, shot);
 	}
 	return false;
 }
