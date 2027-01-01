@@ -1,11 +1,13 @@
 # What stops the lowest files of lane mac
 
-**SERIES mac-800 TO mac-814: CODE FOR THE ORIGINAL RENDERWARE LIBRARY, SWITCH CODE, SOUNDS** (1 January 2027). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
+**State on 1 January 2027, 19:20:** this lane has no open step left that the rules allow. What could still go on: round 118 with this batch, new drafts or rules, and the owner's answers about three values for Recipe X (`AudioLogicPed.cpp`) and about the macros in `PadReconcile.cpp`.
+
+**SERIES mac-800 TO mac-815: CODE FOR THE ORIGINAL RENDERWARE LIBRARY, SWITCH CODE, SOUNDS** (1 January 2027). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
 
 | File | Score | |
 |---|---|---|
 | `RwPS2AlphaTest.cpp` | 7.74 to 10 | your fifteen drafts |
-| `RwMatFX.cpp` | 8.83 to 9.68 | your five drafts |
+| `RwMatFX.cpp` | 8.83 to 10 | your five drafts, and the two textures of `_rpMatFXD3D8AtomicMatFXEnvRender_ps2` in a struct |
 | `TexturePools.cpp` | 7.55 to 9.38 | your four drafts |
 | `realpath.cpp` | 8.68 to 9.24 | seven steps of mine |
 | `skyfs.c` | 8.69 to 9.84 | your two drafts |
@@ -14,7 +16,7 @@
 | `AudioLogicVehicleOneShots.cpp` | 8.87 to 10 | |
 | `AudioLogicPed.cpp` | 7.65 to 9.15 | |
 
-**How they were read.** I read your 26 drafts line by line: no difference. A second reader, who did not draw them, read `realpath.cpp`, my steps in `skyfs.c` and `Pad.h`, and `CamFree.cpp`: no difference. In `CamFree.cpp` reading can't settle one thing, how other compilers round floats.
+**How they were read.** I read your 26 drafts line by line: no difference. A second reader, who did not draw them, read `realpath.cpp`, my step in `RwMatFX.cpp`, my steps in `skyfs.c` and `Pad.h`, and `CamFree.cpp`: no difference. In `CamFree.cpp` reading can't settle one thing, how other compilers round floats.
 
 **Comparisons on a Mac with stand-ins.** `realpath.cpp`: six million made-up paths, with and without `PATH_MAX`, with failing memory and folders: the same results, buffers and calls. `skyfs.c`: 1,500 file sessions in each of three settings: the same. A planted fault was found in both.
 
@@ -22,10 +24,12 @@
 
 - `realpath.cpp`: a block with `return NULL` stays, because the rule for blocks with a return is not for code that the played build leaves out. Then there are two bumps in `ResolveComponents`, the plain numbers and the strings.
 - `AudioLogicPed.cpp`: for 10 its big `switch` has to go to several functions, and those give back three or four values. X allows two. **A question for the owner:** three for X, as for E and D? I did not hide a value behind a pointer to get past the check.
+- `TexturePools.cpp`: the library itself calls `CreateTexture`, so its five arguments stay. A name for its long condition changes nothing (9.38, other finding).
+- `skyfs.c`: the bump in `skyFgets` is a block with a `return`, in code that the played build leaves out.
 - `GenericGameStorageFix.cpp`: its macros stand in an `#ifdef`, so rule H does not open it. At most 9.46 to 9.60. Left.
 - `Script5CollectiveLocateCar.cpp`, `Script5CollectiveLocatePlayer.cpp`: your drafts with rule G pass every check, but both files are at 10 already, so the series undid them.
 
-**Original bugs, reported only:** in `realpath.cpp` `memcpy` gives back the start of the copy, so each component of a path overwrites the one before ("/a/b" gives "/"). In `skyfs.c`, `trySkyFopen` and `skyFputs` can end without a return value, `strncpy` in the file name may leave out the closing zero, and `SeekOnDisc` gives back 0 after a place outside the file.
+**Original bugs, reported only:** `CreateTexture` in `TexturePools.cpp` takes a texture from a pool whose size is different (`width != GetSize()`), which looks like the wrong comparison. In `realpath.cpp` `memcpy` gives back the start of the copy, so each component of a path overwrites the one before ("/a/b" gives "/"). In `skyfs.c`, `trySkyFopen` and `skyFputs` can end without a return value, `strncpy` in the file name may leave out the closing zero, and `SeekOnDisc` gives back 0 after a place outside the file.
 
 The two comments in `CollisionLine.cpp` and `CollisionVerticalTriangle.cpp` have their old words back.
 
