@@ -81,94 +81,36 @@ DeleteFarAwayRwObjectsInRow(int y, int r)
 	}
 }
 
-static void
-DeleteRwObjectsLeftInTheEast()
+// One direction of the map: where the old sector is, how many there are, and how to delete a line of them
+struct AxisOfSectors
 {
-	int r, x;
+	int32 *oldSector;
+	int numSectors;
+	void (*deleteLine)(int at, int r);
+};
+
+static void
+DeleteRwObjectsInWake(const AxisOfSectors &axis, int direction)
+{
+	int r, at;
 
 	for(r = 2; r <= 10; r++){
-		x = CStreaming::ms_oldSectorX + r;
-		if(x < 0)
-			continue;
-		if(x >= NUMSECTORS_X)
-			break;
-
-		DeleteFarAwayRwObjectsInColumn(x, r);
+		at = *axis.oldSector + direction*r;
+		if(at >= 0 && at < axis.numSectors)
+			axis.deleteLine(at, r);
 	}
 }
 
 static void
-DeleteRwObjectsLeftInTheNorth()
+MoveOldSector(const AxisOfSectors &axis, int pos)
 {
-	int r, y;
-
-	for(r = 2; r <= 10; r++){
-		y = CStreaming::ms_oldSectorY + r;
-		if(y < 0)
-			continue;
-		if(y >= NUMSECTORS_Y)
-			break;
-
-		DeleteFarAwayRwObjectsInRow(y, r);
-	}
-}
-
-static void
-DeleteRwObjectsLeftInTheWest()
-{
-	int r, x;
-
-	for(r = 2; r <= 10; r++){
-		x = CStreaming::ms_oldSectorX - r;
-		if(x < 0)
-			break;
-		if(x >= NUMSECTORS_X)
-			continue;
-
-		DeleteFarAwayRwObjectsInColumn(x, r);
-	}
-}
-
-static void
-DeleteRwObjectsLeftInTheSouth()
-{
-	int r, y;
-
-	for(r = 2; r <= 10; r++){
-		y = CStreaming::ms_oldSectorY - r;
-		if(y < 0)
-			break;
-		if(y >= NUMSECTORS_Y)
-			continue;
-
-		DeleteFarAwayRwObjectsInRow(y, r);
-	}
-}
-
-static void
-MoveOldSectorEastOrWest(int posx)
-{
-	while(posx != CStreaming::ms_oldSectorX){
-		if(posx < CStreaming::ms_oldSectorX){
-			DeleteRwObjectsLeftInTheEast();
-			CStreaming::ms_oldSectorX--;
+	while(pos != *axis.oldSector){
+		if(pos < *axis.oldSector){
+			DeleteRwObjectsInWake(axis, 1);
+			(*axis.oldSector)--;
 		}else{
-			DeleteRwObjectsLeftInTheWest();
-			CStreaming::ms_oldSectorX++;
-		}
-	}
-}
-
-static void
-MoveOldSectorNorthOrSouth(int posy)
-{
-	while(posy != CStreaming::ms_oldSectorY){
-		if(posy < CStreaming::ms_oldSectorY){
-			DeleteRwObjectsLeftInTheNorth();
-			CStreaming::ms_oldSectorY--;
-		}else{
-			DeleteRwObjectsLeftInTheSouth();
-			CStreaming::ms_oldSectorY++;
+			DeleteRwObjectsInWake(axis, -1);
+			(*axis.oldSector)++;
 		}
 	}
 }
@@ -194,9 +136,9 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 	//          X X
 	//            X
 
-	MoveOldSectorEastOrWest(posx);
+	MoveOldSector({ &ms_oldSectorX, NUMSECTORS_X, DeleteFarAwayRwObjectsInColumn }, posx);
 
-	MoveOldSectorNorthOrSouth(posy);
+	MoveOldSector({ &ms_oldSectorY, NUMSECTORS_Y, DeleteFarAwayRwObjectsInRow }, posy);
 }
 
 static void
