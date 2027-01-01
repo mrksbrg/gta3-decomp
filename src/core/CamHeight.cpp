@@ -144,6 +144,38 @@ KeepCamAboveRoad(CCam *cam, float z, float RoadZ, float MinHeightAboveRoad, bool
 	}
 }
 
+static void
+RaiseCamForRoad(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colPoint, bool &PreviouslyFailedRoadHeightCheck)
+{
+	CVector TestPoint;
+	CEntity *road;
+	float GroundZ = 0.0f;
+	bool FoundGround = false;
+	float RoofZ = 0.0f;
+	bool FoundRoof = false;
+	static float MinHeightAboveRoad = 0.9f;
+
+	TestPoint = cam->CamTargetEntity->GetPosition() - DistOnGround * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
+	cam->m_fRoadOffSet = 0.0f;
+
+	if(CWorld::ProcessVerticalLine(TestPoint, -1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
+		FoundGround = true;
+		GroundZ = colPoint.point.z;
+	}
+	// Move up if too close to ground
+	if(FoundGround){
+		KeepCamAboveRoad(cam, TestPoint.z, GroundZ, MinHeightAboveRoad, PreviouslyFailedRoadHeightCheck);
+	}else{
+		if(CWorld::ProcessVerticalLine(TestPoint, 1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
+			FoundRoof = true;
+			RoofZ = colPoint.point.z;
+		}
+		if(FoundRoof){
+			KeepCamAboveRoad(cam, TestPoint.z, RoofZ, MinHeightAboveRoad, PreviouslyFailedRoadHeightCheck);
+		}
+	}
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -217,33 +249,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 				Inside = true;
 
 			if(ShouldCheckRoadHeight(this, Inside, OnRoad, PreviouslyFailedRoadHeightCheck)){
-				CVector TestPoint;
-				CEntity *road;
-				float GroundZ = 0.0f;
-				bool FoundGround = false;
-				float RoofZ = 0.0f;
-				bool FoundRoof = false;
-				static float MinHeightAboveRoad = 0.9f;
-
-				TestPoint = CamTargetEntity->GetPosition() - DistOnGround * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
-				m_fRoadOffSet = 0.0f;
-
-				if(CWorld::ProcessVerticalLine(TestPoint, -1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
-					FoundGround = true;
-					GroundZ = colPoint.point.z;
-				}
-				// Move up if too close to ground
-				if(FoundGround){
-					KeepCamAboveRoad(this, TestPoint.z, GroundZ, MinHeightAboveRoad, PreviouslyFailedRoadHeightCheck);
-				}else{
-					if(CWorld::ProcessVerticalLine(TestPoint, 1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
-						FoundRoof = true;
-						RoofZ = colPoint.point.z;
-					}
-					if(FoundRoof){
-						KeepCamAboveRoad(this, TestPoint.z, RoofZ, MinHeightAboveRoad, PreviouslyFailedRoadHeightCheck);
-					}
-				}
+				RaiseCamForRoad(this, DistOnGround, BetaAngle, colPoint, PreviouslyFailedRoadHeightCheck);
 			}
 		}
 
