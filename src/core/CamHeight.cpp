@@ -242,7 +242,7 @@ RaiseCamForNearPeds(CCam *cam, CPed *Player, const CVector &CamToTarget, float C
 }
 
 static void
-MoveCamUpForRoad(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colPoint, bool &PreviouslyFailedRoadHeightCheck)
+MoveCamUpForRoad(CCam *cam, const WayToCam &way, CColPoint &colPoint, bool &PreviouslyFailedRoadHeightCheck)
 {
 	bool Inside = false;
 	bool OnRoad = IsOnRoadSurface(cam->CamTargetEntity);
@@ -251,7 +251,7 @@ MoveCamUpForRoad(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colP
 		Inside = true;
 
 	if(ShouldCheckRoadHeight(cam, Inside, OnRoad, PreviouslyFailedRoadHeightCheck)){
-		RaiseCamForRoad(cam, { DistOnGround, BetaAngle }, colPoint, PreviouslyFailedRoadHeightCheck);
+		RaiseCamForRoad(cam, { way.DistOnGround, way.BetaAngle }, colPoint, PreviouslyFailedRoadHeightCheck);
 	}
 }
 
@@ -326,7 +326,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 
 		// Move up for road
 		if(MovesUpForRoad(Mode)){
-			MoveCamUpForRoad(this, DistOnGround, BetaAngle, colPoint, PreviouslyFailedRoadHeightCheck);
+			MoveCamUpForRoad(this, { DistOnGround, BetaAngle }, colPoint, PreviouslyFailedRoadHeightCheck);
 		}
 
 		if(IsRaisedForRoadOnly(this, PreviouslyFailedRoadHeightCheck)){
