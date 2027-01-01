@@ -372,17 +372,6 @@ SetDoorCloseCounter(cAudioManager *audio, tVehicleOneShot &shot)
 #endif
 }
 
-static void
-SetTurretRotationSound(cAudioManager *audio, tVehicleOneShot &shot)
-{
-	float eventVol;
-
-	eventVol = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index];
-	LimitTurretVolume(eventVol);
-	SetTankTurretSound(audio, eventVol, shot.volume, shot.maxDist);
-	shot.loop = TRUE;
-}
-
 void
 cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVehicleSoundCounters &counters)
 {
@@ -542,7 +531,10 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 		SetupPedCommentsAboutVehicle(this, params, SOUND_PED_BODYCAST_HIT);
 		return;
 	case SOUND_CAR_TANK_TURRET_ROTATE:
-		SetTurretRotationSound(this, shot);
+		eventVol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index];
+		LimitTurretVolume(eventVol);
+		SetTankTurretSound(this, eventVol, shot.volume, shot.maxDist);
+		shot.loop = TRUE;
 		break;
 	default:
 		return;
