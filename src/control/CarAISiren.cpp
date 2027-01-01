@@ -78,6 +78,22 @@ CanMakeWay(CVehicle *pVehicle, CVehicle *vehicle)
 	return true;
 }
 
+static void
+MakeWayIfAhead(CVehicle *pVehicle, CVehicle *vehicle, const CVector2D &forward, float projection)
+{
+	if (!CanMakeWay(pVehicle, vehicle))
+		return;
+	CVector2D distance = vehicle->GetPosition() - pVehicle->GetPosition();
+	if (distance.Magnitude() >= projection)
+		return;
+	if (IsStanding(vehicle))
+		return;
+	float correlation = DotProduct2D(forward, distance) / distance.Magnitude();
+	if (correlation <= 0.0f)
+		return;
+	MakeWay(vehicle, forward, distance, correlation);
+}
+
 void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 {
 	float flatSpeed = pVehicle->GetMoveSpeed().Magnitude2D();
@@ -88,16 +104,6 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 	int i = CPools::GetVehiclePool()->GetSize();
 	while (--i >= 0) {
 		CVehicle* vehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!CanMakeWay(pVehicle, vehicle))
-			continue;
-		CVector2D distance = vehicle->GetPosition() - pVehicle->GetPosition();
-		if (distance.Magnitude() >= projection)
-			continue;
-		if (IsStanding(vehicle))
-			continue;
-		float correlation = DotProduct2D(forward, distance) / distance.Magnitude();
-		if (correlation <= 0.0f)
-			continue;
-		MakeWay(vehicle, forward, distance, correlation);
+		MakeWayIfAhead(pVehicle, vehicle, forward, projection);
 	}
 }
