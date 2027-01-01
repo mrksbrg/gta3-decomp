@@ -681,6 +681,58 @@ MeasureObscuredByTurn(CCam *cam, const PedCamTurn &turn, const PedCamRoom &room)
 	MeasureObscuredFromAngle(cam, turn.AngleToGoTo, PlayerPos, RotationDist);
 }
 
+// How the camera gets to its place around the ped
+struct PedCamRotation
+{
+	const CVector *IdealSource;
+	float MaxSpeed;
+	float Acceleration;
+	bool StandingInTrain;
+};
+
+static void
+RotateOrPlaceCam(CCam *cam, CVector &TargetCoors, const PedCamRotation &rotation, const PedCamMemory &memory)
+{
+	float RotDistance = (*rotation.IdealSource - TargetCoors).Magnitude2D();
+	cam->m_fDistanceBeforeChanges = RotDistance;
+
+	if(cam->Rotating){
+		RotateToFixedTarget(cam, *memory.FixedTargetOrientation, rotation.MaxSpeed, rotation.Acceleration);
+
+		cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
+		cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
+
+		// Check if we can stop rotating
+		StopRotationAtTarget(cam, *memory.FixedTargetOrientation, *memory.PickedASide);
+	}
+
+
+	if(IsBetaSetDirectly(rotation.StandingInTrain, cam->Rotating)){
+		PlaceCamDirectly(cam, TargetCoors, { RotDistance, memory.TargetOrientation, rotation.StandingInTrain });
+		// Beta and cam->Source already set in the rotation code
+	}else{
+		cam->Source = *rotation.IdealSource;
+		cam->BetaSpeed = 0.0f;
+	}
+}
+
+// The room that the camera needs; RealGroundDist is found later
+static PedCamRoom
+FindPedCamRoom(CCam *cam)
+{
+	PedCamRoom room;
+	room.RealGroundDist = 0.0f;
+	room.BetaOffsetAvoidBuildings = 0.45f;		// ~25 deg
+	room.BetaOffsetGoingBehind = 0.45f;
+	if(cam->m_fCloseInPedHeightOffset > 0.00001f){
+		SetOffsetsWithPedClose(room.BetaOffsetAvoidBuildings, room.BetaOffsetGoingBehind, room.CenterDist, room.LateralDist);
+		room.AngleToGoToSpeed = 0.88254666f;
+	}else{
+		SetOffsetsInTheOpen(room.AngleToGoToSpeed, room.CenterDist, room.LateralDist);
+	}
+	return room;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -693,8 +745,6 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	static bool PreviouslyObscured;
 	static bool PickedASide;
 	static float FixedTargetOrientation = 0.0f;
-	float BetaOffsetAvoidBuildings = 0.45f;		// ~25 deg
-	float BetaOffsetGoingBehind = 0.45f;
 	bool GoingBehind = false;
 	bool Obscured = false;
 	bool StandingInTrain = false;
@@ -704,14 +754,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	ClearBetaFlags(this);
 
 	// CenterDist should be > LateralDist because we don't have an angle for safety in this case
-	float CenterDist, LateralDist;
-	float AngleToGoToSpeed;
-	if(m_fCloseInPedHeightOffset > 0.00001f){
-		SetOffsetsWithPedClose(BetaOffsetAvoidBuildings, BetaOffsetGoingBehind, CenterDist, LateralDist);
-		AngleToGoToSpeed = 0.88254666f;
-	}else{
-		SetOffsetsInTheOpen(AngleToGoToSpeed, CenterDist, LateralDist);
-	}
+	PedCamRoom room = FindPedCamRoom(this);
 
 	FOV = DefaultFOV;
 
@@ -728,7 +771,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	StandingInTrain = SetBetaForDirectView(this, TargetOrientation);
 	// And what is this? It's only used for collision and rotation it seems
-	float RealGroundDist = FindRealGroundDist(this);
+	room.RealGroundDist = FindRealGroundDist(this);
 
 
 	bool Shooting = IsPedShooting((CPed*)CamTargetEntity);
@@ -739,7 +782,6 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Figure out if and where we want to rotate
 
-	PedCamRoom room = { CenterDist, LateralDist, RealGroundDist, BetaOffsetAvoidBuildings, BetaOffsetGoingBehind, AngleToGoToSpeed };
 	PedCamTurn turn = { 0.0f, 0.0f, false, PreviouslyObscured };
 	if(CPad::GetPad(0)->ForceCameraBehindPlayer() || Shooting){
 		GoingBehind = true;
@@ -776,27 +818,8 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Now do the Beta rotation
 
-	float RotDistance = (IdealSource - TargetCoors).Magnitude2D();
-	m_fDistanceBeforeChanges = RotDistance;
-
-	if(Rotating){
-		RotateToFixedTarget(this, FixedTargetOrientation, MaxSpeed, Acceleration);
-
-		Source.x = TargetCoors.x + RotDistance * Cos(Beta);
-		Source.y = TargetCoors.y + RotDistance * Sin(Beta);
-
-		// Check if we can stop rotating
-		StopRotationAtTarget(this, FixedTargetOrientation, PickedASide);
-	}
-
-
-	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
-		PlaceCamDirectly(this, TargetCoors, { RotDistance, TargetOrientation, StandingInTrain });
-		// Beta and Source already set in the rotation code
-	}else{
-		Source = IdealSource;
-		BetaSpeed = 0.0f;
-	}
+	PedCamMemory memory = { TargetOrientation, &FixedTargetOrientation, &PickedASide };
+	RotateOrPlaceCam(this, TargetCoors, { &IdealSource, MaxSpeed, Acceleration, StandingInTrain }, memory);
 
 	// Subtract m_fRoadOffSet from both?
 	TargetCoors.z -= m_fRoadOffSet;
