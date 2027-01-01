@@ -41,6 +41,24 @@ FindListOfSector(uint32 type, CSector *s, CPtrList *&list)
 	}
 }
 
+static void
+FindOverlapListOfSector(uint32 type, CSector *s, CPtrList *&list)
+{
+	switch(type){
+	case ENTITY_TYPE_VEHICLE:
+		list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
+		break;
+	case ENTITY_TYPE_PED:
+		list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
+		break;
+	case ENTITY_TYPE_OBJECT:
+		list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
+		break;
+	default:
+		assert(0);
+	}
+}
+
 void
 CPhysical::Add(void)
 {
@@ -66,19 +84,8 @@ CPhysical::Add(void)
 			s = CWorld::GetSector(x, y);
 			if(IsMiddleSector(x, xmid, y, ymid))
 				FindListOfSector(m_type, s, list);
-			else switch(m_type){
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
-				break;
-			default:
-				assert(0);
-			}
+			else
+				FindOverlapListOfSector(m_type, s, list);
 			CPtrNode *node = list->InsertItem(this);
 			assert(node);
 			m_entryInfoList.InsertItem(list, node, s);
