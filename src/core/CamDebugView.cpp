@@ -27,6 +27,20 @@
 #include "DMAudio.h"
 #include "CamDebugHelpers.h"
 
+static void
+StayInsideSectors(CCam *cam)
+{
+	// stay inside sectors
+	while(CWorld::GetSectorX(cam->Source.x) > NUMSECTORS_X-5.0f)
+		cam->Source.x -= 1.0f;
+	while(CWorld::GetSectorX(cam->Source.x) < 5.0f)
+		cam->Source.x += 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) > NUMSECTORS_X-5.0f)
+		cam->Source.y -= 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) < 5.0f)
+		cam->Source.y += 1.0f;
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -134,15 +148,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 		TeleportPlayerTo(Source);
 	}
 
-	// stay inside sectors
-	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
-		Source.x -= 1.0f;
-	while(CWorld::GetSectorX(Source.x) < 5.0f)
-		Source.x += 1.0f;
-	while(CWorld::GetSectorY(Source.y) > NUMSECTORS_X-5.0f)
-		Source.y -= 1.0f;
-	while(CWorld::GetSectorY(Source.y) < 5.0f)
-		Source.y += 1.0f;
+	StayInsideSectors(this);
 	GetVectorsReadyForRW();
 
 #ifdef FIX_BUGS
@@ -212,15 +218,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(Source);
 	}
 
-	// stay inside sectors
-	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
-		Source.x -= 1.0f;
-	while(CWorld::GetSectorX(Source.x) < 5.0f)
-		Source.x += 1.0f;
-	while(CWorld::GetSectorY(Source.y) > NUMSECTORS_X-5.0f)
-		Source.y -= 1.0f;
-	while(CWorld::GetSectorY(Source.y) < 5.0f)
-		Source.y += 1.0f;
+	StayInsideSectors(this);
 	GetVectorsReadyForRW();
 
 	if(CPad::GetPad(1)->GetLeftShockJustDown() && gbBigWhiteDebugLightSwitchedOn)
