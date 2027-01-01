@@ -3030,3 +3030,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,G,MoveCamUpForRoad,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,R,RaiseCamForNearPeds,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,src/core/CamHeight.cpp:204 is outside functions and no plain declaration: struct PedClosestToCam
 2027-01-01,,AA,ActInFight,src/peds/PlayerProcessStates.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PlayerProcessStates.cpp:21 is outside functions and no plain declaration: #include ""OneOf.h"""
+2027-01-01,,G,IsObjectiveRepeated,src/peds/PedSetEntityObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedSetEntityObjective.cpp: CPed::SetObjective differs
