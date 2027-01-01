@@ -1185,31 +1185,38 @@ const tScriptCommandData commands[] = {
 #undef OUTPUT_ARGUMENTS
 
 static_assert(ARRAY_SIZE(commands) == LAST_SCRIPT_COMMAND, "commands array not filled");
-static void
-PrintLabel(char *tmp, int value, bool var)
+// What an input holds, and whether it stands in a variable
+struct tArgumentToPrint
 {
-	sprintf(tmp, var ? " (%s(%d))" : " %s(%d)", value >= 0 ? "G" : "L", abs(value));
+	int value;
+	bool var;
+};
+
+static void
+PrintLabel(char *tmp, const tArgumentToPrint &arg)
+{
+	sprintf(tmp, arg.var ? " (%s(%d))" : " %s(%d)", arg.value >= 0 ? "G" : "L", abs(arg.value));
 }
 
 static void
-PrintBool(char *tmp, int value, bool var)
+PrintBool(char *tmp, const tArgumentToPrint &arg)
 {
-	sprintf(tmp, var ? " (%s)" : " %s", value ? "TRUE" : "FALSE");
+	sprintf(tmp, arg.var ? " (%s)" : " %s", arg.value ? "TRUE" : "FALSE");
 }
 
 static void
-PrintInt(char *tmp, int value, bool var)
+PrintInt(char *tmp, const tArgumentToPrint &arg)
 {
-	sprintf(tmp, var ? " (%d)" : " %d", value);
+	sprintf(tmp, arg.var ? " (%d)" : " %d", arg.value);
 }
 
 static void
-PrintFloat(char *tmp, int value, bool var)
+PrintFloat(char *tmp, const tArgumentToPrint &arg)
 {
-	sprintf(tmp, var ? " (%.3f)" : " %.3f", *(float*)&value);
+	sprintf(tmp, arg.var ? " (%.3f)" : " %.3f", *(float*)&arg.value);
 }
 
-typedef void (*tPrintValue)(char *tmp, int value, bool var);
+typedef void (*tPrintValue)(char *tmp, const tArgumentToPrint &arg);
 
 // How the value of an input is printed, for each type that needs no more than that
 struct tPrintedInput
@@ -1236,7 +1243,7 @@ PrintInput(CRunningScript *script, eScriptArgument type, char *tmp)
 	for (const tPrintedInput &row : aPrintedInputs) {
 		if (row.type == type) {
 			value = script->CollectParameterForDebug(CRunningScript::commandInfo, var);
-			row.print(tmp, value, var);
+			row.print(tmp, { value, var });
 			return;
 		}
 	}
