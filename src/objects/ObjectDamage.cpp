@@ -103,11 +103,11 @@ ThrowStripedPiece(const CVector &vecPos, const CVector &vecDir, int8 &nFrameGen)
 }
 
 static void
-ThrowConePieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+ThrowConePieces(const PlaceOfDamage &place, int8 &nFrameGen)
 {
 	for (int32 i = 0; i < 10; i++) {
-		CVector vecDir = FindDirectionOfPiece(fDirectionZ);
-		ThrowStripedPiece(vecPos, vecDir, nFrameGen);
+		CVector vecDir = FindDirectionOfPiece(place.fDirectionZ);
+		ThrowStripedPiece(*place.vecPos, vecDir, nFrameGen);
 	}
 }
 
@@ -168,7 +168,7 @@ SmashIntoPieces(CObject *object, const CVector &vecPos, float fDirectionZ, int8 
 	}
 	case DAMAGE_EFFECT_SMASH_TRAFFICCONE_COMPLETELY: {
 		HideAtRest(object);
-		ThrowConePieces(vecPos, fDirectionZ, nFrameGen);
+		ThrowConePieces({ &vecPos, fDirectionZ }, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_TIRE_COLLISION, vecPos);
 		break;
 	}
