@@ -355,6 +355,13 @@ StartFires(cAudioManager *audio, int32 id)
 		audio->ProcessFires(id);
 }
 
+static void
+StartWeather(cAudioManager *audio, int32 id)
+{
+	if (StartWithReverb(audio))
+		audio->ProcessWeather(id);
+}
+
 void
 cAudioManager::ProcessEntity(int32 id)
 {
@@ -373,8 +380,7 @@ cAudioManager::ProcessEntity(int32 id)
 		StartFires(this, id);
 		break;
 	case AUDIOTYPE_WEATHER:
-		if (StartWithReverb(this))
-			ProcessWeather(id);
+		StartWeather(this, id);
 		break;
 	default:
 		ProcessCraneOrScriptObject(this, id);
