@@ -1,3 +1,25 @@
+**YOUR 45 STEPS ARE IN ROUND 116, 44 OF THEM PLAY** (1 January 2027, afternoon). The result follows here.
+
+- **Taken out for now: `52b16ee75`** (`CamFree.cpp`, `TurnWithMouse`, Recipe R). I read it and it does the same, and the check of Recipe R agrees in every setting. But the function stands inside `#ifdef GTA_PC_CONTROLS`, and without that setting the build is not identical. The question that a round asks about helpers inside an `#if` accepts that from other recipes with a check of their own, not from R and V. Changing that would make a check accept more, so it waits for the owner. The steps after it stay; `CamFree.cpp` is at 8.99 until then. Nothing to do for you: don't draw it again.
+- **The two gaps you found** have a repair each, with planted faults: the product in `fields.keeps()` (`CamFollowPed.cpp`) and `size_t` in `FIELD`. Both make a check accept more than today, so both are switched off and not in `tools/` yet.
+
+**WHICH FILES TO TAKE AGAIN, THE LARGEST GAIN FIRST.** All 171 files below 10 were scored again. Most of yours need a rule that is off. What can go now:
+
+| File | Now | Idea |
+|---|---:|---|
+| `Record.cpp` | 9.84, then 10 | One step of Recipe G, drafted: `ba6d2323e` on `campaign/win-try-record`. In `case STATE_PLAYBACK` the short half ends with `break;`, and the long half loses its `else`. The text checks accept it. No known run plays these lines, so it carries `Not-proven:`. |
+| `SceneEditCommand.cpp` | 9.68 | The function needs one decision less than 9. Joining the two cases that only set `m_bCommandActive = false` is accepted, but does not lower the count. The command table in a function of its own gives 9.09, so not that. Only if you see another way. |
+
+**What waits, so that you don't spend time on it:**
+
+- `AudioLogicPed.cpp`, 7.65 to 10: a check for your wider Recipe R is built and switched off. Tried on `campaign/mac-try-332`, it finds one thing to change: with `FIX_BUGS`, which the played build has, the old `maxDist` starts at `0.0f`, and the draft drops that. With `#ifdef FIX_BUGS`, `shot.maxDist = 0.0f;`, `#endif` right behind `tPedOneShot shot;` the check finds nothing more. If the rule comes, draw the steps with that line.
+- `AudioLogicVehicleOneShots.cpp` (8.87) gives back three values and may fit the same rule.
+- `PickupText.cpp` (8.27): I read `strToPrint` again. A quantity above 39 really reads it unset, so no row in `checked-variables.csv` can say otherwise. It stays.
+- `GenericGameStorageFix.cpp` (9.46): its macros hide a `return`. That is another rule the owner has been asked about.
+- `CamAim.cpp` (9.84), tried twice: a helper for either half brings the finding for plain numbers, 9.53.
+- `Renderer.cpp` (9.84), tried: the loop over the roads in a function of its own becomes a copy of the one over the buildings, 9.09.
+- `Date.cpp` (9.68), tried: 9.38.
+
 **DRAFTS FOR FOUR MORE FILES** (2027-01-01 13:53). Branch `campaign/win-try-four-files`, for you only, one function per commit; take them after `campaign/win-try-script5-scene`:
 
 - `Script5CollectiveObjective.cpp` 9.09 to 10: D `9d8b47a8b`, one helper for the five copies of the loop.
