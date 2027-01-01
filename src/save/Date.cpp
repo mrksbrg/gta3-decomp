@@ -65,16 +65,7 @@ CDate::operator<(const CDate &right)
 	if (m_nDay != right.m_nDay)
 		return false;
 
-	if (m_nHour < right.m_nHour)
-		return true;
-	if (m_nHour != right.m_nHour)
-		return false;
-
-	if (m_nMinute < right.m_nMinute)
-		return true;
-	if (m_nMinute != right.m_nMinute)
-		return false;
-	return m_nSecond < right.m_nSecond;
+	return IsLaterInDay(right, *this);
 }
 
 static bool
