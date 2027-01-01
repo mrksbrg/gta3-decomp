@@ -3028,3 +3028,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,P,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,G,MoveCamUpForRoad,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,R,RaiseCamForNearPeds,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,src/core/CamHeight.cpp:204 is outside functions and no plain declaration: struct PedClosestToCam
