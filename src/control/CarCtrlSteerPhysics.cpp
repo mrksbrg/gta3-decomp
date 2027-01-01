@@ -29,22 +29,13 @@ static const tFixedSteering aFixedSteerings[] = {
 	{ TEMPACT_TURNRIGHT, -1.0f, UseOnlyFullGas },
 };
 
-void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
+static void
+SteerInOtherWay(CVehicle *pVehicle)
 {
 	float swerve;
 	float accel;
 	float brake;
 	bool handbrake;
-	for (const tFixedSteering &row : aFixedSteerings) {
-		if (row.action == pVehicle->AutoPilot.m_nTempAction) {
-			swerve = row.swerve;
-			row.setPedals(accel, brake, handbrake);
-			EndTempActionWhenTimeIsOver(pVehicle);
-			pVehicle->m_fSteerAngle = swerve;
-			ApplyPedalsAndHandbrake(pVehicle, { accel, brake, handbrake });
-			return;
-		}
-	}
 
 	switch (pVehicle->AutoPilot.m_nTempAction){
 	case TEMPACT_WAIT:
@@ -55,7 +46,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		EndWaitingWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_REVERSE:
-		SteerAICarWithPhysics_OnlyMission(pVehicle, { &swerve, &accel, &brake, &handbrake });
+		CCarCtrl::SteerAICarWithPhysics_OnlyMission(pVehicle, { &swerve, &accel, &brake, &handbrake });
 		handbrake = false;
 		swerve = -swerve;
 		SetPedalsToReverse(pVehicle, accel, brake);
@@ -77,9 +68,29 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	default:
-		SteerAICarWithPhysics_OnlyMission(pVehicle, { &swerve, &accel, &brake, &handbrake });
+		CCarCtrl::SteerAICarWithPhysics_OnlyMission(pVehicle, { &swerve, &accel, &brake, &handbrake });
 		break;
 	}
 	pVehicle->m_fSteerAngle = swerve;
 	ApplyPedalsAndHandbrake(pVehicle, { accel, brake, handbrake });
+}
+
+void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
+{
+	float swerve;
+	float accel;
+	float brake;
+	bool handbrake;
+	for (const tFixedSteering &row : aFixedSteerings) {
+		if (row.action == pVehicle->AutoPilot.m_nTempAction) {
+			swerve = row.swerve;
+			row.setPedals(accel, brake, handbrake);
+			EndTempActionWhenTimeIsOver(pVehicle);
+			pVehicle->m_fSteerAngle = swerve;
+			ApplyPedalsAndHandbrake(pVehicle, { accel, brake, handbrake });
+			return;
+		}
+	}
+
+	SteerInOtherWay(pVehicle);
 }
