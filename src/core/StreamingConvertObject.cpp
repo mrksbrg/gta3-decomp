@@ -172,13 +172,6 @@ TryAgainWithTxd(CBaseModelInfo *mi, int32 streamId)
 	CStreaming::ReRequestModel(streamId);
 }
 
-static bool
-IsTxdUnneeded(int32 streamId)
-{
-	return (CStreaming::ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_KEEP_IN_MEMORY) == 0 &&
-	       !CStreaming::IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD);
-}
-
 static void
 ReportIfSlow(int32 streamId, uint32 startTime)
 {
@@ -248,7 +241,8 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	}else{
 		// Txd
 		assert(streamId < NUMSTREAMINFO);
-		if(IsTxdUnneeded(streamId)){
+		if((ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_KEEP_IN_MEMORY) == 0 &&
+		   !IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD)){
 			RemoveModel(streamId);
 			RwStreamClose(stream, &mem);
 			return false;
