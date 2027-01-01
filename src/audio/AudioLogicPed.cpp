@@ -272,18 +272,6 @@ PlayPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneS
 }
 
 static void
-SetSoundOfFight(cAudioManager *audio, uint8 &iSound, tPedOneShot &shot)
-{
-	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-	audio->m_sQueueSample.m_nCounter = iSound;
-	shot.narrowSoundRange = TRUE;
-	iSound++;
-	audio->SetPedSoundRange(3, PED_ONE_SHOT_PUNCH_MAX_DIST, shot.maxDist);
-	shot.volume = audio->m_anRandomTable[3] % 26 + PED_ONE_SHOT_PUNCH_VOLUME;
-	audio->SetReflectedPedVolume(shot.volume);
-}
-
-static void
 ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
 {
 	uint32 sampleIndex;
@@ -456,62 +444,58 @@ ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedO
 	case SOUND_FIGHT_PUNCH_33:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_1;
 		audio->m_sQueueSample.m_nFrequency = 18000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_KICK_34:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_1;
 		audio->m_sQueueSample.m_nFrequency = 16500;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_HEADBUTT_35:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_1;
 		audio->m_sQueueSample.m_nFrequency = 20000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_PUNCH_36:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_2;
 		audio->m_sQueueSample.m_nFrequency = 18000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_PUNCH_37:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_2;
 		audio->m_sQueueSample.m_nFrequency = 16500;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_CLOSE_PUNCH_38:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_2;
 		audio->m_sQueueSample.m_nFrequency = 20000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_PUNCH_39:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_4;
 		audio->m_sQueueSample.m_nFrequency = 18000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_PUNCH_OR_KICK_BELOW_40:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_4;
 		audio->m_sQueueSample.m_nFrequency = 16500;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_PUNCH_41:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_4;
 		audio->m_sQueueSample.m_nFrequency = 20000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_PUNCH_FROM_BEHIND_42:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_5;
 		audio->m_sQueueSample.m_nFrequency = 18000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_KNEE_OR_KICK_43:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_5;
 		audio->m_sQueueSample.m_nFrequency = 16500;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		goto AddFightSound;
 	case SOUND_FIGHT_KICK_44:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_5;
 		audio->m_sQueueSample.m_nFrequency = 20000;
-		SetSoundOfFight(audio, iSound, shot);
+	AddFightSound:
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nCounter = iSound;
+		shot.narrowSoundRange = TRUE;
+		iSound++;
+		audio->SetPedSoundRange(3, PED_ONE_SHOT_PUNCH_MAX_DIST, shot.maxDist);
+		shot.volume = audio->m_anRandomTable[3] % 26 + PED_ONE_SHOT_PUNCH_VOLUME;
+		audio->SetReflectedPedVolume(shot.volume);
 		break;
 	case SOUND_SPLASH:
 		StartPedSound(audio, SFX_SPLASH_1, iSound, shot.narrowSoundRange);
