@@ -666,7 +666,7 @@ def outside(texts):
             if tag == "equal":
                 continue
             if tag == "insert" and all(x.startswith("#") for x in b[k:l]) and re.match(r"#\s*if", b[k]) and re.match(r"#\s*endif", b[l - 1]) and \
-                    sum(bool(re.match(r"#\s*if", x)) for x in b[k:l]) == 1:  # an #if with nothing but new functions in it
+                    sum(bool(re.match(r"#\s*if", x)) for x in b[k:l]) == 1 and all(re.match(r"#\s*(if|elif|else|endif)", x) for x in b[k:l]):  # an #if with nothing but new functions in it
                 held = [g for g in splits.functions(both[1]) if rest[1][k][1] < g.start < rest[1][l - 1][1]]
                 if held and all(g.name.split("::")[-1] in names for g in held):
                     continue
