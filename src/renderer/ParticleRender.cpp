@@ -73,16 +73,16 @@ RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVe
 			fTrailLength = fNewTrailLength;
 	}
 	
-	CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension({ coors.x, coors.y, coors.z,
+	CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
 			particle->m_fSize * size.x,
-			particle->m_fSize * size.y + fTrailLength * psystem->m_fTrailLengthMultiplier },
-			{ particle->m_Color.red,
+			particle->m_fSize * size.y + fTrailLength * psystem->m_fTrailLengthMultiplier,
+			particle->m_Color.red,
 			particle->m_Color.green,
 			particle->m_Color.blue,
 			particle->m_nColorIntensity,
-			particle->m_nAlpha },
 			1.0f / coors.z,
-			fRotation);
+			fRotation,
+			particle->m_nAlpha);
 
 	particle->m_vecScreenPosition = coors;
 }
@@ -114,16 +114,16 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 		fTrailLength = 0.0f;
 	}
 	
-	CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension({ coors.x, coors.y, coors.z,
+	CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
 			particle->m_fSize * size.x,
-			particle->m_fSize * size.y + fTrailLength * psystem->m_fTrailLengthMultiplier },
-			{ particle->m_Color.red,
+			particle->m_fSize * size.y + fTrailLength * psystem->m_fTrailLengthMultiplier,
+			particle->m_Color.red,
 			particle->m_Color.green,
 			particle->m_Color.blue,
 			particle->m_nColorIntensity,
-			particle->m_nAlpha },
 			1.0f / coors.z,
-			fRotation);
+			fRotation,
+			particle->m_nAlpha);
 }
 
 static void
@@ -153,15 +153,15 @@ RenderParticle(int32 i, const CParticleInSystem &drawn, CVector const &coors, co
 {
 	if ( drawn.particle->m_nRotation != 0 )
 	{					
-		CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension({ coors.x, coors.y, coors.z,
-				drawn.particle->m_fSize * size.x, drawn.particle->m_fSize * size.y },
-				{ drawn.particle->m_Color.red,
+		CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
+				drawn.particle->m_fSize * size.x, drawn.particle->m_fSize * size.y,
+				drawn.particle->m_Color.red,
 				drawn.particle->m_Color.green,
 				drawn.particle->m_Color.blue,
 				drawn.particle->m_nColorIntensity,
-				drawn.particle->m_nAlpha },
 				1.0f / coors.z,
-				float(drawn.particle->m_nRotation)); // DEGTORAD((float)drawn.particle->m_nRotation) ps2
+				float(drawn.particle->m_nRotation), // DEGTORAD((float)drawn.particle->m_nRotation) ps2
+				drawn.particle->m_nAlpha);
 	}
 	else if ( drawn.psystem->Flags & SCREEN_TRAIL )
 	{
