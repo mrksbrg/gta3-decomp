@@ -857,28 +857,26 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 PlayCruising:
 			bAccelSampleStopped = TRUE;
 			CruiseOrStop(this, params, nCruising, { automobile, accelerateState, currentGear, lostTraction, freqModifier, soundOffset, engineSoundType });
+		} else if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
+			justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
+			PlayRevvingEngine(this, { automobile, lostTraction, justLostGrip, freqModifier, engineSoundType, channelUsed }, accelerationMultipler, bAccelSampleStopped);
 		} else {
-			if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
-				justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
-				PlayRevvingEngine(this, { automobile, lostTraction, justLostGrip, freqModifier, engineSoundType, channelUsed }, accelerationMultipler, bAccelSampleStopped);
-			} else {
-				TranslateEntity(&m_sQueueSample.m_vecPos, &pos);
+			TranslateEntity(&m_sQueueSample.m_vecPos, &pos);
 #ifndef EXTERNAL_3D_SOUND
-				m_sQueueSample.m_nPan = ComputePan(m_sQueueSample.m_fDistance, &pos);
+			m_sQueueSample.m_nPan = ComputePan(m_sQueueSample.m_fDistance, &pos);
 #endif
-				RestartAccelSample(currentGear, CurrentPretendGear, processedAccelSampleStopped, bAccelSampleStopped);
+			RestartAccelSample(currentGear, CurrentPretendGear, processedAccelSampleStopped, bAccelSampleStopped);
 
-				if (!channelUsed) {
-					if (MustCruiseFromNow(params, processedAccelSampleStopped, CurrentPretendGear, nCruising))
-						goto PlayCruising;
+			if (!channelUsed) {
+				if (MustCruiseFromNow(params, processedAccelSampleStopped, CurrentPretendGear, nCruising))
+					goto PlayCruising;
 
-					if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset))
-						return;
-				}
-
-				PlaceAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
-				PlayAccelSample(this, GearFreqAdj[CurrentPretendGear] + freqModifier + 22050, engineSoundType, channelUsed);
+				if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset))
+					return;
 			}
+
+			PlaceAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
+			PlayAccelSample(this, GearFreqAdj[CurrentPretendGear] + freqModifier + 22050, engineSoundType, channelUsed);
 		}
 	} else {
 		if (slowingDown) {
