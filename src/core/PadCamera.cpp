@@ -159,19 +159,25 @@ int16 CPad::SniperModeLookUpDown(void)
 		return dpad;
 }
 
+static int16
+LookAroundWithStick(CPad *pad, float axis, int mouseDeadZone)
+{
+	if ( Abs(axis) > 85 && !pad->GetLookBehindForPed() )
+		return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) )
+							* (127.0f / 32.0f) ); // 3.96875f
+
+	else if ( TheCamera.Cams[0].Using3rdPersonMouseCam() && Abs(axis) > mouseDeadZone )
+		return (int16) ( (axis + ( ( axis > 0 ) ? -mouseDeadZone : mouseDeadZone) )
+							* (127.0f / 64.0f) ); // 1.984375f
+
+	return 0;
+}
+
 int16 CPad::LookAroundLeftRight(void)
 {
 	float axis = GetPad(0)->NewState.RightStickX;
 
-	if ( Abs(axis) > 85 && !GetLookBehindForPed() )
-		return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) )
-							* (127.0f / 32.0f) ); // 3.96875f
-
-	else if ( TheCamera.Cams[0].Using3rdPersonMouseCam() && Abs(axis) > 10 )
-		return (int16) ( (axis + ( ( axis > 0 ) ? -10 : 10) )
-							* (127.0f / 64.0f) ); // 1.984375f
-
-	return 0;
+	return LookAroundWithStick(this, axis, 10);
 }
 
 int16 CPad::LookAroundUpDown(void)
@@ -186,13 +192,5 @@ int16 CPad::LookAroundUpDown(void)
 		axis = -axis;
 #endif
 
-	if ( Abs(axis) > 85 && !GetLookBehindForPed() )
-		return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) )
-							* (127.0f / 32.0f) ); // 3.96875f
-
-	else if ( TheCamera.Cams[0].Using3rdPersonMouseCam() && Abs(axis) > 40 )
-		return (int16) ( (axis + ( ( axis > 0 ) ? -40 : 40) )
-							* (127.0f / 64.0f) ); // 1.984375f
-
-	return 0;
+	return LookAroundWithStick(this, axis, 40);
 }
