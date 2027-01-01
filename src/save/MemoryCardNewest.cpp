@@ -105,6 +105,16 @@ IsDateSet(const CDate &date)
 		|| date.m_nYear   != 0;
 }
 
+static int32
+CompareDates(CDate &date1, CDate &date2)
+{
+	int32 d;
+	if ( date1 > date2 )      d = 1;
+	else if ( date1 < date2 ) d = 2;
+	else                      d = 0;
+	return d;
+}
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -158,10 +168,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			
 			if ( found )
 			{
-				int32 d;
-				if ( date1 > date2 )      d = 1;
-				else if ( date1 < date2 ) d = 2;
-				else                      d = 0;
+				int32 d = CompareDates(date1, date2);
 				
 				if ( d == 1 )
 				{
@@ -172,10 +179,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 				}
 				else
 				{
-					int32 d;
-					if ( date1 > date2 )      d = 1;
-					else if ( date1 < date2 ) d = 2;
-					else                      d = 0;
+					int32 d = CompareDates(date1, date2);
 					
 					if ( d == 0 )
 					{
@@ -266,10 +270,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			
 			if ( found )
 			{
-				int32 d;
-				if ( date1 > date2 )      d = 1;
-				else if ( date1 < date2 ) d = 2;
-				else                      d = 0;
+				int32 d = CompareDates(date1, date2);
 				
 				if ( d == 1 )
 				{
@@ -280,10 +281,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 				}
 				else
 				{
-					int32 d;
-					if ( date1 > date2 )      d = 1;
-					else if ( date1 < date2 ) d = 2;
-					else                      d = 0;
+					int32 d = CompareDates(date1, date2);
 					
 					if ( d == 0 )
 					{
