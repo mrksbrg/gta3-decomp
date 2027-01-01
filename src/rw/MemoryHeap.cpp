@@ -156,6 +156,15 @@ ReloadBigBuildings(bool &removeBigBuildings, bool &removeIslands)
 	}
 }
 
+static void
+TidyUpIfRepeated(int recursion)
+{
+	if (recursion > 10)
+		CGame::TidyUpMemory(true, false);
+	else if (recursion > 6)
+		CGame::TidyUpMemory(false, true);
+}
+
 void*
 CMemoryHeap::Malloc(uint32 size)
 {
@@ -217,10 +226,7 @@ CMemoryHeap::Malloc(uint32 size)
 	static bool removeBigBuildings = false;
 	size_t initialMemoryUsed = CStreaming::ms_memoryUsed;
 	CStreaming::MakeSpaceFor(0xCFE800 - CStreaming::ms_memoryUsed);
-	if (recursion > 10)
-		CGame::TidyUpMemory(true, false);
-	else if (recursion > 6)
-		CGame::TidyUpMemory(false, true);
+	TidyUpIfRepeated(recursion);
 	if (initialMemoryUsed == CStreaming::ms_memoryUsed && recursion > 11) {
 		RemoveLevelData(removeCollision, removeIslands, removeBigBuildings);
 		CGame::TidyUpMemory(true, false);
