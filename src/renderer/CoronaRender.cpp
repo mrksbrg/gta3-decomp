@@ -360,16 +360,15 @@ RenderReflection(CRegisteredCorona *corona, int i)
 
 	CSprite::RenderBufferedOneXLUSprite(
 #ifdef FIX_BUGS
-		spriteCoors.x, spriteCoors.y, spriteCoors.z,
+		{ spriteCoors.x, spriteCoors.y, spriteCoors.z,
 #else
-		spriteCoors.x, spriteCoors.y, RwIm2DGetNearScreenZ(),
+		{ spriteCoors.x, spriteCoors.y, RwIm2DGetNearScreenZ(),
 #endif
 		spritew * corona->size * 0.75f,
-		spriteh * corona->size * 2.0f,
-		(intensity * corona->red)>>8,
-		(intensity * corona->green)>>8,
-		(intensity * corona->blue)>>8,
-		255,
-		recipz,
-		255);
+		spriteh * corona->size * 2.0f },
+		{ (uint8)((intensity * corona->red)>>8),
+		(uint8)((intensity * corona->green)>>8),
+		(uint8)((intensity * corona->blue)>>8),
+		255, 255 },
+		recipz);
 }

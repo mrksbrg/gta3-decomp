@@ -183,8 +183,8 @@ RenderStars(int starintens, const RwV3d &campos)
 			worldpos.z += 80.0f*StarCoorsY[i%9];
 			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 				float sz = 0.8f*StarSizes[i%9];
-				CSprite::RenderBufferedOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
-					szx*sz, szy*sz, brightness, brightness, brightness, 255, 1.0f/screenpos.z, 255);
+				CSprite::RenderBufferedOneXLUSprite({ screenpos.x, screenpos.y, screenpos.z,
+					szx*sz, szy*sz }, { (uint8)brightness, (uint8)brightness, (uint8)brightness, 255, 255 }, 1.0f/screenpos.z);
 			}
 		}
 		CSprite::FlushSpriteBuffer();
@@ -337,10 +337,10 @@ static void
 RenderRainbowStripe(const SkySprite &sprite, int i)
 {
 	if(CSprite::CalcScreenCoors(*sprite.worldpos, &*sprite.screenpos, &*sprite.szx, &*sprite.szy, false))
-		CSprite::RenderBufferedOneXLUSprite(sprite.screenpos->x, sprite.screenpos->y, sprite.screenpos->z,
-			2.0f * *sprite.szx, 50.0 * *sprite.szy,
-			BowRed[i]*CWeather::Rainbow, BowGreen[i]*CWeather::Rainbow, BowBlue[i]*CWeather::Rainbow,
-			255, 1.0f/sprite.screenpos->z, 255);
+		CSprite::RenderBufferedOneXLUSprite({ sprite.screenpos->x, sprite.screenpos->y, sprite.screenpos->z,
+			2.0f * *sprite.szx, (float)(50.0 * *sprite.szy) },
+			{ (uint8)(BowRed[i]*CWeather::Rainbow), (uint8)(BowGreen[i]*CWeather::Rainbow), (uint8)(BowBlue[i]*CWeather::Rainbow),
+			255, 255 }, 1.0f/sprite.screenpos->z);
 }
 
 static void
