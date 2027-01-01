@@ -244,6 +244,27 @@ CMemoryHeap::Malloc(uint32 size)
 	return mem;
 }
 
+static bool
+GrowIntoNextBlock(CMemoryHeap *heap, HeapBlockDesc *block, HeapBlockDesc *next, uint32 size)
+{
+	// try to grow the current block
+	// make sure the next free block has maximum size
+	uint32 freespace = heap->CombineFreeBlocks(next);
+	HeapBlockDesc *end = next->GetNextConsecutive();
+	MEMORYHEAP_ASSERT_MESSAGE(end >= heap->m_start && end <= heap->m_end, "Block outside of memory");
+	// why the sizeof here?
+	if(block->m_size + next->m_size + sizeof(HeapBlockDesc) >= size){
+		// enough space to grow
+		next->RemoveHeapFreeBlock();
+		heap->RegisterFree(block);
+		heap->PushMemId(block->m_memId);
+		heap->FillInBlockData(block, next->GetNextConsecutive(), size);
+		heap->PopMemId();
+		return true;
+	}
+	return false;
+}
+
 void*
 CMemoryHeap::Realloc(void *ptr, uint32 size)
 {
@@ -278,21 +299,8 @@ CMemoryHeap::Realloc(void *ptr, uint32 size)
 	HeapBlockDesc *next = block->GetNextConsecutive();
 	MEMORYHEAP_ASSERT_MESSAGE(next >= m_start && next <= m_end, "Block outside of memory");
 	if(next->m_memId == MEMID_FREE){
-		// try to grow the current block
-		// make sure the next free block has maximum size
-		uint32 freespace = CombineFreeBlocks(next);
-		HeapBlockDesc *end = next->GetNextConsecutive();
-		MEMORYHEAP_ASSERT_MESSAGE(end >= m_start && end <= m_end, "Block outside of memory");
-		// why the sizeof here?
-		if(block->m_size + next->m_size + sizeof(HeapBlockDesc) >= size){
-			// enough space to grow
-			next->RemoveHeapFreeBlock();
-			RegisterFree(block);
-			PushMemId(block->m_memId);
-			FillInBlockData(block, next->GetNextConsecutive(), size);
-			PopMemId();
+		if(GrowIntoNextBlock(this, block, next, size))
 			return ptr;
-		}
 	}
 
 	// can't grow the existing block, have to get a new one and copy
