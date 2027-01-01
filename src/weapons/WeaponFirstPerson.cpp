@@ -148,7 +148,7 @@ CWeapon::FireM16_1stPerson(CEntity *shooter)
 	CVector2D front(cam->Front.x, cam->Front.y);
 	front.Normalise();
 
-	DoBulletImpact(shooter, victim, &source, &target, &point, front);
+	DoBulletImpact(victim, { shooter, &source, &target, &point, front });
 
 	CVector bulletPos;
 	if ( CHeli::TestBulletCollision(&source, &target, &bulletPos, 4) )

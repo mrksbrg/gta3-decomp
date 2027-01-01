@@ -12,6 +12,16 @@ class CAutomobile;
 struct CColPoint;
 class CWeaponInfo;
 
+// Who shot, from where to where, and what the bullet hit
+struct BulletShot
+{
+	CEntity *shooter;
+	CVector *source;
+	CVector *target;
+	CColPoint *point;
+	CVector2D ahead;
+};
+
 class CWeapon
 {
 public:
@@ -40,7 +50,7 @@ public:
 	bool FireInstantHit(CEntity *shooter, CVector *fireSource);
 	
 	void AddGunshell   (CEntity *shooter, CVector const &source, CVector2D const &direction, float size);
-	void DoBulletImpact(CEntity *shooter, CEntity *victim, CVector *source, CVector *target, CColPoint *point, CVector2D ahead);
+	void DoBulletImpact(CEntity *victim, const BulletShot &shot);
 	
 	bool FireShotgun   (CEntity *shooter, CVector *fireSource);
 	bool FireProjectile(CEntity *shooter, CVector *fireSource, float power);

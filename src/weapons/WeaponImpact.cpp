@@ -477,34 +477,33 @@ HitVictim(CWeapon *weapon, CEntity *victim, CWeaponInfo *info, const BulletHit &
 }
 
 void
-CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
-		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
+CWeapon::DoBulletImpact(CEntity *victim, const BulletShot &shot)
 {
-	ASSERT(shooter!=nil);
-	ASSERT(source!=nil);
-	ASSERT(target!=nil);
-	ASSERT(point!=nil);
+	ASSERT(shot.shooter!=nil);
+	ASSERT(shot.source!=nil);
+	ASSERT(shot.target!=nil);
+	ASSERT(shot.point!=nil);
 
 	CWeaponInfo *info = GetInfo();
 
 	if ( victim )
 	{
-		CGlass::WasGlassHitByBullet(victim, point->point);
+		CGlass::WasGlassHitByBullet(victim, shot.point->point);
 
-		CVector traceTarget = point->point;
-		CBulletTraces::AddTrace(source, &traceTarget);
+		CVector traceTarget = shot.point->point;
+		CBulletTraces::AddTrace(shot.source, &traceTarget);
 
-		CountHitOfPlayer(shooter, victim);
+		CountHitOfPlayer(shot.shooter, victim);
 
-		HitVictim(this, victim, info, { shooter, source, point, ahead });
+		HitVictim(this, victim, info, { shot.shooter, shot.source, shot.point, shot.ahead });
 
 
-		PlayHitSound(victim, point);
+		PlayHitSound(victim, shot.point);
 	}
 	else
-		CBulletTraces::AddTrace(source, target);
+		CBulletTraces::AddTrace(shot.source, shot.target);
 
-	if ( shooter == FindPlayerPed() )
+	if ( shot.shooter == FindPlayerPed() )
 		ShakePad();
 
 	BlowUpExplosiveThings(victim);

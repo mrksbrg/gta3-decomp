@@ -457,7 +457,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 		default: break;
 	}
 
-	DoBulletImpact(shooter, victim, fireSource, &target, &point, ahead);
+	DoBulletImpact(victim, { shooter, fireSource, &target, &point, ahead });
 
 	return true;
 }
