@@ -169,19 +169,27 @@ FindPieceToHit(const tStrikeAtPed &strike, CVector &attackDistance, bool &pedFou
 	}
 }
 
-static void
-FindPieceOfPed(CPed *ped, CPed *nearPed, float maxDistanceToBeBeaten, const CVector &touchedNodePos, CVector &attackDistance, bool &pedFound, ePedPieceTypes &closestPedPiece)
+struct tPedInReach
 {
-	if (nearPed->bUsesCollision || nearPed->m_nPedState == PED_DEAD) {
-		CVector nearPedCentre = nearPed->GetBoundCentre();
-		CVector potentialAttackDistance = nearPedCentre - touchedNodePos;
+	CPed *ped;
+	CPed *nearPed;
+	float maxDistanceToBeBeaten;
+	const CVector *touchedNodePos;
+};
+
+static void
+FindPieceOfPed(const tPedInReach &reach, CVector &attackDistance, bool &pedFound, ePedPieceTypes &closestPedPiece)
+{
+	if (reach.nearPed->bUsesCollision || reach.nearPed->m_nPedState == PED_DEAD) {
+		CVector nearPedCentre = reach.nearPed->GetBoundCentre();
+		CVector potentialAttackDistance = nearPedCentre - *reach.touchedNodePos;
 
 		// He can beat us
-		if (sq(maxDistanceToBeBeaten) > potentialAttackDistance.MagnitudeSqr()) {
+		if (sq(reach.maxDistanceToBeBeaten) > potentialAttackDistance.MagnitudeSqr()) {
 
-			CColModel *ourCol = FindColModelToHit(ped, nearPed);
+			CColModel *ourCol = FindColModelToHit(reach.ped, reach.nearPed);
 
-			FindPieceToHit({ ped, nearPed, ourCol, &touchedNodePos }, attackDistance, pedFound, closestPedPiece);
+			FindPieceToHit({ reach.ped, reach.nearPed, ourCol, &*reach.touchedNodePos }, attackDistance, pedFound, closestPedPiece);
 		}
 	}
 }
@@ -207,7 +215,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		nearPed = m_nearPeds[i];
 		maxDistanceToBeBeaten = FindReach(this, nearPed);
 
-		FindPieceOfPed(this, nearPed, maxDistanceToBeBeaten, touchedNodePos, attackDistance, pedFound, closestPedPiece);
+		FindPieceOfPed({ this, nearPed, maxDistanceToBeBeaten, &touchedNodePos }, attackDistance, pedFound, closestPedPiece);
 		if (pedFound)
 			break;
 	}
