@@ -238,6 +238,12 @@ MoveCamUpForRoad(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colP
 	}
 }
 
+static bool
+MovesUpForPeds(int16 Mode)
+{
+	return Mode == CCam::MODE_FOLLOWPED || Mode == CCam::MODE_FIGHT_CAM;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -263,7 +269,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			StandingOnBoat = true;
 
 		// Move up the camera if there is a ped close to it
-		if(Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM){
+		if(MovesUpForPeds(Mode)){
 			RaiseCamForNearPeds(this, Player, CamToTarget, 0.0f);
 		}
 
