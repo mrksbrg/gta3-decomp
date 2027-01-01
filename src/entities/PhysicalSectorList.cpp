@@ -398,17 +398,17 @@ HitFixedAgain(const FixedContact &contact, float &impulseA, FixedHits &hits)
 }
 
 static void
-HitAndRubFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, int numCollisions, float &impulseA, FixedHits &hits)
+HitAndRubFixed(const FixedContact &contact, float &impulseA, FixedHits &hits)
 {
-	for(int i = 0; i < numCollisions; i++){
-		if(!A->ApplyCollisionAlt(B, colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
+	for(int i = 0; i < contact.numCollisions; i++){
+		if(!contact.A->ApplyCollisionAlt(contact.B, contact.colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
 			continue;
 
 		hits.numResponses++;
 
-		ReportHitOnFixed(A, B, colpoints[i], impulseA);
+		ReportHitOnFixed(contact.A, contact.B, contact.colpoints[i], impulseA);
 
-		RubAgainstFixed(A, colpoints[i], impulseA, numCollisions);
+		RubAgainstFixed(contact.A, contact.colpoints[i], impulseA, contact.numCollisions);
 	}
 }
 
@@ -424,7 +424,7 @@ CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 	if(A->bHasContacted){
 		HitFixedAgain({ A, B, colpoints, numCollisions }, impulseA, hits);
 	}else{
-		HitAndRubFixed(A, B, colpoints, numCollisions, impulseA, hits);
+		HitAndRubFixed({ A, B, colpoints, numCollisions }, impulseA, hits);
 	}
 
 	if(hits.numResponses){
