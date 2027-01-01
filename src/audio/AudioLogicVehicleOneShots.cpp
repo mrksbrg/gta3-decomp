@@ -444,6 +444,31 @@ ChooseHydraulicsOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOn
 }
 
 static bool
+ChooseOffRoadOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot &shot)
+{
+	switch (shot.event) {
+	case SOUND_PLANE_ON_GROUND: 
+		SetPlaneLandingSound(audio, shot.volume, shot.maxDist);
+		break;
+	case SOUND_WATER_FALL:
+		SetWaterFallSound(audio, shot.maxDist);
+		audio->ReflectVehicleSound();
+		shot.volume = audio->m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_WATER_FALL_VOLUME;
+		break;
+	case SOUND_BOAT_SLOWDOWN:
+		SetBoatSlowdownSound(audio, shot.index, shot.volume, shot.maxDist);
+		break;
+	case SOUND_TRAIN_DOOR_CLOSE:
+	case SOUND_TRAIN_DOOR_OPEN:
+		SetTrainDoorSound(audio, shot.volume, shot.maxDist);
+		break;
+	default:
+		return ChooseHydraulicsOneShot(audio, params, shot);
+	}
+	return false;
+}
+
+static bool
 ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
 {
 	switch (shot.event) {
@@ -497,14 +522,6 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 	case SOUND_CAR_LIGHT_BREAK:
 		SetLightBreakSound(audio, shot.volume, shot.maxDist);
 		break;
-	case SOUND_PLANE_ON_GROUND: 
-		SetPlaneLandingSound(audio, shot.volume, shot.maxDist);
-		break;
-	case SOUND_WATER_FALL:
-		SetWaterFallSound(audio, shot.maxDist);
-		audio->ReflectVehicleSound();
-		shot.volume = audio->m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_WATER_FALL_VOLUME;
-		break;
 	case SOUND_CAR_BOMB_TICK:
 		SetBombTickSample(audio);
 		shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
@@ -516,9 +533,6 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		if (shot.eventVolume <= 300)
 			return true;
 		SetCarSplashSound(audio, *counters.wave, shot);
-		break;
-	case SOUND_BOAT_SLOWDOWN:
-		SetBoatSlowdownSound(audio, shot.index, shot.volume, shot.maxDist);
 		break;
 	case SOUND_CAR_JUMP:
 	{
@@ -538,10 +552,6 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_UZI_LEFT);
 		audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 4);
 		SetPriorityAndRange(audio, 3, 0.0f, VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
-		break;
-	case SOUND_TRAIN_DOOR_CLOSE:
-	case SOUND_TRAIN_DOOR_OPEN:
-		SetTrainDoorSound(audio, shot.volume, shot.maxDist);
 		break;
 	case SOUND_SPLATTER:
 	{
@@ -564,7 +574,7 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		SetTurretRotationSound(audio, shot);
 		break;
 	default:
-		return ChooseHydraulicsOneShot(audio, params, shot);
+		return ChooseOffRoadOneShot(audio, params, shot);
 	}
 	return false;
 }
