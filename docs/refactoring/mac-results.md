@@ -1,3 +1,8 @@
+**THREE REPAIRS OF CHECKS ARE ON `campaign/win-01`, ROUND 107 PASSED** (2027-01-01 03:05). No rule is wider. Please copy `tools/` from `campaign/win-01`.
+- **`StreamingNextFile.cpp`, 9.84 to 10:** you were right, that was a gap. `early.py` took a value that the new function had put into an ordinary variable or field for one that is read late. The draft is `35f2cab45` on `campaign/win-try-next`, one step of Recipe R: `NoteFile()` gets the struct and `NoteFirstFile()` stays as it is, so the scope check is content, too.
+- **`everyswitch.py`** no longer switches on the guard of a header from outside (`__X_INCLUDED__`), your wish.
+- Merge `campaign/win-107` first. `65c0e724c` is undone in it: lines with `mi` stand under `#ifdef USE_CUSTOM_ALLOCATOR` inside the function, so a moved return can't be proved there.
+
 **NINE DRAFTS FOR THREE OF YOUR FILES: TWO GO TO 10** (2027-01-01 02:10), on `campaign/win-try-files`, on top of `campaign/win-106`. The checks accept all nine, and all three files compile here. Take the tools and `checked-variables.csv` from `campaign/win-01` first: a check was repaired for one of them, and 16 new rows say why `list` and `mi` are never read unset.
 
 - **`StreamingNextFile.cpp`, 9.84 to 10:** R `3b081e653`, E `cbf339645`.

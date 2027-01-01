@@ -5748,6 +5748,18 @@ class EverySwitch(unittest.TestCase):
         self.assertEqual({"A", "B", "GTA_VERSION", "GTA3_PC_11"}, everyswitch.mentioned(text))
         self.assertEqual([(9, "C2 y")], everyswitch.new_errors([(4, "C1 x"), (9, "C2 y")], [(70, "C1 x")]))
 
+    def test_the_guard_of_an_outside_header(self):
+        """Set by us, __DINPUT_INCLUDED__ makes the compiler skip dinput.h: no error says anything then. Every other switch is turned over."""
+        import everyswitch
+        names = ["FIX_BUGS", "MY_INCLUDED", "__DINPUT_INCLUDED__", "__SWITCH__"]
+
+        def found(on):
+            turn = lambda cc, tree, names, flag=None: set(on) ^ {flag.partition("_")[2]} if flag else set(on)  # noqa: E731
+            with mock.patch.object(everyswitch, "defined", turn):
+                return everyswitch.flags(None, None, names, ["V1", "V2"], "V1")
+        self.assertEqual(({"OFF_FIX_BUGS": "FIX_BUGS", "ON_MY_INCLUDED": "MY_INCLUDED", "ON___SWITCH__": "__SWITCH__", "VERSION_V2": "GTA_VERSION"}, ["__DINPUT_INCLUDED__"]), found(["FIX_BUGS"]))
+        self.assertIn("OFF___DINPUT_INCLUDED__", found(["__DINPUT_INCLUDED__"])[0])  # where the header is there, off says something
+
     def test_a_new_file_of_the_driver(self):
         """2026-12-28: HarnessDraws.cpp was called broken with LIBRW off, which harness.cpp had been all along."""
         import everyswitch
