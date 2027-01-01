@@ -188,6 +188,25 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	WriteWhereCamLooks(this);
 }
 #else
+static void
+UpdateSpeed(float &Speed)
+{
+#ifdef GTA_PC_CONTROLS
+	if(CPad::GetPad(1)->GetSquare() || CPad::GetPad(1)->GetLeftMouse())
+		Speed += 0.1f;
+	else if(CPad::GetPad(1)->GetCross() || CPad::GetPad(1)->GetRightMouse())
+		Speed -= 0.1f;
+#else
+	if(CPad::GetPad(1)->GetSquare())
+		Speed += 0.1f;
+	else if(CPad::GetPad(1)->GetCross())
+		Speed -= 0.1f;
+#endif
+	else
+		Speed = 0.0f;
+	LimitSpeed(Speed);
+}
+
 void
 CCam::Process_Debug(const CVector&, float, float, float)
 {
@@ -205,20 +224,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 
 	LimitAlpha(this);
 
-#ifdef GTA_PC_CONTROLS
-	if(CPad::GetPad(1)->GetSquare() || CPad::GetPad(1)->GetLeftMouse())
-		Speed += 0.1f;
-	else if(CPad::GetPad(1)->GetCross() || CPad::GetPad(1)->GetRightMouse())
-		Speed -= 0.1f;
-#else
-	if(CPad::GetPad(1)->GetSquare())
-		Speed += 0.1f;
-	else if(CPad::GetPad(1)->GetCross())
-		Speed -= 0.1f;
-#endif
-	else
-		Speed = 0.0f;
-	LimitSpeed(Speed);
+	UpdateSpeed(Speed);
 
 	Front = TargetCoors - Source;
 	Front.Normalise();
