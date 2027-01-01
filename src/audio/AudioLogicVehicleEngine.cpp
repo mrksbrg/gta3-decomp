@@ -743,6 +743,23 @@ RestartAccelSample(uint8 currentGear, uint8 &CurrentPretendGear, bool8 &processe
 	}
 }
 
+static void
+PlayAccelSample(cAudioManager *manager, int32 gearFreq, uint8 engineSoundType, bool8 channelUsed)
+{
+	int32 freq;
+
+	freq = gearFreq;
+	freq = LowerFreqForTruck(freq, engineSoundType);
+#ifdef USE_TIME_SCALE_FOR_AUDIO
+	SampleManager.SetChannelFrequency(manager->CHANNEL_PLAYER_VEHICLE_ENGINE, freq * CTimer::GetTimeScale());
+#else
+	SampleManager.SetChannelFrequency(manager->CHANNEL_PLAYER_VEHICLE_ENGINE, freq);
+#endif
+	if (!channelUsed) {
+		StartAccelChannel(manager, manager->CHANNEL_PLAYER_VEHICLE_ENGINE);
+	}
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -751,8 +768,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	cTransmission *transmission;
 	float relativeVelocityChange;
 	float accelerationMultipler;
-	int32 freq;
-
 	int freqModifier;
 	uint32 soundOffset;
 	uint8 engineSoundType;
@@ -837,16 +852,7 @@ PlayCruising:
 				}
 
 				PlaceAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
-				freq = GearFreqAdj[CurrentPretendGear] + freqModifier + 22050;
-				freq = LowerFreqForTruck(freq, engineSoundType);
-#ifdef USE_TIME_SCALE_FOR_AUDIO
-				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq * CTimer::GetTimeScale());
-#else
-				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq);
-#endif
-				if (!channelUsed) {
-					StartAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE);
-				}
+				PlayAccelSample(this, GearFreqAdj[CurrentPretendGear] + freqModifier + 22050, engineSoundType, channelUsed);
 			}
 		}
 	} else {
