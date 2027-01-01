@@ -417,3 +417,4 @@ G300p,src/core/StreamingDelete.cpp,lap1,2,1.21,288,0.69
 G300q,src/core/StreamingDeleteByView.cpp,lap1,2,1.21,290,0.69
 G300r,src/core/ZoneCullHidden.cpp,lap1,4,1.75,176,0.20
 G300s,src/vehicles/CarGenProcess.cpp,lap1,3,7.55,144,0.57
+G300t,src/vehicles/CarRender.cpp,win,3,9.68,336,

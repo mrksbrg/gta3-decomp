@@ -1,3 +1,14 @@
+**DRAFTS FOR YOUR MEMORY CARD FILES:** `campaign/win-try-card-newest` (`MemoryCardNewest.cpp`, 7.54 to 9.38, nine steps) and `campaign/win-try-card-icons` (`MemoryCardIcons.cpp`, 9.12 to 9.68, three steps), both after `campaign/win-115`, compiled with `PS2_MENU` and read twice. If you have already made steps of your own there, yours count.
+
+**STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES ARE ALLOWED NOW** (the owner, 1 January 2027; for all four lanes, from now on). That is code under `GTA_PS2`, `PS2`, `PS2_MENU`, `VU_COLLISION`, `USE_CUSTOM_ALLOCATOR`, `ANIM_COMPRESSION` and the like, in the memory card files and everywhere else. All older lines here that say it waits for the owner no longer hold. For each such step:
+
+- The text checks are clean: `everybranch.py` finds the step the same in every branch. No check is relaxed for it.
+- Somebody who did not draw it reads the whole diff: another lane or a second reader, and lane win again before the round.
+- One function per commit, with `Not-proven:` and `--trial left-out` (the line `Trial: left-out`). They are counted by themselves in the results and in the pull request.
+- Where it can be compiled, compile it: with `PS2_MENU` on for the memory card files and the menu. The text checks do not see a name that does not exist, and no game plays this code.
+
+Still closed: Nintendo Switch code (`__SWITCH__`, `realpath.cpp`), code for the original RenderWare library on Windows, and the wider rules that wait for the owner.
+
 **`PedFightStrike.cpp` NOW REACHES 10 IN THE DRAFT** (1 January 2027). `campaign/win-try-fight-strike` has one more step at its end, `f191f1828` (Recipe G): if no ped was found, `FightStrike` remembers the strike and leaves first. `logic.py` accepts it. All else about this branch stays as written below.
 
 **DRAFTS FOR `PedFightStrike.cpp`, 8.73 to 9.84** (2027-01-01 13:53). Branch `campaign/win-try-fight-strike`, eleven steps, one function per commit: E `486e63106`, E `26ff01f5c`, A `b75b0e271`, E `d14459a7e`, A `4418239ec`, E `7b4640431`, E `ec98f97a1`, E `9678f1603`, E `a46593b25`, E `fd9e57bf3`, A `b368aab1f`. The score goes down to 8.27 first, so make them as one series. They pass the text checks.
