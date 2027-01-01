@@ -256,7 +256,7 @@ TakeOverHead(CPedIK *ik, RwMatrix *frameMat)
 
 #ifdef PED_SKIN
 static bool
-LookInDirectionSkinned(CPedIK *ik, float targetYaw, float targetPitch, bool &success)
+LookInDirectionSkinned(CPedIK *ik, const LimbTarget &target, bool &success)
 {
 	float yaw, pitch;
 	if (!(ik->m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION)) {
@@ -268,14 +268,14 @@ LookInDirectionSkinned(CPedIK *ik, float targetYaw, float targetPitch, bool &suc
 	RwMatrix worldMat = *GetBoneMatrix(ik->m_ped, BONE_torso);
 	ik->ExtractYawAndPitchWorld(&worldMat, &yaw, &pitch);
 
-	LimbMoveStatus headStatus = ik->MoveLimb(ik->m_headOrient, CGeneral::LimitRadianAngle(targetYaw - yaw),
+	LimbMoveStatus headStatus = ik->MoveLimb(ik->m_headOrient, CGeneral::LimitRadianAngle(target.targetYaw - yaw),
 		CGeneral::LimitRadianAngle(DEGTORAD(10.0f)), ik->ms_headInfo);
 	if (headStatus == ANGLES_SET_TO_MAX)
 		success = false;
 
 	if (headStatus != ANGLES_SET_EXACTLY){
 		if (!(ik->m_flags & CPedIK::LOOKAROUND_HEAD_ONLY)){
-			if (ik->MoveLimb(ik->m_torsoOrient, CGeneral::LimitRadianAngle(targetYaw), targetPitch, ik->ms_torsoInfo))
+			if (ik->MoveLimb(ik->m_torsoOrient, CGeneral::LimitRadianAngle(target.targetYaw), target.targetPitch, ik->ms_torsoInfo))
 				success = true;
 		}else{
 			ik->RotateHead();
@@ -297,7 +297,7 @@ CPedIK::LookInDirection(float targetYaw, float targetPitch)
 	float yaw, pitch;
 #ifdef PED_SKIN
 	if(IsClumpSkinned(m_ped->GetClump())){
-		return LookInDirectionSkinned(this, targetYaw, targetPitch, success);
+		return LookInDirectionSkinned(this, { targetYaw, targetPitch }, success);
 	}else
 #endif
 	{

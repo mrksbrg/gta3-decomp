@@ -26,6 +26,13 @@ enum LimbMoveStatus {
 
 class CPed;
 
+// Where a limb has to turn to
+struct LimbTarget
+{
+	float targetYaw;
+	float targetPitch;
+};
+
 class CPedIK
 {
 public:
