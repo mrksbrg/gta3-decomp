@@ -89,6 +89,43 @@ CanShiftUp(uint8 gear, float gasPedal)
 	return gear != 0 || gasPedal > 0.0f;
 }
 
+static bool
+ShiftUp(const GearInUse &inUse, float gasPedal)
+{
+	if(CanShiftUp(*inUse.gear, gasPedal)){
+		(*inUse.gear)++;
+		*inUse.time = 0.0f;
+		return true;
+	}
+	return false;
+}
+
+static bool
+ShiftDown(const GearInUse &inUse, float gasPedal)
+{
+	if(*inUse.gear == 1 && !(gasPedal < 0.0f))
+		return false;
+	(*inUse.gear)--;
+	*inUse.time = 0.0f;
+	return true;
+}
+
+static bool
+ShiftGear(const GearInUse &inUse, tGear *pGearRatio, float gasPedal, float fVelocity)
+{
+	if(fVelocity > pGearRatio->fShiftUpVelocity)
+		return ShiftUp(inUse, gasPedal);
+	if(fVelocity < pGearRatio->fShiftDownVelocity && *inUse.gear != 0)
+		return ShiftDown(inUse, gasPedal);
+	return false;
+}
+
+static float
+GetReverseBoost(cTransmission *transmission)
+{
+	return (transmission->Flags & HANDLING_2G_BOOST) ? 2.0f : 1.0f;
+}
+
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse &inUse, const float &velocity, bool cheat)
 {
@@ -111,19 +148,8 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse
 	assert((*inUse.gear) <= nNumberOfGears);
 
 	pGearRatio = &Gears[*inUse.gear];
-	if(fVelocity > pGearRatio->fShiftUpVelocity){
-		if(CanShiftUp(*inUse.gear, gasPedal)){
-			(*inUse.gear)++;
-			*inUse.time = 0.0f;
-			return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
-		}
-	}else if(fVelocity < pGearRatio->fShiftDownVelocity && *inUse.gear != 0){
-		if(*inUse.gear != 1 || gasPedal < 0.0f){
-			(*inUse.gear)--;
-			*inUse.time = 0.0f;
-			return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
-		}
-	}
+	if(ShiftGear(inUse, pGearRatio, gasPedal, fVelocity))
+		return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
 
 	if(*inUse.time > 0.0f){
 		// changing gears currently, can't accelerate
@@ -134,7 +160,7 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse
 
 		if(*inUse.gear < 1){
 			// going reverse
-			accelMul = (Flags & HANDLING_2G_BOOST) ? 2.0f : 1.0f;
+			accelMul = GetReverseBoost(this);
 			speedMul = -1.0f;
 		}else if(nNumberOfGears == 1){
 			accelMul = 1.0f;
