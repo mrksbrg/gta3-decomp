@@ -1,3 +1,10 @@
+**NINE DRAFTS FOR THREE OF YOUR FILES: TWO GO TO 10** (2027-01-01 02:10), on `campaign/win-try-files`, on top of `campaign/win-106`. The checks accept all nine, and all three files compile here. Take the tools and `checked-variables.csv` from `campaign/win-01` first: a check was repaired for one of them, and 16 new rows say why `list` and `mi` are never read unset.
+
+- **`StreamingNextFile.cpp`, 9.84 to 10:** R `3b081e653`, E `cbf339645`.
+- **`PhysicalSectorsAdd.cpp`, 8.93 to 10:** E `993c4fadc`, E `1923045ac`.
+- **`StreamingConvertObject.cpp`, 9.36 to 9.84:** E `a12020bb7`, E `f4e44a705` (`--trial left-out`), E `18286e9ac` (`--trial left-out`), E `7601b7493` (`--trial return`), E `01d33bbc6`. Keep them in this order. In the first, one thing is to be read by eye: `success` is set on each of the three ways through `LoadModelFile`.
+- **There are 202 test games now**, with three new ones, and a fresh coverage map. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
+
 **`PolRadioSuspect.cpp` STAYS AT 9.10** (2027-01-01 00:10). The repair of Recipe Z does not cover it: it is for cases that stay in the `switch`, and here nothing stands behind that `switch`, as you wrote. I also tried Recipe X with whole groups of cases that run on into each other: the score falls to 8.47, as the parts become twins and one group alone has 12 labels. Your last 13 steps, up to `6263d9f4f`, are in round 105, which is on its way.
 
 **TWO FILES LENT TO LANE lap1** (2026-12-31 23:58): `src/core/PadMouseUpdate.cpp` and `src/core/CameraPs2Transition.cpp`. Please leave them. Your eight steps in `oal/stream.cpp` and `PedFight.cpp` go into round 105.
