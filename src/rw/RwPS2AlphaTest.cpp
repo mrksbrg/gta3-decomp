@@ -197,6 +197,16 @@ SetNoTexture(RwBool forceBlack)
 	}
 }
 
+static void
+SetMeshStream(RxD3D8InstanceData *instancedData, void *&lastVertexBuffer)
+{
+	if (lastVertexBuffer != instancedData->vertexBuffer) {
+		RwD3D8SetStreamSource(0, instancedData->vertexBuffer, instancedData->stride);
+
+		lastVertexBuffer = instancedData->vertexBuffer;
+	}
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -275,11 +285,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 		 */
 
 		/* Set the stream source */
-		if (lastVertexBuffer != instancedData->vertexBuffer) {
-			RwD3D8SetStreamSource(0, instancedData->vertexBuffer, instancedData->stride);
-
-			lastVertexBuffer = instancedData->vertexBuffer;
-		}
+		SetMeshStream(instancedData, lastVertexBuffer);
 		if (!gPS2alphaTest) {
 			DrawWithoutAlphaTest(instancedData);
 		} else {
