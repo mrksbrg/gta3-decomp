@@ -130,6 +130,18 @@ RemoveLevelData(bool &removeCollision, bool &removeIslands, bool removeBigBuildi
 	}
 }
 
+static void
+ReloadCollision(bool &removeCollision)
+{
+	if (removeCollision) {
+		CTimer::Stop();
+		// TODO: different on PS2
+		CFileLoader::LoadCollisionFromDatFile(CCollision::ms_collisionInMemory);
+		removeCollision = false;
+		CTimer::Update();
+	}
+}
+
 void*
 CMemoryHeap::Malloc(uint32 size)
 {
@@ -200,13 +212,7 @@ CMemoryHeap::Malloc(uint32 size)
 		CGame::TidyUpMemory(true, false);
 	}
 	void *mem = Malloc(size);
-	if (removeCollision) {
-		CTimer::Stop();
-		// TODO: different on PS2
-		CFileLoader::LoadCollisionFromDatFile(CCollision::ms_collisionInMemory);
-		removeCollision = false;
-		CTimer::Update();
-	}
+	ReloadCollision(removeCollision);
 	if (removeBigBuildings || removeIslands) {
 		CTimer::Stop();
 		if (!CGame::playingIntro)
