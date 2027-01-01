@@ -118,6 +118,30 @@ ReachesCar(float distance, CEntity *e, CColModel *eCol, float radius)
 		radius + eCol->boundingBox.max.x > distance;
 }
 
+static bool
+IsHitBySphere(CEntity *e, CMatrix &sphereMat, CColModel &OurColModel, const CSphereToTest &sphere)
+{
+#ifdef FIX_BUGS
+	CVector diff = sphere.spherePos - e->GetBoundCentre();
+#else
+	CVector diff = sphere.spherePos - e->GetPosition();
+#endif
+	float distance = diff.Magnitude();
+
+	if(e->GetBoundRadius() + sphere.radius > distance) {
+		CColModel *eCol = CModelInfo::GetColModel(e->GetModelIndex());
+		int collidedSpheres =
+		    CCollision::ProcessColModels(sphereMat, OurColModel, e->GetMatrix(), *eCol,
+		                                 gaTempSphereColPoints, nil, nil);
+
+		if(collidedSpheres != 0 ||
+		   (ReachesCar(distance, e, eCol, sphere.radius))) {
+			return true;
+		}
+	}
+	return false;
+}
+
 CEntity *
 CWorld::TestSphereAgainstSectorList(CPtrList &list, const CSphereToTest &sphere)
 {
@@ -150,24 +174,8 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, const CSphereToTest &sphere)
 			e->m_scanCode = GetCurrentScanCode();
 
 			if(CanSphereHit(e, sphere.entityToIgnore, sphere.ignoreSomeObjects)) {
-#ifdef FIX_BUGS
-				CVector diff = sphere.spherePos - e->GetBoundCentre();
-#else
-				CVector diff = sphere.spherePos - e->GetPosition();
-#endif
-				float distance = diff.Magnitude();
-
-				if(e->GetBoundRadius() + sphere.radius > distance) {
-					CColModel *eCol = CModelInfo::GetColModel(e->GetModelIndex());
-					int collidedSpheres =
-					    CCollision::ProcessColModels(sphereMat, OurColModel, e->GetMatrix(), *eCol,
-					                                 gaTempSphereColPoints, nil, nil);
-
-					if(collidedSpheres != 0 ||
-					   (ReachesCar(distance, e, eCol, sphere.radius))) {
-						return e;
-					}
-				}
+				if(IsHitBySphere(e, sphereMat, OurColModel, sphere))
+					return e;
 			}
 		}
 	}
