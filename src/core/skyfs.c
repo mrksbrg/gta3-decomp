@@ -463,6 +463,29 @@ ReadNextPart(skyFile *fp, void *addr, int bytesRead2)
 	return bytesRead2;
 }
 
+#ifdef HOSTFS
+static int
+ReadFromFile(skyFile *fp, void *addr, size_t numBytesLeft)
+{
+	int bytesRead2;
+
+	if (numBytesLeft >= READBUFFERSIZE) {
+		bytesRead2 = numBytesLeft;
+		bytesRead2 = sceRead(fp->gdfs, addr, bytesRead2);
+		if (bytesRead2 < 0)
+			bytesRead2 = 0;
+	} else {
+		/* Go via the buffer */
+		sceRead(fp->gdfs, fp->readBuffer, READBUFFERSIZE);
+		bytesRead2 = numBytesLeft;
+		memcpy(addr, fp->readBuffer, bytesRead2);
+		fp->bufferPos = bytesRead2;
+	}
+
+	return bytesRead2;
+}
+#endif
+
 static size_t
 skyFread(void *addr, size_t size, size_t count, void *fptr)
 {
@@ -497,18 +520,7 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 	*/
 	if(fp->sceFile) {
 		if ((numBytesToRead - bytesRead) > 0) {
-			if ((numBytesToRead - bytesRead) >= READBUFFERSIZE) {
-				bytesRead2 = (numBytesToRead - bytesRead);
-				bytesRead2 = sceRead(fp->gdfs, addr, bytesRead2);
-				if (bytesRead2 < 0)
-					bytesRead2 = 0;
-			} else {
-				/* Go via the buffer */
-				sceRead(fp->gdfs, fp->readBuffer, READBUFFERSIZE);
-				bytesRead2 = (numBytesToRead - bytesRead);
-				memcpy(addr, fp->readBuffer, bytesRead2);
-				fp->bufferPos = bytesRead2;
-			}
+			bytesRead2 = ReadFromFile(fp, addr, numBytesToRead - bytesRead);
 			fp->POS += bytesRead2;
 			bytesRead += bytesRead2;
 		}
