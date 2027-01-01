@@ -127,47 +127,37 @@ SetPedSoundFrequency(cAudioManager *audio, uint32 sample, uint8 shift)
 	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> shift);
 }
 
-// The first of five samples for a surface, and which random number chooses among them
-struct tFootstepSound
-{
-	uint8 surface;
-	int32 random;
-	int32 sample;
-};
-
-static const tFootstepSound aFootstepSounds[] = {
-	{ SURFACE_GRASS, 1, SFX_FOOTSTEP_GRASS_1 },
-	{ SURFACE_GRAVEL, 4, SFX_FOOTSTEP_GRAVEL_1 },
-	{ SURFACE_MUD_DRY, 4, SFX_FOOTSTEP_GRAVEL_1 },
-	{ SURFACE_CAR, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_GARAGE_DOOR, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_CAR_PANEL, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_THICK_METAL_PLATE, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_SCAFFOLD_POLE, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_LAMP_POST, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_FIRE_HYDRANT, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_GIRDER, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_METAL_CHAIN_FENCE, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_CONTAINER, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_NEWS_VENDOR, 0, SFX_FOOTSTEP_METAL_1 },
-	{ SURFACE_WOOD_CRATES, 2, SFX_FOOTSTEP_WOOD_1 },
-	{ SURFACE_WOOD_BENCH, 2, SFX_FOOTSTEP_WOOD_1 },
-	{ SURFACE_WOOD_SOLID, 2, SFX_FOOTSTEP_WOOD_1 },
-	{ SURFACE_HEDGE, 2, SFX_COL_VEG_1 },
-};
-
 static uint32
 FindFootstepSample(cAudioManager *audio, uint8 surface)
 {
-	for (const tFootstepSound &step : aFootstepSounds)
-		if (step.surface == surface)
-			return audio->m_anRandomTable[step.random] % 5 + step.sample;
-
 	switch (surface) {
+	case SURFACE_GRASS:
+		return audio->m_anRandomTable[1] % 5 + SFX_FOOTSTEP_GRASS_1;
+	case SURFACE_GRAVEL:
+	case SURFACE_MUD_DRY:
+		return audio->m_anRandomTable[4] % 5 + SFX_FOOTSTEP_GRAVEL_1;
+	case SURFACE_CAR:
+	case SURFACE_GARAGE_DOOR:
+	case SURFACE_CAR_PANEL:
+	case SURFACE_THICK_METAL_PLATE:
+	case SURFACE_SCAFFOLD_POLE:
+	case SURFACE_LAMP_POST:
+	case SURFACE_FIRE_HYDRANT:
+	case SURFACE_GIRDER:
+	case SURFACE_METAL_CHAIN_FENCE:
+	case SURFACE_CONTAINER:
+	case SURFACE_NEWS_VENDOR:
+		return audio->m_anRandomTable[0] % 5 + SFX_FOOTSTEP_METAL_1;
 	case SURFACE_SAND:
 		return (audio->m_anRandomTable[4] & 3) + SFX_FOOTSTEP_SAND_1;
 	case SURFACE_WATER:
 		return (audio->m_anRandomTable[3] & 3) + SFX_FOOTSTEP_WATER_1;
+	case SURFACE_WOOD_CRATES:
+	case SURFACE_WOOD_BENCH:
+	case SURFACE_WOOD_SOLID:
+		return audio->m_anRandomTable[2] % 5 + SFX_FOOTSTEP_WOOD_1;
+	case SURFACE_HEDGE:
+		return audio->m_anRandomTable[2] % 5 + SFX_COL_VEG_1;
 	default:
 		return audio->m_anRandomTable[2] % 5 + SFX_FOOTSTEP_CONCRETE_1;
 	}
