@@ -781,3 +781,4 @@ mac-779,src/skel/casepath.cpp,smell Complex Method,2027-01-01 14:49,daea0302b2,9
 mac-780,src/skel/casepath.cpp,smell Complex Method,2027-01-01 14:52,b28ffa9758,9.37,4,2027-01-01 14:55,44b580a184,10.0,kept
 mac-781,src/control/Record.cpp,smell Complex Method,2027-01-01 15:26,86ed9b189a,9.84,1,2027-01-01 15:27,a8c12af8b7,10.0,kept
 mac-782,src/core/GameTidyModels.cpp,smell Complex Method,2027-01-01 16:00,71a6942032,8.84,4,2027-01-01 16:03,2cba966ff1,9.38,kept
+mac-783,src/core/skyfs.c,smell Complex Method,2027-01-01 16:03,cf4d6734d1,6.86,,,,,open
