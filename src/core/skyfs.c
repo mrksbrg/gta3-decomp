@@ -181,6 +181,22 @@ AddCreateFlags(int mode, const char *w, const char *a)
 }
 
 static int
+FinishSeek(skyFile *fp, RwInt32 oldFPos, RwBool noBuffer)
+{
+	if (noBuffer)
+		fp->bufferPos = READBUFFERSIZE;
+
+	if (fp->POS == -1) {
+		/* This may not be valid */
+		fp->POS = oldFPos;
+		fp->bufferPos = READBUFFERSIZE;
+		return (-1);
+	}
+
+	return (0);
+}
+
+static int
 skyTransMode(const RwChar *access)
 {
 	int mode;
@@ -606,15 +622,7 @@ skyFseek(void *fptr, long offset, int origin)
 			return (-1);
 		}
 
-		if (noBuffer)
-			fp->bufferPos = READBUFFERSIZE;
-
-		if (fp->POS == -1) {
-			/* This may not be valid */
-			fp->POS = oldFPos;
-			fp->bufferPos = READBUFFERSIZE;
-			return (-1);
-		}
+		return FinishSeek(fp, oldFPos, noBuffer);
 	} else
 #endif
 	{
