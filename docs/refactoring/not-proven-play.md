@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1801 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1811 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -612,6 +612,7 @@ Knock over lamp posts, bins, boxes, hydrants and fences, push cars, throw grenad
 - risk 4: `CPhysical::ProcessCollisionSectorList`, `RubAtEveryPoint` in `PhysicalSectorList.cpp`, c6c5df507b
 - risk 4: `CPhysical::Add`, `FindOverlapListOfSector` in `PhysicalSectorsAdd.cpp`, 0c79a5c34d
 - risk 4: `CPhysical::Add`, `FindListOfSector` in `PhysicalSectorsAdd.cpp`, b7b3bf83a4
+- risk 1: `CPhysical::ApplyCollisionAlt`, `StopAtWall` in `PhysicalWallImpact.cpp`, 9f59bcb853
 - risk 0: `CObject::ObjectDamage`, `SmashIntoPieces` in `ObjectDamage.cpp`, 1cd7ad9784
 
 ## 9. Missions
@@ -728,6 +729,7 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 21: `CRunningScript::ProcessCommands800To899`, `CRunningScript::ExplodePlayerHead` in `Script4.cpp`, 5c7c1fdc97
 - risk 21: `CRunningScript::ProcessCommands800To899`, `CRunningScript::PlaceObjectRelativeToCar` in `Script4.cpp`, 8241ac46ac
 - risk 21: `CRunningScript::ProcessCommands800To899`, `CRunningScript::WarpCharIntoCar` in `Script4.cpp`, 8875d9c457
+- risk 21: `CRunningScript::CollectParameters`, `CollectParameter` in `ScriptParameters.cpp`, 7410826c93, compared only by eye
 - risk 20: `CRunningScript::ProcessCommands700To799`, `IsRandomPedFree` in `Script3Commands700.cpp`, cfff5b5574
 - risk 20: `CTheScripts::LoadAllScripts`, `FindInvisibleEntity` in `Script5.cpp`, 9bd593dd28
 - risk 20: `CTheScripts::SaveAllScripts`, `SaveInvisibilitySettings` in `Script5.cpp`, f334dc6fe7
@@ -929,6 +931,8 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 1: `CRunningScript::LocateCharObjectCommand`, `GetHeightToHighlight` in `Script5LocateCharNearObject.cpp`, 50a14fc2e8
 - risk 1: `CRunningScript::LocatePlayerCarCommand`, `GetHeightToHighlight` in `Script5LocatePlayerNearCar.cpp`, 1474667631
 - risk 1: `CRunningScript::LocatePlayerCarCommand`, `IsWithinRectangle` in `Script5LocatePlayerNearCar.cpp`, fd0d9b799a
+- risk 1: `CRunningScript::CollectParameters`, `IsLocalVariable` in `ScriptParameters.cpp`, c218654cd5
+- risk 1: `CRunningScript::CollectParameters`, `IsGlobalVariable` in `ScriptParameters.cpp`, dc1c06c07c
 - risk 0: `CRunningScript::ProcessCommands300To399`, `HasPlayerBeenArrested`, `ChangeCarLock`, `ShakeCamWithPoint` in `Script2.cpp`, 7fdc244645
 - risk 0: `CRunningScript::ProcessCommands400To499`, `AddUpsidedownCarCheck`, `RemoveUpsidedownCarCheck`, `SetCharObjWaitOnFoot` in `Script2Commands400.cpp`, b392d8c76b
 - risk 0: `PlayScriptSound` in `Script2Sound.cpp`, 192a3fc441
@@ -1092,7 +1096,68 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 2: `CCollision::ProcessVerticalLine`, `HitSpheres` in `CollisionVertical.cpp`, cbdcb1cd41
 - risk 1: `CCollision::ProcessLineOfSight`, `HitSpheres` in `CollisionLineModel.cpp`, d1169fa1e9
 
-## 12. People in the street
+## 12. Traffic and police cars
+
+Watch traffic at lights and on bridges, block a street, drive against the traffic. Get two to six stars in a car, with road blocks, the FBI and tanks. Wait at the lift bridge to Shoreside Vale.
+
+- risk 45: `CRecordDataForChase::GiveUsACar`, `CRecordDataForChase::SetUpCarsForChaseScene` in `RecordChase.cpp`, 22027cb188, compared only by eye
+- risk 34: `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop`, `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteer.cpp`, ff46413c1c, compared only by eye
+- risk 34: `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop`, `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteerMission.cpp`, ff46413c1c, compared only by eye
+- risk 31: `StopIfTargetStopped`, `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop` in `CarCtrlSteer.cpp`, cecad75bb5, compared only by eye
+- risk 31: `HasPoliceCarStoppedTarget`, `StopIfTargetStopped` in `CarCtrlSteer.cpp`, d54611dcce, compared only by eye
+- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `CarCtrlEmergency.cpp`, b019f0c630
+- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `CarCtrlSpawn.cpp`, b019f0c630
+- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `RoadBlocks.cpp`, b019f0c630
+- risk 29: `CCarCtrl::SteerAIBoatWithPhysics`, `CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget` in `CarCtrlSteer.cpp`, f115d884d6, compared only by eye
+- risk 29: `CCarCtrl::SteerAICarWithPhysics`, `SteerInOtherWay` in `CarCtrlSteerPhysics.cpp`, 13e362d62e, compared only by eye
+- risk 29: `CWanted::RegisterCrime`, `CWanted::RegisterCrime_Immediately`, `CWanted::AddCrimeToQ` in `WantedCrimes.cpp`, eb8ffe3a52, compared only by eye
+- risk 27: `MakePedEvadeCar`, `MakePedReactToCar` in `CarCtrlPeds.cpp`, 3e25c640ae, compared only by eye
+- risk 27: `CCarCtrl::SlowCarDownForPedsSectorList`, `CCarCtrl::FindMaximumSpeedForThisCarInTraffic`, `CCarCtrl::ScanForPedDanger` in `CarCtrlPeds.cpp`, bcf207651b, compared only by eye
+- risk 27: `CCarCtrl::SlowCarDownForPedsSectorList`, `CCarCtrl::FindMaximumSpeedForThisCarInTraffic`, `CCarCtrl::ScanForPedDanger` in `CarCtrlTraffic.cpp`, bcf207651b, compared only by eye
+- risk 27: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerMission.cpp`, 424986c816, compared only by eye
+- risk 27: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPhysics.cpp`, 424986c816, compared only by eye
+- risk 27: `ApplyPedalsAndHandbrake`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPedals.cpp`, d0d6b1b21d, compared only by eye
+- risk 27: `ApplyPedalsAndHandbrake`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPhysics.cpp`, d0d6b1b21d, compared only by eye
+- risk 26: `CCarCtrl::WeaveThroughObjectsSectorList`, `CCarCtrl::WeaveForObject` in `CarCtrlWeave.cpp`, 1ee591fe6b, compared only by eye
+- risk 26: `CCarCtrl::WeaveThroughObjectsSectorList`, `CCarCtrl::WeaveForObject` in `CarCtrlWeaveAngle.cpp`, 1ee591fe6b, compared only by eye
+- risk 26: `CCarCtrl::WeaveThroughCarsSectorList`, `CCarCtrl::WeaveForOtherCar` in `CarCtrlWeave.cpp`, 257458f83f, compared only by eye
+- risk 26: `CCarCtrl::WeaveThroughCarsSectorList`, `CCarCtrl::WeaveForOtherCar` in `CarCtrlWeaveAngle.cpp`, 257458f83f, compared only by eye
+- risk 26: `CCarCtrl::WeaveThroughPedsSectorList`, `CCarCtrl::WeaveForPed` in `CarCtrlWeave.cpp`, df4efd4217, compared only by eye
+- risk 26: `CCarCtrl::WeaveThroughPedsSectorList`, `CCarCtrl::WeaveForPed` in `CarCtrlWeaveAngle.cpp`, df4efd4217, compared only by eye
+- risk 26: `WidenWeaveAngles`, `CCarCtrl::WeaveForOtherCar`, `CCarCtrl::WeaveForPed`, `CCarCtrl::WeaveForObject` in `CarCtrlWeaveAngle.cpp`, b3cfb1e784, compared only by eye
+- risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlEmergency.cpp`, f631277fb2, compared only by eye
+- risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlSpawn.cpp`, f631277fb2, compared only by eye
+- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlRails.cpp`, 9f9c292fed, compared only by eye
+- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlSpawnCurve.cpp`, 9f9c292fed, compared only by eye
+- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `Curves.cpp`, 9f9c292fed, compared only by eye
+- risk 25: `CCarCtrl::SlowCarDownForOtherCar`, `CCarCtrl::TestCollisionBetween2MovingRects` in `CarCtrlTraffic.cpp`, afe46175ae, compared only by eye
+- risk 23: `DriveStraightToPlace`, `DriveStraightToExactPlace`, `TakeRoads` in `CarAI.cpp`, d8d69f54ca
+- risk 22: `CCarCtrl::PickNextNodeToChaseCar`, `FailsToFindRoute`, `CCarCtrl::JoinCarWithRoadSystemGotoCoors`, `CPathFind::DoPathSearch` in `CarCtrlPath.cpp`, d009e66314
+- risk 20: `CCarCtrl::GenerateOneRandomCar`, `FindPlaceOnCurve` in `CarCtrlSpawn.cpp`, 737b60b0e2
+- risk 16: `CRoadBlocks::GenerateRoadBlocks`, `PlaceRoadblockCar` in `RoadBlocks.cpp`, 8f7dee5b36, compared only by eye
+- risk 16: `CTrafficLights::DisplayActualLight`, `CBrightLights::RegisterOne`, `ShineHeadlights`, `RegisterBrightTailLights` in `TrafficLightsActual.cpp`, a479f81c89
+- risk 15: `SetSpeedForOneStar`, `SetSpeedForTwoStars`, `CCarAI::MellowOutChaseSpeed`, `SetSpeedForStars` in `CarAIWanted.cpp`, cb3bf42028
+- risk 11: `SetSpeedForOneStar`, `SetSpeedForTwoStars`, `SetSpeedForPlayerOnFoot` in `CarAIWanted.cpp`, ece5cfe359
+- risk 7: `CCarAI::UpdateCarAI`, `IsChaseOver` in `CarAI.cpp`, a7d756a551
+- risk 5: `CCarCtrl::SlowCarDownForPedsSectorList`, `SlowCarDownForPed` in `CarCtrlPeds.cpp`, 4e5bea045f
+- risk 1: `CCarCtrl::GenerateOneRandomCar`, `ChooseCarToSpawn` in `CarCtrlSpawn.cpp`, 059ff934fb
+- risk 0: `CarryOutMission`, `CarryOutChase` in `CarAIMission.cpp`, 1d961a4c9c
+- risk 0: `CarryOutChase` in `CarAIMission.cpp`, 720e1187e8
+- risk 0: `FindMissionForWantedLevel`, `FindMissionForHighWantedLevel` in `CarAIWanted.cpp`, b5d954065d
+- risk 0: `FindSpeedForWantedLevel`, `FindSpeedForHighWantedLevel` in `CarAIWantedSpeed.cpp`, fa36e4fb11
+- risk 0: `CCarCtrl::ChooseCarModel` in `CarCtrlChooseModel.cpp`, 606474cbed
+- risk 0: `SetStatusOfNewCar`, `SetStatusOfPlainCar` in `CarCtrlSpawn.cpp`, 5ba0a60dbb
+- risk 0: `SetStatusOfPlainCar` in `CarCtrlSpawn.cpp`, c6b73e0cd2
+- risk 0: `SetUpCarOfClass` in `CarCtrlSpawnClasses.cpp`, 1fb4f06308
+- risk 0: `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteerMission.cpp`, 5554fcee0a
+- risk 0: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `SteerToPlayerOrPoint` in `CarCtrlSteerMission.cpp`, d8e8d1cddd
+- risk 0: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `SteerToOtherCar` in `CarCtrlSteerMission.cpp`, fd631f7384
+- risk 0: `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPhysics.cpp`, f069875dc4
+- risk 0: `SetChaosForLevel` in `Wanted.cpp`, b03db05350
+- risk 0: `AddChaosOfCrime` in `WantedReport.cpp`, 48f00280d0
+- risk 0: `CWanted::ReportCrimeNow`, `AddChaosOfCrime` in `WantedReport.cpp`, 51aa905bdc
+
+## 13. People in the street
 
 Walk through a crowd in each part of the city, push people, shoot in the air, drive on the pavement, look at people who chat, phone and look at a fire. Take a follower or an escort along in a mission.
 
@@ -1174,66 +1239,6 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 0: `CPedType::FindPedFlag` in `PedTypeFlags.cpp`, 7136ec48fc
 - risk 0: `StartWaiting`, `StartWaitingWithAnim`, `StartWaitingStill`, `StartWaitingInPlace` in `PedWaitState.cpp`, 84a37986da
 
-## 13. Traffic and police cars
-
-Watch traffic at lights and on bridges, block a street, drive against the traffic. Get two to six stars in a car, with road blocks, the FBI and tanks. Wait at the lift bridge to Shoreside Vale.
-
-- risk 45: `CRecordDataForChase::GiveUsACar`, `CRecordDataForChase::SetUpCarsForChaseScene` in `RecordChase.cpp`, 22027cb188, compared only by eye
-- risk 34: `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop`, `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteer.cpp`, ff46413c1c, compared only by eye
-- risk 34: `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop`, `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteerMission.cpp`, ff46413c1c, compared only by eye
-- risk 31: `StopIfTargetStopped`, `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop` in `CarCtrlSteer.cpp`, cecad75bb5, compared only by eye
-- risk 31: `HasPoliceCarStoppedTarget`, `StopIfTargetStopped` in `CarCtrlSteer.cpp`, d54611dcce, compared only by eye
-- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `CarCtrlEmergency.cpp`, b019f0c630
-- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `CarCtrlSpawn.cpp`, b019f0c630
-- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `RoadBlocks.cpp`, b019f0c630
-- risk 29: `CCarCtrl::SteerAIBoatWithPhysics`, `CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget` in `CarCtrlSteer.cpp`, f115d884d6, compared only by eye
-- risk 29: `CWanted::RegisterCrime`, `CWanted::RegisterCrime_Immediately`, `CWanted::AddCrimeToQ` in `WantedCrimes.cpp`, eb8ffe3a52, compared only by eye
-- risk 27: `MakePedEvadeCar`, `MakePedReactToCar` in `CarCtrlPeds.cpp`, 3e25c640ae, compared only by eye
-- risk 27: `CCarCtrl::SlowCarDownForPedsSectorList`, `CCarCtrl::FindMaximumSpeedForThisCarInTraffic`, `CCarCtrl::ScanForPedDanger` in `CarCtrlPeds.cpp`, bcf207651b, compared only by eye
-- risk 27: `CCarCtrl::SlowCarDownForPedsSectorList`, `CCarCtrl::FindMaximumSpeedForThisCarInTraffic`, `CCarCtrl::ScanForPedDanger` in `CarCtrlTraffic.cpp`, bcf207651b, compared only by eye
-- risk 27: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerMission.cpp`, 424986c816, compared only by eye
-- risk 27: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPhysics.cpp`, 424986c816, compared only by eye
-- risk 27: `ApplyPedalsAndHandbrake`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPedals.cpp`, d0d6b1b21d, compared only by eye
-- risk 27: `ApplyPedalsAndHandbrake`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPhysics.cpp`, d0d6b1b21d, compared only by eye
-- risk 26: `CCarCtrl::WeaveThroughObjectsSectorList`, `CCarCtrl::WeaveForObject` in `CarCtrlWeave.cpp`, 1ee591fe6b, compared only by eye
-- risk 26: `CCarCtrl::WeaveThroughObjectsSectorList`, `CCarCtrl::WeaveForObject` in `CarCtrlWeaveAngle.cpp`, 1ee591fe6b, compared only by eye
-- risk 26: `CCarCtrl::WeaveThroughCarsSectorList`, `CCarCtrl::WeaveForOtherCar` in `CarCtrlWeave.cpp`, 257458f83f, compared only by eye
-- risk 26: `CCarCtrl::WeaveThroughCarsSectorList`, `CCarCtrl::WeaveForOtherCar` in `CarCtrlWeaveAngle.cpp`, 257458f83f, compared only by eye
-- risk 26: `CCarCtrl::WeaveThroughPedsSectorList`, `CCarCtrl::WeaveForPed` in `CarCtrlWeave.cpp`, df4efd4217, compared only by eye
-- risk 26: `CCarCtrl::WeaveThroughPedsSectorList`, `CCarCtrl::WeaveForPed` in `CarCtrlWeaveAngle.cpp`, df4efd4217, compared only by eye
-- risk 26: `WidenWeaveAngles`, `CCarCtrl::WeaveForOtherCar`, `CCarCtrl::WeaveForPed`, `CCarCtrl::WeaveForObject` in `CarCtrlWeaveAngle.cpp`, b3cfb1e784, compared only by eye
-- risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlEmergency.cpp`, f631277fb2, compared only by eye
-- risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlSpawn.cpp`, f631277fb2, compared only by eye
-- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlRails.cpp`, 9f9c292fed, compared only by eye
-- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlSpawnCurve.cpp`, 9f9c292fed, compared only by eye
-- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `Curves.cpp`, 9f9c292fed, compared only by eye
-- risk 25: `CCarCtrl::SlowCarDownForOtherCar`, `CCarCtrl::TestCollisionBetween2MovingRects` in `CarCtrlTraffic.cpp`, afe46175ae, compared only by eye
-- risk 23: `DriveStraightToPlace`, `DriveStraightToExactPlace`, `TakeRoads` in `CarAI.cpp`, d8d69f54ca
-- risk 22: `CCarCtrl::PickNextNodeToChaseCar`, `FailsToFindRoute`, `CCarCtrl::JoinCarWithRoadSystemGotoCoors`, `CPathFind::DoPathSearch` in `CarCtrlPath.cpp`, d009e66314
-- risk 20: `CCarCtrl::GenerateOneRandomCar`, `FindPlaceOnCurve` in `CarCtrlSpawn.cpp`, 737b60b0e2
-- risk 16: `CRoadBlocks::GenerateRoadBlocks`, `PlaceRoadblockCar` in `RoadBlocks.cpp`, 8f7dee5b36, compared only by eye
-- risk 16: `CTrafficLights::DisplayActualLight`, `CBrightLights::RegisterOne`, `ShineHeadlights`, `RegisterBrightTailLights` in `TrafficLightsActual.cpp`, a479f81c89
-- risk 15: `SetSpeedForOneStar`, `SetSpeedForTwoStars`, `CCarAI::MellowOutChaseSpeed`, `SetSpeedForStars` in `CarAIWanted.cpp`, cb3bf42028
-- risk 11: `SetSpeedForOneStar`, `SetSpeedForTwoStars`, `SetSpeedForPlayerOnFoot` in `CarAIWanted.cpp`, ece5cfe359
-- risk 7: `CCarAI::UpdateCarAI`, `IsChaseOver` in `CarAI.cpp`, a7d756a551
-- risk 5: `CCarCtrl::SlowCarDownForPedsSectorList`, `SlowCarDownForPed` in `CarCtrlPeds.cpp`, 4e5bea045f
-- risk 1: `CCarCtrl::GenerateOneRandomCar`, `ChooseCarToSpawn` in `CarCtrlSpawn.cpp`, 059ff934fb
-- risk 0: `CarryOutMission`, `CarryOutChase` in `CarAIMission.cpp`, 1d961a4c9c
-- risk 0: `CarryOutChase` in `CarAIMission.cpp`, 720e1187e8
-- risk 0: `FindMissionForWantedLevel`, `FindMissionForHighWantedLevel` in `CarAIWanted.cpp`, b5d954065d
-- risk 0: `FindSpeedForWantedLevel`, `FindSpeedForHighWantedLevel` in `CarAIWantedSpeed.cpp`, fa36e4fb11
-- risk 0: `CCarCtrl::ChooseCarModel` in `CarCtrlChooseModel.cpp`, 606474cbed
-- risk 0: `SetStatusOfNewCar`, `SetStatusOfPlainCar` in `CarCtrlSpawn.cpp`, 5ba0a60dbb
-- risk 0: `SetStatusOfPlainCar` in `CarCtrlSpawn.cpp`, c6b73e0cd2
-- risk 0: `SetUpCarOfClass` in `CarCtrlSpawnClasses.cpp`, 1fb4f06308
-- risk 0: `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteerMission.cpp`, 5554fcee0a
-- risk 0: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `SteerToPlayerOrPoint` in `CarCtrlSteerMission.cpp`, d8e8d1cddd
-- risk 0: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `SteerToOtherCar` in `CarCtrlSteerMission.cpp`, fd631f7384
-- risk 0: `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPhysics.cpp`, f069875dc4
-- risk 0: `SetChaosForLevel` in `Wanted.cpp`, b03db05350
-- risk 0: `AddChaosOfCrime` in `WantedReport.cpp`, 48f00280d0
-- risk 0: `CWanted::ReportCrimeNow`, `AddChaosOfCrime` in `WantedReport.cpp`, 51aa905bdc
-
 ## 14. Weapons
 
 Shoot every weapon at people, cars, walls, water and glass, from near and far, from a car, and with the sniper rifle. Throw grenades and Molotov cocktails, fire a rocket, and burn things with the flamethrower.
@@ -1268,6 +1273,7 @@ Shoot every weapon at people, cars, walls, water and glass, from near and far, f
 - risk 14: `CWeapon::FireInstantHitFromCar`, `PlaySoundOfHit` in `WeaponCar.cpp`, d59f220ec7
 - risk 13: `CWeapon::FireMelee`, `KnockDownVictim` in `WeaponMelee.cpp`, e0f1729c38
 - risk 11: `CBulletInfo::TestForSniperBullet`, `NarrowRange` in `BulletSniper.cpp`, 867d61c8ef
+- risk 4: `CWeapon::FireMelee`, `HitIfInReach` in `WeaponMelee.cpp`, ac95b65658
 - risk 2: `CExplosion::TestForExplosionInArea`, `IsOutsideOfMapArea` in `Explosion.cpp`, a1972fec67
 - risk 2: `CExplosion::TestForExplosionInArea`, `CExplosion::IsOverOrOfOtherType` in `Explosion.cpp`, ce3b344055
 - risk 2: `CExplosion::AddExplosion`, `MayBreakIntoPieces` in `ExplosionAdd.cpp`, 8ef35f04ce
@@ -1286,6 +1292,7 @@ Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, 
 - risk 33: `CPickup::ExplodeMine`, `AddExplosion`, `CBoat::BlowUpCar`, `AddExplosionOfCar` in `CarTankControl.cpp`, b0d4c144e0, compared only by eye
 - risk 33: `CAutomobile::ProcessBuoyancy`, `SplashIntoWater` in `CarBuoyancy.cpp`, ad1bc3c2ac, compared only by eye
 - risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `CarDoors.cpp`, a0999a0953, compared only by eye
+- risk 30: `DamageDoorPiece`, `DamageWingPiece`, `DamageWindscreenOrWheel`, `DamageHitPiece` in `CarBodywork.cpp`, dbab354df7
 - risk 30: `SetBodyField`, `SetSuspensionField`, `SetTransmissionField`, `SetTractionField` in `HandlingMgr.cpp`, 219b04363d
 - risk 26: `PlayCreak`, `CreakWhenMoved` in `CarSuspension.cpp`, 9a44895225, compared only by eye
 - risk 24: `CAutomobile::ProcessBuoyancy`, `DrownPed` in `CarBuoyancy.cpp`, 85e325199d, compared only by eye
@@ -1317,6 +1324,9 @@ Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, 
 - risk 2: `CVehicle::FlyPlane`, `FindYawOfPlane` in `VehicleFlying.cpp`, 1497cc087c
 - risk 2: `CVehicle::FlyPlane`, `FindLiftOfPlane` in `VehicleFlying.cpp`, acbb7943b5
 - risk 1: `FindPedalOfPlane`, `IsFastEnoughToFly` in `VehicleFlying.cpp`, 7207124297
+- risk 0: `DamageHitPiece`, `DamageDoorPiece` in `CarBodywork.cpp`, 35e670969a
+- risk 0: `DamageHitPiece`, `DamageWindscreenOrWheel` in `CarBodywork.cpp`, 57a0c86df3
+- risk 0: `DamageHitPiece`, `DamageWingPiece` in `CarBodywork.cpp`, d93693e18a
 - risk 0: `CAutomobile::ProcessOpenDoor` in `CarDoorAnim.cpp`, a83e089a4d
 - risk 0: `ShowSirenOrSign`, `ShowSignOnRoof` in `CarPreRender.cpp`, 9ae39544e1
 - risk 0: `IsOneOf`, `ShakeBySurface` in `CarUpdateWheels.cpp`, 17eb76af32
