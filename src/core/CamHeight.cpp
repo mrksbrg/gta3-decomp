@@ -111,8 +111,7 @@ RaiseCamForVehicles(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &c
 	}
 
 	TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle-DEGTORAD(28.0f)), Sin(BetaAngle-DEGTORAD(28.0f)), 0.0f);
-	if(CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
-	   vehicle->IsVehicle()){
+	if(IsCarAt(cam, TestPoint, colPoint, vehicle)){
 		RememberHighestCar(cam, vehicle, FoundCar, HighestCar);
 	}
 
