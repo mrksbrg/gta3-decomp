@@ -61,6 +61,17 @@ SetClipping(void *object, RwUInt8 type)
 	}
 }
 
+static void
+StartForceBlack(RwUInt32 &ditherEnable, RwUInt32 &shadeMode)
+{
+	RwD3D8GetRenderState(D3DRS_DITHERENABLE, &ditherEnable);
+	RwD3D8GetRenderState(D3DRS_SHADEMODE, &shadeMode);
+
+	RwD3D8SetRenderState(D3DRS_TEXTUREFACTOR, 0xff000000);
+	RwD3D8SetRenderState(D3DRS_DITHERENABLE, FALSE);
+	RwD3D8SetRenderState(D3DRS_SHADEMODE, D3DSHADE_FLAT);
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -85,12 +96,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 		if ((flags & rxGEOMETRY_PRELIT) == 0) {
 			forceBlack = TRUE;
 
-			RwD3D8GetRenderState(D3DRS_DITHERENABLE, &ditherEnable);
-			RwD3D8GetRenderState(D3DRS_SHADEMODE, &shadeMode);
-
-			RwD3D8SetRenderState(D3DRS_TEXTUREFACTOR, 0xff000000);
-			RwD3D8SetRenderState(D3DRS_DITHERENABLE, FALSE);
-			RwD3D8SetRenderState(D3DRS_SHADEMODE, D3DSHADE_FLAT);
+			StartForceBlack(ditherEnable, shadeMode);
 		}
 	}
 
