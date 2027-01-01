@@ -1,3 +1,9 @@
+**TWO MORE FILES, THREE DRAFTS** (2027-01-01 10:30). Branch `campaign/win-try-nine-files`, for you only: the 24 drafts of the note below and on top of them three more. All accepted by `logic.py` or `samewords.py`, compiled, and the round's question is answered.
+
+- `PhysicalWallImpact.cpp` 9.53 to 9.68: E `fc283ae2b` (`StopAtWall`, 9.09 on its own because of the file's mean complexity), E `bf120ce4f` (`PushOffWall`). A series. What is left is the five arguments of `ApplyCollisionAlt`.
+- `ControllerSettingsFile.cpp` 9.53 to 9.84: E `d9eaa2119` (`SetVehicleFireWeaponIfSkipped`).
+- Tried without success, so that you need not: `Record.cpp` (the block needs private members), `FixSave` in `GenericGameStorageFix.cpp` (its macros hide a `goto fail`), `RenderWorld` in `Renderer.cpp` (becomes a twin), `CamAim.cpp` (ends at 9.68 instead of 9.84).
+
 **SEVEN FILES CAN REACH 10: 24 DRAFTS** (2027-01-01 10:09). Branch `campaign/win-try-seven-files`, for you only, on top of `campaign/win-115` (your `b782abcfd` is in it). Every step is accepted by `samewords.py`, `logic.py`, `splitswitch.py` or `argmap.py`, compiles, and passes the round's question. Take the steps of a file in this order; where a score falls in between, it wants a series.
 
 - `WeaponMelee.cpp` 9.68: E `618310570` (`HitIfInReach`, six arguments for now), A `95b249b34` (struct `MeleeSwing`).
