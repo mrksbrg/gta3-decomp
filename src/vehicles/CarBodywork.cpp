@@ -175,6 +175,13 @@ GetImpulseMult(CAutomobile *car)
 }
 
 static void
+DamageBonnetUnlessDodo(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+{
+	if(car->GetModelIndex() != MI_DODO)
+		DamageBonnet(car, impulse, impulseMult, doubleMoney);
+}
+
+static void
 DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubleMoney)
 {
 	CVector pos(0.0f, 0.0f, 0.0f);
@@ -188,8 +195,7 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 		if(IsBonnetExposed(car)){
 	case CAR_PIECE_BONNET:
 			ShowDebrisOfPiece(car, CAR_BONNET, pos, impulse);
-			if(car->GetModelIndex() != MI_DODO)
-			DamageBonnet(car, impulse, impulseMult, doubleMoney);
+			DamageBonnetUnlessDodo(car, impulse, impulseMult, doubleMoney);
 		}
 		break;
 
