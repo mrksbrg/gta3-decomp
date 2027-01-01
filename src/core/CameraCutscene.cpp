@@ -34,6 +34,15 @@
 #include "Camera.h"
 #include "OneOf.h"
 
+static void
+StorePathValue(CCamera *camera, int i, int j, const char *token)
+{
+#ifdef FIX_BUGS
+	if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
+#endif
+	camera->m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+}
+
 void
 CCamera::LoadPathSplines(int file)
 {
@@ -64,20 +73,14 @@ CCamera::LoadPathSplines(int file)
 			break;
 
 		case ',':
-#ifdef FIX_BUGS
-			if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
-#endif
-			m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+			StorePathValue(this, i, j, token);
 			j++;
 			memset(token, 0, 32);
 			n = 0;
 			break;
 
 		case ';':
-#ifdef FIX_BUGS
-			if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
-#endif
-			m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+			StorePathValue(this, i, j, token);
 			i++;
 			j = 0;
 			memset(token, 0, 32);
