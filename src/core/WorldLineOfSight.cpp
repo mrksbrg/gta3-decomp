@@ -140,32 +140,16 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 		ScanRow({ xstart, xend, ystart }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 		return dist < 1.0f;
 	} else {
-		if(point1.x < point2.x) {
-			// Step from left to right
-			float m = (point2.y - point1.y) / (point2.x - point1.x);
+		// Step from left to right, or from right to left
+		int step = point1.x < point2.x ? 1 : -1;
+		int edge = point1.x < point2.x ? 1 : 0;	// the side of a sector where the way leaves it
+		float m = (point2.y - point1.y) / (point2.x - point1.x);
 
-			y1 = ystart;
-			y2 = GetSectorIndexY((GetWorldX(xstart + 1) - point1.x) * m + point1.y);
-			ScanColumn({ xstart, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
-
-			for(x = xstart + 1; x < xend; x++) {
-				y1 = y2;
-				y2 = GetSectorIndexY((GetWorldX(x + 1) - point1.x) * m + point1.y);
-				ScanColumn({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
-			}
-		} else {
-			// Step from right to left
-			float m = (point2.y - point1.y) / (point2.x - point1.x);
-
-			y1 = ystart;
-			y2 = GetSectorIndexY((GetWorldX(xstart) - point1.x) * m + point1.y);
-			ScanColumn({ xstart, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
-
-			for(x = xstart - 1; x > xend; x--) {
-				y1 = y2;
-				y2 = GetSectorIndexY((GetWorldX(x) - point1.x) * m + point1.y);
-				ScanColumn({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
-			}
+		y2 = ystart;
+		for(x = xstart; x != xend; x += step) {
+			y1 = y2;
+			y2 = GetSectorIndexY((GetWorldX(x + edge) - point1.x) * m + point1.y);
+			ScanColumn({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 		}
 
 		y1 = y2;
