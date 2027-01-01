@@ -176,49 +176,17 @@ RaiseCamForRoad(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colPo
 	}
 }
 
-static void
-RaiseCamForNearPeds(CCam *cam, CPed *Player, const CVector &CamToTarget, float ClosestPedDist)
-{
-	int i = 0;
-	CVector CamToPed;
-	float PedZDist;
-	int ClosestPed = 0;
-	bool FoundPed = false;
-
-	// Find ped closest to camera
-	while(i < Player->m_numNearPeds){
-		if(Player->m_nearPeds[i] && Player->m_nearPeds[i]->GetPedState() != PED_DEAD){
-			CamToPed = Player->m_nearPeds[i]->GetPosition() - TheCamera.GetGameCamPosition();
-			if(FoundPed){
-				if(CamToPed.Magnitude2D() < ClosestPedDist){
-					ClosestPed = i;
-					ClosestPedDist = CamToPed.Magnitude2D();
-				}
-			}else{
-				FoundPed = true;
-				ClosestPed = i;
-				ClosestPedDist = CamToPed.Magnitude2D();
-			}
-		}
-		i++;
-	}
-
-	if(FoundPed){
-		RaiseCamForClosePed(cam, Player, ClosestPed, CamToTarget);
-	}else{
-		PedZDist = 0.0f;
-		cam->m_fPedBetweenCameraHeightOffset = 0.0f;
-	}
-}
-
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
+	int i = 0;
 	bool StandingOnBoat = false;
 	static bool PreviouslyFailedRoadHeightCheck = false;
-	CVector CamToTarget;
+	CVector CamToTarget, CamToPed;
 	float DistOnGround, BetaAngle;
 	CPed *Player;
+	int ClosestPed = 0;
+	bool FoundPed = false;
 	float ClosestPedDist, PedZDist;
 	CColPoint colPoint;
 
@@ -239,7 +207,30 @@ CCam::ProcessSpecialHeightRoutines(void)
 
 		// Move up the camera if there is a ped close to it
 		if(Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM){
-			RaiseCamForNearPeds(this, Player, CamToTarget, ClosestPedDist);
+			// Find ped closest to camera
+			while(i < Player->m_numNearPeds){
+				if(Player->m_nearPeds[i] && Player->m_nearPeds[i]->GetPedState() != PED_DEAD){
+					CamToPed = Player->m_nearPeds[i]->GetPosition() - TheCamera.GetGameCamPosition();
+					if(FoundPed){
+						if(CamToPed.Magnitude2D() < ClosestPedDist){
+							ClosestPed = i;
+							ClosestPedDist = CamToPed.Magnitude2D();
+						}
+					}else{
+						FoundPed = true;
+						ClosestPed = i;
+						ClosestPedDist = CamToPed.Magnitude2D();
+					}
+				}
+				i++;
+			}
+
+			if(FoundPed){
+				RaiseCamForClosePed(this, Player, ClosestPed, CamToTarget);
+			}else{
+				PedZDist = 0.0f;
+				m_fPedBetweenCameraHeightOffset = 0.0f;
+			}
 		}else
 			PedZDist = 0.0f;
 
