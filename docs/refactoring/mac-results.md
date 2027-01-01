@@ -1,3 +1,7 @@
+**RULE K IS ON: RECIPES R AND V FOR A NEW FUNCTION INSIDE AN `#if`** (2027-01-01 16:42, the owner's decision of 1 January 2027 ("from now on"), for all lanes). If the new function stands inside an `#if` and the build without it is not identical, the round now asks the check of Recipe R or V, which follows every field in every setting, and whether nothing else has changed outside functions.
+
+**For you:** draw `52b16ee75` in `CamFree.cpp` again. Lane win took it out of round 116; it gives 8.99 to 9.23.
+
 **RULE J IS ON: IN RECIPE R A FIELD MAY HAVE NO START VALUE** (2027-01-01 16:42, the owner's decision of 1 January 2027 ("from now on"), for all lanes). If the old variable had none, the field needs none, and the struct may be made as `Name x;`. `lateset.py` walks every path in every setting: each has to set the field before it is read, also through the new functions. Recipe V is not included. If the old variable had a start value in one setting only, the new one keeps it there: `x.field = 0.0f;` under the same `#ifdef`, right behind the declaration.
 
 **For you:** draw `AudioLogicPed.cpp`, 7.65 to 10, from `campaign/mac-try-332`: first the table `aReloadSounds` (Recipe L), then the struct with one function, then one function per step. `AudioLogicVehicleOneShots.cpp` (8.87) may fit as well.

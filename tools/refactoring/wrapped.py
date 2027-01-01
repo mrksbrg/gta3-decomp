@@ -25,6 +25,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import enums  # noqa: E402
 
+FIELDS = True  # rule K, the owner's decision of 1 January 2027: a new function inside an #if may also rest on the check of Recipe V or R
+
 DIRECTIVE = re.compile(r"\s*#\s*(\w+)")
 
 
@@ -182,6 +184,20 @@ def in_files(files):
     return "", there
 
 
+def fields_everywhere(recipe, files, base, tip):
+    """[why a step of Recipe V or R may not be the same in some setting] (rule K). own.py follows every field through the functions of every #if
+    branch. Outside functions only the new struct and new functions may have come, in every branch: asked here once more, whatever own.py asks"""
+    import guard
+    import own
+    import samewords
+    import taken
+    import trial
+    both = {f: tuple((t or "").replace("\r\n", "\n") for t in trial.texts(f, base, tip)) for f in files}
+    if any(not f.endswith((".cpp", ".c", ".h")) or not all(ab) for f, ab in both.items()):
+        return ["a file is new, gone or of another kind"]
+    return own.problems(recipe, files, base, tip) or samewords.outside(taken.without_definitions(both))
+
+
 def excused(commit):
     """May this helper stay although no build here compiles it? In the trial, if every branch says the same as before, or with a recipe whose
     own check has compared every branch, such as a command table with rows under an #if"""
@@ -191,6 +207,8 @@ def excused(commit):
     recipe = re.search(r"(?m)^Recipe: (\S+)", guard.git("log", "-1", "--format=%B", commit) or "")
     if recipe and recipe.group(1) in own.RECIPES:
         return not own.problems(recipe.group(1), trial.files_of(commit + "^", commit), commit + "^", commit)
+    if FIELDS and recipe and recipe.group(1) in own.ALSO:
+        return not fields_everywhere(recipe.group(1), trial.files_of(commit + "^", commit), commit + "^", commit)
     return trial.allows(trial.LEFT_OUT, commit) and not trial.same_everywhere(trial.files_of(commit + "^", commit), commit + "^", commit, recipe.group(1) if recipe else "E")
 
 
