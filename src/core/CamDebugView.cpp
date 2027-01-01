@@ -137,6 +137,14 @@ UpdateSpeed(float &Speed)
 	LimitSpeed(Speed);
 }
 
+static void
+LookAhead(CCam *cam, CVector &TargetCoors)
+{
+	TargetCoors.x = cam->Source.x + Cos(cam->Alpha) * Sin(cam->Beta) * 7.0f;
+	TargetCoors.y = cam->Source.y + Cos(cam->Alpha) * Cos(cam->Beta) * 7.0f;
+	TargetCoors.z = cam->Source.z + Sin(cam->Alpha) * 3.0f;
+}
+
 void
 CCam::Process_Debug(const CVector&, float, float, float)
 {
@@ -153,9 +161,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 		Beta += DEGTORAD(CPad::GetPad(0)->GetMouseX()/2.0f);
 	}
 
-	TargetCoors.x = Source.x + Cos(Alpha) * Sin(Beta) * 7.0f;
-	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
-	TargetCoors.z = Source.z + Sin(Alpha) * 3.0f;
+	LookAhead(this, TargetCoors);
 
 	LimitAlpha(this);
 
