@@ -34,6 +34,15 @@ struct CSpriteColourChange
 	uint8 a;
 };
 
+// Where a sprite stands on the screen if it has no depth, and how big it is
+struct CSpritePlace2D
+{
+	float x;
+	float y;
+	float w;
+	float h;
+};
+
 class CSprite
 {
 	static float m_f2DNearScreenZ;
@@ -54,7 +63,7 @@ public:
 	static void RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, const CSpriteColourChange &change, float recipz, float rotation);
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA *colours);
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CVector2D *corners, const CRGBA *colours);
-	static void RenderBufferedOneXLUSprite2D(float x, float y, float w, float h, const RwRGBA &colour, int16 intens, uint8 alpha);
+	static void RenderBufferedOneXLUSprite2D(const CSpritePlace2D &place, const RwRGBA &colour, int16 intens, uint8 alpha);
 	static void RenderBufferedOneXLUSprite2D_Rotate_Dimension(float x, float y, float w, float h, const RwRGBA &colour, int16 intens, float rotation, uint8 alpha);
 
 };
