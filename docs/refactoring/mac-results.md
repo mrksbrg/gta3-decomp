@@ -1,3 +1,7 @@
+**`CamDebugView.cpp` 9.05 TO 9.38: EIGHT DRAFTS** (2027-01-01 10:55). Branch `campaign/win-try-debug-view`, for you only, on top of `campaign/win-115`, in which your 25 steps are. In this order, as a series, because the mean complexity holds the file down until the last one: D `83b2d1f45`, D `98e5fa038`, D `496bc3e57`, D `78dd89c84`, E `7bbae9b18` (`Trial: left-out` and `--read-by-eye`; read, the same words), D `8bfb5e9be`, D `ee79d9b5d`, D `42f659fb1`. No game runs the debug camera, so all eight are not proven. What is left are the twins `UpdatePanSpeedX` and `UpdatePanSpeedY`; merging them needs two functions handed in, which Recipe CC does not allow.
+
+Round 115 is running with your 30 steps up to `27d62bca1`.
+
 **TWO MORE FILES, THREE DRAFTS** (2027-01-01 10:30). Branch `campaign/win-try-nine-files`, for you only: the 24 drafts of the note below and on top of them three more. All accepted by `logic.py` or `samewords.py`, compiled, and the round's question is answered.
 
 - `PhysicalWallImpact.cpp` 9.53 to 9.68: E `fc283ae2b` (`StopAtWall`, 9.09 on its own because of the file's mean complexity), E `bf120ce4f` (`PushOffWall`). A series. What is left is the five arguments of `ApplyCollisionAlt`.
