@@ -59,6 +59,13 @@ WriteWhereCamLooks(CCam *cam)
 	}
 }
 
+static void
+LimitSpeed(float &speed)
+{
+	if(speed > 70.0f) speed = 70.0f;
+	if(speed < -70.0f) speed = -70.0f;
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -102,13 +109,6 @@ UpdatePanSpeedY(float &PanSpeedY)
 		PanSpeedY = 0.0f;
 	if(PanSpeedY > 70.0f) PanSpeedY = 70.0f;
 	if(PanSpeedY < -70.0f) PanSpeedY = -70.0f;
-}
-
-static void
-LimitSpeed(float &speed)
-{
-	if(speed > 70.0f) speed = 70.0f;
-	if(speed < -70.0f) speed = -70.0f;
 }
 
 static void
@@ -188,13 +188,6 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	WriteWhereCamLooks(this);
 }
 #else
-static void
-LimitSpeed(float &speed)
-{
-	if(speed > 70.0f) speed = 70.0f;
-	if(speed < -70.0f) speed = -70.0f;
-}
-
 static void
 UpdateSpeed(float &Speed)
 {
