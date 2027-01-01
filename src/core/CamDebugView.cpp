@@ -59,6 +59,13 @@ WriteWhereCamLooks(CCam *cam)
 	}
 }
 
+static void
+LimitSpeed(float &speed)
+{
+	if(speed > 70.0f) speed = 70.0f;
+	if(speed < -70.0f) speed = -70.0f;
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -113,8 +120,7 @@ UpdateSpeed(float &Speed)
 		Speed -= 0.1f;
 	else
 		Speed = 0.0f;
-	if(Speed > 70.0f) Speed = 70.0f;
-	if(Speed < -70.0f) Speed = -70.0f;
+	LimitSpeed(Speed);
 }
 
 void
@@ -212,8 +218,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 #endif
 	else
 		Speed = 0.0f;
-	if(Speed > 70.0f) Speed = 70.0f;
-	if(Speed < -70.0f) Speed = -70.0f;
+	LimitSpeed(Speed);
 
 	Front = TargetCoors - Source;
 	Front.Normalise();
