@@ -131,6 +131,15 @@ SpillBloodOfDying(CPed *ped, CPed *nearPed, const CVector &bloodPos, CVector &at
 	}
 }
 
+static void
+TurnDirectionIfKicked(CPed *ped, int &direction)
+{
+	// Change direction if we used kick.
+	if (ped->m_curFightMove == FIGHTMOVE_KICK) {
+		TurnDirection(direction);
+	}
+}
+
 static CColModel *
 FindColModelToHit(CPed *ped, CPed *nearPed)
 {
@@ -241,10 +250,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		int direction = nearPed->GetLocalDirection(diff);
 		StrengthenHit(this, damageMult);
 
-		// Change direction if we used kick.
-		if (m_curFightMove == FIGHTMOVE_KICK) {
-			TurnDirection(direction);
-		}
+		TurnDirectionIfKicked(this, direction);
 		nearPed->ReactToAttack(this);
 
 		DefendAgainstHit(this, nearPed, direction, damageMult);
