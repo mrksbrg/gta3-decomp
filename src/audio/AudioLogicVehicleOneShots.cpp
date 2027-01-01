@@ -347,6 +347,21 @@ SetBombArmedSound(cAudioManager *audio, tVehicleOneShot &shot)
 	shot.maxDist = SQR(VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST);
 }
 
+static void
+SetDoorOpenSound(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot &shot)
+{
+	shot.maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
+	shot.volume = audio->m_anRandomTable[1] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME) + VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME;
+	audio->m_sQueueSample.m_nSampleIndex = FindDoorOpenSample(aVehicleSettings[params.m_nIndex].m_bDoorType);
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+#ifdef THIS_IS_STUPID
+	audio->m_sQueueSample.m_nCounter = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index] + 10;
+#else
+	audio->m_sQueueSample.m_nCounter = shot.event + 10;
+#endif
+	SetDoorFrequencyAndRange(audio);
+}
+
 void
 cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVehicleSoundCounters &counters)
 {
@@ -376,16 +391,7 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 	case SOUND_CAR_DOOR_OPEN_FRONT_RIGHT:
 	case SOUND_CAR_DOOR_OPEN_BACK_LEFT:
 	case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
-		shot.maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
-		shot.volume = m_anRandomTable[1] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME) + VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME;
-		m_sQueueSample.m_nSampleIndex = FindDoorOpenSample(aVehicleSettings[params.m_nIndex].m_bDoorType);
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-#ifdef THIS_IS_STUPID
-		m_sQueueSample.m_nCounter = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index] + 10;
-#else
-		m_sQueueSample.m_nCounter = shot.event + 10;
-#endif
-		SetDoorFrequencyAndRange(this);
+		SetDoorOpenSound(this, params, shot);
 		ReflectVehicleSound();
 		break;
 	case SOUND_CAR_DOOR_CLOSE_BONNET:
