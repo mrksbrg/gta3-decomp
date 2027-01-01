@@ -181,6 +181,18 @@ PlaceCamAtSide(CCam *cam, const CVector &TargetCoors, float Dist, float angle)
 	cam->Source.y = Dist*Sin(angle) + TargetCoors.y;
 }
 
+static void
+LookLeftInCar(CCam *cam)
+{
+	if(cam->Mode == CCam::MODE_1STPERSON && cam->CamTargetEntity->IsVehicle()){
+		LookLeftFromCar(cam);
+#ifdef FIX_BUGS
+		// not sure if this is a bug...
+		cam->GetVectorsReadyForRW();
+#endif
+	}
+}
+
 void
 CCam::LookLeft(void)
 {
@@ -193,13 +205,7 @@ CCam::LookLeft(void)
 		PlaceCamAtSide(this, TargetCoors, Dist, TargetOrientation - HALFPI);
 		KeepSideViewClear(this, TargetCoors);
 	}
-	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
-		LookLeftFromCar(this);
-#ifdef FIX_BUGS
-		// not sure if this is a bug...
-		GetVectorsReadyForRW();
-#endif
-	}
+	LookLeftInCar(this);
 }
 
 static void
