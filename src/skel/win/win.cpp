@@ -1056,22 +1056,24 @@ RunMenuUnlessMinimized(WINDOWPLACEMENT &wp)
 }
 #endif
 
+static bool
+IsMovieSkipped(void)
+{
+	if ( startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0 )
+		return true;
+	return CPad::GetPad(0)->GetLeftMouseJustDown()
+		|| CPad::GetPad(0)->GetEnterJustDown()
+		|| CPad::GetPad(0)->GetCharJustDown(' ')
+		|| CPad::GetPad(0)->GetAltJustDown()
+		|| CPad::GetPad(0)->GetTabJustDown();
+}
+
 static void
 SkipMovieOnInput(void)
 {
 	CPad::UpdatePads();
 
-	if ( startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0 )
-		++gGameState;
-	else if ( CPad::GetPad(0)->GetLeftMouseJustDown() )
-		++gGameState;
-	else if ( CPad::GetPad(0)->GetEnterJustDown() )
-		++gGameState;
-	else if ( CPad::GetPad(0)->GetCharJustDown(' ') )
-		++gGameState;
-	else if ( CPad::GetPad(0)->GetAltJustDown() )
-		++gGameState;
-	else if ( CPad::GetPad(0)->GetTabJustDown() )
+	if ( IsMovieSkipped() )
 		++gGameState;
 }
 
