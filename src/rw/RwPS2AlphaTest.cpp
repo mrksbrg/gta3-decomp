@@ -13,6 +13,20 @@ RwRaster *_rwD3D8RWGetRasterStage(RwUInt32 stage);
 
 extern bool gPS2alphaTest;
 
+static void
+SetEmissiveSource(RwUInt32 flags)
+{
+	if (flags & rxGEOMETRY_PRELIT) {
+		/* Emmisive color from the vertex colors */
+		RwD3D8SetRenderState(D3DRS_COLORVERTEX, TRUE);
+		RwD3D8SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_COLOR1);
+	} else {
+		/* Emmisive color from material, set to black in the submit node */
+		RwD3D8SetRenderState(D3DRS_COLORVERTEX, FALSE);
+		RwD3D8SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
+	}
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -32,15 +46,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 	forceBlack = FALSE;
 
 	if (lighting) {
-		if (flags & rxGEOMETRY_PRELIT) {
-			/* Emmisive color from the vertex colors */
-			RwD3D8SetRenderState(D3DRS_COLORVERTEX, TRUE);
-			RwD3D8SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_COLOR1);
-		} else {
-			/* Emmisive color from material, set to black in the submit node */
-			RwD3D8SetRenderState(D3DRS_COLORVERTEX, FALSE);
-			RwD3D8SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
-		}
+		SetEmissiveSource(flags);
 	} else {
 		if ((flags & rxGEOMETRY_PRELIT) == 0) {
 			forceBlack = TRUE;
