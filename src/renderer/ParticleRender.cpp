@@ -131,15 +131,15 @@ RenderParticleVerticalTrail(CParticle *particle, tParticleSystemData *psystem, C
 {
 	float fTrailLength = fabsf(particle->m_vecVelocity.z * 10.0f);
 
-	CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+	CSprite::RenderBufferedOneXLUSprite({ coors.x, coors.y, coors.z,
 			particle->m_fSize * size.x,
-			(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * size.y,
-			particle->m_Color.red,
+			(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * size.y },
+			{ particle->m_Color.red,
 			particle->m_Color.green,
 			particle->m_Color.blue,
 			particle->m_nColorIntensity,
-			1.0f / coors.z,
-			particle->m_nAlpha);
+			particle->m_nAlpha },
+			1.0f / coors.z);
 }
 
 struct CParticleInSystem
@@ -177,39 +177,39 @@ RenderParticle(int32 i, const CParticleInSystem &drawn, CVector const &coors, co
 	}
 	else if ( i == PARTICLE_RAINDROP_SMALL )
 	{
-		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+		CSprite::RenderBufferedOneXLUSprite({ coors.x, coors.y, coors.z,
 				drawn.particle->m_fSize * size.x * 0.05f,
-				drawn.particle->m_fSize * size.y,
-				drawn.particle->m_Color.red,
+				drawn.particle->m_fSize * size.y },
+				{ drawn.particle->m_Color.red,
 				drawn.particle->m_Color.green,
 				drawn.particle->m_Color.blue,
 				drawn.particle->m_nColorIntensity,
-				1.0f / coors.z,
-				drawn.particle->m_nAlpha);
+				drawn.particle->m_nAlpha },
+				1.0f / coors.z);
 	}
 	else if ( i == PARTICLE_BOAT_WAKE )
 	{
-		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+		CSprite::RenderBufferedOneXLUSprite({ coors.x, coors.y, coors.z,
 				drawn.particle->m_fSize * size.x,
-				drawn.psystem->m_fDefaultInitialRadius * size.y,
-				drawn.particle->m_Color.red,
+				drawn.psystem->m_fDefaultInitialRadius * size.y },
+				{ drawn.particle->m_Color.red,
 				drawn.particle->m_Color.green,
 				drawn.particle->m_Color.blue,
 				drawn.particle->m_nColorIntensity,
-				1.0f / coors.z,
-				drawn.particle->m_nAlpha);
+				drawn.particle->m_nAlpha },
+				1.0f / coors.z);
 	}
 	else
 	{							
-		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+		CSprite::RenderBufferedOneXLUSprite({ coors.x, coors.y, coors.z,
 				drawn.particle->m_fSize * size.x,
-				drawn.particle->m_fSize * size.y,
-				drawn.particle->m_Color.red,
+				drawn.particle->m_fSize * size.y },
+				{ drawn.particle->m_Color.red,
 				drawn.particle->m_Color.green,
 				drawn.particle->m_Color.blue,
 				drawn.particle->m_nColorIntensity,
-				1.0f / coors.z,
-				drawn.particle->m_nAlpha);
+				drawn.particle->m_nAlpha },
+				1.0f / coors.z);
 	}
 }
 

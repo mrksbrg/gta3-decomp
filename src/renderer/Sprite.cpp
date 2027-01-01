@@ -259,7 +259,7 @@ AddSpriteToBuffer(const CSpriteCorners &corners, const CSpriteShade &shade)
 }
 
 void
-CSprite::RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a)
+CSprite::RenderBufferedOneXLUSprite(const CSpritePlace &place, const CSpriteShade &shade, float recipz)
 {
 	m_bFlushSpriteBufferSwitchZTest = 0;
 
@@ -272,41 +272,41 @@ CSprite::RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h,
 	float vs[4];
 	int i;
 
-	xs[0] = x-w;	us[0] = 0.0f;
-	xs[1] = x-w;	us[1] = 0.0f;
-	xs[2] = x+w;	us[2] = 1.0f;
-	xs[3] = x+w;	us[3] = 1.0f;
+	xs[0] = place.x-place.w;	us[0] = 0.0f;
+	xs[1] = place.x-place.w;	us[1] = 0.0f;
+	xs[2] = place.x+place.w;	us[2] = 1.0f;
+	xs[3] = place.x+place.w;	us[3] = 1.0f;
 
-	ys[0] = y-h;	vs[0] = 0.0f;
-	ys[1] = y+h;	vs[1] = 1.0f;
-	ys[2] = y+h;	vs[2] = 1.0f;
-	ys[3] = y-h;	vs[3] = 0.0f;
+	ys[0] = place.y-place.h;	vs[0] = 0.0f;
+	ys[1] = place.y+place.h;	vs[1] = 1.0f;
+	ys[2] = place.y+place.h;	vs[2] = 1.0f;
+	ys[3] = place.y-place.h;	vs[3] = 0.0f;
 
 	// clip
 	for(i = 0; i < 4; i++){
 		if(xs[i] < 0.0f){
-			us[i] = -xs[i] / (2.0f*w);
+			us[i] = -xs[i] / (2.0f*place.w);
 			xs[i] = 0.0f;
 		}
 		if(xs[i] > SCREEN_WIDTH){
-			us[i] = 1.0f - (xs[i]-SCREEN_WIDTH) / (2.0f*w);
+			us[i] = 1.0f - (xs[i]-SCREEN_WIDTH) / (2.0f*place.w);
 			xs[i] = SCREEN_WIDTH;
 		}
 		if(ys[i] < 0.0f){
-			vs[i] = -ys[i] / (2.0f*h);
+			vs[i] = -ys[i] / (2.0f*place.h);
 			ys[i] = 0.0f;
 		}
 		if(ys[i] > SCREEN_HEIGHT){
-			vs[i] = 1.0f - (ys[i]-SCREEN_HEIGHT) / (2.0f*h);
+			vs[i] = 1.0f - (ys[i]-SCREEN_HEIGHT) / (2.0f*place.h);
 			ys[i] = SCREEN_HEIGHT;
 		}
 	}
 
 	float screenz = m_f2DNearScreenZ +
-		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
-		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
+		(place.z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
+		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*place.z);
 
-	AddSpriteToBuffer({ xs, ys, us, vs, screenz, z, recipz }, { r, g, b, intens, a });
+	AddSpriteToBuffer({ xs, ys, us, vs, screenz, place.z, recipz }, { shade.r, shade.g, shade.b, shade.intens, shade.a });
 }
 
 void
