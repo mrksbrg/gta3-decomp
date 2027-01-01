@@ -802,4 +802,4 @@ mac-800,src/rw/RwPS2AlphaTest.cpp,smell Complex Method,2027-01-01 17:27,f687b43f
 mac-801,src/rw/RwMatFX.cpp,smell Complex Method,2027-01-01 17:35,bafbacfe6f,8.83,5,2027-01-01 17:37,c8f1830a18,9.68,kept,
 mac-802,src/rw/TexturePools.cpp,smell Complex Method,2027-01-01 17:38,0a570060bb,7.55,4,2027-01-01 17:40,ecaef4beea,9.38,kept,
 mac-803,src/control/Script5CollectiveLocateCar.cpp,smell Primitive Obsession,2027-01-01 17:40,480924e18c,10.0,1,2027-01-01 17:41,fe9e5aab19,10.0,undone,
-mac-804,src/control/Script5CollectiveLocatePlayer.cpp,smell Primitive Obsession,2027-01-01 17:41,f0c2878439,10.0,,,,,open,
+mac-804,src/control/Script5CollectiveLocatePlayer.cpp,smell Primitive Obsession,2027-01-01 17:41,f0c2878439,10.0,1,2027-01-01 17:41,0b36823362,10.0,undone,
