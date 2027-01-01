@@ -50,11 +50,11 @@ def arguments(text, first, last):
     return out + [(start, last)]
 
 
-def fields_of(body):
-    """[(type, name)] of a struct's fields, or None if one of them is an array or a reference."""
+def fields_of(body, references=False):
+    """[(type, name)] of a struct's fields, or None if one of them is an array, or a reference unless these are asked for."""
     out = []
     for x in body.split(";")[:-1]:
-        m = re.fullmatch(r"\s*([\w\s*]*[\w*\s])\b(\w+)\s*", x)
+        m = re.fullmatch(r"\s*([\w\s*&]*[\w*&\s])\b(\w+)\s*" if references else r"\s*([\w\s*]*[\w*\s])\b(\w+)\s*", x)
         if not m or not m.group(1).strip():
             return None
         out.append((" ".join(m.group(1).split()), m.group(2)))
@@ -70,6 +70,41 @@ FIELDS = True  # may a value be a field of another object? The owner allowed it 
 WHOLE = {"bool", "char", "signed char", "unsigned char", "short", "unsigned short", "int", "int8", "uint8", "int16", "uint16", "int32"}
 SAME = {"unsigned": "uint32", "unsigned int": "uint32", "RwUInt32": "uint32", "RwReal": "float", "RwInt32": "int32", "RwBool": "int32"}
 OTHER = {"float", "double", "uint32", "int64", "uint64", "long", "unsigned long", "CVector", "CVector2D"}
+
+
+PRODUCTS = True  # rule L, the owner's decision of 1 January 2027: `(distance * height, ...)` is a product where `distance` is a variable
+
+
+def is_a_type(name):
+    """Does src/ have a type of this name anywhere?"""
+    import guard
+    return bool(guard.git("grep", "-l", "-w", "-E", r"(struct|class|enum|union)[[:space:]]+%s|typedef.*[[:space:]*]%s[[:space:]]*;|using[[:space:]]+%s[[:space:]]*=|define[[:space:]]+%s" % ((name,) * 4), "--", "src", "vendor"))
+
+
+def only_a_factor(name, value, seen):
+    """Is `name` no type in `(name * value,`, but a number that is multiplied? The text has to declare a variable of this name, and only with the type
+    of a number, src/ no type of that name, and wherever the two stand side by side there has to be a `*` between them that begins no declaration."""
+    if name in SAME or name in OTHER or name in WHOLE or " " in name:
+        return False
+    makes = re.findall(r"(?<![\w.>:])(?:const\s+)?(\w+)\s*[&]?\s*\b%s\s*(?:=(?!=)|;|,|\))" % name, seen)
+    numbers = {"float", "int", "int8", "int16", "int32", "uint8", "uint16", "uint32", "double"}
+    if not makes or not set(makes) <= numbers:
+        return False
+    for m in re.finditer(r"(?<!\w)%s\s*([*&]*)\s*\b%s\b" % (name, re.escape(value)), seen):
+        if m.group(1) != "*" or seen[:m.start()].rstrip()[-1:] not in tuple("(,") or not re.match(r"\s*[,)*/+-]", seen[m.end():]):
+            return False
+        # in the head of a function it would be a parameter
+        at, depth = m.start(), 0
+        while at and depth < 1:
+            at -= 1
+            depth += (seen[at] == "(") - (seen[at] == ")")
+            if seen[at] in ";{}":
+                return False
+        if seen[:at].rstrip()[-1:] == "]" or re.search(r"\b(?:catch|operator\W*)\s*$", seen[:at]):  # a lambda
+            return False
+        if re.match(r"\s*(?:const\b\s*)?[{;:]", seen[closing(seen, at) + 1:]) and re.search(r"(?:^|[;}>\n])\s*(?:static\s+)?[\w:<>]+\s*[*&]*\s+[\w:]+\s*$", seen[:at]):
+            return False
+    return not is_a_type(name)
 
 
 def keeps(kind, value, seen):
@@ -92,6 +127,8 @@ def keeps(kind, value, seen):
     declared = {" ".join(m.group(1).split()) for m in re.finditer(r"(?<!\w)((?:unsigned\s+)?[A-Za-z_]\w*)\s*[*&]*\s*\b%s\s*(?=[=;,()\[])" % re.escape(value), seen)
                 if seen[:m.start()].rstrip()[-1:] not in tuple("+-*/%=!|?.^~")  # `x*step*dir;` is no `step *dir;`
                 and not seen[:m.start()].rstrip().endswith("->")}  # nor is `A->mass*dir;` a `mass *dir;`
+    if PRODUCTS:
+        declared = {d for d in declared if not only_a_factor(d, value, seen)}
     return {SAME.get(d, d) for d in declared - {"return", "else", "case"}} == {kind}
 
 

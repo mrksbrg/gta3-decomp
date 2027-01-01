@@ -131,17 +131,16 @@ IsPointOutsideOfTriangle(const CVector &p, const CompressedVector *verts, const 
 #endif
 
 bool
-CCollision::ProcessLineTriangle(const CColLine &line,
-	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
+CCollision::ProcessLineTriangle(const CColLine &line, const CColTriangleInModel &triangle,
 	CColPoint &point, float &mindist)
 {
 #ifdef VU_COLLISION
 	// not used in favour of optimized loops
 	VuTriangle vutri;
-	verts[tri.a].Unpack(vutri.v0);
-	verts[tri.b].Unpack(vutri.v1);
-	verts[tri.c].Unpack(vutri.v2);
-	plane.Unpack(vutri.plane);
+	triangle.verts[triangle.tri->a].Unpack(vutri.v0);
+	triangle.verts[triangle.tri->b].Unpack(vutri.v1);
+	triangle.verts[triangle.tri->c].Unpack(vutri.v2);
+	triangle.plane->Unpack(vutri.plane);
 
 	LineToTriangleCollisionCompressed(*(CVuVector*)&line.p0, *(CVuVector*)&line.p1, vutri);
 
@@ -159,10 +158,10 @@ CCollision::ProcessLineTriangle(const CColLine &line,
 #else
 	float t;
 	CVector normal;
-	plane.GetNormal(normal);
+	triangle.plane->GetNormal(normal);
 
 	// if points are on the same side, no collision
-	if(plane.CalcPoint(line.p0) * plane.CalcPoint(line.p1) > 0.0f)
+	if(triangle.plane->CalcPoint(line.p0) * triangle.plane->CalcPoint(line.p1) > 0.0f)
 		return false;
 
 	float p0dist = DotProduct(line.p1 - line.p0, normal);
@@ -174,7 +173,7 @@ CCollision::ProcessLineTriangle(const CColLine &line,
 #endif
 
 	// intersection parameter on line
-	t = -plane.CalcPoint(line.p0) / p0dist;
+	t = -triangle.plane->CalcPoint(line.p0) / p0dist;
 
 	// early out if we're beyond the mindist
 	if(t >= mindist)
@@ -182,13 +181,13 @@ CCollision::ProcessLineTriangle(const CColLine &line,
 	// find point of intersection
 	CVector p = line.p0 + (line.p1-line.p0)*t;
 
-	if(IsPointOutsideOfTriangle(p, verts, tri, plane)) return false;
+	if(IsPointOutsideOfTriangle(p, triangle.verts, *triangle.tri, *triangle.plane)) return false;
 	if(t >= mindist) return false;
 	point.point = p;
 	point.normal = normal;
 	point.surfaceA = 0;
 	point.pieceA = 0;
-	point.surfaceB = tri.surface;
+	point.surfaceB = triangle.tri->surface;
 	point.pieceB = 0;
 	mindist = t;
 	return true;

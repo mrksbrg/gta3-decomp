@@ -52,6 +52,7 @@ import guard  # noqa: E402
 import trial  # noqa: E402
 
 SWITCH = True
+GOTOS = True  # may a `goto` become something else when only logic.py finds both versions the same? Since 1 January 2027, by the owner's decision
 EVIDENCE = "Not-proven: "
 READ = "Read-by-eye: "
 RECIPES = set("EPGDCMSATJWOVRLXFQK")  # T, J, W, O, L, X, F, Q and K exist only under this rule
@@ -149,9 +150,21 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
         return ([odd] if odd else []), "" if odd else why, []
     all_followed = recipe in own.ALSO and everybranch.FIELDS_SUFFICE  # in every branch, so an #if asks for nothing more
     words = samewords.check(files, base, tip) if unclear or not all_followed and samewords.has_settings(files, base, tip) else []
+    if jumps and words and GOTOS and unclear == jumps and not goto_problems(files, base, tip):
+        return [], why, unclear  # the logic is the same with every way to choose the #if lines; a person still reads where the jump went
     if unclear and words:  # a swapped constant is easily read over, and no game shows it
         return ["not the same words: " + w for w in words], "", []
     return [], why, unclear + ["not the same words: " + w for w in words]  # logic.py reads only what this build compiles
+
+
+def goto_problems(files, base, tip):
+    """What speaks against a step that turns a `goto` into something else and whose words differ: logic.py has to find both versions the same with every
+    way to choose the #if lines, in .cpp files that were there before."""
+    import everybranch
+    import samewords
+    both = {f: ab for f, ab in samewords.texts_of(files, base, tip).items()}
+    odd = [f for f, (a, b) in both.items() if not f.endswith(".cpp") or not a or not b]
+    return ["%s: only a .cpp file that was there may change" % f for f in odd] or everybranch.by_logic(both, base, tip)
 
 
 def trailers(why, read, reasoning):

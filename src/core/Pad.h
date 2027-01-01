@@ -32,15 +32,17 @@ public:
 
 	bool CheckForInput();
 	void Clear(void);
+	bool IsAnyDirectionPressed(void) {
+		return RightStickX || RightStickY || LeftStickX || LeftStickY || DPadUp || DPadDown || DPadLeft || DPadRight;
+	}
+	bool IsAnyFaceButtonPressed(void) {
+		return Triangle || Cross || Circle || Square || Start || Select;
+	}
+	bool IsAnyShoulderOrShockPressed(void) {
+		return LeftShoulder1 || LeftShoulder2 || RightShoulder1 || RightShoulder2 || LeftShock || RightShock;
+	}
 	bool IsAnyButtonPressed(void) {
-		return RightStickX || RightStickY ||
-			LeftStickX || LeftStickY ||
-			DPadUp || DPadDown || DPadLeft || DPadRight ||
-			Triangle || Cross || Circle || Square ||
-			Start || Select ||
-			LeftShoulder1 || LeftShoulder2 ||
-			RightShoulder1 || RightShoulder2 ||
-			LeftShock || RightShock;
+		return IsAnyDirectionPressed() || IsAnyFaceButtonPressed() || IsAnyShoulderOrShockPressed();
 	}
 };
 VALIDATE_SIZE(CControllerState, 0x2A);

@@ -67,6 +67,17 @@ int numFileInfos;
 
 void WaitVBlank(void);
 
+static void
+SearchFileOnCd(sceCdlFILE *cdfile, const char *name)
+{
+	for(;;){
+		sceCdDiskReady(0);
+		if(sceCdSearchFile(cdfile, name))
+			break;
+		scePrintf("Cannot find %s on CD\n", name);
+	}
+}
+
 void
 SkyRegisterFileOnCd(const char *file)
 {
@@ -78,12 +89,7 @@ SkyRegisterFileOnCd(const char *file)
 		return;
 	}
 
-	for(;;){
-		sceCdDiskReady(0);
-		if(sceCdSearchFile(&cdfile, file))
-			break;
-		scePrintf("Cannot find %s on CD\n", file);
-	}
+	SearchFileOnCd(&cdfile, file);
 	cdFileInfoArray[numFileInfos].pos = cdfile.lsn;
 	cdFileInfoArray[numFileInfos].size = cdfile.size;
 	strcpy(cdFileInfoArray[numFileInfos].path, file);
@@ -95,6 +101,22 @@ SkySetDirectory(const char *dir)
 {
 	strcpy(gpDirectory, dir);
 }
+
+#ifndef FILES_HOST
+static void
+SetUpperCase(char *p, int i)
+{
+	while(i--){
+		if(islower(*p))
+			*p = toupper(*p);
+		else if(*p == '/')
+			*p = '\\';
+		else if(*p == ':')
+			break;
+		p--;
+	}
+}
+#endif
 
 void
 SkyPostProcessFilename(char *buf, const char *file)
@@ -120,21 +142,68 @@ SkyPostProcessFilename(char *buf, const char *file)
 	}
 #else
 	// all upper case, \ separator, ;1 suffix
-	while(i--){
-		if(islower(*p))
-			*p = toupper(*p);
-		else if(*p == '/')
-			*p = '\\';
-		else if(*p == ':')
-			break;
-		p--;
-	}
+	SetUpperCase(p, i);
 
 	strcat(buf, ";1");
 #endif
 }
 
 #ifdef SCE_FILES
+static RwBool
+StaysInBuffer(RwInt32 oldFPos, long offset, RwInt32 bufStart, RwBool noBuffer)
+{
+	return ((oldFPos + offset >= bufStart) &&
+	        (oldFPos + offset < bufStart + READBUFFERSIZE)) &&
+	       (!noBuffer);
+}
+
+static RwBool
+FindSizeAndPosition(skyFile *fp, int mode)
+{
+	/* We seek to the end of the file to get size */
+	fp->SOF = fp->POS = sceLseek(fp->gdfs, 0, SCE_SEEK_END);
+	if (fp->SOF < 0) {
+		return (FALSE);
+	}
+	/* SCE_CREAT & !SCE_TRUNC mean seek to end of file */
+	if (!((mode & SCE_CREAT) && !(mode & SCE_TRUNC))) {
+		fp->POS = sceLseek(fp->gdfs, 0, SCE_SEEK_SET);
+
+		if (fp->POS < 0) {
+			return (FALSE);
+		}
+	}
+
+	return (TRUE);
+}
+
+static int
+AddCreateFlags(int mode, const char *w, const char *a)
+{
+	if (w)
+		mode |= SCE_CREAT | SCE_TRUNC;
+	if (a)
+		mode |= SCE_CREAT;
+
+	return mode;
+}
+
+static int
+FinishSeek(skyFile *fp, RwInt32 oldFPos, RwBool noBuffer)
+{
+	if (noBuffer)
+		fp->bufferPos = READBUFFERSIZE;
+
+	if (fp->POS == -1) {
+		/* This may not be valid */
+		fp->POS = oldFPos;
+		fp->bufferPos = READBUFFERSIZE;
+		return (-1);
+	}
+
+	return (0);
+}
+
 static int
 skyTransMode(const RwChar *access)
 {
@@ -169,10 +238,7 @@ skyTransMode(const RwChar *access)
 		return (0);
 
 	/* later we will test for SCE_CREAT & !SCE_TRUNC as a seek to end of file */
-	if (w)
-		mode |= SCE_CREAT | SCE_TRUNC;
-	if (a)
-		mode |= SCE_CREAT;
+	mode = AddCreateFlags(mode, w, a);
 	if (n)
 		mode |= SCE_NOWAIT;
 	if (d)
@@ -180,13 +246,46 @@ skyTransMode(const RwChar *access)
 
 	return (mode);
 }
+static void *
+OpenSceFile(skyFile *fp, const RwChar *name, const RwChar *access)
+{
+	int mode;
+
+	mode = skyTransMode(access);
+	if (!mode) {
+		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
+		return (NULL);
+	}
+
+//printf("sceOpen <%s>\n", name);
+	fp->gdfs = sceOpen(name, mode);
+
+	if (fp->gdfs < 0) {
+		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
+		return (NULL);
+	}
+
+	if (!FindSizeAndPosition(fp, mode)) {
+		sceClose(fp->gdfs);
+		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
+		return (NULL);
+	}
+
+	/* Initialise the buffer to show nothing buffered */
+	fp->bufferPos = READBUFFERSIZE;
+
+	fp->sceFile = 1;
+	gdfsOpenFiles++;
+
+	return fp;
+}
+
 #endif
 
 static void *
 trySkyFopen(const RwChar * fname, const RwChar * access)
 {
 	skyFile *fp;
-	int mode;
 	RwChar name[256];
 
 	fp = RwFreeListAlloc(RWGDFSGLOBAL(fpFreeList));
@@ -218,12 +317,7 @@ trySkyFopen(const RwChar * fname, const RwChar * access)
 
 		if(!found){
 			sceCdlFILE cdfile;
-			for(;;){
-				sceCdDiskReady(0);
-				if(sceCdSearchFile(&cdfile, name))
-					break;
-				scePrintf("Cannot find %s on CD\n", name);
-			}
+			SearchFileOnCd(&cdfile, name);
 			pos = cdfile.lsn;
 			size = cdfile.size;
 		}
@@ -240,45 +334,7 @@ trySkyFopen(const RwChar * fname, const RwChar * access)
 
 #ifdef SCE_FILES
 
-	mode = skyTransMode(access);
-	if (!mode) {
-		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
-		return (NULL);
-	}
-
-//printf("sceOpen <%s>\n", name);
-	fp->gdfs = sceOpen(name, mode);
-
-	if (fp->gdfs < 0) {
-		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
-		return (NULL);
-	}
-
-	/* We seek to the end of the file to get size */
-	fp->SOF = fp->POS = sceLseek(fp->gdfs, 0, SCE_SEEK_END);
-	if (fp->SOF < 0) {
-		sceClose(fp->gdfs);
-		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
-		return (NULL);
-	}
-	/* SCE_CREAT & !SCE_TRUNC mean seek to end of file */
-	if (!((mode & SCE_CREAT) && !(mode & SCE_TRUNC))) {
-		fp->POS = sceLseek(fp->gdfs, 0, SCE_SEEK_SET);
-
-		if (fp->POS < 0) {
-			sceClose(fp->gdfs);
-			RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
-			return (NULL);
-		}
-	}
-
-	/* Initialise the buffer to show nothing buffered */
-	fp->bufferPos = READBUFFERSIZE;
-
-	fp->sceFile = 1;
-	gdfsOpenFiles++;
-
-	return fp;
+	return OpenSceFile(fp, name, access);
 #endif
 }
 
@@ -332,6 +388,104 @@ skyFexist(const RwChar * name)
 	return (FALSE);
 }
 
+static int
+CountBufferedBytes(skyFile *fp, size_t numBytesToRead)
+{
+	int bytesRead;
+
+	if (numBytesToRead < (READBUFFERSIZE - fp->bufferPos)) {
+		/* Can satisfy entirely from buffer */
+		bytesRead = numBytesToRead;
+	} else {
+		/* Pull as much as possible from the buffer */
+		bytesRead = READBUFFERSIZE - fp->bufferPos;
+	}
+
+	return bytesRead;
+}
+
+static int
+ReadDirectly(skyFile *fp, void *addr, int bytesRead2)
+{
+	int rd, numsec;
+
+	// read directly into destination
+	numsec = bytesRead2>>11;
+	bytesRead2 = numsec<<11;
+	SyncDCache(addr, (RwUInt8*)addr + bytesRead2);
+	rd = CdStreamRead(4, addr, fp->cdoffset + (fp->POS>>11), numsec);
+	while(CdStreamSync(4) != 0 || rd == 0) {
+		WaitVBlank();
+		rd = CdStreamRead(4, addr, fp->cdoffset + (fp->POS>>11), numsec);
+	}
+	// BUGFIX: invalidate buffer
+	fp->bufferPos = READBUFFERSIZE;
+
+	return bytesRead2;
+}
+
+static void
+ReadThroughBuffer(skyFile *fp, void *addr, int cdpos, int bytesRead2)
+{
+	int rd;
+
+	// do the actual read
+	SyncDCache(fp->readBuffer, fp->readBuffer + READBUFFERSIZE);
+	rd = CdStreamRead(4, fp->readBuffer, fp->cdoffset + cdpos, NUM_SECTORS);
+	while(CdStreamSync(4) != 0 || rd == 0) {
+		WaitVBlank();
+		rd = CdStreamRead(4, fp->readBuffer, fp->cdoffset + cdpos, NUM_SECTORS);
+	}
+	memcpy(addr, &fp->readBuffer[fp->bufferPos], bytesRead2);
+	fp->bufferPos += bytesRead2;
+}
+
+static RwBool
+CanReadDirectly(const skyFile *fp, const void *addr, int bytesRead2)
+{
+	return bytesRead2 >= READBUFFERSIZE && ((uint)addr&0x3F)==0 && (fp->POS % 2048)==0;
+}
+
+static int
+ReadNextPart(skyFile *fp, void *addr, int bytesRead2)
+{
+	int cdpos;
+
+	// go through buffer.
+	// read exactly one buffer at cdoffset + cdpos
+	cdpos = fp->POS>>11;
+	fp->bufferPos = fp->POS - (cdpos<<11);
+	// have to adjust the amount we can read
+	if(fp->bufferPos + bytesRead2 > READBUFFERSIZE)
+		bytesRead2 = READBUFFERSIZE - fp->bufferPos;
+	ReadThroughBuffer(fp, addr, cdpos, bytesRead2);
+
+	return bytesRead2;
+}
+
+#ifdef HOSTFS
+static int
+ReadFromFile(skyFile *fp, void *addr, size_t numBytesLeft)
+{
+	int bytesRead2;
+
+	if (numBytesLeft >= READBUFFERSIZE) {
+		bytesRead2 = numBytesLeft;
+		bytesRead2 = sceRead(fp->gdfs, addr, bytesRead2);
+		if (bytesRead2 < 0)
+			bytesRead2 = 0;
+	} else {
+		/* Go via the buffer */
+		sceRead(fp->gdfs, fp->readBuffer, READBUFFERSIZE);
+		bytesRead2 = numBytesLeft;
+		memcpy(addr, fp->readBuffer, bytesRead2);
+		fp->bufferPos = bytesRead2;
+	}
+
+	return bytesRead2;
+}
+#endif
+
 static size_t
 skyFread(void *addr, size_t size, size_t count, void *fptr)
 {
@@ -349,13 +503,7 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 	if ((fp->bufferPos < READBUFFERSIZE) &&
 	    (bytesRead < (RwInt32) numBytesToRead)) {
 		/* Pull from the buffer */
-		if (numBytesToRead < (READBUFFERSIZE - fp->bufferPos)) {
-			/* Can satisfy entirely from buffer */
-			bytesRead = numBytesToRead;
-		} else {
-			/* Pull as much as possible from the buffer */
-			bytesRead = READBUFFERSIZE - fp->bufferPos;
-		}
+		bytesRead = CountBufferedBytes(fp, numBytesToRead);
 
 		/* Copy it */
 		memcpy(addr, &fp->readBuffer[fp->bufferPos], bytesRead);
@@ -372,18 +520,7 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 	*/
 	if(fp->sceFile) {
 		if ((numBytesToRead - bytesRead) > 0) {
-			if ((numBytesToRead - bytesRead) >= READBUFFERSIZE) {
-				bytesRead2 = (numBytesToRead - bytesRead);
-				bytesRead2 = sceRead(fp->gdfs, addr, bytesRead2);
-				if (bytesRead2 < 0)
-					bytesRead2 = 0;
-			} else {
-				/* Go via the buffer */
-				sceRead(fp->gdfs, fp->readBuffer, READBUFFERSIZE);
-				bytesRead2 = (numBytesToRead - bytesRead);
-				memcpy(addr, fp->readBuffer, bytesRead2);
-				fp->bufferPos = bytesRead2;
-			}
+			bytesRead2 = ReadFromFile(fp, addr, numBytesToRead - bytesRead);
 			fp->POS += bytesRead2;
 			bytesRead += bytesRead2;
 		}
@@ -391,38 +528,11 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 #endif
 	{
 		while (numBytesToRead - bytesRead > 0) {
-			int rd, cdpos, numsec;
-
 			bytesRead2 = numBytesToRead - bytesRead;
-			if(bytesRead2 >= READBUFFERSIZE && ((uint)addr&0x3F)==0 && (fp->POS % 2048)==0) {
-				// read directly into destination
-				numsec = bytesRead2>>11;
-				bytesRead2 = numsec<<11;
-				SyncDCache(addr, (RwUInt8*)addr + bytesRead2);
-				rd = CdStreamRead(4, addr, fp->cdoffset + (fp->POS>>11), numsec);
-				while(CdStreamSync(4) != 0 || rd == 0) {
-					WaitVBlank();
-					rd = CdStreamRead(4, addr, fp->cdoffset + (fp->POS>>11), numsec);
-				}
-				// BUGFIX: invalidate buffer
-				fp->bufferPos = READBUFFERSIZE;
+			if(CanReadDirectly(fp, addr, bytesRead2)) {
+				bytesRead2 = ReadDirectly(fp, addr, bytesRead2);
 			} else {
-				// go through buffer.
-				// read exactly one buffer at cdoffset + cdpos
-				cdpos = fp->POS>>11;
-				fp->bufferPos = fp->POS - (cdpos<<11);
-				// have to adjust the amount we can read
-				if(fp->bufferPos + bytesRead2 > READBUFFERSIZE)
-					bytesRead2 = READBUFFERSIZE - fp->bufferPos;
-				// do the actual read
-				SyncDCache(fp->readBuffer, fp->readBuffer + READBUFFERSIZE);
-				rd = CdStreamRead(4, fp->readBuffer, fp->cdoffset + cdpos, NUM_SECTORS);
-				while(CdStreamSync(4) != 0 || rd == 0) {
-					WaitVBlank();
-					rd = CdStreamRead(4, fp->readBuffer, fp->cdoffset + cdpos, NUM_SECTORS);
-				}
-				memcpy(addr, &fp->readBuffer[fp->bufferPos], bytesRead2);
-				fp->bufferPos += bytesRead2;
+				bytesRead2 = ReadNextPart(fp, addr, bytesRead2);
 			}
 
 			addr = (void *) ((RwUInt8 *) addr + bytesRead2);
@@ -459,6 +569,39 @@ skyFwrite(const void *addr, size_t size, size_t count, void *fptr)
 	return (0);
 }
 
+static void
+KeepBufferIfInside(skyFile *fp, RwInt32 bufStart)
+{
+	if(fp->POS < bufStart || fp->POS >= bufStart+READBUFFERSIZE)
+		fp->bufferPos = READBUFFERSIZE;
+	else
+		fp->bufferPos = fp->POS-bufStart;
+}
+
+static int
+SeekOnDisc(skyFile *fp, long offset, int origin, RwInt32 bufStart)
+{
+	switch (origin) {
+	case SEEK_CUR:
+		fp->POS += offset;
+		break;
+	case SEEK_END:
+		fp->POS = fp->SOF + offset;
+		break;
+	case SEEK_SET:
+		fp->POS = offset;
+		break;
+	default:
+		return (-1);
+	}
+
+	if(fp->POS < 0 || fp->SOF < fp->POS)
+		fp->POS = -1;
+	KeepBufferIfInside(fp, bufStart);
+
+	return (0);
+}
+
 static int
 skyFseek(void *fptr, long offset, int origin)
 {
@@ -479,9 +622,7 @@ skyFseek(void *fptr, long offset, int origin)
 		switch (origin) {
 		case SEEK_CUR:
 			/* Does the seek stay in the buffer */
-			if (((oldFPos + offset >= bufStart) &&
-			(oldFPos + offset < bufStart + READBUFFERSIZE)) &&
-			(!noBuffer)) {
+			if (StaysInBuffer(oldFPos, offset, bufStart, noBuffer)) {
 				fp->bufferPos = (oldFPos + offset) - bufStart;
 				fp->POS += offset;
 			} else {
@@ -501,38 +642,11 @@ skyFseek(void *fptr, long offset, int origin)
 			return (-1);
 		}
 
-		if (noBuffer)
-			fp->bufferPos = READBUFFERSIZE;
-
-		if (fp->POS == -1) {
-			/* This may not be valid */
-			fp->POS = oldFPos;
-			fp->bufferPos = READBUFFERSIZE;
-			return (-1);
-		}
+		return FinishSeek(fp, oldFPos, noBuffer);
 	} else
 #endif
 	{
-		switch (origin) {
-		case SEEK_CUR:
-			fp->POS += offset;
-			break;
-		case SEEK_END:
-			fp->POS = fp->SOF + offset;
-			break;
-		case SEEK_SET:
-			fp->POS = offset;
-			break;
-		default:
-			return (-1);
-		}
-
-		if(fp->POS < 0 || fp->SOF < fp->POS)
-			fp->POS = -1;
-		if(fp->POS < bufStart || fp->POS >= bufStart+READBUFFERSIZE)
-			fp->bufferPos = READBUFFERSIZE;
-		else
-			fp->bufferPos = fp->POS-bufStart;
+		return SeekOnDisc(fp, offset, origin, bufStart);
 	}
 
 	return (0);
@@ -548,6 +662,12 @@ skyFtell(void *fptr)
 	if(fp->sceFile)
 		return fp->POS;
 	return sceLseek(fp->gdfs, 0, SCE_SEEK_CUR);
+}
+
+static RwBool
+IsNextNewLine(const RwChar *buffer, RwInt32 i, RwInt32 numBytesRead)
+{
+	return (i < (numBytesRead - 1)) && (buffer[i + 1] == '\n');
 }
 
 static RwChar      *
@@ -583,7 +703,7 @@ skyFgets(RwChar * buffer, int maxLen, void *fptr)
 
 			return (buffer);
 		} else if (buffer[i] == 0x0D) {
-			if ((i < (numBytesRead - 1)) && (buffer[i + 1] == '\n')) {
+			if (IsNextNewLine(buffer, i, numBytesRead)) {
 				memcpy(&buffer[i], &buffer[i + 1],
 				       (numBytesRead - i - 1));
 				numBytesRead--;

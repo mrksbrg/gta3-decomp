@@ -278,10 +278,31 @@ AddWheelDirt(CAutomobile *car, CColPoint *colpoint, const RwRGBA &dirtCol)
 	}
 }
 
+static void
+ThrowGrass(CColPoint *colpoint, CVector &dir, const RwRGBA &grassCol)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+		CParticle::AddParticle(PARTICLE_WHEEL_DIRT, colpoint->point, dir, nil,
+			CGeneral::GetRandomNumberInRange(0.02f, 0.1f), grassCol);
+	}
+}
+
+static bool
+IsRoadWet(void)
+{
+	return CWeather::WetRoads > 0.01f
+#ifdef PC_PARTICLE
+		&& CTimer::GetFrameCounter() & 1
+#endif
+		;
+}
+
 int32
 CAutomobile::AddWheelDirtAndWater(CColPoint *colpoint, uint32 belowEffectSpeed)
 {
-	int i;
 	CVector dir;
 	static RwRGBA grassCol = { 8, 24, 8, 255 };
 	static RwRGBA gravelCol = { 64, 64, 64, 255 };
@@ -295,11 +316,7 @@ CAutomobile::AddWheelDirtAndWater(CColPoint *colpoint, uint32 belowEffectSpeed)
 	case SURFACE_GRASS:
 		dir.x = -0.05f*m_vecMoveSpeed.x;
 		dir.y = -0.05f*m_vecMoveSpeed.y;
-		for(i = 0; i < 4; i++){
-			dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-			CParticle::AddParticle(PARTICLE_WHEEL_DIRT, colpoint->point, dir, nil,
-				CGeneral::GetRandomNumberInRange(0.02f, 0.1f), grassCol);
-		}
+		ThrowGrass(colpoint, dir, grassCol);
 		return 0;
 	case SURFACE_GRAVEL:
 		AddWheelDirt(this, colpoint, gravelCol);
@@ -308,11 +325,7 @@ CAutomobile::AddWheelDirtAndWater(CColPoint *colpoint, uint32 belowEffectSpeed)
 		AddWheelDirt(this, colpoint, mudCol);
 		return 0;
 	default:
-		if ( CWeather::WetRoads > 0.01f 
-#ifdef PC_PARTICLE	
-			&& CTimer::GetFrameCounter() & 1
-#endif	
-			)
+		if ( IsRoadWet() )
 		{
 			CParticle::AddParticle(
 #if defined(FIX_BUGS) && !defined(PC_PARTICLE) // looks wrong on PC particles

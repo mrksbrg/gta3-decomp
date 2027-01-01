@@ -101,18 +101,18 @@ RemoveObject(CPickup *pickup)
 }
 
 void
-CPickup::BuyInShop(CPlayerPed *player, int playerId, bool &result)
+CPickup::BuyInShop(CPlayerPed *player, const tPickupTaking &taking)
 {
-	if (CWorld::Players[playerId].m_nMoney < CostOfWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())]) {
+	if (CWorld::Players[taking.playerId].m_nMoney < CostOfWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())]) {
 		CGarages::TriggerMessage("PU_MONY", -1, 6000, -1);
 	} else {
-		CWorld::Players[playerId].m_nMoney -= CostOfWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())];
-		if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
+		CWorld::Players[taking.playerId].m_nMoney -= CostOfWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())];
+		if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), taking.playerId)) {
 			player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), AmmoForWeapon[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
 			player->m_nSelectedWepSlot = player->GetWeaponSlot(CPickups::WeaponForModel(m_pObject->GetModelIndex()));
 			DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON_BOUGHT, m_pObject->GetModelIndex() - MI_GRENADE);
 		}
-		result = true;
+		*taking.taken = true;
 		RemoveObject(this);
 		m_nTimer = CTimer::GetTimeInMilliseconds() + 5000;
 		m_bRemoved = true;
@@ -120,9 +120,9 @@ CPickup::BuyInShop(CPlayerPed *player, int playerId, bool &result)
 }
 
 void
-CPickup::TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result)
+CPickup::TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, const tPickupTaking &taking)
 {
-	if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
+	if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), taking.playerId)) {
 		if (CPickups::WeaponForModel(m_pObject->GetModelIndex())) {
 			player->GiveWeapon(CPickups::WeaponForModel(m_pObject->GetModelIndex()), m_nQuantity != 0 ? m_nQuantity : AmmoForWeapon_OnStreet[CPickups::WeaponForModel(m_pObject->GetModelIndex())]);
 			if (player->m_nSelectedWepSlot == player->GetWeaponSlot(WEAPONTYPE_UNARMED)) {
@@ -139,7 +139,7 @@ CPickup::TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, boo
 	}
 	SetRespawnTimer(this);
 
-	result = true;
+	*taking.taken = true;
 	RemoveObject(this);
 	m_bRemoved = true;
 }
@@ -210,19 +210,19 @@ CPickup::DropPackageInWater(float &waterLevel)
 }
 
 void
-CPickup::TakeCollectable(int playerId, bool &result)
+CPickup::TakeCollectable(const tPickupTaking &taking)
 {
-	CWorld::Players[playerId].m_nCollectedPackages++;
-	CWorld::Players[playerId].m_nMoney += 1000;
+	CWorld::Players[taking.playerId].m_nCollectedPackages++;
+	CWorld::Players[taking.playerId].m_nMoney += 1000;
 
-	if (CWorld::Players[playerId].m_nCollectedPackages == CWorld::Players[playerId].m_nTotalPackages) {
+	if (CWorld::Players[taking.playerId].m_nCollectedPackages == CWorld::Players[taking.playerId].m_nTotalPackages) {
 		printf("All collectables have been picked up\n");
 		CGarages::TriggerMessage("CO_ALL", -1, 5000, -1);
 		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 1000000;
 	} else
 		CGarages::TriggerMessage("CO_ONE", CWorld::Players[CWorld::PlayerInFocus].m_nCollectedPackages, 5000, CWorld::Players[CWorld::PlayerInFocus].m_nTotalPackages);
 
-	result = true;
+	*taking.taken = true;
 	Remove();
 	DMAudio.PlayFrontEndSound(SOUND_PICKUP_HIDDEN_PACKAGE, 0);
 }
@@ -266,25 +266,25 @@ IsTouched(CPickup *pickup, CPlayerPed *player, CVehicle *vehicle)
 }
 
 void
-CPickup::TakeOnceOrMoney(CPlayerPed *player, int playerId, bool &result)
+CPickup::TakeOnceOrMoney(CPlayerPed *player, const tPickupTaking &taking)
 {
 	switch (m_eType)
 	{
 	case PICKUP_ONCE:
 	case PICKUP_ONCE_TIMEOUT:
-		if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), playerId)) {
+		if (!CPickups::GivePlayerGoodiesWithPickUpMI(m_pObject->GetModelIndex(), taking.playerId)) {
 			GiveFoundWeapon(this, player);
 		}
-		result = true;
+		*taking.taken = true;
 		Remove();
 		break;
 	case PICKUP_MONEY:
-		CWorld::Players[playerId].m_nMoney += m_nQuantity;
+		CWorld::Players[taking.playerId].m_nMoney += m_nQuantity;
 		sprintf(gString, "$%d", m_nQuantity);
 #ifdef MONEY_MESSAGES
 		CMoneyMessages::RegisterOne(m_vecPos + CVector(0.0f, 0.0f, 1.0f), gString, { 0, 255, 0, 0.5f, 0.5f });
 #endif
-		result = true;
+		*taking.taken = true;
 		Remove();
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_MONEY, 0);
 		break;
@@ -294,23 +294,23 @@ CPickup::TakeOnceOrMoney(CPlayerPed *player, int playerId, bool &result)
 }
 
 void
-CPickup::GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result)
+CPickup::GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, const tPickupTaking &taking)
 {
 	CPad::GetPad(0)->StartShake(120, 100);
 	switch (m_eType)
 	{
 	case PICKUP_IN_SHOP:
-		BuyInShop(player, playerId, result);
+		BuyInShop(player, taking);
 		break;
 	case PICKUP_ON_STREET:
 	case PICKUP_ON_STREET_SLOW:
-		TakeFromStreet(player, vehicle, playerId, result);
+		TakeFromStreet(player, vehicle, taking);
 		break;
 	case PICKUP_COLLECTABLE1:
-		TakeCollectable(playerId, result);
+		TakeCollectable(taking);
 		break;
 	default:
-		TakeOnceOrMoney(player, playerId, result);
+		TakeOnceOrMoney(player, taking);
 		break;
 	}
 }
@@ -410,7 +410,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 
 		// if we didn't then we've got nothing to do
 		if (isPickupTouched && CanBePickedUp(player)) {
-			GiveToPlayer(player, vehicle, playerId, result);
+			GiveToPlayer(player, vehicle, { playerId, &result });
 		}
 	} else {
 		UpdateMine(vehicle, result);

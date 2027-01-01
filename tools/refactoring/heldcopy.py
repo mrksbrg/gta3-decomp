@@ -19,6 +19,7 @@ import cppscan
 COPIED = True  # the owner allowed it on 30 December 2026
 COLOR, RECT, VECTOR = "r g b a red green blue alpha rwRGBA color32".split(), "left right top bottom x y w h".split(), "x y z".split()
 FIELDS = {"CRGBA": COLOR, "RwRGBA": COLOR, "CRect": RECT, "RwRect": RECT, "CVector": VECTOR, "CVector2D": VECTOR, "RwV3d": VECTOR, "RwV2d": VECTOR}
+PLAIN = frozenset("float int bool int8 int16 int32 uint8 uint16 uint32".split())  # only for a function that does_something() finds nothing in
 SAME = [("CRGBA", "RwRGBA"), ("CRect", "RwRect"), ("CVector", "RwV3d", "CVector2D", "RwV2d")]  # a cast may turn one into the other
 OUTSIDE = re.compile(r"(?:Rw|Rp|Rt|rw|rp|HARNESS_|gHarness)\w+$|(?:sprintf|printf|assert|Assert|ASSERT|debug|Error)$")
 MEMORY = re.compile(r"\b(?:memcpy|memmove|memset|memcpy_s|CopyMemory|ZeroMemory|new|delete|const_cast|reinterpret_cast|asm|__asm|goto)\b")
@@ -28,7 +29,20 @@ WORD = r"[A-Za-z_]\w*"
 def value_type(kind):
     """T, if a parameter of this type may be a field of type T: `const T &`"""
     m = re.fullmatch(r"const (\w+) &", kind)
-    return m.group(1) if COPIED and m and m.group(1) in FIELDS else None
+    return m.group(1) if COPIED and m and (m.group(1) in FIELDS or m.group(1) in PLAIN) else None
+
+
+def does_something(words, quiet):
+    """What a function does besides working out a value, or None. Any function may write to a plain number, and no name tells which one it is, so a
+    `const float &` is copied only for a function that writes nothing and calls nothing. `words`: its body; `quiet`: what it may call."""
+    for i, w in enumerate(words):
+        if re.fullmatch(r"(?:[-+*/%&|^]|<<|>>)?=|\+\+|--", w):
+            return "it writes with `%s`" % w
+        if w.startswith("#") or w in ("new", "delete", "asm", "__asm", "goto", "throw"):
+            return "it has `%s`" % w
+        if w == "(" and i and (re.fullmatch(WORD, words[i - 1]) and words[i - 1] not in quiet or words[i - 1] in (")", "]")):
+            return "it calls `%s`" % words[i - 1]
+    return None
 
 
 @functools.lru_cache(maxsize=None)

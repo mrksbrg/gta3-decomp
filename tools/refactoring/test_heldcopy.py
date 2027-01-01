@@ -96,10 +96,49 @@ class Copied(unittest.TestCase):
             self.assertTrue(ask(change=lambda t: t.replace(a, b, 1) if a in t else self.fail(a)), (a, b))
 
     def test_only_types_whose_copy_is_their_numbers(self):
-        for kind, one in (("CMatrix", None), ("CColPoint", None), ("CRGBA", "CRGBA"), ("CVector", "CVector")):
+        for kind, one in (("CMatrix", None), ("CColPoint", None), ("CRGBA", "CRGBA"), ("CVector", "CVector"), ("float", "float"), ("double", None), ("CPed", None)):
             self.assertEqual(heldcopy.value_type("const %s &" % kind), one)
         self.assertIsNone(heldcopy.value_type("CRGBA &"))
         self.assertIsNone(heldcopy.value_type("CRGBA"))
+
+    def test_a_plain_number(self):
+        was = TOP % """static int
+Turn(int n)
+{
+	gCount = n;
+	return n;
+}
+
+static bool
+IsNear(const CVector &pos, const float &Z, const float &dZ)
+{
+	return Z - dZ <= pos.z && Z + dZ >= pos.z;
+}
+
+bool
+Ask(const CVector &pos, float z, const float &d)
+{
+	return IsNear(pos, z, d);
+}
+"""
+        new = was.replace("const float &Z, const float &dZ)", "const Height &h)").replace("return Z - dZ <= pos.z && Z + dZ", "return h.Z - h.dZ <= pos.z && h.Z + h.dZ").replace("(pos, z, d)", "(pos, { z, d })").replace("static bool", "struct Height\n{\n\tfloat Z;\n\tfloat dZ;\n};\n\nstatic bool")
+
+        def say(*changes):
+            a, b = was, new
+            for x, y in changes:
+                self.assertTrue(x in a or x in b, x)
+                a, b = a.replace(x, y), b.replace(x, y)
+            return argmap.compare({"src/a.cpp": a}, {"src/a.cpp": b}, {}, callorder.effects_of({"src/a.cpp": a}))[0]
+        self.assertEqual(say(), [])
+        self.assertEqual(say((" >= pos.z;", " >= Abs(pos.z);")), [])
+        for bad in ("gCount = 1;", "gCount++;", "--gCount;", "gCount += 2;", "gItem.m_n = 3;", "Turn(1);", "gTable[1](2);", "(*gFirstOne)(2);", "delete gFirst;", "*gWhere <<= 1;"):
+            self.assertTrue(say(("{\n\treturn Z", "{\n\t%s\n\treturn Z" % bad), ("{\n\treturn h.Z", "{\n\t%s\n\treturn h.Z" % bad)), bad)
+        self.assertTrue(say((" >= pos.z;", " >= pos.z && Turn(1);")))  # the value is read anew after a call
+        for x, y in (("{ z, d }", "{ d, z }"), ("h.Z - h.dZ", "h.dZ - h.Z"), ("h.Z + h.dZ", "h.Z + h.Z"), ("{ z, d }", "{ z, z }"), ("float dZ;\n}", "double dZ;\n}"), ("float dZ;\n}", "int dZ;\n}"), ("float dZ;\n}", "const float &dZ;\n}"),
+                     ("const Height &h", "Height &h"), ("h.dZ >= pos.z", "h.dZ > pos.z")):
+            self.assertTrue(say((x, y)), (x, y))
+        self.assertTrue(say(("(pos, { z, d })", "(pos, { z, Turn(1) })"), ("(pos, z, d)", "(pos, z, Turn(1))")))
+        self.assertTrue(say(("static bool\nIsNear", "static bool\nIsNear"), ("const float &Z, const float &dZ", "float &Z, float &dZ")))
 
     def test_it_can_be_off(self):
         heldcopy.COPIED = False

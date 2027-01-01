@@ -35,15 +35,22 @@ IsBridgeFlash2On(void)
 	return CBridge::ShouldLightsBeFlashing() && (CTimer::GetTimeInMilliseconds() & 0x1FF) < 60;
 }
 
+// Where to put whether a light is on now, and whether it flickers
+struct LightNow
+{
+	bool *lightOn;
+	bool *lightFlickering;
+};
+
 static void
-UpdateFlicker(uint32 seed, bool &lightOn, bool &lightFlickering)
+UpdateFlicker(uint32 seed, const LightNow &light)
 {
 	if((CTimer::GetTimeInMilliseconds() ^ seed) & 0x60)
-		lightOn = true;
+		*light.lightOn = true;
 	else
-		lightFlickering = true;
+		*light.lightFlickering = true;
 	if((CTimer::GetTimeInMilliseconds()>>11 ^ seed) & 3)
-		lightOn = true;
+		*light.lightOn = true;
 }
 
 static bool
@@ -102,12 +109,12 @@ FlashLight(uint32 flashTimer, uint32 period, bool &lightOn)
 }
 
 static void
-FlickerAtRandom(uint16 seed, bool &lightOn, bool &lightFlickering)
+FlickerAtRandom(uint16 seed, const LightNow &light)
 {
 	if(seed > 16)
-		lightOn = true;
+		*light.lightOn = true;
 	else{
-		UpdateFlicker(seed*8, lightOn, lightFlickering);
+		UpdateFlicker(seed*8, light);
 	}
 }
 
@@ -197,72 +204,72 @@ FindStateOfBridgeLight(const LightSource &source, bool &lightOn)
 }
 
 static void
-FindStateOfFlicker(const LightSource &source, bool &lightOn, bool &lightFlickering)
+FindStateOfFlicker(const LightSource &source, const LightNow &light)
 {
 	switch(source.effect->light.lightType){
 	case LIGHT_FLICKER:
-		UpdateFlicker(source.entity->m_randomSeed, lightOn, lightFlickering);
+		UpdateFlicker(source.entity->m_randomSeed, light);
 		break;
 	case LIGHT_FLICKER_NIGHT:
 		if(IsNightOrWet()){
-			UpdateFlicker(source.entity->m_randomSeed, lightOn, lightFlickering);
+			UpdateFlicker(source.entity->m_randomSeed, light);
 		}
 		break;
 	case LIGHT_RANDOM_FLICKER:
-		FlickerAtRandom(source.entity->m_randomSeed, lightOn, lightFlickering);
+		FlickerAtRandom(source.entity->m_randomSeed, light);
 		break;
 	case LIGHT_RANDOM_FLICKER_NIGHT:
 		if(IsNight()){
-			FlickerAtRandom(source.entity->m_randomSeed, lightOn, lightFlickering);
+			FlickerAtRandom(source.entity->m_randomSeed, light);
 		}
 		break;
 	default:
-		FindStateOfBridgeLight(source, lightOn);
+		FindStateOfBridgeLight(source, *light.lightOn);
 		break;
 	}
 }
 
 static void
-FindStateOfFlash(const LightSource &source, bool &lightOn, bool &lightFlickering)
+FindStateOfFlash(const LightSource &source, const LightNow &light)
 {
 	switch(source.effect->light.lightType){
 	case LIGHT_FLASH1:
-		FlashLight(source.flashTimer1, 0x200, lightOn);
+		FlashLight(source.flashTimer1, 0x200, *light.lightOn);
 		break;
 	case LIGHT_FLASH1_NIGHT:
-		FlashLightAtNight(source.flashTimer1, 0x200, lightOn);
+		FlashLightAtNight(source.flashTimer1, 0x200, *light.lightOn);
 		break;
 	case LIGHT_FLASH2:
-		FlashLight(source.flashTimer2, 0x400, lightOn);
+		FlashLight(source.flashTimer2, 0x400, *light.lightOn);
 		break;
 	case LIGHT_FLASH2_NIGHT:
-		FlashLightAtNight(source.flashTimer2, 0x400, lightOn);
+		FlashLightAtNight(source.flashTimer2, 0x400, *light.lightOn);
 		break;
 	case LIGHT_FLASH3:
-		FlashLight(source.flashTimer3, 0x800, lightOn);
+		FlashLight(source.flashTimer3, 0x800, *light.lightOn);
 		break;
 	case LIGHT_FLASH3_NIGHT:
-		FlashLightAtNight(source.flashTimer3, 0x800, lightOn);
+		FlashLightAtNight(source.flashTimer3, 0x800, *light.lightOn);
 		break;
 	default:
-		FindStateOfFlicker(source, lightOn, lightFlickering);
+		FindStateOfFlicker(source, light);
 		break;
 	}
 }
 
 static void
-FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
+FindLightState(const LightSource &source, const LightNow &light)
 {
 	switch(source.effect->light.lightType){
 	case LIGHT_ON:
-		lightOn = true;
+		*light.lightOn = true;
 		break;
 	case LIGHT_ON_NIGHT:
 		if(IsNight())
-			lightOn = true;
+			*light.lightOn = true;
 		break;
 	default:
-		FindStateOfFlash(source, lightOn, lightFlickering);
+		FindStateOfFlash(source, light);
 		break;
 	}
 }
@@ -294,7 +301,7 @@ CEntity::ProcessLightsForEntity(void)
 
 		lightOn = false;
 		lightFlickering = false;
-		FindLightState({ this, effect, flashTimer1, flashTimer2, flashTimer3 }, lightOn, lightFlickering);
+		FindLightState({ this, effect, flashTimer1, flashTimer2, flashTimer3 }, { &lightOn, &lightFlickering });
 
 		// Corona
 		RegisterLightCorona(effect, pos, { this, i, lightOn, lightFlickering });

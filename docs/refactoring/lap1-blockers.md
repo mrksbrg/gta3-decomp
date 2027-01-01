@@ -1,6 +1,6 @@
 # Lane lap1: what stops the files below 10
 
-As of 1 January, 03:15. One line per refusal: the file, its score now, its score with the draft, the exact message of the tool, and what would help. The drafts with a name in the last
+As of 1 January, 08:05. One line per refusal: the file, its score now, its score with the draft, the exact message of the tool, and what would help. The drafts with a name in the last
 column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brings this table; none of them is in `src/`.
 
 "None" as help means that no check stands in the way: the draft lowers the score, or there is no idea yet.
@@ -9,20 +9,13 @@ column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brin
 
 | File | Now | With the draft | Message, or rule | What would help | Draft |
 |---|---|---|---|---|---|
-| `peds/PedCollisions.cpp` | 9.84 | 10 (seven steps, Recipes D and E: three functions under `#ifdef VC_PED_PORTS` have a twin under `#ifndef`) | "outside functions `#ifdef VC_PED_PORTS #endif` became ``", in three of the seven steps; `logic.py` finds the same in every combination for all seven | the owner's decision: an `#ifdef` in which only the copy stood would go with it, and that is a wider rule | `PedCollisions.patch` |
 | `core/MenuScreensCustom.cpp` | 9.68 | not scored | only Primitive Obsession is left, a ratio over all arguments of the file | not looked into yet | |
 | `extras/custompipes.cpp` | 9.68 | 10 (Recipe A, one struct for the row and the column in a table of values) | "custompipes.h:40: a new member function may not be virtual" | a wider rule: a virtual function with the same change in every class that has it | `custompipes.patch` |
 | `peds/PedLineUp.cpp` | 8.59 | 8.91 (Recipes X and W for the animations at the door) | "CPed::LineUpPedWithCar: no switch that stands by itself" | a wider Recipe X: a switch inside an `if`. A second draft with Recipe R gives 9.50; `vehAnim` and `zBlend` have no start value there | `PedLineUp.patch` |
 | `peds/PopulationInCar.cpp` | 9.68 | 9.68 (two more helpers, Recipe E, for the missing model and for the gang) | no refusal: Complex Method of `AddPedInCar` goes, Primitive Obsession comes | fewer plain numbers as arguments; `pedType` and `preferredModel` have no start value for a struct (Recipe R) | |
-| `peds/PlayerProcessStates.cpp` | 9.39 | 10 (Recipe AA, two steps) | Recipe AA is approved for three other files only | the owner's yes for this file | `PlayerProcessStates.patch` |
-| `peds/PedSetEntityObjective.cpp` | 9.60 | 9.66 with Recipe G, 10 with Recipe AA behind it | for Recipe G: "not the same words: IsObjectiveRepeated, line 79: `true` became ``"; for Recipe AA the same as above | a repair of `samewords.py` for `if(E) return true; break;` in front of `return false;`, and the owner's yes for this file | `PedSetEntityObjective.patch` |
-| `objects/ObjectDamage.cpp` | 9.68 | 10 (Recipe A in five steps, one struct for place and height, with a field `const CVector *`) | `argmap.py`: "with the struct written out, ThrowCardboardPieces has not exactly the types that it had" | a reference stored as a pointer, `{ &vecPos, fDirectionZ }` at the call and `*place.vecPos` in the function | `ObjectDamage.patch` |
-| `core/WorldLineOfSight.cpp` | 9.38 | 9.53 (Recipe A in four steps, Recipe E in two: the four static functions with 15 arguments get 2) | `argmap.py`: "with the struct written out, ScanColumnUpwards has not exactly the types that it had" | the same, with fields `CColPoint *`, `float *` and `CEntity **` too. `ProcessLineOfSight` keeps its 11, since the test driver calls it | `WorldLineOfSight.patch` |
 | `core/FrontendOptionTexts.cpp` | 9.38 | not scored again | "FindNameOfMap, line 109: `tMapName map` became `Row row`" | a template for two types of row: the owner's decision | |
 | `core/FrontendStats.cpp` | 8.59 | not scored | the macros of `ConstructStatLine` hold a `return 0;` | a rule for a `return` inside a macro: the owner's decision | |
-| `peds/PedProcess.cpp` | 9.84 | 10 | `DriveInCar` would give back four values | the owner's decision | |
 | `peds/PedDamage.cpp` | 9.68 | not scored again | "CPed::InflictDamage: did `do FindAnimOfHit ( direction , dieAnim )`, now `do FindAnimOfHit ( hit__direction , dieAnim )`" | `logic.py`: a field of a new struct handed on as a value | |
-| `peds/PedInterests.cpp` | 9.68 | not scored | no start value for the effect and its matrix (Recipe R) | the same | |
 | `save/MemoryCard.cpp` | 9.68 | 10 | `stmp` may be read before it is set, so it may not be handed on (`Ascii2Sjis`) | identical code only | |
 
 ## Closed until the owner decides
@@ -58,6 +51,7 @@ The file loses points for functions with five arguments or more, or because many
 | `core/FrontEndControlsChoice.cpp`, `...OnOff.cpp`, `...Pictured.cpp`, `...Slider.cpp`, `...TwoLines.cpp` | 9.38 | the same |
 | `core/Frontend.cpp`, `core/Frontend.h` | 9.38 | `DisplaySlider` has six |
 | `extras/frontendoption.cpp`, `core/re3.cpp`, `core/re3DebugMenu.cpp` | 9.38, 9.38, 9.68 | five and more; texts and numbers |
+| `core/WorldLineOfSight.cpp` | 9.53 | `ProcessLineOfSight` keeps its 11, since the test driver calls it; the function still has two bumps |
 | `save/MemoryCardSlots.cpp` | 9.38 | two alike functions; one for both would need five arguments |
 | `save/MemoryCardSave.cpp` | 9.68 | five arguments, called in a macro |
 | `peds/PedInvestigate.cpp` | 9.68 | five arguments; the test driver calls it |

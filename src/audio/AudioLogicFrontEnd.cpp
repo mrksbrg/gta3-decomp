@@ -107,6 +107,32 @@ FindFrontEndSound(int16 sound)
 	return nil;
 }
 
+static bool8
+ChooseSoundOutsideTable(cAudioManager *audio, int16 sound, bool8 &frontendBank)
+{
+	switch (sound) {
+	case SOUND_FRONTEND_AUDIO_TEST:
+		audio->m_sQueueSample.m_nSampleIndex = audio->m_anRandomTable[0] % 3 + SFX_NOISE_BURST_1;
+		frontendBank = TRUE;
+		break;
+	case SOUND_PAGER:
+#ifdef GTA_PS2
+	{
+		cPedParams pedParams;
+		pedParams.m_bDistanceCalculated = TRUE;
+		audio->SetupPedComments(pedParams, SOUND_PAGER);
+		return FALSE;
+	}
+#else
+		audio->m_sQueueSample.m_nSampleIndex = SFX_PAGER;
+		break;
+#endif
+	default:
+		return FALSE;
+	}
+	return TRUE;
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -133,26 +159,8 @@ cAudioManager::ProcessFrontEnd()
 			frontendBank = row->frontendBank;
 			processedPickup = row->pickup;
 			processedMission = row->mission;
-		} else switch (sound) {
-		case SOUND_FRONTEND_AUDIO_TEST:
-			m_sQueueSample.m_nSampleIndex = m_anRandomTable[0] % 3 + SFX_NOISE_BURST_1;
-			frontendBank = TRUE;
-			break;
-		case SOUND_PAGER:
-#ifdef GTA_PS2
-		{
-			cPedParams pedParams;
-			pedParams.m_bDistanceCalculated = TRUE;
-			SetupPedComments(pedParams, SOUND_PAGER);
+		} else if (!ChooseSoundOutsideTable(this, sound, frontendBank))
 			continue;
-		}
-#else
-			m_sQueueSample.m_nSampleIndex = SFX_PAGER;
-			break;
-#endif
-		default:
-			continue;
-		}
 
 		if (MustPickupSoundWait(processedPickup, m_FrameCounter, cPickupNextFrame))
 			continue;

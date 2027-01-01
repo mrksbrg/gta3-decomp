@@ -97,29 +97,114 @@ CMemoryHeap::RegisterFree(HeapBlockDesc *block)
 	m_totalBlocksUsed--;
 }
 
+static uint32
+RoundUpSize(uint32 size)
+{
+	// weird way to round up
+	if((size & 0xF) != 0)
+		size = (size&~0xF) + 0x10;
+	return size;
+}
+
+static void
+RemoveLevelData(bool &removeCollision, bool &removeIslands, bool removeBigBuildings)
+{
+	if (!removeCollision && !CGame::playingIntro) {
+		CModelInfo::RemoveColModelsFromOtherLevels(LEVEL_GENERIC);
+		removeCollision = true;
+	}
+	else if (!removeIslands && !CGame::playingIntro) {
+		CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
+		CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
+		CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
+		removeIslands = true;
+	}
+	else if (!removeBigBuildings) {
+		CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
+		CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
+		CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
+	}
+	else {
+		LoadingScreen("NO MORE MEMORY", nil, nil);
+		LoadingScreen("NO MORE MEMORY", nil, nil);
+	}
+}
+
+static void
+ReloadCollision(bool &removeCollision)
+{
+	if (removeCollision) {
+		CTimer::Stop();
+		// TODO: different on PS2
+		CFileLoader::LoadCollisionFromDatFile(CCollision::ms_collisionInMemory);
+		removeCollision = false;
+		CTimer::Update();
+	}
+}
+
+static void
+ReloadBigBuildings(bool &removeBigBuildings, bool &removeIslands)
+{
+	if (removeBigBuildings || removeIslands) {
+		CTimer::Stop();
+		if (!CGame::playingIntro)
+			CStreaming::RequestBigBuildings(CGame::currLevel);
+		CStreaming::LoadAllRequestedModels(true);
+		removeBigBuildings = false;
+		removeIslands = false;
+		CTimer::Update();
+	}
+}
+
+static void
+TidyUpIfRepeated(int recursion)
+{
+	if (recursion > 10)
+		CGame::TidyUpMemory(true, false);
+	else if (recursion > 6)
+		CGame::TidyUpMemory(false, true);
+}
+
+static void
+SortFreeBlock(HeapBlockDesc *block, uint32 initialsize, uint32 blocksize)
+{
+	if(initialsize != blocksize){
+		block->RemoveHeapFreeBlock();
+		HeapBlockDesc *pos = block->m_prev->FindSmallestFreeBlock(block->m_size);
+		block->InsertHeapFreeBlock(pos->m_prev);
+	}
+}
+
+static bool
+MallocFixedSize(CommonSize *lists, uint32 size, HeapBlockDesc *&block)
+{
+	for(int i = 0; i < NUM_FIXED_MEMBLOCKS; i++){
+		CommonSize *list = &lists[i];
+		if(list->m_size == size){
+			block = list->Malloc();
+			if(block)
+				return true;
+			break;
+		}
+	}
+	return false;
+}
+
 void*
 CMemoryHeap::Malloc(uint32 size)
 {
 	static int recursion = 0;
 
-	// weird way to round up
-	if((size & 0xF) != 0)
-		size = (size&~0xF) + 0x10;
+	size = RoundUpSize(size);
 
 	recursion++;
 
 	// See if we can allocate from one of the fixed-size lists
-	for(int i = 0; i < NUM_FIXED_MEMBLOCKS; i++){
-		CommonSize *list = &m_fixedSize[i];
-		if(list->m_size == size){
-			HeapBlockDesc *block = list->Malloc();
-			if(block){
-				RegisterMalloc(block);
-				recursion--;
-				return block->GetDataPointer();
-			}
-			break;
-		}
+	HeapBlockDesc *fixed;
+	if(MallocFixedSize(m_fixedSize, size, fixed)){
+		RegisterMalloc(fixed);
+		recursion--;
+		return fixed->GetDataPointer();
 	}
 
 	// now try the normal free list
@@ -137,11 +222,7 @@ CMemoryHeap::Malloc(uint32 size)
 		// has to be done here because block can be moved
 		next = block->m_next;
 #endif
-		if(initialsize != blocksize){
-			block->RemoveHeapFreeBlock();
-			HeapBlockDesc *pos = block->m_prev->FindSmallestFreeBlock(block->m_size);
-			block->InsertHeapFreeBlock(pos->m_prev);
-		}
+		SortFreeBlock(block, initialsize, blocksize);
 		if(block->m_size >= size){
 			// got space to allocate from!
 			block->RemoveHeapFreeBlock();
@@ -160,51 +241,37 @@ CMemoryHeap::Malloc(uint32 size)
 	static bool removeBigBuildings = false;
 	size_t initialMemoryUsed = CStreaming::ms_memoryUsed;
 	CStreaming::MakeSpaceFor(0xCFE800 - CStreaming::ms_memoryUsed);
-	if (recursion > 10)
-		CGame::TidyUpMemory(true, false);
-	else if (recursion > 6)
-		CGame::TidyUpMemory(false, true);
+	TidyUpIfRepeated(recursion);
 	if (initialMemoryUsed == CStreaming::ms_memoryUsed && recursion > 11) {
-		if (!removeCollision && !CGame::playingIntro) {
-			CModelInfo::RemoveColModelsFromOtherLevels(LEVEL_GENERIC);
-			removeCollision = true;
-		}
-		else if (!removeIslands && !CGame::playingIntro) {
-			CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
-			CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
-			CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
-			removeIslands = true;
-		}
-		else if (!removeBigBuildings) {
-			CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
-			CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
-			CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
-		}
-		else {
-			LoadingScreen("NO MORE MEMORY", nil, nil);
-			LoadingScreen("NO MORE MEMORY", nil, nil);
-		}
+		RemoveLevelData(removeCollision, removeIslands, removeBigBuildings);
 		CGame::TidyUpMemory(true, false);
 	}
 	void *mem = Malloc(size);
-	if (removeCollision) {
-		CTimer::Stop();
-		// TODO: different on PS2
-		CFileLoader::LoadCollisionFromDatFile(CCollision::ms_collisionInMemory);
-		removeCollision = false;
-		CTimer::Update();
-	}
-	if (removeBigBuildings || removeIslands) {
-		CTimer::Stop();
-		if (!CGame::playingIntro)
-			CStreaming::RequestBigBuildings(CGame::currLevel);
-		CStreaming::LoadAllRequestedModels(true);
-		removeBigBuildings = false;
-		removeIslands = false;
-		CTimer::Update();
-	}
+	ReloadCollision(removeCollision);
+	ReloadBigBuildings(removeBigBuildings, removeIslands);
 	recursion--;
 	return mem;
+}
+
+static bool
+GrowIntoNextBlock(CMemoryHeap *heap, HeapBlockDesc *block, HeapBlockDesc *next, uint32 size)
+{
+	// try to grow the current block
+	// make sure the next free block has maximum size
+	uint32 freespace = heap->CombineFreeBlocks(next);
+	HeapBlockDesc *end = next->GetNextConsecutive();
+	MEMORYHEAP_ASSERT_MESSAGE(end >= heap->m_start && end <= heap->m_end, "Block outside of memory");
+	// why the sizeof here?
+	if(block->m_size + next->m_size + sizeof(HeapBlockDesc) >= size){
+		// enough space to grow
+		next->RemoveHeapFreeBlock();
+		heap->RegisterFree(block);
+		heap->PushMemId(block->m_memId);
+		heap->FillInBlockData(block, next->GetNextConsecutive(), size);
+		heap->PopMemId();
+		return true;
+	}
+	return false;
 }
 
 void*
@@ -213,9 +280,7 @@ CMemoryHeap::Realloc(void *ptr, uint32 size)
 	if(ptr == nil)
 		return Malloc(size);
 
-	// weird way to round up
-	if((size & 0xF) != 0)
-		size = (size&~0xF) + 0x10;
+	size = RoundUpSize(size);
 
 	HeapBlockDesc *block = GetDescFromHeapPointer(ptr);
 
@@ -243,21 +308,8 @@ CMemoryHeap::Realloc(void *ptr, uint32 size)
 	HeapBlockDesc *next = block->GetNextConsecutive();
 	MEMORYHEAP_ASSERT_MESSAGE(next >= m_start && next <= m_end, "Block outside of memory");
 	if(next->m_memId == MEMID_FREE){
-		// try to grow the current block
-		// make sure the next free block has maximum size
-		uint32 freespace = CombineFreeBlocks(next);
-		HeapBlockDesc *end = next->GetNextConsecutive();
-		MEMORYHEAP_ASSERT_MESSAGE(end >= m_start && end <= m_end, "Block outside of memory");
-		// why the sizeof here?
-		if(block->m_size + next->m_size + sizeof(HeapBlockDesc) >= size){
-			// enough space to grow
-			next->RemoveHeapFreeBlock();
-			RegisterFree(block);
-			PushMemId(block->m_memId);
-			FillInBlockData(block, next->GetNextConsecutive(), size);
-			PopMemId();
+		if(GrowIntoNextBlock(this, block, next, size))
 			return ptr;
-		}
 	}
 
 	// can't grow the existing block, have to get a new one and copy
@@ -342,6 +394,12 @@ CMemoryHeap::TidyHeap(void)
 }
 
 // 
+static bool
+IsPointerSet(void **pp)
+{
+	return pp && *pp && *pp != (void*)0xDDDDDDDD;
+}
+
 void
 CMemoryHeap::RegisterMemPointer(void *ptr)
 {
@@ -360,7 +418,7 @@ CMemoryHeap::RegisterMemPointer(void *ptr)
 
 		void **pp = gPtrList[index];
 		// we're replacing an old pointer here??
-		if(pp && *pp && *pp != (void*)0xDDDDDDDD)
+		if(IsPointerSet(pp))
 			GetDescFromHeapPointer(*pp)->m_ptrListIndex = -1;
 
 		gPosnInList++;
@@ -449,6 +507,15 @@ CMemoryHeap::PushMemId(int32 id)
 	m_currentMemID = id;
 }
 
+static void
+WriteLineStart(int fd, uint32 addrQW, char *tmp)
+{
+	if((addrQW & 0x3F) == 0){
+		sprintf(tmp, "\n%5dK:", addrQW>>6);
+		CFileMgr::Write(fd, tmp, 8);
+	}
+}
+
 void
 CMemoryHeap::ParseHeap(void)
 {
@@ -465,18 +532,12 @@ CMemoryHeap::ParseHeap(void)
 			chr = block->m_memId-1 + 'A';
 		int numQW = block->m_size>>4;
 
-		if((addrQW & 0x3F) == 0){
-			sprintf(tmp, "\n%5dK:", addrQW>>6);
-			CFileMgr::Write(fd, tmp, 8);
-		}
+		WriteLineStart(fd, addrQW, tmp);
 		CFileMgr::Write(fd, "#", 1);	// the descriptor, has to be 16 bytes!!!!
 		addrQW++;
 
 		while(numQW--){
-			if((addrQW & 0x3F) == 0){
-				sprintf(tmp, "\n%5dK:", addrQW>>6);
-				CFileMgr::Write(fd, tmp, 8);
-			}
+			WriteLineStart(fd, addrQW, tmp);
 			CFileMgr::Write(fd, &chr, 1);
 			addrQW++;
 		}

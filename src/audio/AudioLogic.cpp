@@ -271,6 +271,15 @@ cAudioManager::CalculateDistance(bool8 &distCalculated, float dist)
 	}
 }
 
+static bool
+StartWithReverb(cAudioManager *audio)
+{
+	if (audio->m_bIsPaused)
+		return false;
+	audio->m_sQueueSample.m_bReverb = TRUE;
+	return true;
+}
+
 static void
 ProcessGarageOrWater(cAudioManager *audio, int32 id)
 {
@@ -280,16 +289,12 @@ ProcessGarageOrWater(cAudioManager *audio, int32 id)
 			audio->ProcessGarages();
 		break;
 	case AUDIOTYPE_FIREHYDRANT:
-		if (!audio->m_bIsPaused) {
-			audio->m_sQueueSample.m_bReverb = TRUE;
+		if (StartWithReverb(audio))
 			audio->ProcessFireHydrant();
-		}
 		break;
 	case AUDIOTYPE_WATERCANNON:
-		if (!audio->m_bIsPaused) {
-			audio->m_sQueueSample.m_bReverb = TRUE;
+		if (StartWithReverb(audio))
 			audio->ProcessWaterCannon(id);
-		}
 		break;
 	default:
 		return;
@@ -301,20 +306,16 @@ ProcessBridgeMenuOrProjectile(cAudioManager *audio, int32 id)
 {
 	switch (audio->m_asAudioEntities[id].m_nType) {
 	case AUDIOTYPE_BRIDGE:
-		if (!audio->m_bIsPaused) {
-			audio->m_sQueueSample.m_bReverb = TRUE;
+		if (StartWithReverb(audio))
 			audio->ProcessBridge();
-		}
 		break;
 	case AUDIOTYPE_FRONTEND:
 		audio->m_sQueueSample.m_bReverb = FALSE;
 		audio->ProcessFrontEnd();
 		break;
 	case AUDIOTYPE_PROJECTILE:
-		if (!audio->m_bIsPaused) {
-			audio->m_sQueueSample.m_bReverb = TRUE;
+		if (StartWithReverb(audio))
 			audio->ProcessProjectiles();
-		}
 		break;
 	default:
 		ProcessGarageOrWater(audio, id);
@@ -327,21 +328,38 @@ ProcessCraneOrScriptObject(cAudioManager *audio, int32 id)
 {
 	switch (audio->m_asAudioEntities[id].m_nType) {
 	case AUDIOTYPE_CRANE:
-		if (!audio->m_bIsPaused) {
-			audio->m_sQueueSample.m_bReverb = TRUE;
+		if (StartWithReverb(audio))
 			audio->ProcessCrane();
-		}
 		break;
 	case AUDIOTYPE_SCRIPTOBJECT:
-		if (!audio->m_bIsPaused) {
-			audio->m_sQueueSample.m_bReverb = TRUE;
+		if (StartWithReverb(audio))
 			audio->ProcessScriptObject(id);
-		}
 		break;
 	default:
 		ProcessBridgeMenuOrProjectile(audio, id);
 		break;
 	}
+}
+
+static void
+StartExplosions(cAudioManager *audio, int32 id)
+{
+	if (StartWithReverb(audio))
+		audio->ProcessExplosions(id);
+}
+
+static void
+StartFires(cAudioManager *audio, int32 id)
+{
+	if (StartWithReverb(audio))
+		audio->ProcessFires(id);
+}
+
+static void
+StartWeather(cAudioManager *audio, int32 id)
+{
+	if (StartWithReverb(audio))
+		audio->ProcessWeather(id);
 }
 
 void
@@ -352,28 +370,17 @@ cAudioManager::ProcessEntity(int32 id)
 	m_sQueueSample.m_nEntityIndex = id;
 	switch (m_asAudioEntities[id].m_nType) {
 	case AUDIOTYPE_PHYSICAL:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
+		if (StartWithReverb(this))
 			ProcessPhysical(id);
-		}
 		break;
 	case AUDIOTYPE_EXPLOSION:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
-			ProcessExplosions(id);
-		}
+		StartExplosions(this, id);
 		break;
 	case AUDIOTYPE_FIRE:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
-			ProcessFires(id);
-		}
+		StartFires(this, id);
 		break;
 	case AUDIOTYPE_WEATHER:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
-			ProcessWeather(id);
-		}
+		StartWeather(this, id);
 		break;
 	default:
 		ProcessCraneOrScriptObject(this, id);

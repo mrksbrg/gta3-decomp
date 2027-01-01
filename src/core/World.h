@@ -128,6 +128,24 @@ struct CThingsFound
 	CEntity **entities;
 };
 
+// Where a search puts the mission entities it finds, and what the list it looks in holds
+struct CMissionListSearch
+{
+	int16 *count;
+	int16 max;
+	CEntity **entities;
+	bool isVehicleList;
+	bool isPedList;
+};
+
+// A box that may stand at an angle
+struct CAngledBox
+{
+	const CColBox *boundingBox;
+	const CMatrix *matrix;
+	const CVector *position;
+};
+
 // Which things a search looks for
 struct CThingsToFind
 {
@@ -223,11 +241,11 @@ public:
 	static void FindObjectsKindaColliding(const CVector &position, const CSearchInRange &search, const CThingsToFind &things);
 	static void FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &position, const CSearchInRange &search);
 	static void FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found, const CThingsToFind &things);
-	static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& vecStartPos, const CVector& vecEndPos, int16* nIntersecting, int16 maxEntitiesToFind, CEntity** aEntities);
+	static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found);
 	static void FindObjectsIntersectingAngledCollisionBox(const CColBox &boundingBox, const CMatrix &matrix, const CVector &position, const CAngledBoxSearch &search);
-	static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CColBox& boundingBox, const CMatrix& matrix, const CVector& position, int16* nEntitiesFound, int16 maxEntitiesToFind, CEntity** aEntities);
+	static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CAngledBox &box, const CThingsFound &found);
 	static void FindMissionEntitiesIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found, const CMissionThingsToFind &things);
-	static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& vecStartPos, const CVector& vecEndPos, int16* nIntersecting, int16 maxEntitiesToFind, CEntity** aEntities, bool bIsVehicleList, bool bIsPedList);
+	static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector &vecStartPos, const CVector &vecEndPos, const CMissionListSearch &search);
 
 	static void ClearCarsFromArea(const CAreaToClear &area);
 	static void ClearPedsFromArea(const CAreaToClear &area);

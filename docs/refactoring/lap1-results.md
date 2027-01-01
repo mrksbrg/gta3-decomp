@@ -1,3 +1,129 @@
+**DRAFTS FOR `win.cpp`, 7.72 TO 8.81** (2027-01-01 17:39). Eight steps on `campaign/win-try-winmain`, drawn after `campaign/win-117`. They follow rule I, and the checks for it are on `campaign/win-01` now: every line of `WinMain` that names `message` has to stay, in the same order, under the same loops and conditions, and the step has to say the same in every branch. A game with all eight ran 1,500 frames in a window, the same as the original. So did one in full screen. `HandOverCommandLine` and `StartFrontEnd` need `--read-by-eye`, because only `logic.py` proves them. Five steps went on from there, and the file grew past 1,000 lines (8.35 to 8.49): it needs a split before that, for instance the functions for the game's states to `winGameStates.cpp`.
+
+**RULE I IS ON: STEPS IN `WinMain` WITHOUT IDENTICAL MACHINE CODE** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Small batches in `src/skel/win/win.cpp`. After each batch lane win starts the game in a window and in full screen, and the round plays all games. The variable `message` stays as it is: a path may leave it unset, so no step hands it to a function, returns it, or changes a line, a condition or a loop around a line that names it. Lane win adds the entry for it in `checked-variables.csv` after reading each version.
+
+**RULE H IS ON: A `return` HIDDEN IN A MACRO** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). `logic.py` writes out the calls of macros whose text holds `return`, `goto`, `break` or `continue`, as the compiler does, and compares that. So a step may turn such calls into a table or a function. The macro has to be defined in the file itself, under no `#if`, and its definition stays as it is. It opens `FrontendStats.cpp` and `GenericGameStorageFix.cpp` for a try. Draw steps for `FrontendStats.cpp` only if a draft of the whole series shows more than 8.59: my first one fell to 7.13 halfway.
+
+**RULE M IS ON: A FIELD MAY BE A `size_t`** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). In the structs of Recipes A, V and R.
+
+**RULE G IS ON: RECIPE A MAY COPY A PLAIN NUMBER THAT CAME AS `const float &`** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Such a parameter may become a plain field of that type, if the function writes nothing and calls nothing, and no argument of the call calls anything.
+
+**RULE F IS ON: CODE FOR THE ORIGINAL RENDERWARE LIBRARY ON WINDOWS MAY BE CHANGED** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). That is `RwPS2AlphaTest.cpp`, `RwMatFX.cpp`, `TexturePools.cpp` and other code under `#ifndef LIBRW`. Nothing here compiles it. So the same holds as for PS2 code: text checks clean, one function per commit, the whole diff read by somebody who did not draw it, `Not-proven:` and `--trial left-out`, counted by themselves.
+
+**RULE L IS ON: A PRODUCT IN BRACKETS IS NO DECLARATION** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). `(CenterDist * RealGroundDist, ...)` is read as a product if the first name is a variable of a plain number type and no type of that name exists anywhere. Until now `fields.py` took it for a pointer.
+
+**RULE K IS ON: RECIPES R AND V FOR A NEW FUNCTION INSIDE AN `#if`** (2027-01-01 16:42, the owner's decision of 1 January 2027 ("from now on"), for all lanes). If the new function stands inside an `#if` and the build without it is not identical, the round now asks the check of Recipe R or V, which follows every field in every setting, and whether nothing else has changed outside functions.
+
+**RULE J IS ON: IN RECIPE R A FIELD MAY HAVE NO START VALUE** (2027-01-01 16:42, the owner's decision of 1 January 2027 ("from now on"), for all lanes). If the old variable had none, the field needs none, and the struct may be made as `Name x;`. `lateset.py` walks every path in every setting: each has to set the field before it is read, also through the new functions. Recipe V is not included. If the old variable had a start value in one setting only, the new one keeps it there: `x.field = 0.0f;` under the same `#ifdef`, right behind the declaration.
+
+**DRAFTS FOR YOUR MEMORY CARD FILES:** `campaign/win-try-card-newest` (`MemoryCardNewest.cpp`, 7.54 to 9.38, nine steps) and `campaign/win-try-card-icons` (`MemoryCardIcons.cpp`, 9.12 to 9.68, three steps), both after `campaign/win-115`, compiled with `PS2_MENU` and read twice. If you have already made steps of your own there, yours count.
+
+**STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES ARE ALLOWED NOW** (the owner, 1 January 2027; for all four lanes, from now on). That is code under `GTA_PS2`, `PS2`, `PS2_MENU`, `VU_COLLISION`, `USE_CUSTOM_ALLOCATOR`, `ANIM_COMPRESSION` and the like, in the memory card files and everywhere else. All older lines here that say it waits for the owner no longer hold. For each such step:
+
+- The text checks are clean: `everybranch.py` finds the step the same in every branch. No check is relaxed for it.
+- Somebody who did not draw it reads the whole diff: another lane or a second reader, and lane win again before the round.
+- One function per commit, with `Not-proven:` and `--trial left-out` (the line `Trial: left-out`). They are counted by themselves in the results and in the pull request.
+- Where it can be compiled, compile it: with `PS2_MENU` on for the memory card files and the menu. The text checks do not see a name that does not exist, and no game plays this code.
+
+Still closed: Nintendo Switch code (`__SWITCH__`, `realpath.cpp`), code for the original RenderWare library on Windows, and the wider rules that wait for the owner.
+
+**`PedFightStrike.cpp` NOW REACHES 10 IN THE DRAFT** (1 January 2027). `campaign/win-try-fight-strike` has one more step at its end, `f191f1828` (Recipe G): if no ped was found, `FightStrike` remembers the strike and leaves first. `logic.py` accepts it. All else about this branch stays as written below.
+
+**DRAFTS FOR `PedFightStrike.cpp`, 8.73 to 9.84** (2027-01-01 13:53). Branch `campaign/win-try-fight-strike`, eleven steps, one function per commit: E `486e63106`, E `26ff01f5c`, A `b75b0e271`, E `d14459a7e`, A `4418239ec`, E `7b4640431`, E `ec98f97a1`, E `9678f1603`, E `a46593b25`, E `fd9e57bf3`, A `b368aab1f`. The score goes down to 8.27 first, so make them as one series. They pass the text checks.
+
+`nearPed` in `CPed::FightStrike` seems unset to the compiler. It is set at the top of each turn of the loop and read after the loop only if `pedFound` is true, which is set only inside the loop after that. Six of the steps (`486e63106`, `b75b0e271`, `d14459a7e`, `4418239ec`, `a46593b25`, `b368aab1f`) make a version that needs an entry in `checked-variables.csv`. **Lane win reads your versions and adds the entries before the round**, so push them even if that is the only thing the check misses. One step is left to 10: a draft that put `!pedFound` into the head of the loop was refused.
+
+**YOUR FILES FROM NOW ON: 56, WITH WHAT WAS TRIED** (2027-01-01 12:42). `backlog.csv` has the new owners; scores are those of `campaign/win-115`. Go through them one by one, the largest gain first, with the rules that are on. For each file write a step, or exactly what stops it, in `lap1-blockers.md`. Ideas for new recipes only as drafts that are not merged, with the score that they would give. An empty last column means that lane win knows of no try; your own notes may know more. `python tools/refactoring/plainnumbers.py FILE` shows what the finding *plain numbers* counts (`int`, `float`, `bool`, `char`) and how far the file is from the limit: 10 of them, or 30 % of all parameters. An `int` that becomes an `int32` is no step.
+
+The `MemoryCard*.cpp` files below 10 stay yours: `MemoryCardNewest` 7.54, `MemoryCardIcons` 9.12, `MemoryCardFileTable` 9.36, `MemoryCardSlots` 9.38, `MemoryCardGameFolder` 9.39, `MemoryCardWrite` 9.48, `MemoryCardFiles` 9.50, `MemoryCardSave` and `MemoryCard` 9.68. For steps in their PS2-only code, what the owner wrote in your own session counts, not this file. If you draw such steps: each diff read in full, the text checks, `Not-proven:` and `Trial: left-out`, and each one named to lane win, so that the pull request can list it. Lane win asks the owner before a round takes them. Every other PS2-only code stays closed.
+
+Drafts for `MemoryCardWrite.cpp`, 9.48 to 9.68, from 31 December: `campaign/win-try-write`, commits `933da56b9`, `0775f069f`, `69c32c977`, `e6420993b`. They change only code for a PS2 build. Not read by lane win since, so read them like your own.
+
+| file | score | what the tool reports | tried without success |
+|---|---:|---|---|
+| `weapons/WeaponInstantHit.cpp` | 8.05 | bumpy `FireInstantHit`; complex `FireInstantHit`; long `FireInstantHit`; arguments `Find3rdPersonCamTargetVectorFromCachedVectors`, `ShowUziShot`, `ShowColtShot` | in `FireInstantHit`, `target` may be unset, so steps there need identical code |
+| `extras/ini.h` | 8.19 | bumpy `getLazyOutput`, `operator>>`; nested `getLazyOutput`, `operator<<`; complex `getLazyOutput`, `operator>>`; long `getLazyOutput`; plain numbers |  |
+| `entities/PhysicalImpact.cpp` | 8.20 | bumpy `ApplyCollision`; nested `ApplyCollision`; complex `ApplyCollision`; long `ApplyCollision` |  |
+| `extras/debugmenu.cpp` | 8.41 | bumpy `IsTriggered`; complex `IsTriggered`, `processInput`; condition `IsTriggered:472`, `IsTriggered:477`; plain numbers |  |
+| `peds/Ped.h` | 8.49 | long `operator` |  |
+| `peds/PedFightStrike.cpp` | 8.73 | bumpy `FightStrike`; nested `FightStrike`; complex `FightStrike`; long `FightStrike` |  |
+| `core/FileLoaderObjectTypes.cpp` | 8.80 | bumpy `LoadObjectTypes`; nested `LoadObjectTypes`; complex `LoadObjectTypes` |  |
+| `core/FrontEndControls.cpp` | 8.81 | twin `Draw`, and 1 more; arguments `AddText`, `AddPicture`; plain numbers |  |
+| `core/StreamingDelete.cpp` | 8.81 | twin `DeleteFarAwayRwObjectsInColumn`, `DeleteFarAwayRwObjectsInRow`, `DeleteRwObjectsLeftInTheEast`, and 5 more | the twins have no form that Recipe M, D or CC takes |
+| `core/ZoneCullPoints.cpp` | 8.81 | twin `PickPointsAtX`, `AddTestPointsAtX`, `PickPointsAtY`, and 3 more; plain numbers | the twins have no form that Recipe M, D or CC takes |
+| `core/FrontendController.cpp` | 8.87 | bumpy `PrintController`; complex `PrintController`; long `PrintController` |  |
+| `audio/sampman_milesPlay.cpp` | 9.09 | twin `SetChannelFrequency`, `SetChannelLoopPoints`, `SetChannelLoopCount`, and 3 more |  |
+| `extras/debugmenu.h` | 9.09 | arguments `DebugMenuAddVar`, and 7 more; plain numbers |  |
+| `renderer/SpecialFXLights.cpp` | 9.13 | complex `AddBrightLight`, `FindBrightLightColour`; long `AddBrightLight` | `r`, `g`, `b` may be unset; the block gives back 3 outputs, `FindBrightLightColour` with Recipe X too |
+| `save/PCSave.cpp` | 9.22 | bumpy `PopulateSlotInfo`; complex `PopulateSlotInfo` | a draft reached 9.53, but `month` can really be unset in the old code for an invalid date |
+| `core/WorldLineOfSightClear.cpp` | 9.24 | bumpy `IsDiagonalWayClear`; arguments `GetIsLineOfSightClear` | no draft raised it; `y2` is carried from one round of the loop to the next |
+| `core/PoolsSaveVehicles.cpp` | 9.32 | bumpy `SaveMissionVehicle`; complex `SaveMissionVehicle` |  |
+| `audio/sampman_milesMP3List.cpp` | 9.37 | bumpy `_FindMP3s`; complex `_FindMP3s`; long `_FindMP3s` | not drafted; the same idea as for `SampleManagerStart.cpp` |
+| `collision/CollisionLineBox.cpp` | 9.38 | twin `KeepHitOnX`, `KeepHitOnY`, `KeepHitOnZ` | the twins can't be joined: `a*b` stands as `b*a` |
+| `core/FrontEndControlsChoice.cpp` | 9.38 | arguments `AddOption`; plain numbers |  |
+| `core/FrontEndControlsOnOff.cpp` | 9.38 | arguments `AddTitle`; plain numbers |  |
+| `core/FrontEndControlsPictured.cpp` | 9.38 | arguments `AddOption`, `DrawSpriteOfOption`, `DrawSpritesOfOptions`, and 3 more; plain numbers |  |
+| `core/FrontEndControlsSlider.cpp` | 9.38 | arguments `AddTickBox`, `DrawTicks`, and 1 more; plain numbers |  |
+| `core/FrontEndControlsTwoLines.cpp` | 9.38 | arguments `AddOption`, and 1 more; plain numbers |  |
+| `core/Frontend.cpp` | 9.38 | arguments `DisplaySlider`; plain numbers |  |
+| `core/Frontend.h` | 9.38 | arguments `CCFOSelect`, `CCFOSlider`, `CCFODynamic`; plain numbers |  |
+| `core/StreamingDeleteByView.cpp` | 9.38 | twin `DeleteFromFarthestColumn`, `DeleteRwObjectsWestOrEast`, `DeleteFromFarthestRow`, and 1 more | helpers for the blocks only move the twins: six drafts ended at 8.54 |
+| `core/re3.cpp` | 9.38 | plain numbers; texts as arguments |  |
+| `extras/frontendoption.cpp` | 9.38 | arguments `FrontendOptionAddSelect`, `FrontendOptionAddDynamic`, `FrontendScreenAdd`; plain numbers |  |
+| `peds/PedWayAround.cpp` | 9.38 | twin `ChooseWayFromRight`, `ChooseWayFromLeft`, `ChooseWayFromFront`, and 1 more | the twins have no form that a recipe takes |
+| `renderer/ParticleMgr.cpp` | 9.38 | whole file complex |  |
+| `core/StreamingConvertObject.cpp` | 9.43 | bumpy `ConvertBufferToObject`; complex `ConvertBufferToObject`; long `ConvertBufferToObject` |  |
+| `core/WorldLineOfSight.cpp` | 9.53 | bumpy `ProcessLineOfSight`; arguments `ProcessLineOfSight` |  |
+| `vehicles/CarGenProcess.cpp` | 9.53 | bumpy `DoInternalProcessing`; complex `DoInternalProcessing` | a variable may be unset, so only identical code counts |
+| `core/FrontendButtons.cpp` | 9.68 | plain numbers |  |
+| `core/FrontendControllerSetup.cpp` | 9.68 | plain numbers | packing `PrintSeparator`, `PrintComboError`, `IsMouseBetween` and `HoverActionInRow` leaves 14 plain numbers; 10 are allowed |
+| `core/FrontendInput.cpp` | 9.68 | plain numbers |  |
+| `core/FrontendOptionActions.cpp` | 9.68 | plain numbers |  |
+| `core/FrontendOptionValues.cpp` | 9.68 | plain numbers |  |
+| `core/FrontendPlayerSetup.cpp` | 9.68 | plain numbers |  |
+| `core/General.h` | 9.68 | plain numbers |  |
+| `core/MenuScreensCustom.cpp` | 9.68 | plain numbers |  |
+| `core/StreamingRequest.cpp` | 9.68 | plain numbers | not drafted; `haveBigFile` and `havePed` belong together in four functions, but that alone is not enough |
+| `core/WorldGround.cpp` | 9.68 | plain numbers |  |
+| `core/WorldLineOfSightSectors.cpp` | 9.68 | arguments `ProcessLineOfSightSector`, `ProcessLineOfSightSectorList` |  |
+| `core/WorldVerticalLine.cpp` | 9.68 | arguments `ProcessVerticalLine`, `ProcessVerticalLineSector`, `ProcessVerticalLineSectorList` |  |
+| `core/ZoneCullHidden.cpp` | 9.68 | plain numbers |  |
+| `core/re3DebugMenu.cpp` | 9.68 | plain numbers |  |
+| `entities/PhysicalWallImpact.cpp` | 9.68 | arguments `ApplyCollisionAlt` |  |
+| `extras/postfx.cpp` | 9.68 | arguments `SetUpShiftedCorners`, `SetUpScreenCorners`, `RenderOverlayBlur`, and 6 more |  |
+| `fakerw/fake.cpp` | 9.68 | arguments `RwFrameRegisterPlugin`, `RwImageFindRasterFormat`, `RwIm2DVertexSetIntRGBA`, and 8 more |  |
+| `peds/PedFight.cpp` | 9.68 | plain numbers |  |
+| `peds/PedIK.cpp` | 9.68 | plain numbers |  |
+| `peds/PedTypeLoad.cpp` | 9.68 | texts as arguments |  |
+| `peds/PopulationInCar.cpp` | 9.68 | complex `AddPedInCar` | a variable may be unset, so only identical code counts |
+| `audio/sampman_milesStreams.cpp` | 9.84 | bumpy `PlayMP3s` |  |
+
+**`PedProcess.cpp` CAN REACH 10: ONE DRAFT** (2027-01-01 10:30). Branch `campaign/win-try-drive-in-car`, for you only, on top of `campaign/win-115` (your `e043be687` is in it). E `8354bc984`, 9.84 to 10: in `DriveInCar` the part for cars that are not low goes to `FindDriveAnims`, which returns `true` when the ped has not sat down yet, and the call stands in an `else if`. `logic.py` proves the step, so it needs no `Trial:` line, but it does need `--read-by-eye`: I read it, the same calls in the same order. It compiles.
+
+**YOUR BATCH IS IN ROUND 113, AND `VisibilityVehicles.cpp` GOES FROM 9.09 TO 10 IN TWO STEPS** (2027-01-01 08:15). Branch `campaign/win-try-vehicles2`, for you only: `8f8245b37`, recipe E: what `RenderVehicleHiDetailAlphaCB_BigVehicle` does near the camera goes into `SortUnlessBehind`. `d6c014297`, recipe CC: the two big-vehicle functions share `RenderNearBigVehicle`, which gets `RenderUnlessBehind` or `SortUnlessBehind`. Both pass the text checks and the compiler; 21 of the 24 changed lines of the first one are run by no known game, so it will stand as not proven. The branch stands on the version of round 113, but the file itself is the same in `campaign/win-111`.
+
+**FIVE FILES FOR YOU WITH THE NEW RULES: `PedCollisions.cpp`, `ObjectDamage.cpp`, `PlayerProcessStates.cpp` and `PedSetEntityObjective.cpp` to 10, `WorldLineOfSight.cpp` to 9.53** (2027-01-01 07:52). Branch `campaign/win-try-rules-lap1` on top of `campaign/win-111`, one commit for each step, for you only. Draw them again with `step.py` in the order of the branch; the branch itself is not merged.
+
+| File | Commits | Recipe |
+|---|---|---|
+| `PedCollisions.cpp` 9.84 to 10 | `6808a3d80`, `6df8e8f92`, `7f02869d6`, `e62b2fc7c`, `649b6f7a9`, `6ae3286f7`, `1738a9029` | D, D, E, E, D, D, D; all with `--trial left-out` |
+| `WorldLineOfSight.cpp` 9.38 to 9.53 | `59f2138d1`, `90b8657eb` | E, then A with pointers for the references |
+| `ObjectDamage.cpp` 9.68 to 10 | `0504d50b3` | A, your own draft |
+| `PlayerProcessStates.cpp` 9.39 to 10 | `e63ccea87`, `c70a9f18a` | AA, one function each |
+| `PedSetEntityObjective.cpp` 9.60 to 10 | `3fd69ae7e`, `783837818` | G, then AA |
+
+`PedCollisions.cpp` goes from the smallest twin to the largest: the two large copies are only word for word the same once they call the same helpers. In `PedSetEntityObjective.cpp` the two `return E;` have to come first; the group by itself lowers the score. And one more, recipe A: `0ec9ba884`, `PedInterests.cpp` 9.68 to 10. The text checks take all 15 steps. The compiled code was compared only for the first ten.
+
+**RULE E IS ON FOR ALL LANES: An `#ifdef` may go with the copy that was all it held** (2027-01-01 07:31; 10 planted mistakes refused; 1,244 tool tests). When two copies of a helper become one (Recipe D) and an `#ifdef` held nothing but the copy, the `#ifdef` may go, too. The copy has to be equal word for word to the one that stays (`everybranch.py`). Please copy `tools/` from `campaign/win-01`.
+
+**RULE D IS ON FOR ALL LANES: A `goto` may go when `logic.py` finds the same logic** (2027-01-01 07:31; 12 planted mistakes refused; 1,244 tool tests). `step.py` takes the step when `logic.py` finds the same logic with every way to choose the `#if` lines. Read where the jump went and write it in a `Read-by-eye:` line. Please copy `tools/` from `campaign/win-01`.
+
+**RULE C IS ON FOR ALL LANES: Recipe CC, Hand the Question In** (2027-01-01 07:30; 29 planted mistakes refused; 1,244 tool tests). Two functions that differ only in which function they call may share one body, which gets that function as its last argument. Each old function stays and only hands on its parameters and the function. `handed.py` reads the shared body once for each of them and has to find the old words again. Please copy `tools/` from `campaign/win-01`.
+
+**RULE B IS ON FOR ALL LANES: Recipe AA in three more files** (2027-01-01 07:30; 165 planted mistakes refused; 1,244 tool tests). `PlayerProcessStates.cpp`, `PedSetEntityObjective.cpp` and `CameraCutscene.cpp` may ask for the group first. Not `CameraTrainNodes.cpp`. Write what stays as `if(IsOneOf(...)) { ... } else switch(...) { ... }`. Please copy `tools/` from `campaign/win-01`.
+
+**RULE A IS ON FOR ALL LANES: Recipe A may keep a reference as a pointer** (2027-01-01 07:30; 38 planted mistakes refused; 1,244 tool tests). The struct may hold the address of what the function got as a reference, also of one that it writes: `const CVector *pos;`, filled in with `&at` in the braces of the call, read as `*spot.pos` or `spot.pos->x`. `const` stays, no temporary has its address taken, and the pointer ends with the call. `argmap.py` (with `pointed.py`) refuses swapped, dropped and doubled values, and another order of the writes. In the arguments of a macro write `(*spot.pos)`. Please copy `tools/` from `campaign/win-01`.
+
 **A NEW SERIES FOR YOU: `CamHeight.cpp`, 7.57 to 10 in 23 steps** (2027-01-01 06:20). Branch `campaign/win-try-camheight` on top of `campaign/win-110`, one commit for each step, for you only; the file is lent to lane lap1. Start the series with `--target 10`: the score falls to 6.94 at first and comes back.
 
 | Steps | Commits | How they were checked here |
@@ -18,8 +144,6 @@
 Tried without a gain: `PhysicalImpact.cpp` (the next piece would give back four values), `SpecialFXLights.cpp` (`r`, `g`, `b` may be unset), `MemoryCardNewest.cpp` (the PS2 half outweighs the rest).
 
 **TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
-
-**RULES A TO E ARE STILL OFF** (2027-01-01 04:25). Lane win waits for the owner's own message before it switches them on. Use each one only once a later line at the top of this file says that it is on.
 
 **YOUR SERIES lap1-442 IS IN ROUND 109** (2027-01-01 04:25), `campaign/lap1-13` at `656514aa6`, `PhysicalSectorList.cpp` word for word as you have it; lane mac's `c8257c04d` counts as replaced by it. `impulseB` was read here as well and is right: the old function returned right after the only call that writes it, so each object that got there saw -1.0. The file stays yours until it is in master.
 
@@ -307,6 +431,20 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **TAKEN BACK, you were right to leave it out: it changes only code that a PS2 build alone compiles. DRAFT: `save/MemoryCardWrite.cpp`, 9.48 to 9.68** (20:26). Four steps on `campaign/win-try-write`, on top of all your steps, each with `--trial left-out`: E `933da56b9` (`SayWhatWasWritten`), D `0775f069f` (`FailToWrite`, nine equal endings, the guard needs `--dedup`), E `69c32c977` (`FlushFile`), E `e6420993b` (`StartToWrite`). `samewords.py` agrees with all four, nothing has to be read by eye, and it compiles with `PS2_MENU`. Draw them again with your own `step.py`. `WritetoMemCard` keeps cc 11: a table for the five equal `if` is refused, and a moved `return` is not allowed in left-out code.
 
+**ROUND 117 PASSED** (2027-01-01 17:31), 202 of 202. No step of yours is in it. Go on from `campaign/win-117`; push the next batch as soon as it is ready.
+
+**ROUND 116 PASSED** (2027-01-01 15:49), 202 of 202. No step of yours is in it. Go on from `campaign/win-116`; push the next batch as soon as it is ready.
+
+**ROUND 115 PASSED WITH YOUR STEP** (2027-01-01 13:05), 202 of 202. `PedProcess.cpp` is at 10. Go on from `campaign/win-115`; push the next batch as soon as it is ready.
+
+**ROUND 114 PASSED WITH YOUR 2 STEPS** (2027-01-01 09:11), 202 of 202. `VisibilityVehicles.cpp` is at 10. Go on from `campaign/win-114`; push the next batch as soon as it is ready.
+
+**ROUND 113 PASSED WITH YOUR 23 STEPS** (2027-01-01 08:43), 202 of 202. Five files are at 10, `WorldLineOfSight.cpp` at 9.53. Go on from `campaign/win-113`; push the next batch as soon as it is ready.
+
+**ROUND 112 PASSED** (2027-01-01 08:06), 202 of 202. No step of yours is in it. Go on from `campaign/win-112`; push the next batch as soon as it is ready.
+
+**ROUND 111 PASSED WITH YOUR SERIES lap1-445** (2027-01-01 07:18), 202 of 202. `CamHeight.cpp` is at 10. Go on from `campaign/win-111`; push the next batch as soon as it is ready.
+
 **ROUND 110 PASSED WITH YOUR TWO STEPS FOR WorldGround.cpp AND VisibilityVehicles.cpp** (2027-01-01 05:23), 202 of 202. Go on from `campaign/win-110`; push the next batch as soon as it is ready.
 
 **ROUND 109 PASSED WITH YOUR SERIES lap1-442** (2027-01-01 04:51), 202 of 202. `PhysicalSectorList.cpp` is at 10. Go on from `campaign/win-109`; push the next batch as soon as it is ready.
@@ -563,7 +701,7 @@ Every `tools/` test passes (891 of 891).
   - `Frontend*` and `FrontEndControls*`, except the PS2 menu (`Frontend_PS2*`, `FrontendPs2*`, `FrontendTriggers.h`), which is lane win's;
   - `MenuScreensCustom.cpp`, `frontendoption.cpp`, `RoadBlocks.cpp`, `General.h` and `templates.h`.
 - **Round 70 passed** (2026-12-30 11:32): `core/FrontendControllerBound.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 6.90 to 7.69. `PedObjective.cpp` and `PedSetEntityObjective.cpp` are yours since 10:18.
-- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-110` (round 110 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-117` (round 117 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Your unfinished drafts of 29 December** count only if the file is still as it was when you drew them; else draw them again. Lane win left `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, `General.h` and `templates.h` alone. One slip: 8d71004f5 (round 64) changed `Frontend.h`: `PrintControlsOfAction` takes its action, start and spacing in a struct, `CRowOfAction`, that stands in front of the class. If that clashes with a draft of yours, keep both.
 - **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
 - **The recipes that are on:** all in `PLAYBOOK.md`, also J, W, O, V, R, L (since 29 December also with functions) and X (since 29 December). With the Windows compiler your computer makes all their checks itself; the games are played in a round.

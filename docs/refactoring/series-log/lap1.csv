@@ -448,3 +448,7 @@ lap1-442,src/entities/PhysicalSectorList.cpp,function CPhysical::ProcessCollisio
 lap1-443,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2027-01-01 06:16,5adff3f853,7.57,0,2027-01-01 06:16,98fb7bcafe,7.57,undone,10.0
 lap1-444,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2027-01-01 06:17,1d5c1c4ba8,7.57,6,2027-01-01 06:23,bab8785815,7.57,undone,10.0
 lap1-445,src/core/CamHeight.cpp,smell Complex Method,2027-01-01 06:23,4e4b81ac96,7.57,22,2027-01-01 06:39,1762ab62f7,10.0,kept,10.0
+lap1-446,src/objects/ObjectDamage.cpp,smell Primitive Obsession,2027-01-01 07:38,2227312a4a,9.68,5,2027-01-01 07:44,8218ace7bc,10.0,kept,
+lap1-447,src/peds/PedCollisions.cpp,smell Bumpy Road Ahead,2027-01-01 07:47,a3a90dd636,9.84,7,2027-01-01 07:52,392a9db2af,10.0,kept,
+lap1-448,src/core/WorldLineOfSight.cpp,smell Excess Number of Function Arguments,2027-01-01 07:53,008da695a6,9.38,6,2027-01-01 07:59,0dc8923b41,9.53,kept,
+lap1-449,src/rw/VisibilityVehicles.cpp,smell Code Duplication,2027-01-01 08:17,0c2d7253de,9.38,2,2027-01-01 08:18,d181363350,10.0,kept,

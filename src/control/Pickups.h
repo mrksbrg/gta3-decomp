@@ -27,6 +27,13 @@ class CObject;
 class CVehicle;
 class CPlayerPed;
 
+// Who takes a pickup, and whether it has been taken
+struct tPickupTaking
+{
+	int playerId;
+	bool *taken;
+};
+
 class CPickup
 {
 public:
@@ -45,16 +52,16 @@ private:
 	inline bool IsMine() { return m_eType >= PICKUP_MINE_INACTIVE && m_eType <= PICKUP_FLOATINGPACKAGE_FLOATING; }
 	inline bool CanBePickedUp(CPlayerPed *player);
 	inline void Remove();
-	void BuyInShop(CPlayerPed *player, int playerId, bool &result);
-	void TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result);
+	void BuyInShop(CPlayerPed *player, const tPickupTaking &taking);
+	void TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, const tPickupTaking &taking);
 	void ArmNauticalMine(float &waterLevel);
 	void FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result);
 	void DropPackageInWater(float &waterLevel);
-	void TakeCollectable(int playerId, bool &result);
+	void TakeCollectable(const tPickupTaking &taking);
 	void ExplodeMine(void);
 	void UpdateMine(CVehicle *vehicle, bool &result);
-	void TakeOnceOrMoney(CPlayerPed *player, int playerId, bool &result);
-	void GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result);
+	void TakeOnceOrMoney(CPlayerPed *player, const tPickupTaking &taking);
+	void GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, const tPickupTaking &taking);
 };
 
 VALIDATE_SIZE(CPickup, 0x1C);

@@ -482,6 +482,53 @@ def has_another_name(body, name):
     return False
 
 
+IN_WINMAIN = True  # rule I: steps in WinMain without identical code
+MAY_STAY_UNSET = {("src/skel/win/win.cpp", "WinMain"): {"message"}}
+
+
+def loops_around(text, name):
+    """[(a line that names the variable, the heads of all loops and conditions around it, what its statement began with before)] of a function. Both ways of an #if are read: two
+    loop heads before one `{` count as one head with both."""
+    out, heads, since = [], [], ""
+    for l in cppscan.blank(text).split("\n"):
+        if re.search(r"\b%s\b" % re.escape(name), l):
+            out.append((" ".join(l.split()), tuple(heads), " ".join(since.split(";")[-1].split())))
+        if re.match(r"\s*#", l):
+            since += " " + " ".join(l.split()) + " ;" if not re.search(r"\b(if|for|while|else|do|switch)\b[^;{}]*$", since) else " " + " ".join(l.split())
+            continue
+        for part in re.split(r"([;{}])", l):
+            if part == "{":
+                heads.append(" ".join(re.split(r"[;]", since)[-1].split()))
+                since = ""
+            elif part == "}":
+                heads = heads[:-1]
+                since = ""
+            else:
+                since += " " + part if part != ";" else ";"
+    return out
+
+
+def stays_unset(rel, function, names, fs, gs, tip=None, same=None):
+    """Rule I: a variable that a path of WinMain leaves unset, and the value it returns then, may stay as it is: nothing is proven to be set. The lines
+    that name the variable, with the loops and conditions around them, have to be the same, no new function may name it, the list has to have the
+    variable, and the step has to say the same in every branch (everybranch.py)."""
+    import splits
+    may = MAY_STAY_UNSET.get((splits.root(rel), function))
+    if not IN_WINMAIN or not may or not names or not set(names) <= may:
+        return False
+    a, b = [[f for f in x if f.name == function] for x in (fs, gs)]
+    if len(a) != 1 or len(b) != 1:
+        return False
+    for v in names:
+        old, new = loops_around(a[0].text, v), loops_around(b[0].text, v)
+        if not old or old != new or not was_checked(rel, function, v, [a[0].text, b[0].text]):
+            return False
+    if same is None:
+        import trial
+        same = lambda: not trial.same_everywhere([rel], tip + "^" if tip else "HEAD", tip)  # noqa: E731
+    return same()
+
+
 def checked_lines(cc, old, new, rel, function, fs, gs, tip=None):
     """The same question as checked() for a step that rests on replayed lines, where the machine code may differ. Each variable
     has to be in one function only, before and after the step: the old one, or a new one that got the whole block with
@@ -492,6 +539,8 @@ def checked_lines(cc, old, new, rel, function, fs, gs, tip=None):
     names = set(warned(cc, old, rel).get(function, ())) | set(warned(cc, new, rel).get(function, ()))
     if not names:
         return False
+    if stays_unset(rel, function, names, fs, gs, tip):
+        return True
     had, has = {f.name for f in fs}, {g.name for g in gs}
     fresh = [g for g in gs if g.name not in had]
     for v in names:

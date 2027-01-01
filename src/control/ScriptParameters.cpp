@@ -38,40 +38,65 @@
 #include "Weather.h"
 #include "Zones.h"
 
+static void
+CollectFloat(uint32 *pIp, int16 i)
+{
+	float tmp;
+
+	tmp = CTheScripts::ReadFloatFromScript(pIp);
+	ScriptParams[i] = *(int32*)&tmp;
+}
+
+static bool
+IsGlobalVariable(uint16 varIndex)
+{
+	return varIndex >= 8 && varIndex < CTheScripts::GetSizeOfVariableSpace();
+}
+
+static bool
+IsLocalVariable(CRunningScript *script, uint16 varIndex)
+{
+	return varIndex >= 0 && varIndex < ARRAY_SIZE(script->m_anLocalVariables);
+}
+
+static void
+CollectParameter(CRunningScript *script, uint32 *pIp, int16 i)
+{
+	uint16 varIndex;
+	switch (CTheScripts::Read1ByteFromScript(pIp))
+	{
+	case ARGUMENT_INT32:
+		ScriptParams[i] = CTheScripts::Read4BytesFromScript(pIp);
+		break;
+	case ARGUMENT_GLOBALVAR:
+		varIndex = CTheScripts::Read2BytesFromScript(pIp);
+		script_assert(IsGlobalVariable(varIndex));
+		ScriptParams[i] = *((int32*)&CTheScripts::ScriptSpace[varIndex]);
+		break;
+	case ARGUMENT_LOCALVAR:
+		varIndex = CTheScripts::Read2BytesFromScript(pIp);
+		script_assert(IsLocalVariable(script, varIndex));
+		ScriptParams[i] = script->m_anLocalVariables[varIndex];
+		break;
+	case ARGUMENT_INT8:
+		ScriptParams[i] = CTheScripts::Read1ByteFromScript(pIp);
+		break;
+	case ARGUMENT_INT16:
+		ScriptParams[i] = CTheScripts::Read2BytesFromScript(pIp);
+		break;
+	case ARGUMENT_FLOAT:
+		CollectFloat(pIp, i);
+		break;
+	default:
+		script_assert(0);
+		break;
+	}
+}
+
 void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 {
 	for (int16 i = 0; i < total; i++){
-		float tmp;
-		uint16 varIndex;
-		switch (CTheScripts::Read1ByteFromScript(pIp))
-		{
-		case ARGUMENT_INT32:
-			ScriptParams[i] = CTheScripts::Read4BytesFromScript(pIp);
-			break;
-		case ARGUMENT_GLOBALVAR:
-			varIndex = CTheScripts::Read2BytesFromScript(pIp);
-			script_assert(varIndex >= 8 && varIndex < CTheScripts::GetSizeOfVariableSpace());
-			ScriptParams[i] = *((int32*)&CTheScripts::ScriptSpace[varIndex]);
-			break;
-		case ARGUMENT_LOCALVAR:
-			varIndex = CTheScripts::Read2BytesFromScript(pIp);
-			script_assert(varIndex >= 0 && varIndex < ARRAY_SIZE(m_anLocalVariables));
-			ScriptParams[i] = m_anLocalVariables[varIndex];
-			break;
-		case ARGUMENT_INT8:
-			ScriptParams[i] = CTheScripts::Read1ByteFromScript(pIp);
-			break;
-		case ARGUMENT_INT16:
-			ScriptParams[i] = CTheScripts::Read2BytesFromScript(pIp);
-			break;
-		case ARGUMENT_FLOAT:
-			tmp = CTheScripts::ReadFloatFromScript(pIp);
-			ScriptParams[i] = *(int32*)&tmp;
-			break;
-		default:
-			script_assert(0);
-			break;
-		}
+		CollectParameter(this, pIp, i);
 	}
 }
 

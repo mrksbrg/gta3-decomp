@@ -7,10 +7,17 @@
 #include "Lines.h"	// for debug
 #include "PathFind.h"
 
-static bool
-IsBetween(float x, float min, float max)
+// From where to where something reaches, along one axis
+struct tRangeOfPlaces
 {
-	return min < x && x < max;
+	float min;
+	float max;
+};
+
+static bool
+IsBetween(float x, const tRangeOfPlaces &range)
+{
+	return range.min < x && x < range.max;
 }
 
 void
@@ -19,17 +26,24 @@ CPathFind::SetLinksBridgeLights(const BridgeArea &area, bool enable)
 	int i;
 	for(i = 0; i < m_numCarPathLinks; i++){
 		CVector2D pos = m_carPathLinks[i].GetPosition();
-		if(IsBetween(pos.x, area.x1, area.x2) &&
-		   IsBetween(pos.y, area.y1, area.y2))
+		if(IsBetween(pos.x, { area.x1, area.x2 }) &&
+		   IsBetween(pos.y, { area.y1, area.y2 }))
 			m_carPathLinks[i].bBridgeLights = enable;
 	}
 }
 
-static bool
-IsSimpleNodeToSwitch(CPathFind *paths, bool disable, int next)
+// A node, and whether it is to be switched off
+struct tNodeSwitch
 {
-	return paths->m_pathNodes[next].bDisabled != disable &&
-		paths->m_pathNodes[next].numLinks < 3;
+	int node;
+	bool disable;
+};
+
+static bool
+IsSimpleNodeToSwitch(CPathFind *paths, const tNodeSwitch &change)
+{
+	return paths->m_pathNodes[change.node].bDisabled != change.disable &&
+		paths->m_pathNodes[change.node].numLinks < 3;
 }
 
 void
@@ -41,7 +55,7 @@ CPathFind::SwitchOffNodeAndNeighbours(int32 nodeId, bool disable)
 	if(m_pathNodes[nodeId].numLinks < 3)
 		for(i = 0; i < m_pathNodes[nodeId].numLinks; i++){
 			next = ConnectedNode(m_pathNodes[nodeId].firstLink + i);
-			if(IsSimpleNodeToSwitch(this, disable, next))
+			if(IsSimpleNodeToSwitch(this, { next, disable }))
 				SwitchOffNodeAndNeighbours(next, disable);
 		}
 }
@@ -72,12 +86,12 @@ IsInArea(const CVector &pos, const SwitchedArea &area)
 }
 
 static void
-SwitchNodeInArea(CPathFind *paths, int i, const SwitchedArea &area, bool disable)
+SwitchNodeInArea(CPathFind *paths, const SwitchedArea &area, const tNodeSwitch &change)
 {
-	CVector pos = paths->m_pathNodes[i].GetPosition();
+	CVector pos = paths->m_pathNodes[change.node].GetPosition();
 	if(IsInArea(pos, area) &&
-		disable != paths->m_pathNodes[i].bDisabled)
-		paths->SwitchOffNodeAndNeighbours(i, disable);
+		change.disable != paths->m_pathNodes[change.node].bDisabled)
+		paths->SwitchOffNodeAndNeighbours(change.node, change.disable);
 }
 
 void
@@ -86,7 +100,7 @@ CPathFind::SwitchRoadsOffInArea(const RoadArea &area, bool disable)
 	int i;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		SwitchNodeInArea(this, i, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, disable);
+		SwitchNodeInArea(this, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, { i, disable });
 	}
 }
 
@@ -96,7 +110,7 @@ CPathFind::SwitchPedRoadsOffInArea(const RoadArea &area, bool disable)
 	int i;
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
-		SwitchNodeInArea(this, i, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, disable);
+		SwitchNodeInArea(this, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, { i, disable });
 	}
 }
 
@@ -106,13 +120,20 @@ IsOutside(float x, float length)
 	return x < 0.0f || x > length;
 }
 
-static void
-SortHeights(float &z1, float &z2)
+// Two heights, of which the lower one has to come first
+struct tHeightsToSort
 {
-	if(z1 > z2){
-		float tmp = z2;
-		z2 = z1;
-		z1 = tmp;
+	float *z1;
+	float *z2;
+};
+
+static void
+SortHeights(const tHeightsToSort &heights)
+{
+	if(*heights.z1 > *heights.z2){
+		float tmp = *heights.z2;
+		*heights.z2 = *heights.z1;
+		*heights.z1 = tmp;
 	}
 }
 
@@ -123,30 +144,37 @@ LimitAngleToFullTurn(float &angle)
 	while(angle > TWOPI) angle -= TWOPI;
 }
 
+// The nodes of one type, from the first to the one behind the last
+struct tNodesOfType
+{
+	int *firstNode;
+	int *lastNode;
+};
+
 static void
-FindNodesOfType(CPathFind *paths, uint8 type, int &firstNode, int &lastNode)
+FindNodesOfType(CPathFind *paths, uint8 type, const tNodesOfType &nodes)
 {
 	// this is NOT PATH_CAR
 	if(type != 0){
-		firstNode = 0;
-		lastNode = paths->m_numCarPathNodes;
+		*nodes.firstNode = 0;
+		*nodes.lastNode = paths->m_numCarPathNodes;
 	}else{
-		firstNode = paths->m_numCarPathNodes;
-		lastNode = paths->m_numPathNodes;
+		*nodes.firstNode = paths->m_numCarPathNodes;
+		*nodes.lastNode = paths->m_numPathNodes;
 	}
 }
 
 static bool
-IsAboveOrBelow(const CVector &pos, float z1, float z2)
+IsAboveOrBelow(const CVector &pos, const tRangeOfPlaces &heights)
 {
-	return pos.z < z1 || pos.z > z2;
+	return pos.z < heights.min || pos.z > heights.max;
 }
 
 static void
-SwitchNodeIfNeeded(CPathFind *paths, int i, bool disable)
+SwitchNodeIfNeeded(CPathFind *paths, const tNodeSwitch &change)
 {
-	if(paths->m_pathNodes[i].bDisabled != disable)
-		paths->SwitchOffNodeAndNeighbours(i, disable);
+	if(paths->m_pathNodes[change.node].bDisabled != change.disable)
+		paths->SwitchOffNodeAndNeighbours(change.node, change.disable);
 }
 
 void
@@ -155,9 +183,9 @@ CPathFind::SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 mode)
 	int i;
 	int firstNode, lastNode;
 
-	FindNodesOfType(this, type, firstNode, lastNode);
+	FindNodesOfType(this, type, { &firstNode, &lastNode });
 
-	SortHeights(area.z1, area.z2);
+	SortHeights({ &area.z1, &area.z2 });
 
 	// angle of vector from p2 to p1
 	float angle = CGeneral::GetRadianAngleBetweenPoints(area.x1, area.y1, area.x2, area.y2) + HALFPI;
@@ -174,7 +202,7 @@ CPathFind::SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 mode)
 	bool disable = mode == SWITCH_OFF;
 	for(i = firstNode; i < lastNode; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsAboveOrBelow(pos, area.z1, area.z2))
+		if(IsAboveOrBelow(pos, { area.z1, area.z2 }))
 			continue;
 		CVector2D d(pos.x - area.x1, pos.y - area.y1);
 		float dot = DotProduct2D(d, v12);
@@ -183,7 +211,7 @@ CPathFind::SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 mode)
 		dot = DotProduct2D(d, v23);
 		if(IsOutside(dot, area.length))
 			continue;
-		SwitchNodeIfNeeded(this, i, disable);
+		SwitchNodeIfNeeded(this, { i, disable });
 	}
 }
 
@@ -205,9 +233,9 @@ CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId)
 static bool
 IsStrictlyInsideArea(const CVector &pos, const RoadArea &area)
 {
-	return IsBetween(pos.x, area.x1, area.x2) &&
-		   IsBetween(pos.y, area.y1, area.y2) &&
-		   IsBetween(pos.z, area.z1, area.z2);
+	return IsBetween(pos.x, { area.x1, area.x2 }) &&
+		   IsBetween(pos.y, { area.y1, area.y2 }) &&
+		   IsBetween(pos.z, { area.z1, area.z2 });
 }
 
 void

@@ -89,8 +89,45 @@ CanShiftUp(uint8 gear, float gasPedal)
 	return gear != 0 || gasPedal > 0.0f;
 }
 
+static bool
+ShiftUp(const GearInUse &inUse, float gasPedal)
+{
+	if(CanShiftUp(*inUse.gear, gasPedal)){
+		(*inUse.gear)++;
+		*inUse.time = 0.0f;
+		return true;
+	}
+	return false;
+}
+
+static bool
+ShiftDown(const GearInUse &inUse, float gasPedal)
+{
+	if(*inUse.gear == 1 && !(gasPedal < 0.0f))
+		return false;
+	(*inUse.gear)--;
+	*inUse.time = 0.0f;
+	return true;
+}
+
+static bool
+ShiftGear(const GearInUse &inUse, tGear *pGearRatio, float gasPedal, float fVelocity)
+{
+	if(fVelocity > pGearRatio->fShiftUpVelocity)
+		return ShiftUp(inUse, gasPedal);
+	if(fVelocity < pGearRatio->fShiftDownVelocity && *inUse.gear != 0)
+		return ShiftDown(inUse, gasPedal);
+	return false;
+}
+
+static float
+GetReverseBoost(cTransmission *transmission)
+{
+	return (transmission->Flags & HANDLING_2G_BOOST) ? 2.0f : 1.0f;
+}
+
 float
-cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, float &time, const float &velocity, bool cheat)
+cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse &inUse, const float &velocity, bool cheat)
 {
 	static float fAcceleration = 0.0f;
 	static float fVelocity;
@@ -108,49 +145,38 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, fl
 	}
 	fCurVelocity = fVelocity;
 
-	assert(gear <= nNumberOfGears);
+	assert((*inUse.gear) <= nNumberOfGears);
 
-	pGearRatio = &Gears[gear];
-	if(fVelocity > pGearRatio->fShiftUpVelocity){
-		if(CanShiftUp(gear, gasPedal)){
-			gear++;
-			time = 0.0f;
-			return CalculateDriveAcceleration(gasPedal, gear, time, fVelocity, false);
-		}
-	}else if(fVelocity < pGearRatio->fShiftDownVelocity && gear != 0){
-		if(gear != 1 || gasPedal < 0.0f){
-			gear--;
-			time = 0.0f;
-			return CalculateDriveAcceleration(gasPedal, gear, time, fVelocity, false);
-		}
-	}
+	pGearRatio = &Gears[*inUse.gear];
+	if(ShiftGear(inUse, pGearRatio, gasPedal, fVelocity))
+		return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
 
-	if(time > 0.0f){
+	if(*inUse.time > 0.0f){
 		// changing gears currently, can't accelerate
 		fAcceleration = 0.0f;
-		time -= CTimer::GetTimeStepInSeconds();
+		*inUse.time -= CTimer::GetTimeStepInSeconds();
 	}else{
 		float speedMul, accelMul;
 
-		if(gear < 1){
+		if(*inUse.gear < 1){
 			// going reverse
-			accelMul = (Flags & HANDLING_2G_BOOST) ? 2.0f : 1.0f;
+			accelMul = GetReverseBoost(this);
 			speedMul = -1.0f;
 		}else if(nNumberOfGears == 1){
 			accelMul = 1.0f;
 			speedMul = 1.0f;
 		}else{
 			// BUG or not? this is 1.0 normally but 0.0 in the highest gear
-			float f = 1.0f - (gear-1)/(nNumberOfGears-1);
+			float f = 1.0f - (*inUse.gear-1)/(nNumberOfGears-1);
 			speedMul = 3.0f*sq(f) + 1.0f;
 			// This is pretty ugly, could be written more clearly
-			accelMul = GetBoost(Flags, gear);
+			accelMul = GetBoost(Flags, *inUse.gear);
 		}
 
 		fCheat = GetCheatFactor(cheat);
-		float targetVelocity = Gears[gear].fMaxVelocity*speedMul*fCheat;
+		float targetVelocity = Gears[*inUse.gear].fMaxVelocity*speedMul*fCheat;
 		float accel = (targetVelocity - fVelocity) * (fEngineAcceleration*accelMul) / Abs(targetVelocity);
-		if(Abs(fVelocity) < Abs(Gears[gear].fMaxVelocity*fCheat))
+		if(Abs(fVelocity) < Abs(Gears[*inUse.gear].fMaxVelocity*fCheat))
 			fAcceleration = gasPedal * accel * CTimer::GetTimeStep();
 		else
 			fAcceleration = 0.0f;

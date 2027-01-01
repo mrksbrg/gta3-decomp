@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import copies  # noqa: E402
 import cppscan  # noqa: E402
 import fields  # noqa: E402
+import lateset  # noqa: E402
 import packed  # noqa: E402
 import splits  # noqa: E402
 import unset  # noqa: E402
@@ -148,6 +149,9 @@ def signs_before(lines, i=None):
 def made(name, own, seen, text, at):
     """(end, variable, its values as text) of the declaration with braces that starts with the struct's name at `at`"""
     m = re.compile(r"%s\s+(%s)\s*=\s*\{" % (name, NAME)).match(seen, at)
+    bare = re.compile(r"%s\s+(%s)\s*;" % (name, NAME)).match(seen, at) if lateset.ON else None
+    if bare and signs_before(seen[:at].split("\n")) <= {"{", "}", ";"}:  # no field has a value: lateset.py asks that none is read before it is set
+        return bare.end(), bare.group(1), [None] * len(own)
     if not m or not signs_before(re.sub(r"\bconst\s*$", "", seen[:at]).split("\n")) <= {"{", "}", ";"}:
         raise Left("a %s is made in another way than `%s x = { ... };`" % (name, name))
     end = fields.closing(seen, m.end() - 1)
@@ -186,6 +190,8 @@ def sets_nothing(kind, text=None):
 
 def declaration(kind, var, value):
     """`CVector x(1.0f, 2.0f, 3.0f);` for the value `CVector(1.0f, 2.0f, 3.0f)`, as the old code says it, and `CVector x;` for `CVector()`"""
+    if value is None:
+        return "%s %s;" % (kind, var)
     if re.fullmatch(r"%s\s*\(\s*\)" % re.escape(kind), value) and sets_nothing(kind):
         return "%s %s;" % (kind, var)
     m = re.match(r"%s\s*\(" % re.escape(kind), value)
@@ -279,7 +285,7 @@ def one(name, own, texts):
                 for m in re.finditer(r"(?<![\w.])(?<!->)(?<!::)\b%s\b" % re.escape(var), code[b:e]):
                     at = b + m.start()
                     if at in handed or any(x <= at < y for x, y, new in changes if new.startswith(tuple(k + " " for k, _ in own)) and code[x:y].rstrip().endswith(";")):
-                        if at not in handed and code[at + len(var):].lstrip()[:1] != "=":
+                        if at not in handed and code[at + len(var):].lstrip()[:1] not in ("=", ";"):
                             raise Left("%s is read while it is made" % var)
                         continue
                     n = re.match(r"\.(%s)\b(?!\s*\()" % NAME, code[at + len(var):])

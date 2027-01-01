@@ -313,41 +313,35 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 	float impulseA, impulseB;
 	CPhysical *A = this;
 
-	if(A->bPedPhysics && B->bPedPhysics){
-		if(ApplyFrictionBetweenPeds(A, B, adhesiveLimit, colpoint))
-			return true;
-	}else if(A->bPedPhysics){
-		if(B->IsVehicle())
-			return false;
-		if(ApplyFrictionOfPedOnObject(A, B, adhesiveLimit, colpoint))
-			return true;
-	}else if(B->bPedPhysics){
-		if(A->IsVehicle())
-			return false;
-		CVector pointposA = colpoint.point - A->GetPosition();
-		speedA = A->GetSpeed(pointposA);
+	if(A->bPedPhysics && B->bPedPhysics)
+		return ApplyFrictionBetweenPeds(A, B, adhesiveLimit, colpoint);
+	if(A->bPedPhysics)
+		return !B->IsVehicle() && ApplyFrictionOfPedOnObject(A, B, adhesiveLimit, colpoint);
+	if(!B->bPedPhysics)
+		return ApplyFrictionBetweenObjects(A, B, adhesiveLimit, colpoint);
 
-		normalSpeedA = DotProduct(speedA, colpoint.normal);
-		normalSpeedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
-		vOtherSpeedA = speedA - colpoint.normal*normalSpeedA;
-		vOtherSpeedB = B->m_vecMoveSpeed - colpoint.normal*normalSpeedB;
+	if(A->IsVehicle())
+		return false;
+	CVector pointposA = colpoint.point - A->GetPosition();
+	speedA = A->GetSpeed(pointposA);
 
-		fOtherSpeedA = vOtherSpeedA.Magnitude();
-		fOtherSpeedB = vOtherSpeedB.Magnitude();
+	normalSpeedA = DotProduct(speedA, colpoint.normal);
+	normalSpeedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
+	vOtherSpeedA = speedA - colpoint.normal*normalSpeedA;
+	vOtherSpeedB = B->m_vecMoveSpeed - colpoint.normal*normalSpeedB;
 
-		SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
-		float massA = A->GetMass(pointposA, frictionDir);
-		speedSum = (B->m_fMass*fOtherSpeedB + massA*fOtherSpeedA)/(B->m_fMass + massA);
-		if(fOtherSpeedA > speedSum){
-			FindFrictionImpulses({ fOtherSpeedA, fOtherSpeedB, speedSum, massA, B->m_fMass }, adhesiveLimit, impulseA, impulseB);
-			A->ApplyFrictionMoveForce(frictionDir*impulseA);
-			A->ApplyFrictionTurnForce(frictionDir*impulseA, pointposA);
-			B->ApplyFrictionMoveForce(frictionDir*impulseB);
-			return true;
-		}
-	}else{
-		if(ApplyFrictionBetweenObjects(A, B, adhesiveLimit, colpoint))
-			return true;
+	fOtherSpeedA = vOtherSpeedA.Magnitude();
+	fOtherSpeedB = vOtherSpeedB.Magnitude();
+
+	SetFrictionDirection(frictionDir, vOtherSpeedA, fOtherSpeedA);
+	float massA = A->GetMass(pointposA, frictionDir);
+	speedSum = (B->m_fMass*fOtherSpeedB + massA*fOtherSpeedA)/(B->m_fMass + massA);
+	if(fOtherSpeedA > speedSum){
+		FindFrictionImpulses({ fOtherSpeedA, fOtherSpeedB, speedSum, massA, B->m_fMass }, adhesiveLimit, impulseA, impulseB);
+		A->ApplyFrictionMoveForce(frictionDir*impulseA);
+		A->ApplyFrictionTurnForce(frictionDir*impulseA, pointposA);
+		B->ApplyFrictionMoveForce(frictionDir*impulseB);
+		return true;
 	}
 	return false;
 }
@@ -370,8 +364,41 @@ AddFrictionSparks(CColPoint &colpoint, float fOtherSpeed, const CVector &frictio
 	}
 }
 
-bool
-CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
+static bool
+ApplyFrictionToPed(CPhysical *A, float adhesiveLimit, CColPoint &colpoint)
+{
+	float normalSpeed;
+	CVector vOtherSpeed;
+	float fOtherSpeed;
+	CVector frictionDir;
+	float fImpulse;
+	float impulseLimit;
+
+	normalSpeed = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
+	vOtherSpeed = A->m_vecMoveSpeed - colpoint.normal*normalSpeed;
+
+	fOtherSpeed = vOtherSpeed.Magnitude();
+	if(fOtherSpeed > 0.0f){
+#ifdef FIX_BUGS // division by 0
+		frictionDir = vOtherSpeed;
+		frictionDir.Normalise();
+#else
+		frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
+#endif
+		// not really impulse but speed
+		// maybe use A->ApplyFrictionMoveForce instead?
+		fImpulse = -fOtherSpeed;
+		impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / A->m_fMass;
+		if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
+		CVector vImpulse = frictionDir*fImpulse;
+		A->m_vecMoveFriction += CVector(vImpulse.x, vImpulse.y, 0.0f);
+		return true;
+	}
+	return false;
+}
+
+static bool
+ApplyFrictionToObject(CPhysical *A, float adhesiveLimit, CColPoint &colpoint)
 {
 	CVector speed;
 	float normalSpeed;
@@ -381,50 +408,35 @@ CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 	float fImpulse;
 	float impulseLimit;
 
-	if(bPedPhysics){
-		normalSpeed = DotProduct(m_vecMoveSpeed, colpoint.normal);
-		vOtherSpeed = m_vecMoveSpeed - colpoint.normal*normalSpeed;
+	CVector pointpos = colpoint.point - A->GetPosition();
+	speed = A->GetSpeed(pointpos);
+	normalSpeed = DotProduct(speed, colpoint.normal);
+	vOtherSpeed = speed - colpoint.normal*normalSpeed;
 
-		fOtherSpeed = vOtherSpeed.Magnitude();
-		if(fOtherSpeed > 0.0f){
+	fOtherSpeed = vOtherSpeed.Magnitude();
+	if(fOtherSpeed > 0.0f){
 #ifdef FIX_BUGS // division by 0
-			frictionDir = vOtherSpeed;
-			frictionDir.Normalise();
+		frictionDir = vOtherSpeed;
+		frictionDir.Normalise();
 #else
-			frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
+		frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
 #endif
-			// not really impulse but speed
-			// maybe use ApplyFrictionMoveForce instead?
-			fImpulse = -fOtherSpeed;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / m_fMass;
-			if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
-			CVector vImpulse = frictionDir*fImpulse;
-			m_vecMoveFriction += CVector(vImpulse.x, vImpulse.y, 0.0f);
-			return true;
-		}
-	}else{
-		CVector pointpos = colpoint.point - GetPosition();
-		speed = GetSpeed(pointpos);
-		normalSpeed = DotProduct(speed, colpoint.normal);
-		vOtherSpeed = speed - colpoint.normal*normalSpeed;
+		fImpulse = -fOtherSpeed * A->m_fMass;
+		impulseLimit = adhesiveLimit*CTimer::GetTimeStep() * 1.5;
+		if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
+		A->ApplyFrictionMoveForce(frictionDir*fImpulse);
+		A->ApplyFrictionTurnForce(frictionDir*fImpulse, pointpos);
 
-		fOtherSpeed = vOtherSpeed.Magnitude();
-		if(fOtherSpeed > 0.0f){
-#ifdef FIX_BUGS // division by 0
-			frictionDir = vOtherSpeed;
-			frictionDir.Normalise();
-#else
-			frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
-#endif
-			fImpulse = -fOtherSpeed * m_fMass;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() * 1.5;
-			if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
-			ApplyFrictionMoveForce(frictionDir*fImpulse);
-			ApplyFrictionTurnForce(frictionDir*fImpulse, pointpos);
-
-			AddFrictionSparks(colpoint, fOtherSpeed, frictionDir);
-			return true;
-		}
+		AddFrictionSparks(colpoint, fOtherSpeed, frictionDir);
+		return true;
 	}
 	return false;
+}
+
+bool
+CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
+{
+	if(bPedPhysics)
+		return ApplyFrictionToPed(this, adhesiveLimit, colpoint);
+	return ApplyFrictionToObject(this, adhesiveLimit, colpoint);
 }

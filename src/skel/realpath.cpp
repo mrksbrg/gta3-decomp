@@ -43,11 +43,132 @@ AddSeparatorIfMissing(char *&dest)
       *dest++ = '/';
 }
 
+static long int
+FindPathMax(const char *name)
+{
+   long int path_max;
+
+#ifdef PATH_MAX
+   path_max = PATH_MAX;
+#else
+   path_max = pathconf(name, _PC_PATH_MAX);
+   if (path_max <= 0)
+      path_max = 1024;
+#endif
+   return path_max;
+}
+
+/* The path that is being resolved, and the memory it stands in.  */
+struct tResolvedPath
+{
+   char *start;
+   char *dest;
+   const char *limit;
+};
+
+static void
+CopyComponent(const char *start, const char *end, tResolvedPath &path)
+{
+   path.dest = (char*)memcpy(path.dest, start, end - start);
+   *path.dest = '\0';
+}
+
+static bool
+MakeRoom(const char *resolved, ptrdiff_t length, long int path_max, tResolvedPath &path)
+{
+   size_t new_size;
+   ptrdiff_t dest_offset = path.dest - path.start;
+   char *new_rpath;
+
+   if (resolved)
+   {
+      if (path.dest > path.start + 1)
+         path.dest--;
+      *path.dest = '\0';
+      return true;
+   }
+   new_size = path.limit - path.start;
+   if (length + 1 > path_max)
+      new_size += length + 1;
+   else
+      new_size += path_max;
+   new_rpath = (char *)realloc(path.start, new_size);
+   if (!new_rpath)
+      return true;
+   path.start = new_rpath;
+   path.limit = path.start + new_size;
+
+   path.dest = path.start + dest_offset;
+   return false;
+}
+
+static bool
+ResolveComponents(const char *name, const char *resolved, long int path_max, tResolvedPath &path)
+{
+   const char *start, *end;
+
+   for (start = end = name; *start; start = end)
+   {
+      FindNextComponent(start, end);
+
+      if (end - start == 0)
+         break;
+      else if (end - start == 1 && start[0] == '.')
+         /* nothing */;
+      else if (IsParentFolder(start, end))
+      {
+         /* Back up to previous component, ignore if at root already.  */
+         BackUpToPreviousFolder(path.start, path.dest);
+      }
+      else
+      {
+         AddSeparatorIfMissing(path.dest);
+
+         if (path.dest + (end - start) >= path.limit && MakeRoom(resolved, end - start, path_max, path))
+            return true;
+
+         CopyComponent(start, end, path);
+      }
+   }
+   return false;
+}
+
+static bool
+StartPath(const char *name, long int path_max, tResolvedPath &path)
+{
+   if (name[0] != '/')
+   {
+      if (!getcwd(path.start, path_max))
+      {
+         path.start[0] = '\0';
+         return true;
+      }
+      path.dest = (char*)memchr(path.start, '\0', path_max);
+   }
+   else
+   {
+      path.start[0] = '/';
+      path.dest = path.start + 1;
+   }
+   return false;
+}
+
+static bool
+FillPath(const char *name, const char *resolved, long int path_max, tResolvedPath &path)
+{
+   if (StartPath(name, path_max, path))
+      return true;
+
+   if (ResolveComponents(name, resolved, path_max, path))
+      return true;
+   return false;
+}
+
 char *realpath(const char *name, char *resolved)
 {
-   char *rpath, *dest = NULL;
-   const char *start, *end, *rpath_limit;
    long int path_max;
+   tResolvedPath path;
+   path.dest = NULL;
 
    /* As per Single Unix Specification V2 we must return an error if
       either parameter is a null pointer.  We extend this to allow
@@ -61,95 +182,27 @@ char *realpath(const char *name, char *resolved)
    if (name[0] == '\0')
       return NULL;
 
-#ifdef PATH_MAX
-   path_max = PATH_MAX;
-#else
-   path_max = pathconf(name, _PC_PATH_MAX);
-   if (path_max <= 0)
-      path_max = 1024;
-#endif
+   path_max = FindPathMax(name);
 
    if (!resolved)
    {
-      rpath = (char*)malloc(path_max);
-      if (!rpath)
+      path.start = (char*)malloc(path_max);
+      if (!path.start)
          return NULL;
    }
    else
-      rpath = resolved;
-   rpath_limit = rpath + path_max;
+      path.start = resolved;
+   path.limit = path.start + path_max;
 
-   if (name[0] != '/')
-   {
-      if (!getcwd(rpath, path_max))
-      {
-         rpath[0] = '\0';
-         goto error;
-      }
-      dest = (char*)memchr(rpath, '\0', path_max);
-   }
-   else
-   {
-      rpath[0] = '/';
-      dest = rpath + 1;
-   }
+   if (FillPath(name, resolved, path_max, path))
+      goto error;
+   EndPath(path.start, path.dest);
 
-   for (start = end = name; *start; start = end)
-   {
-      FindNextComponent(start, end);
-
-      if (end - start == 0)
-         break;
-      else if (end - start == 1 && start[0] == '.')
-         /* nothing */;
-      else if (IsParentFolder(start, end))
-      {
-         /* Back up to previous component, ignore if at root already.  */
-         BackUpToPreviousFolder(rpath, dest);
-      }
-      else
-      {
-         size_t new_size;
-
-         AddSeparatorIfMissing(dest);
-
-         if (dest + (end - start) >= rpath_limit)
-         {
-            ptrdiff_t dest_offset = dest - rpath;
-            char *new_rpath;
-
-            if (resolved)
-            {
-               if (dest > rpath + 1)
-                  dest--;
-               *dest = '\0';
-               goto error;
-            }
-            new_size = rpath_limit - rpath;
-            if (end - start + 1 > path_max)
-               new_size += end - start + 1;
-            else
-               new_size += path_max;
-            new_rpath = (char *)realloc(rpath, new_size);
-            if (!new_rpath)
-               goto error;
-            rpath = new_rpath;
-            rpath_limit = rpath + new_size;
-
-            dest = rpath + dest_offset;
-         }
-
-         dest = (char*)memcpy(dest, start, end - start);
-         *dest = '\0';
-      }
-   }
-   EndPath(rpath, dest);
-
-   return rpath;
+   return path.start;
 
 error:
    if (!resolved)
-      free(rpath);
+      free(path.start);
    return NULL;
 }
 #endif

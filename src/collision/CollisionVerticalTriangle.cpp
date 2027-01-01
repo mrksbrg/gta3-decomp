@@ -151,18 +151,16 @@ SetPointOfHit(CColPoint &point, const CVector &p, const CVector &normal, const C
 #endif
 
 bool
-CCollision::ProcessVerticalLineTriangle(const CColLine &line,
-	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
-	CColPoint &point, float &mindist, CStoredCollPoly *poly)
+CCollision::ProcessVerticalLineTriangle(const CColLine &line, const CColTriangleInModel &triangle, const CColLineHit &hit)
 {
 #ifdef VU_COLLISION
 	// not used in favour of optimized loops
-	bool res = ProcessLineTriangle(line, verts, tri, plane, point, mindist);
-	if(res && poly){
-		poly->verts[0] = verts[tri.a].Get();
-		poly->verts[1] = verts[tri.b].Get();
-		poly->verts[2] = verts[tri.c].Get();
-		poly->valid = true;
+	bool res = ProcessLineTriangle(line, triangle, *hit.point, *hit.mindist);
+	if(res && hit.poly){
+		hit.poly->verts[0] = triangle.verts[triangle.tri->a].Get();
+		hit.poly->verts[1] = triangle.verts[triangle.tri->b].Get();
+		hit.poly->verts[2] = triangle.verts[triangle.tri->c].Get();
+		hit.poly->valid = true;
 	}
 	return res;
 #else
@@ -170,31 +168,31 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	CVector normal;
 
 	const CVector &p0 = line.p0;
-	const CVector &va = verts[tri.a].Get();
-	const CVector &vb = verts[tri.b].Get();
-	const CVector &vc = verts[tri.c].Get();
+	const CVector &va = triangle.verts[triangle.tri->a].Get();
+	const CVector &vb = triangle.verts[triangle.tri->b].Get();
+	const CVector &vc = triangle.verts[triangle.tri->c].Get();
 
 	// early out bound rect test
 	if(IsOutsideRectOfTriangle(p0, va, vb, vc)) return false;
 
-	plane.GetNormal(normal);
+	triangle.plane->GetNormal(normal);
 	// if points are on the same side, no collision
-	if(IsLineOnOneSide(p0, line.p1, plane))
+	if(IsLineOnOneSide(p0, line.p1, *triangle.plane))
 		return false;
 
 	// intersection parameter on line
 	float h = (line.p1 - p0).z;
-	t = -plane.CalcPoint(p0) / (h * normal.z);
+	t = -triangle.plane->CalcPoint(p0) / (h * normal.z);
 	// early out if we're beyond the mindist
-	if(t >= mindist)
+	if(t >= *hit.mindist)
 		return false;
 	CVector p(p0.x, p0.y, p0.z + h*t);
 
-	if(IsProjectedOutside(p, { va, vb, vc }, plane.dir)) return false;
-	if(t >= mindist) return false;
-	SetPointOfHit(point, p, normal, tri);
-	StoreTriangle(poly, va, vb, vc);
-	mindist = t;
+	if(IsProjectedOutside(p, { va, vb, vc }, triangle.plane->dir)) return false;
+	if(t >= *hit.mindist) return false;
+	SetPointOfHit(*hit.point, p, normal, *triangle.tri);
+	StoreTriangle(hit.poly, va, vb, vc);
+	*hit.mindist = t;
 	return true;
 #endif
 }

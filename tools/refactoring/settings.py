@@ -101,7 +101,7 @@ def always(texts, conditions, config, on):
     for c in conditions:
         terms = [re.match(r"defined\s*(\(?)\s*(\w+)\s*(\)?)$", t.strip()) for t in c.split("||")]
         if all(t and bool(t.group(1)) == bool(t.group(3)) for t in terms) and any(
-                t.group(2) in on and not re.search(r"\b%s\b" % t.group(2), config) for t in terms):
+                t.group(2) in on and not re.search(r"(?m)^[ \t/]*#[ \t]*(define|undef)[ \t]+%s\b" % t.group(2), config) for t in terms):
             out.add(c)
     for text in texts:
         stack = []

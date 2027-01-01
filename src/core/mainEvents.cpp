@@ -634,6 +634,53 @@ IsNothingToDraw(void *arg)
 	return false;
 }
 
+static bool
+StartFrameWithSky(void)
+{
+	if(CWeather::LightningFlash && !CCullZones::CamNoRain()){
+		if(!DoRWStuffStartOfFrame_Horizon({ 255, 255, 255, 255, 255, 255 }, 255))
+			return false;
+	}else{
+		if(!DoRWStuffStartOfFrame_Horizon({ (int16)CTimeCycle::GetSkyTopRed(), (int16)CTimeCycle::GetSkyTopGreen(), (int16)CTimeCycle::GetSkyTopBlue(),
+					(int16)CTimeCycle::GetSkyBottomRed(), (int16)CTimeCycle::GetSkyBottomGreen(), (int16)CTimeCycle::GetSkyBottomBlue() },
+					255))
+			return false;
+	}
+	return true;
+}
+
+static bool
+RenderGameOrClearScreen(void)
+{
+	if(!IsGameVisible()){
+		ClearScreen();
+		if(!RsCameraBeginUpdate(Scene.camera))
+			return false;
+		return true;
+	}
+
+#if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
+	// This is from SA, but it's nice for windowed mode
+	CentreMouse();
+#endif
+
+	PrepareFrame();
+
+	if(!StartFrameWithSky())
+		return false;
+
+	DefinedState();
+
+#ifndef FIX_BUGS
+	RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+	RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
+#endif
+
+	RenderGame();
+
+	return true;
+}
+
 void
 Idle(void *arg)
 {
@@ -669,38 +716,8 @@ Idle(void *arg)
 
 	PUSH_MEMID(MEMID_RENDER);
 
-	if(IsGameVisible())
-	{
-#if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
-		// This is from SA, but it's nice for windowed mode
-		CentreMouse();
-#endif
-
-		PrepareFrame();
-
-		if(CWeather::LightningFlash && !CCullZones::CamNoRain()){
-			if(!DoRWStuffStartOfFrame_Horizon({ 255, 255, 255, 255, 255, 255 }, 255))
-				goto popret;
-		}else{
-			if(!DoRWStuffStartOfFrame_Horizon({ (int16)CTimeCycle::GetSkyTopRed(), (int16)CTimeCycle::GetSkyTopGreen(), (int16)CTimeCycle::GetSkyTopBlue(),
-						(int16)CTimeCycle::GetSkyBottomRed(), (int16)CTimeCycle::GetSkyBottomGreen(), (int16)CTimeCycle::GetSkyBottomBlue() },
-						255))
-				goto popret;
-		}
-
-		DefinedState();
-
-#ifndef FIX_BUGS
-		RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
-		RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
-#endif
-
-		RenderGame();
-	}else{
-		ClearScreen();
-		if(!RsCameraBeginUpdate(Scene.camera))
-			goto popret;
-	}
+	if(!RenderGameOrClearScreen())
+		goto popret;
 
 	RenderMenusOverGame();
 

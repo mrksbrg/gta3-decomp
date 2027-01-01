@@ -72,6 +72,7 @@ import drawn  # noqa: E402
 import everyswitch  # noqa: E402
 import fromwindows  # noqa: E402
 import guard  # noqa: E402
+import handed  # noqa: E402
 import identical  # noqa: E402
 import leftout  # noqa: E402
 import machine  # noqa: E402
@@ -98,7 +99,7 @@ from score import Scorer, fmt  # noqa: E402
 
 DOCS = os.path.join(machine.REPO, "docs", "refactoring")
 WARNINGS = os.path.join(DOCS, "warnings-%s.txt" % machine.PLATFORM)
-MANY_FUNCTIONS = {"D", "S", "A", "M", shared.RECIPE, dead.RECIPE}  # recipes that touch several functions by nature
+MANY_FUNCTIONS = {"D", "S", "A", "M", handed.RECIPE, shared.RECIPE, dead.RECIPE}  # recipes that touch several functions by nature
 REPLAYED = {"A", "M", shared.RECIPE}  # change the compiled code of several functions: only where runs execute all of it
 COAUTHOR = os.environ.get("GTA3_COAUTHOR", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
 

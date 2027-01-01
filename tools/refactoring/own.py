@@ -15,8 +15,9 @@
   Z  lookrow.py       cases that only set constants become rows of a table, and a function looks the row up
   AA groupfirst.py    labels of a switch that do the same are asked for with IsOneOf() first, in three files
   BB starttable.py    a chain of strncmp() becomes a table with one row per text
+  CC handed.py        functions that differ in the one they call share a body, which gets that function handed in
 
-Z, AA and BB count only while ON is True in their file. Two recipes are asked here in addition to all that step.py and unproven.py ask of any step:
+Z, AA, BB and CC count only while ON is True in their file. Two recipes are asked here in addition to all that step.py and unproven.py ask of any step:
 
   V, R  taken.py      three or more values, or results, go through a small struct: every field is followed as a variable of its own
 
@@ -34,6 +35,8 @@ import filetable  # noqa: E402
 import fixedorder  # noqa: E402
 import groupfirst  # noqa: E402
 import guard  # noqa: E402
+import handed  # noqa: E402
+import lateset  # noqa: E402
 import lookrow  # noqa: E402
 import machine  # noqa: E402
 import oneof  # noqa: E402
@@ -52,7 +55,8 @@ WHAT = {phrases.RECIPE: "a table instead of a switch", commandtable.RECIPE: "a t
         filetable.RECIPE: "a constant table in front of its function", picknum.RECIPE: "a value chosen by its number instead of a switch",
         fixedorder.RECIPE: "a variable for each random number of a statement"}
 
-LATER = {lookrow: "a row that is looked up instead of cases that set constants", groupfirst: "the labels of a switch asked for with IsOneOf() first", starttable: "a table instead of a chain of strncmp"}
+LATER = {lookrow: "a row that is looked up instead of cases that set constants", groupfirst: "the labels of a switch asked for with IsOneOf() first", starttable: "a table instead of a chain of strncmp",
+         handed: "one body for functions that differ in the one they call"}
 for _check, _what in LATER.items():  # each has a switch of its own
     if _check.ON:
         RECIPES[_check.RECIPE], WHAT[_check.RECIPE] = _check.__name__ + ".py", _what
@@ -67,14 +71,17 @@ def fields_followed(recipe, files, base, tip):
     both = {f: tuple((t or "").replace("\r\n", "\n") for t in trial.texts(f, base, tip)) for f in files if f.endswith((".cpp", ".c", ".h"))}
     if everybranch.FIELDS_SUFFICE:
         both = {f: tuple(everybranch.never_built(t) for t in ab) for f, ab in both.items()}
+    late = lambda texts: lateset.problems(texts, tip) if lateset.ON else []  # a field without a start value (rule J)  # noqa: E731
+    if lateset.ON and recipe != taken.RESULTS and lateset.declared({f: b for f, (_, b) in both.items()}, set(taken.defined({f: b for f, (_, b) in both.items()})) - set(taken.defined({f: a for f, (a, _) in both.items()}))):
+        return ["a struct without start values is only for Recipe R"], ""
     parted = taken.with_settings(both)
     if parted:  # an #if inside the struct: it is another struct in each setting, so all is asked for each
         also = set().union(*[everybranch.atoms(c) - {"0", "1"} for cs in parted.values() for c in cs])
         most = []
-        bad = everybranch.by_logic(both, base, tip, taken.without_definitions(both, set(parted)), also, lambda texts: taken.of_one_setting(recipe, texts, set(parted), most))
+        bad = everybranch.by_logic(both, base, tip, taken.without_definitions(both, set(parted)), also, lambda texts: taken.of_one_setting(recipe, texts, set(parted), most) or late(texts))
         bad = bad or (["%s has fewer than %d fields in every setting" % (", ".join(sorted(parted)), taken.LEAST)] if max(most or [0]) < taken.LEAST else [])
     else:
-        bad = taken.problems(recipe, both) or everybranch.by_logic(both, base, tip, taken.without_definitions(both))
+        bad = taken.problems(recipe, both) or everybranch.by_logic(both, base, tip, taken.without_definitions(both), first=late if lateset.ON else None)
     return bad, "" if bad else "every field followed as a variable of its own, through every call and every #if branch"
 
 
@@ -116,6 +123,8 @@ def compared(recipe, files, base, tip, root=None):
         return of_texts(oneof.check(both, tip), files)
     if recipe == groupfirst.RECIPE:
         return of_texts(groupfirst.check(both), files)
+    if recipe == handed.RECIPE:
+        return of_texts(handed.check(both, handed.sources(tip)), files)
     if recipe in (lookrow.RECIPE, starttable.RECIPE):
         return of_texts((lookrow if recipe == lookrow.RECIPE else starttable).check(both, root), files)
     return of_texts(commandtable.of_step(both, base), files)

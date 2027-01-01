@@ -25,6 +25,30 @@ struct CStoredCollPoly
 #define MAX_COLLISION_POINTS 32
 #endif
 
+// A triangle of a model with its corners and its plane
+struct CColTriangleInModel
+{
+	const CompressedVector *verts;
+	const CColTriangle *tri;
+	const CColTrianglePlane *plane;
+};
+
+// Where to put what a line hits, how far away that is, and which triangle it was
+struct CColLineHit
+{
+	CColPoint *point;
+	float *mindist;
+	CStoredCollPoly *poly;
+};
+
+// Where to put what a line hits and how far away that is, and whether it goes on through what may be seen through
+struct CPointInSight
+{
+	CColPoint *point;
+	float *mindist;
+	bool ignoreSeeThrough;
+};
+
 class CCollision
 {
 public:
@@ -61,11 +85,11 @@ public:
 	static bool ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CColPoint &point, float &mindistsq);
 	static bool ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq);
 	static bool ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &point, float &mindist);
-	static bool ProcessVerticalLineTriangle(const CColLine &line, const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane, CColPoint &point, float &mindist, CStoredCollPoly *poly);
-	static bool ProcessLineTriangle(const CColLine &line , const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane, CColPoint &point, float &mindist);
+	static bool ProcessVerticalLineTriangle(const CColLine &line, const CColTriangleInModel &triangle, const CColLineHit &hit);
+	static bool ProcessLineTriangle(const CColLine &line, const CColTriangleInModel &triangle, CColPoint &point, float &mindist);
 	static bool ProcessLineSphere(const CColLine &line, const CColSphere &sphere, CColPoint &point, float &mindist);
 	static bool ProcessSphereTriangle(const CColSphere &sph, const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane, CColPoint &point, float &mindistsq);
-	static bool ProcessLineOfSight(const CColLine &line, const CMatrix &matrix, CColModel &model, CColPoint &point, float &mindist, bool ignoreSeeThrough);
+	static bool ProcessLineOfSight(const CColLine &line, const CMatrix &matrix, CColModel &model, const CPointInSight &inSight);
 	static bool ProcessVerticalLine(const CColLine &line, const CMatrix &matrix, CColModel &model, CColPoint &point, float &mindist, bool ignoreSeeThrough, CStoredCollPoly *poly);
 	static int32 ProcessColModels(const CMatrix &matrixA, CColModel &modelA, const CMatrix &matrixB, CColModel &modelB, CColPoint *spherepoints, CColPoint *linepoints, float *linedists);
 	static bool IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CColPoint &point, CStoredCollPoly *poly);

@@ -70,6 +70,27 @@ IgnoreDigitalController(CPad *pPad, int16 pad)
 	if ( pad == 0 )
 		CPad::bObsoleteControllerMessage = true;
 }
+static void
+ReadController(CPad *pPad, int16 pad, const unsigned char *rdata)
+{
+	int rterm_id = 0;
+	unsigned short paddata;
+
+	paddata = (unsigned short) ( 0xffff ^ ((rdata[2]<<8)|rdata[3]) );
+	rterm_id = (rdata[1]);
+
+	if ( (rterm_id>>4) == 7 ) // DUALSHOCK
+	{
+		if (!CRecordDataForGame::IsPlayingBack() && !CRecordDataForChase::ShouldThisPadBeLeftAlone(pad))
+		{
+			ReadDualShock(pPad->NewState, rdata, paddata, rterm_id);
+		}
+	}
+	else if ( (rterm_id>>4) == 4 ) // Controller (digital)
+	{
+		IgnoreDigitalController(pPad, pad);
+	}
+}
 #endif
 
 static void
@@ -94,8 +115,7 @@ void CPad::Update(int16 pad)
 	int16 id;
 	int16 ext_id=0;
 	int16 state;
-	int rterm_id = 0;
-	unsigned short paddata, tpad;
+	unsigned short tpad;
 	unsigned char rdata[32];
 
 	state = scePadGetState(pad, 0);
@@ -191,20 +211,7 @@ void CPad::Update(int16 pad)
 
 			if ((rdata[0] == 0))
 			{
-				paddata = (unsigned short) ( 0xffff ^ ((rdata[2]<<8)|rdata[3]) );
-				rterm_id = (rdata[1]);
-
-				if ( (rterm_id>>4) == 7 ) // DUALSHOCK
-				{
-					if (!CRecordDataForGame::IsPlayingBack() && !CRecordDataForChase::ShouldThisPadBeLeftAlone(pad))
-					{
-						ReadDualShock(NewState, rdata, paddata, rterm_id);
-					}
-				}
-				else if ( (rterm_id>>4) == 4 ) // Controller (digital)
-				{
-					IgnoreDigitalController(this, pad);
-				}
+				ReadController(this, pad, rdata);
 
 				if ( NewState.IsAnyButtonPressed() )
 					LastTimeTouched = CTimer::GetTimeInMilliseconds();

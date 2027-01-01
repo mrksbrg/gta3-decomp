@@ -60,17 +60,40 @@ ResetWeeCarCam(CCam *cam, float &RoadHeightFix, float &RoadHeightFixSpeed)
 	}
 }
 
+struct tRoadHeightCheck
+{
+	float *TargetZOffSet;
+	bool *PreviouslyFailed;
+};
+
 static void
-KeepAboveRoad(CCam *cam, float RoadZ, float &TargetZOffSet, bool &PreviouslyFailedRoadHeightCheck)
+KeepAboveRoad(CCam *cam, float RoadZ, const tRoadHeightCheck &check)
 {
 	if(cam->Source.z - RoadZ < 0.9f){
-		PreviouslyFailedRoadHeightCheck = true;
-		TargetZOffSet = RoadZ + 0.9f - cam->Source.z;
+		*check.PreviouslyFailed = true;
+		*check.TargetZOffSet = RoadZ + 0.9f - cam->Source.z;
 	}else{
 		if(cam->m_bCollisionChecksOn)
-			PreviouslyFailedRoadHeightCheck = false;
+			*check.PreviouslyFailed = false;
 		else
-			TargetZOffSet = 0.0f;
+			*check.TargetZOffSet = 0.0f;
+	}
+}
+
+static void
+KeepUnderRoof(CCam *cam, CColPoint &colpoint, float &TargetZOffSet, bool &PreviouslyFailedRoadHeightCheck)
+{
+	CEntity *ent;
+	bool FoundRoof = false;
+	float RoofZ = 0.0f;
+
+	if(CWorld::ProcessVerticalLine(cam->Source, 1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
+	   ent->IsBuilding()){
+		FoundRoof = true;
+		RoofZ = colpoint.point.z;
+	}
+	if(FoundRoof){
+		KeepAboveRoad(cam, RoofZ, { &TargetZOffSet, &PreviouslyFailedRoadHeightCheck });
 	}
 }
 
@@ -92,9 +115,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 	if(FindPlayerVehicle()){
 		m_fRoadOffSet = 0.0f;
 		bool FoundRoad = false;
-		bool FoundRoof = false;
 		float RoadZ = 0.0f;
-		float RoofZ = 0.0f;
 
 		if(CWorld::ProcessVerticalLine(Source, -1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
 		   ent->IsBuilding()){
@@ -103,16 +124,9 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 		}
 
 		if(FoundRoad){
-			KeepAboveRoad(this, RoadZ, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
+			KeepAboveRoad(this, RoadZ, { &TargetZOffSet, &PreviouslyFailedRoadHeightCheck });
 		}else{
-			if(CWorld::ProcessVerticalLine(Source, 1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
-			   ent->IsBuilding()){
-				FoundRoof = true;
-				RoofZ = colpoint.point.z;
-			}
-			if(FoundRoof){
-				KeepAboveRoad(this, RoofZ, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
-			}
+			KeepUnderRoof(this, colpoint, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
 		}
 	}
 

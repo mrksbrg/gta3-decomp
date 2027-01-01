@@ -3029,3 +3029,20 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,G,MoveCamUpForRoad,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,R,RaiseCamForNearPeds,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,src/core/CamHeight.cpp:204 is outside functions and no plain declaration: struct PedClosestToCam
+2027-01-01,,AA,ActInFight,src/peds/PlayerProcessStates.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PlayerProcessStates.cpp:21 is outside functions and no plain declaration: #include ""OneOf.h"""
+2027-01-01,,G,IsObjectiveRepeated,src/peds/PedSetEntityObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedSetEntityObjective.cpp: CPed::SetObjective differs
+2027-01-01,,D,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCollisions.cpp:788 is outside functions and no plain declaration: #ifdef VC_PED_PORTS
+2027-01-01,,D,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCollisions.cpp:777 is outside functions and no plain declaration: #ifdef VC_PED_PORTS
+2027-01-01,,E,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,E,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,D,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCollisions.cpp:645 is a preprocessor line or switched off in this build, so the comparison cannot see the change: GetCarSpeedOnRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist, float vehSpeedSqr). Other settings do not prove it either: line 658 is outside the changed functions: static float"
+2027-01-01,,D,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,D,FaceHittingCar,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCollisions.cpp:755 is outside functions and no plain declaration: #ifdef VC_PED_PORTS
+2027-01-01,,E,ScanRow,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,E,ScanRow,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,AA,ActByState,src/peds/PlayerProcessStates.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerProcessStates.cpp: ActByState differs
+2027-01-01,,G,IsObjectiveRepeated,src/peds/PedSetEntityObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedSetEntityObjective.cpp: CPed::SetObjective differs
+2027-01-01,,AA,IsObjectiveRepeated,src/peds/PedSetEntityObjective.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedSetEntityObjective.cpp:22 is outside functions and no plain declaration: #include ""OneOf.h"""
+2027-01-01,,E,CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle,src/rw/VisibilityVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,CC,CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle,src/rw/VisibilityVehicles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/rw/VisibilityVehicles.cpp: RenderUnlessBehind is new; SortUnlessBehind is new
+2027-01-01,,E,DriveInCar,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: DriveInCar differs

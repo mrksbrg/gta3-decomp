@@ -80,7 +80,7 @@ FindDriveAcceleration(CAutomobile *car, bool strongGrip1, float &fwdSpeed)
 	fwdSpeed = DotProduct(car->m_vecMoveSpeed, car->GetForward());
 	if(!strongGrip1 && !CVehicle::bCheat3)
 		gripCheat = false;
-	float acceleration = car->pHandling->Transmission.CalculateDriveAcceleration(car->m_fGasPedal, car->m_nCurrentGear, car->m_fChangeGearTime, fwdSpeed, gripCheat);
+	float acceleration = car->pHandling->Transmission.CalculateDriveAcceleration(car->m_fGasPedal, { &car->m_nCurrentGear, &car->m_fChangeGearTime }, fwdSpeed, gripCheat);
 	acceleration /= car->m_fForceMultiplier;
 
 	// unused

@@ -448,19 +448,26 @@ LimitToLastRow(int &maxY)
 #endif
 }
 
+struct AttractorSearch
+{
+	uint8 randVal;
+	C2dEffect **effect;
+	CMatrix **objMat;
+};
+
 static bool
-FindAttractorOfEntity(CPed *ped, CEntity *entity, CBaseModelInfo *model, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat)
+FindAttractorOfEntity(CPed *ped, CEntity *entity, CBaseModelInfo *model, const AttractorSearch &search)
 {
 	if (model->GetNum2dEffects() == 0)
 		return false;
 
 	for (int e = 0; e < model->GetNum2dEffects(); e++) {
-		effect = model->Get2dEffect(e);
-		if (!(effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal))
+		*search.effect = model->Get2dEffect(e);
+		if (!((*search.effect)->type == EFFECT_ATTRACTOR && (*search.effect)->attractor.probability >= search.randVal))
 			continue;
 
-		objMat = &entity->GetMatrix();
-		CVector effectPos = entity->GetMatrix() * effect->pos;
+		*search.objMat = &entity->GetMatrix();
+		CVector effectPos = entity->GetMatrix() * (*search.effect)->pos;
 		CVector effectDist = effectPos - ped->GetPosition();
 		if (effectDist.MagnitudeSqr() < sq(8.0f)) {
 			return true;
@@ -471,46 +478,46 @@ FindAttractorOfEntity(CPed *ped, CEntity *entity, CBaseModelInfo *model, uint8 r
 }
 
 static void
-FindAttractorOfBuildings(CPed *ped, CPtrList &list, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+FindAttractorOfBuildings(CPed *ped, CPtrList &list, const AttractorSearch &search, bool &found)
 {
 	for (CPtrNode *ptrNode = list.first; ptrNode && !found; ptrNode = ptrNode->next) {
 		CBuilding *building = (CBuilding*)ptrNode->item;
 		CBaseModelInfo *model = CModelInfo::GetModelInfo(building->GetModelIndex());
-		if (FindAttractorOfEntity(ped, building, model, randVal, effect, objMat))
+		if (FindAttractorOfEntity(ped, building, model, search))
 			found = true;
 	}
 }
 
 static void
-FindAttractorOfCars(CPed *ped, CPtrList &list, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+FindAttractorOfCars(CPed *ped, CPtrList &list, const AttractorSearch &search, bool &found)
 {
 	for (CPtrNode *ptrNode = list.first; ptrNode && !found; ptrNode = ptrNode->next) {
 		CVehicle *veh = (CVehicle*)ptrNode->item;
 		CBaseModelInfo *model = veh->GetModelInfo();
-		if (FindAttractorOfEntity(ped, veh, model, randVal, effect, objMat))
+		if (FindAttractorOfEntity(ped, veh, model, search))
 			found = true;
 	}
 }
 
 static void
-FindAttractorInSector(CPed *ped, CSector *sector, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+FindAttractorInSector(CPed *ped, CSector *sector, const AttractorSearch &search, bool &found)
 {
 	CBaseModelInfo *model;
 	CPtrNode *ptrNode;
 
-	FindAttractorOfCars(ped, sector->m_lists[ENTITYLIST_VEHICLES], randVal, effect, objMat, found);
+	FindAttractorOfCars(ped, sector->m_lists[ENTITYLIST_VEHICLES], search, found);
 	for (ptrNode = sector->m_lists[ENTITYLIST_OBJECTS].first; ptrNode && !found; ptrNode = ptrNode->next) {
 		CObject *obj = (CObject*)ptrNode->item;
 		model = CModelInfo::GetModelInfo(obj->GetModelIndex());
-		if (FindAttractorOfEntity(ped, obj, model, randVal, effect, objMat))
+		if (FindAttractorOfEntity(ped, obj, model, search))
 			found = true;
 	}
-	FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS], randVal, effect, objMat, found);
-	FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], randVal, effect, objMat, found);
+	FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS], search, found);
+	FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], search, found);
 }
 
 static void
-FindAttractorNearby(CPed *ped, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+FindAttractorNearby(CPed *ped, const AttractorSearch &search, bool &found)
 {
 	int minX = GetFirstSector(CWorld::GetSectorIndexX(ped->GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST));
 	int minY = GetFirstSector(CWorld::GetSectorIndexY(ped->GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST));
@@ -524,7 +531,7 @@ FindAttractorNearby(CPed *ped, uint8 randVal, C2dEffect *&effect, CMatrix *&objM
 		for (int curX = minX; curX <= maxX && !found; curX++) {
 			CSector *sector = CWorld::GetSector(curX, curY);
 
-			FindAttractorInSector(ped, sector, randVal, effect, objMat, found);
+			FindAttractorInSector(ped, sector, search, found);
 		}
 	}
 }
@@ -541,7 +548,7 @@ CPed::LookForInterestingNodes(void)
 	bool found = false;
 	uint8 randVal = CGeneral::GetRandomNumber() % 256;
 
-	FindAttractorNearby(this, randVal, effect, objMat, found);
+	FindAttractorNearby(this, { randVal, &effect, &objMat }, found);
 
 	if (!found)
 		return false;

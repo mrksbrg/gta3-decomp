@@ -110,23 +110,34 @@ MoveMem(void **ptr)
 	return false;
 }
 
-bool
-MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
+static bool
+MoveMemAndStop(void **ptr, bool onlyOne)
 {
-	RpGeometry *geo = RpAtomicGetGeometry(atomic);
+	return MoveMem(ptr) && onlyOne;
+}
 
 #if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
-	if(MoveMem((void**)&geo->triangles) && onlyOne)
+static bool
+MoveArraysOfGeometry(RpGeometry *geo, bool onlyOne)
+{
+	if(MoveMemAndStop((void**)&geo->triangles, onlyOne))
 		return true;
-	if(MoveMem((void**)&geo->matList.materials) && onlyOne)
+	if(MoveMemAndStop((void**)&geo->matList.materials, onlyOne))
 		return true;
-	if(MoveMem((void**)&geo->preLitLum) && onlyOne)
+	if(MoveMemAndStop((void**)&geo->preLitLum, onlyOne))
 		return true;
-	if(MoveMem((void**)&geo->texCoords[0]) && onlyOne)
+	if(MoveMemAndStop((void**)&geo->texCoords[0], onlyOne))
 		return true;
-	if(MoveMem((void**)&geo->texCoords[1]) && onlyOne)
+	if(MoveMemAndStop((void**)&geo->texCoords[1], onlyOne))
 		return true;
+	return false;
+}
+#endif
 
+#if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
+static bool
+MoveMorphTarget(RpGeometry *geo, bool onlyOne)
+{
 	// verts and normals of morph target are allocated together
 	int vertDiff;
 	if(geo->morphTarget->normals)
@@ -137,6 +148,21 @@ MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
 		if(onlyOne)
 			return true;
 	}
+	return false;
+}
+#endif
+
+bool
+MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
+{
+	RpGeometry *geo = RpAtomicGetGeometry(atomic);
+
+#if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
+	if(MoveArraysOfGeometry(geo, onlyOne))
+		return true;
+
+	if(MoveMorphTarget(geo, onlyOne))
+		return true;
 
 	RpMeshHeader *oldmesh = geo->mesh;
 	if(MoveMem((void**)&geo->mesh)){
@@ -165,17 +191,17 @@ MoveColModelMemory(CColModel &colModel, bool onlyOne)
 		return false;
 #endif
 
-	if(MoveMem((void**)&colModel.spheres) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.spheres, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.lines) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.lines, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.boxes) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.boxes, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.vertices) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.vertices, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.triangles) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.triangles, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.trianglePlanes) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.trianglePlanes, onlyOne))
 		return true;
 	return false;
 }
@@ -213,12 +239,20 @@ MoveRwObjectMemory(CBaseModelInfo *modelInfo, bool onlyone)
 	return false;
 }
 
-bool
-TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
+static bool
+MoveOwnColModel(CBaseModelInfo *modelInfo, bool onlyone)
 {
 	if(modelInfo->GetColModel() && modelInfo->DoesOwnColModel())
 		if(MoveColModelMemory(*modelInfo->GetColModel(), onlyone))
 			return true;
+	return false;
+}
+
+bool
+TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
+{
+	if(MoveOwnColModel(modelInfo, onlyone))
+		return true;
 
 	if(MoveRwObjectMemory(modelInfo, onlyone))
 		return true;

@@ -41,6 +41,7 @@ import commandtable  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import packed  # noqa: E402
+import pointed  # noqa: E402
 import splits  # noqa: E402
 
 KNOWN = {"CVector2D": ([("float", "x"), ("float", "y")], [0, 1]), "CRGBA": ([("uint8", "r"), ("uint8", "g"), ("uint8", "b"), ("uint8", "a")], [0, 1, 2, 3])}
@@ -790,6 +791,12 @@ def copies(c, order, rel, notes, effects, text=""):
         if is_copy(c, leaf, kind, order):
             mine.setdefault(kind, set()).update((leaf[1], c.old[order[leaf]][1]))
     for kind, names in sorted(mine.items()):
+        if kind in heldcopy.PLAIN:
+            why = heldcopy.does_something(body(text, c.name), callorder.QUIET | {"return", "if"})
+            given_calls = [m.group(2) for _, d, given, _ in notes if d is c for m in callorder.CALL.finditer(" , ".join(" ".join(v) for v in given)) if m.group(2) not in callorder.NO_CALL | callorder.QUIET]
+            if why or given_calls:
+                return "a %s of %s would be a copy now: %s" % (kind, c.name, why or "an argument calls `%s`" % given_calls[0])
+            continue
         whose = [callerslocal.why_not(c.name, n, kind, text, effects) for _, leaf in c.leaves if is_copy(c, leaf, kind, order) for n in [c.old[order[leaf]][1]]] if c.alone else [""]
         if not any(w is not None for w in whose):
             continue  # each caller gives a variable of its own that nobody else can write to
@@ -1170,6 +1177,23 @@ def compare(old, new, others, effects, safe=lambda name, var: False):
 
 
 def compare_texts(old, new, others, effects, safe):
+    """compare_ways(), and once more with references where a new struct holds the address of what was one: see pointed.py"""
+    bad, read = compare_ways(old, new, others, effects, safe)
+    if bad and pointed.SWITCH:
+        try:
+            other = pointed.as_references(old, new, others)
+        except pointed.Refused as e:
+            return bad + [str(e)], read
+        if other:
+            packed.REFERENCES = True
+            try:
+                return compare_ways(*other, others, effects, safe)
+            finally:
+                packed.REFERENCES = False
+    return bad, read
+
+
+def compare_ways(old, new, others, effects, safe=lambda name, var: False):
     """-> (problems, what a person has to read). `old`, `new`: {file: text} of the step, `others`: the rest of src/. With an #if between
     the arguments of a call, all is asked once for each way to choose those lines (the owner, 30 December 2026). `safe`: see held()."""
     new = {f: with_lists(t, old.get(f)) if f.endswith(".cpp") else t for f, t in new.items()}

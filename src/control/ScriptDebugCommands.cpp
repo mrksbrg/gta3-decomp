@@ -1198,23 +1198,60 @@ PrintBool(char *tmp, int value, bool var)
 }
 
 static void
+PrintInt(char *tmp, int value, bool var)
+{
+	sprintf(tmp, var ? " (%d)" : " %d", value);
+}
+
+static void
+PrintFloat(char *tmp, int value, bool var)
+{
+	sprintf(tmp, var ? " (%.3f)" : " %.3f", *(float*)&value);
+}
+
+typedef void (*tPrintValue)(char *tmp, int value, bool var);
+
+// How the value of an input is printed, for each type that needs no more than that
+struct tPrintedInput
+{
+	eScriptArgument type;
+	tPrintValue print;
+};
+
+static const tPrintedInput aPrintedInputs[] = {
+	{ ARGTYPE_INT, PrintInt },
+	{ ARGTYPE_PED_HANDLE, PrintInt },
+	{ ARGTYPE_VEHICLE_HANDLE, PrintInt },
+	{ ARGTYPE_OBJECT_HANDLE, PrintInt },
+	{ ARGTYPE_FLOAT, PrintFloat },
+	{ ARGTYPE_LABEL, PrintLabel },
+	{ ARGTYPE_BOOL, PrintBool },
+};
+
+static void
+PrintInput(CRunningScript *script, eScriptArgument type, char *tmp)
+{
+	bool var = false;
+	int value;
+	for (const tPrintedInput &row : aPrintedInputs) {
+		if (row.type == type) {
+			value = script->CollectParameterForDebug(CRunningScript::commandInfo, var);
+			row.print(tmp, value, var);
+			return;
+		}
+	}
+	switch (type) {
+	case ARGTYPE_STRING: sprintf(tmp, " '%s'", (const char*)&CTheScripts::ScriptSpace[script->m_nIp]); script->m_nIp += KEY_LENGTH_IN_SCRIPT; break;
+	case ARGTYPE_ANDOR: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, " %d %ss", (value + 1) % 10, value / 10 == 0 ? "AND" : "OR"); break;
+	default: script_assert(0);
+	}}
+
+static void
 LogInput(CRunningScript *script, int32 command, int i)
 {
 	char tmp[16];
-	bool var = false;
-	int value;
-	switch (commands[command].input[i]) {
-	case ARGTYPE_INT:
-	case ARGTYPE_PED_HANDLE:
-	case ARGTYPE_VEHICLE_HANDLE:
-	case ARGTYPE_OBJECT_HANDLE: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, var ? " (%d)" : " %d", value); break;
-	case ARGTYPE_FLOAT: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, var ? " (%.3f)" : " %.3f", *(float*)&value); break;
-	case ARGTYPE_STRING: sprintf(tmp, " '%s'", (const char*)&CTheScripts::ScriptSpace[script->m_nIp]); script->m_nIp += KEY_LENGTH_IN_SCRIPT; break;
-	case ARGTYPE_LABEL: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); PrintLabel(tmp, value, var); break;
-	case ARGTYPE_BOOL: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); PrintBool(tmp, value, var); break;
-	case ARGTYPE_ANDOR: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, " %d %ss", (value + 1) % 10, value / 10 == 0 ? "AND" : "OR"); break;
-	default: script_assert(0);
-	}
+	PrintInput(script, commands[command].input[i], tmp);
+
 	strcat(CRunningScript::commandInfo, tmp);
 	if (commands[command].position == i)
 		strcat(CRunningScript::commandInfo, commands[command].name_override);

@@ -353,7 +353,7 @@ def helper_inside(f, base, tip):
     """Does the file get a function inside an #if of its own?"""
     import wrapped
     try:
-        return f.endswith(".cpp") and bool(wrapped.found(*texts(f, base, tip)))
+        return f.endswith((".cpp", ".c")) and bool(wrapped.found(*texts(f, base, tip)))
     except wrapped.Refused:
         return True
 

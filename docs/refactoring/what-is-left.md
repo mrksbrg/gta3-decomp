@@ -1,5 +1,96 @@
 # What holds back the files below 10
 
+State: 2027-01-01 13:06, `campaign/win-115`, which passed round 115. 181 files of `src/` are below 10 and miss **122.0 points** together; about 937 are at 10. After round 80, on 2026-12-30, it was 333 files and 281.4 points. The test driver is not counted. Sorted by lane win; some files would fit in two groups.
+
+| what stops them | files | points | note |
+|---|---:|---:|---|
+| Drafts that are known to help | 6 | 3.3 | they are on `campaign/win-try-*`; `CamDebugView.cpp` gets to 9.38 only, `SceneEditCommand.cpp` to 9.68 |
+| A hard function or twins are left | 61 | 51.5 | new ideas, file by file; the largest part of what is missing |
+| Only arguments, plain numbers, or the file as a whole | 60 | 24.3 | some of the functions are fixed by the graphics library, the original or the test driver; not checked file by file yet |
+| PS2 or memory card code | 21 | 20.9 | new steps in code that only a PS2 build compiles wait for the owner |
+| A wider rule, or another yes of the owner | 21 | 16.4 | the questions are listed below, under the older parts |
+| Files of lane lap2, whose computer is offline | 12 | 5.7 |  |
+
+**Drafts that are known to help** (6 files)
+
+`core/CamDebugView.cpp` 9.05, `control/SceneEditCommand.cpp` 9.26, `core/CamLook.cpp` 9.38, `control/Script5CollectiveLocateCar.cpp` 9.68, `control/Script5CollectiveLocateChar.cpp` 9.68, `control/Script5CollectiveLocatePlayer.cpp` 9.68
+
+**A hard function or twins are left** (61 files)
+
+`audio/AudioLogicPed.cpp` 7.65, `skel/glfw/glfw.cpp` 8.00, `weapons/WeaponInstantHit.cpp` 8.05, `extras/ini.h` 8.19, `entities/PhysicalImpact.cpp` 8.20, `core/PadRead.cpp` 8.23, `control/PickupText.cpp` 8.27, `extras/debugmenu.cpp` 8.41, `peds/Ped.h` 8.49, `skel/realpath.cpp` 8.68, `peds/PedFightStrike.cpp` 8.73, `core/FileLoaderObjectTypes.cpp` 8.80, `core/FrontEndControls.cpp` 8.81, `core/StreamingDelete.cpp` 8.81, `core/ZoneCullPoints.cpp` 8.81, `entities/PhysicalForces.cpp` 8.81, `core/GameTidyModels.cpp` 8.84, `core/FrontendController.cpp` 8.87, `core/CamFollowPed.cpp` 8.88, `core/CamFree.cpp` 8.97, `control/ScriptDebugCommands.cpp` 8.99, `audio/SampleManagerStart.cpp` 9.03, `audio/sampman_milesPlay.cpp` 9.09, `control/Script5CollectiveObjective.cpp` 9.09, `audio/PolRadioSuspect.cpp` 9.10, `renderer/SpecialFXLights.cpp` 9.13, `collision/CollisionModels.cpp` 9.14, `save/PCSave.cpp` 9.22, `core/WorldLineOfSightClear.cpp` 9.24, `collision/CollisionTestLine.cpp` 9.29, `core/ControllerDefaults.cpp` 9.30, `core/PoolsSaveVehicles.cpp` 9.32, `audio/sampman_milesMP3List.cpp` 9.37, `skel/casepath.cpp` 9.37, `audio/AudioLogicPedTalk.cpp` 9.38, `collision/CollisionLineBox.cpp` 9.38, `collision/CollisionVertical.cpp` 9.38, `control/PickupEffects.cpp` 9.38, `core/PadCamera.cpp` 9.38, `core/StreamingDeleteByView.cpp` 9.38, `math/Quaternion.cpp` 9.38, `peds/PedWayAround.cpp` 9.38, `core/StreamingConvertObject.cpp` 9.43, `core/Pad.h` 9.44, `save/GenericGameStorageFix.cpp` 9.46, `audio/AudioLogicFrontEnd.cpp` 9.51, `core/WorldLineOfSight.cpp` 9.53, `vehicles/CarGenProcess.cpp` 9.53, `control/CarAIMission.cpp` 9.63, `audio/AudioLogicScriptPlaces.cpp` 9.66, `peds/PopulationInCar.cpp` 9.68, `audio/sampman_milesStreams.cpp` 9.84, `audio/sampman_oal.cpp` 9.84, `control/Record.cpp` 9.84, `core/CamAim.cpp` 9.84, `core/CamCarWeeCar.cpp` 9.84, `core/CameraCutscene.cpp` 9.84, `core/CdStream_posix.cpp` 9.84, `core/ControllerSettingsFile.cpp` 9.84, `renderer/Renderer.cpp` 9.84, `rw/TexRead.cpp` 9.84
+
+**Only arguments, plain numbers, or the file as a whole** (60 files)
+
+`extras/debugmenu.h` 9.09, `core/FrontEndControlsChoice.cpp` 9.38, `core/FrontEndControlsOnOff.cpp` 9.38, `core/FrontEndControlsPictured.cpp` 9.38, `core/FrontEndControlsSlider.cpp` 9.38, `core/FrontEndControlsTwoLines.cpp` 9.38, `core/Frontend.cpp` 9.38, `core/Frontend.h` 9.38, `core/re3.cpp` 9.38, `extras/frontendoption.cpp` 9.38, `renderer/FluffMessages.cpp` 9.38, `renderer/ParticleMgr.cpp` 9.38, `renderer/PointLights.cpp` 9.38, `renderer/Sprite.cpp` 9.38, `renderer/Sprite2d.cpp` 9.38, `vehicles/VehiclePhysics.cpp` 9.38, `audio/eax/eax-interpolate.cpp` 9.68, `collision/ColPoint.h` 9.68, `collision/CollisionSphereTriangle.cpp` 9.68, `control/PathSwitch.cpp` 9.68, `control/Pickup.cpp` 9.68, `control/Script5CollectiveLocate.cpp` 9.68, `core/AnimViewer.cpp` 9.68, `core/CamCarHeight.cpp` 9.68, `core/CamFreeHelpers.cpp` 9.68, `core/CameraFollow.cpp` 9.68, `core/EventList.cpp` 9.68, `core/FileMgr.cpp` 9.68, `core/FrontendButtons.cpp` 9.68, `core/FrontendControllerSetup.cpp` 9.68, `core/FrontendInput.cpp` 9.68, `core/FrontendOptionActions.cpp` 9.68, `core/FrontendOptionValues.cpp` 9.68, `core/FrontendPlayerSetup.cpp` 9.68, `core/General.h` 9.68, `core/MenuScreensCustom.cpp` 9.68, `core/StreamingRequest.cpp` 9.68, `core/WorldGround.cpp` 9.68, `core/WorldLineOfSightSectors.cpp` 9.68, `core/WorldVerticalLine.cpp` 9.68, `core/ZoneCullHidden.cpp` 9.68, `core/re3DebugMenu.cpp` 9.68, `entities/PhysicalMovable.cpp` 9.68, `entities/PhysicalWallImpact.cpp` 9.68, `extras/postfx.cpp` 9.68, `fakerw/fake.cpp` 9.68, `math/maths.h` 9.68, `objects/ParticleObjectAdd.cpp` 9.68, `peds/PedFight.cpp` 9.68, `peds/PedIK.cpp` 9.68, `peds/PedTypeLoad.cpp` 9.68, `renderer/Coronas.cpp` 9.68, `renderer/Sprite2dVertices.cpp` 9.68, `rw/NodeName.cpp` 9.68, `rw/TxdStore.cpp` 9.68, `save/GenericGameStorage.cpp` 9.68, `skel/crossplatform.cpp` 9.68, `text/MessageInsertNumber.cpp` 9.68, `weapons/Weapon.cpp` 9.68, `weapons/WeaponImpact.cpp` 9.68
+
+**PS2 or memory card code** (21 files)
+
+`core/skyfs.c` 6.86, `save/MemoryCardNewest.cpp` 7.54, `rw/TexturePools.cpp` 7.55, `rw/MemoryHeap.cpp` 7.58, `rw/RwPS2AlphaTest.cpp` 7.74, `rw/RwMatFX.cpp` 8.83, `save/MemoryCardIcons.cpp` 9.12, `save/MemoryCardFileTable.cpp` 9.36, `collision/CollisionLineModel.cpp` 9.38, `save/MemoryCardSlots.cpp` 9.38, `save/MemoryCardGameFolder.cpp` 9.39, `core/mainPS2.cpp` 9.43, `save/MemoryCardWrite.cpp` 9.48, `save/MemoryCardFiles.cpp` 9.50, `collision/CollisionLine.cpp` 9.68, `collision/CollisionVerticalTriangle.cpp` 9.68, `save/Date.cpp` 9.68, `save/DatePopulate.cpp` 9.68, `save/MemoryCard.cpp` 9.68, `save/MemoryCardSave.cpp` 9.68, `audio/AudioLogicVehicle.cpp` 9.84
+
+**A wider rule, or another yes of the owner** (21 files)
+
+`skel/win/win.cpp` 7.72, `audio/AudioActive.cpp` 8.15, `core/FrontendStats.cpp` 8.59, `peds/PedLineUp.cpp` 8.59, `core/PadReconcile.cpp` 8.81, `audio/AudioLogicVehicleOneShots.cpp` 8.87, `core/FrontendTriggers.h` 9.24, `vehicles/CarPreRender.cpp` 9.28, `control/ReplayInterpolation.cpp` 9.38, `core/FrontendOptionTexts.cpp` 9.38, `core/Frontend_PS2.cpp` 9.38, `control/SceneEditPlay.cpp` 9.39, `core/CameraTrainNodes.cpp` 9.52, `control/Script.h` 9.58, `audio/AudioLogicScriptOneShot.cpp` 9.66, `core/CamMotion.cpp` 9.68, `core/PadMouse.cpp` 9.68, `core/mainSplash.cpp` 9.68, `extras/custompipes.cpp` 9.68, `skel/glfw/glfwGameStates.cpp` 9.68, `vehicles/CarRender.cpp` 9.68
+
+**Files of lane lap2, whose computer is offline** (12 files)
+
+`renderer/ParticleUpdate.cpp` 8.33, `renderer/WaterLevelRender.cpp` 9.23, `renderer/ParticleInitialise.cpp` 9.51, `math/VuVector.cpp` 9.68, `renderer/MBlur.cpp` 9.68, `renderer/ParticleAdd.cpp` 9.68, `renderer/ShadowsPermanent.cpp` 9.68, `renderer/ShadowsStatic.cpp` 9.68, `renderer/ShadowsStore.cpp` 9.68, `renderer/WaterLevelFind.cpp` 9.68, `text/Pager.cpp` 9.68, `renderer/WaterLevelVisibility.cpp` 9.84
+
+## Plain numbers: how far each file is from the limit
+
+`python tools/refactoring/plainnumbers.py FILE` shows the parameters that count. The finding goes when a file has 10 or fewer of them, or when they are at most 30 % of all. A struct for two values that belong together takes two away. Only where they do belong together; an `int` that becomes an `int32` is no step.
+
+| file | score | plain numbers | of all | about so many have to go | the only finding |
+|---|---:|---:|---:|---:|---|
+| `collision/CollisionLineModel.cpp` | 9.38 | 13 | 43 | 1 | no |
+| `control/Script5CollectiveLocateCar.cpp` | 9.68 | 12 | 30 | 2 | yes |
+| `control/Script5CollectiveLocatePlayer.cpp` | 9.68 | 12 | 30 | 2 | yes |
+| `control/Script5CollectiveLocateChar.cpp` | 9.68 | 14 | 30 | 4 | yes |
+| `core/FrontendOptionValues.cpp` | 9.68 | 17 | 43 | 5 | yes |
+| `extras/custompipes.cpp` | 9.68 | 18 | 46 | 5 | yes |
+| `core/FrontendOptionActions.cpp` | 9.68 | 19 | 47 | 5 | yes |
+| `control/Pickup.cpp` | 9.68 | 21 | 54 | 5 | yes |
+| `renderer/FluffMessages.cpp` | 9.38 | 16 | 16 | 6 | no |
+| `rw/TxdStore.cpp` | 9.68 | 16 | 19 | 6 | yes |
+| `core/WorldGround.cpp` | 9.68 | 17 | 26 | 7 | yes |
+| `core/FrontendInput.cpp` | 9.68 | 17 | 36 | 7 | yes |
+| `core/FrontendPlayerSetup.cpp` | 9.68 | 18 | 34 | 8 | yes |
+| `audio/SampleManagerStart.cpp` | 9.03 | 25 | 54 | 9 | no |
+| `core/MenuScreensCustom.cpp` | 9.68 | 20 | 33 | 10 | yes |
+| `core/FrontEndControlsPictured.cpp` | 9.38 | 23 | 44 | 10 | no |
+| `core/FrontEndControlsOnOff.cpp` | 9.38 | 22 | 37 | 11 | no |
+| `renderer/PointLights.cpp` | 9.38 | 24 | 44 | 11 | no |
+| `peds/PedIK.cpp` | 9.68 | 29 | 62 | 11 | yes |
+| `core/FrontEndControlsSlider.cpp` | 9.38 | 31 | 67 | 11 | no |
+| `core/StreamingRequest.cpp` | 9.68 | 22 | 32 | 12 | yes |
+| `core/ZoneCullHidden.cpp` | 9.68 | 22 | 33 | 12 | yes |
+| `control/PathSwitch.cpp` | 9.68 | 25 | 46 | 12 | yes |
+| `vehicles/VehiclePhysics.cpp` | 9.38 | 29 | 60 | 12 | no |
+| `core/FrontendControllerSetup.cpp` | 9.68 | 23 | 33 | 13 | yes |
+| `core/AnimViewer.cpp` | 9.68 | 24 | 39 | 13 | yes |
+| `control/Script5CollectiveLocate.cpp` | 9.68 | 26 | 46 | 13 | yes |
+| `core/CamCarHeight.cpp` | 9.68 | 28 | 51 | 13 | yes |
+| `core/CameraFollow.cpp` | 9.68 | 24 | 35 | 14 | yes |
+| `core/ZoneCullPoints.cpp` | 8.81 | 25 | 38 | 14 | no |
+| `renderer/WaterLevelRender.cpp` | 9.23 | 34 | 68 | 14 | no |
+| `core/FrontendButtons.cpp` | 9.68 | 39 | 82 | 15 | yes |
+| `core/FrontEndControlsChoice.cpp` | 9.38 | 31 | 52 | 16 | no |
+| `renderer/Sprite.cpp` | 9.38 | 37 | 71 | 16 | no |
+| `skel/glfw/glfw.cpp` | 8.00 | 40 | 79 | 17 | no |
+| `extras/frontendoption.cpp` | 9.38 | 30 | 42 | 18 | no |
+| `core/Frontend.cpp` | 9.38 | 60 | 142 | 18 | no |
+| `entities/PhysicalForces.cpp` | 8.81 | 36 | 60 | 19 | no |
+| `core/FrontEndControlsTwoLines.cpp` | 9.38 | 37 | 60 | 20 | no |
+| `renderer/Sprite2d.cpp` | 9.38 | 41 | 73 | 20 | no |
+| `core/FrontEndControls.cpp` | 8.81 | 42 | 68 | 22 | no |
+| `extras/debugmenu.cpp` | 8.41 | 43 | 69 | 23 | no |
+| `core/CamFreeHelpers.cpp` | 9.68 | 69 | 155 | 23 | yes |
+| `peds/PedFight.cpp` | 9.68 | 54 | 84 | 29 | yes |
+| `core/CamFollowPed.cpp` | 8.88 | 64 | 112 | 31 | no |
+| `core/re3.cpp` | 9.38 | 59 | 82 | 35 | no |
+| `core/FileMgr.cpp` | 9.68 | 62 | 79 | 39 | yes |
+
+## Older: round 80
+
 State: 2026-12-30 20:50, `master` at 39be78a61 (round 80). 1082 files of `src/` have a score, **749 of them 10**. The other 333 miss **281.4 points** together (10 minus the score, summed over the files); after round 69 it were 426 files and 387.1 points. The test driver is not counted. Round 81 is not in these numbers.
 
 ## Short list: what could bring the most

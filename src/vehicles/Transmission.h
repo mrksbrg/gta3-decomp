@@ -8,6 +8,13 @@ struct tGear
 	float fShiftDownVelocity;
 };
 
+// The gear that a car drives in, and the time it still takes to change to it
+struct GearInUse
+{
+	uint8 *gear;
+	float *time;
+};
+
 class cTransmission
 {
 public:
@@ -25,7 +32,7 @@ public:
 
 	void InitGearRatios(void);
 	void CalculateGearForSimpleCar(float speed, uint8 &gear);
-	float CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, float &time, const float &velocity, bool cheat);
+	float CalculateDriveAcceleration(const float &gasPedal, const GearInUse &inUse, const float &velocity, bool cheat);
 };
 
 #endif // __GTA_TRANSMISSION_H__

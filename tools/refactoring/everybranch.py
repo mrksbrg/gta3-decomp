@@ -123,6 +123,8 @@ def by_logic(both, base, tip, around=None, also=(), first=None):
     import logic
     import samewords
     out = samewords.outside(around or both)
+    if out and COPIES:
+        out = samewords.outside({f: (without_copies(*ab), ab[1]) if f.endswith(".cpp") else ab for f, ab in (around or both).items()})
     if out:
         return out
     names = set(also).union(*[conditions(t) for t in both.values()])
@@ -178,6 +180,33 @@ def with_the_twin(was, now):
             was = "\n".join(rows)
         return with_the_twin(was, now)
     return was
+
+
+COPIES = True  # may an #if go with the copy that was all it held? Since 1 January 2027, by the owner's decision
+
+
+def without_copies(was, now):
+    """The old text without the #if lines around a static helper that the step takes away, if nothing but this helper stood between them and its twin
+    stays. Only for by_logic(), which asks in every combination whether each call still finds the same helper: there is nothing left that the
+    condition decides about. An #if with an #else, or with anything else inside, stays and has to stay in the new text, too."""
+    if not was or not now:
+        return was
+    was = was.replace("\r\n", "\n")
+    old, new = splits.functions(was), splits.functions(now.replace("\r\n", "\n"))
+    count = [collections.Counter(f.name for f in x) for x in (old, new)]
+    rows, code = was.split("\n"), cppscan.blank(was).split("\n")
+    for g in old:
+        mine = one_of(g)
+        if count[0][g.name] != 1 or count[1][g.name] or not mine or len([h for h in new if count[1][h.name] == 1 and one_of(h) == mine]) != 1:
+            continue
+        up, down = g.start - 2, g.end  # from 0: the lines in front of it and behind it
+        while up >= 0 and not code[up].strip():
+            up -= 1
+        while down < len(code) and not code[down].strip():
+            down += 1
+        if up >= 0 and down < len(code) and re.match(r"\s*#\s*if", code[up]) and re.match(r"\s*#\s*endif\b", code[down]) and not code[up].rstrip().endswith("\\"):
+            rows[up] = rows[down] = ""
+    return "\n".join(rows)
 
 
 def without_twins(was, now):
