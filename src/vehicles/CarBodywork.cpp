@@ -205,6 +205,28 @@ DamageDoorPiece(CAutomobile *car, uint16 damagedPiece, CVector &pos, float impul
 }
 
 static void
+DamageWingPiece(CAutomobile *car, uint16 damagedPiece, CVector &pos, float impulse, float impulseMult, bool &doubleMoney)
+{
+	switch(damagedPiece){
+	case CAR_PIECE_WING_LF:
+		doubleMoney = DamageWing(car, { CAR_WING_LF, COMPONENT_PANEL_FRONT_LEFT, VEHPANEL_FRONT_LEFT }, impulse, impulseMult);
+		break;
+	case CAR_PIECE_WING_RF:
+		doubleMoney = DamageWing(car, { CAR_WING_RF, COMPONENT_PANEL_FRONT_RIGHT, VEHPANEL_FRONT_RIGHT }, impulse, impulseMult);
+		break;
+	case CAR_PIECE_WING_LR:
+		doubleMoney = DamageWing(car, { CAR_WING_LR, COMPONENT_PANEL_REAR_LEFT, VEHPANEL_REAR_LEFT }, impulse, impulseMult);
+		break;
+	case CAR_PIECE_WING_RR:
+		doubleMoney = DamageWing(car, { CAR_WING_RR, COMPONENT_PANEL_REAR_RIGHT, VEHPANEL_REAR_RIGHT }, impulse, impulseMult);
+		break;
+	default:
+		DamageDoorPiece(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
+		break;
+	}
+}
+
+static void
 DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubleMoney)
 {
 	CVector pos(0.0f, 0.0f, 0.0f);
@@ -232,19 +254,6 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 		}
 		break;
 
-	case CAR_PIECE_WING_LF:
-		doubleMoney = DamageWing(car, { CAR_WING_LF, COMPONENT_PANEL_FRONT_LEFT, VEHPANEL_FRONT_LEFT }, impulse, impulseMult);
-		break;
-	case CAR_PIECE_WING_RF:
-		doubleMoney = DamageWing(car, { CAR_WING_RF, COMPONENT_PANEL_FRONT_RIGHT, VEHPANEL_FRONT_RIGHT }, impulse, impulseMult);
-		break;
-	case CAR_PIECE_WING_LR:
-		doubleMoney = DamageWing(car, { CAR_WING_LR, COMPONENT_PANEL_REAR_LEFT, VEHPANEL_REAR_LEFT }, impulse, impulseMult);
-		break;
-	case CAR_PIECE_WING_RR:
-		doubleMoney = DamageWing(car, { CAR_WING_RR, COMPONENT_PANEL_REAR_RIGHT, VEHPANEL_REAR_RIGHT }, impulse, impulseMult);
-		break;
-
 	case CAR_PIECE_WHEEL_LF:
 	case CAR_PIECE_WHEEL_LR:
 	case CAR_PIECE_WHEEL_RF:
@@ -255,7 +264,7 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 		DamageWindscreen(car, impulse, impulseMult, doubleMoney);
 		break;
 	default:
-		DamageDoorPiece(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
+		DamageWingPiece(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
 		break;
 	}
 }
