@@ -227,6 +227,8 @@ that sets anything. A condition that stands at several places needs runs, as the
 `static` helper and pass that value. If they differ in two or more places, leave them.
 All copies in one file may be replaced in the same commit.
 
+**The `#ifdef` of a copy.** By the owner's decision of 1 January 2027: When two copies of a helper become one (Recipe D) and an `#ifdef` held nothing but the copy, the `#ifdef` may go, too. The copy has to be equal word for word to the one that stays (`everybranch.py`).
+
 ---
 
 ## Recipe S - Split File
@@ -1554,3 +1556,4 @@ And later that morning: a struct of Recipe R or V may be made right behind an `#
 | 2027-01-01 07:30 | win | **Recipe AA in three more files**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. `PlayerProcessStates.cpp`, `PedSetEntityObjective.cpp` and `CameraCutscene.cpp` may ask for the group first. Not `CameraTrainNodes.cpp`. Write what stays as `if(IsOneOf(...)) { ... } else switch(...) { ... }`. | It opens files that no rule in force could raise. | 165 planted mistakes refused |
 | 2027-01-01 07:30 | win | **Recipe CC, Hand the Question In**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. Two functions that differ only in which function they call may share one body, which gets that function as its last argument. Each old function stays and only hands on its parameters and the function. `handed.py` reads the shared body once for each of them and has to find the old words again. | It opens files that no rule in force could raise. | 29 planted mistakes refused |
 | 2027-01-01 07:31 | win | **A `goto` may go when `logic.py` finds the same logic**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. `step.py` takes the step when `logic.py` finds the same logic with every way to choose the `#if` lines. Read where the jump went and write it in a `Read-by-eye:` line. | It opens files that no rule in force could raise. | 12 planted mistakes refused |
+| 2027-01-01 07:31 | win | **An `#ifdef` may go with the copy that was all it held**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. When two copies of a helper become one (Recipe D) and an `#ifdef` held nothing but the copy, the `#ifdef` may go, too. The copy has to be equal word for word to the one that stays (`everybranch.py`). | It opens files that no rule in force could raise. | 10 planted mistakes refused |
