@@ -169,10 +169,26 @@ FindPieceToHit(const tStrikeAtPed &strike, CVector &attackDistance, bool &pedFou
 	}
 }
 
+static void
+FindPieceOfPed(CPed *ped, CPed *nearPed, float maxDistanceToBeBeaten, const CVector &touchedNodePos, CVector &attackDistance, bool &pedFound, ePedPieceTypes &closestPedPiece)
+{
+	if (nearPed->bUsesCollision || nearPed->m_nPedState == PED_DEAD) {
+		CVector nearPedCentre = nearPed->GetBoundCentre();
+		CVector potentialAttackDistance = nearPedCentre - touchedNodePos;
+
+		// He can beat us
+		if (sq(maxDistanceToBeBeaten) > potentialAttackDistance.MagnitudeSqr()) {
+
+			CColModel *ourCol = FindColModelToHit(ped, nearPed);
+
+			FindPieceToHit({ ped, nearPed, ourCol, &touchedNodePos }, attackDistance, pedFound, closestPedPiece);
+		}
+	}
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
-	CColModel *ourCol;
 	CVector attackDistance;
 	ePedPieceTypes closestPedPiece = PEDPIECE_TORSO;
 	float maxDistanceToBeBeaten;
@@ -191,18 +207,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		nearPed = m_nearPeds[i];
 		maxDistanceToBeBeaten = FindReach(this, nearPed);
 
-		if (nearPed->bUsesCollision || nearPed->m_nPedState == PED_DEAD) {
-			CVector nearPedCentre = nearPed->GetBoundCentre();
-			CVector potentialAttackDistance = nearPedCentre - touchedNodePos;
-
-			// He can beat us
-			if (sq(maxDistanceToBeBeaten) > potentialAttackDistance.MagnitudeSqr()) {
-
-				ourCol = FindColModelToHit(this, nearPed);
-
-				FindPieceToHit({ this, nearPed, ourCol, &touchedNodePos }, attackDistance, pedFound, closestPedPiece);
-			}
-		}
+		FindPieceOfPed(this, nearPed, maxDistanceToBeBeaten, touchedNodePos, attackDistance, pedFound, closestPedPiece);
 		if (pedFound)
 			break;
 	}
