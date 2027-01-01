@@ -161,6 +161,20 @@ HasPoolSize(const D3DSURFACE_DESC &SURFACE_DESC)
 	       (SURFACE_DESC.Width == 64 || SURFACE_DESC.Width == 128 || SURFACE_DESC.Width == 256);
 }
 
+static void
+GiveToPool(CTexturePool &pool, IDirect3DTexture8 *texture)
+{
+	if (!pool.AddTexture(texture)) {
+		if (pool.texturesUsed > 3 * pool.texturesMax / 2) {
+			pool.Resize(2 * pool.texturesMax);
+			pool.texturesUsed--;
+			pool.AddTexture(texture);
+		} else {
+			texture->Release();
+		}
+	}
+}
+
 void
 ReleaseTexture(IDirect3DTexture8 *texture)
 {
@@ -175,15 +189,7 @@ ReleaseTexture(IDirect3DTexture8 *texture)
 	if (SURFACE_DESC.Width == SURFACE_DESC.Height) {
 		for (int i = 0; i < numTexturePools; i++) {
 			if (IsPoolForTexture(aTexturePools[i], SURFACE_DESC, levels)) {
-				if (!aTexturePools[i].AddTexture(texture)) {
-					if (aTexturePools[i].texturesUsed > 3 * aTexturePools[i].texturesMax / 2) {
-						aTexturePools[i].Resize(2 * aTexturePools[i].texturesMax);
-						aTexturePools[i].texturesUsed--;
-						aTexturePools[i].AddTexture(texture);
-					} else {
-						texture->Release();
-					}
-				}
+				GiveToPool(aTexturePools[i], texture);
 				return;
 			}
 		}
