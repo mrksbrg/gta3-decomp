@@ -180,6 +180,18 @@ FindDate(const T &file, CDate &date)
 	return false;
 }
 
+#if !defined(PS2)
+static void
+AddFoundFiles(CMemoryCardInfo &card, int32 &num, HANDLE hFind, WIN32_FIND_DATA &fd)
+{
+	do
+	{
+		AddFoundFile(card, num, fd);
+		num++;
+	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(card.table) );
+}
+#endif
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -253,11 +265,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 		nError = ERR_NONE;
 		return nError;
 	}
-	do
-	{
-		AddFoundFile(Cards[cardID], num, fd);
-		num++;
-	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(Cards[cardID].table) );
+	AddFoundFiles(Cards[cardID], num, hFind, fd);
 	FindClose(hFind);
 	
 	if ( num > 0 )
