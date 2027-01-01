@@ -232,14 +232,14 @@ BreaksAtImpact(const ImpactOnObject &hit, CColPoint &colpoint, const CVector &po
 }
 
 static bool
-StaysInPlace(CPhysical *A, CPhysical *B, CObject *Bobj, CColPoint &colpoint, const CVector &pointposA, const float &impulseA)
+StaysInPlace(const ImpactOnObject &hit, CColPoint &colpoint, const CVector &pointposA)
 {
-	if(IsTornLoose(A, B, Bobj, impulseA)){
-		BreakOrLoosen(A, B, colpoint, impulseA);
-		NoteDamage(B, Bobj);
+	if(IsTornLoose(hit.A, hit.B, hit.Bobj, *hit.impulseA)){
+		BreakOrLoosen(hit.A, hit.B, colpoint, *hit.impulseA);
+		NoteDamage(hit.B, hit.Bobj);
 	}else{
-		TouchGlass(B, impulseA);
-		PushOffObject(A, colpoint, pointposA, impulseA);
+		TouchGlass(hit.B, *hit.impulseA);
+		PushOffObject(hit.A, colpoint, pointposA, *hit.impulseA);
 		return true;
 	}
 
@@ -298,7 +298,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					if(BreaksAtImpact({ A, B, Bobj, &impulseA }, colpoint, pointposA))
 						return false;
 
-					if(StaysInPlace(A, B, Bobj, colpoint, pointposA, impulseA))
+					if(StaysInPlace({ A, B, Bobj, &impulseA }, colpoint, pointposA))
 						return true;
 				}else if(!B->bInfiniteMass)
 					B->SetIsStatic(false);
