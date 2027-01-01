@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1770 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1773 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -207,6 +207,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 14: `cAudioManager::ProcessSpecial`, `UpdatePlayersVehicleSound` in `AudioLogicVehicle.cpp`, 51c404f644
 - risk 14: `cAudioManager::ProcessBridge`, `PlayBridgeSounds` in `AudioLogicWorld.cpp`, 32de2b4efc
 - risk 14: `cAudioManager::ServicePoliceRadioChannel`, `NoticeStartOfMissionAudio` in `PolRadioChannel.cpp`, 0822e07232
+- risk 13: `cAudioManager::ProcessPlayersVehicleEngine`, `CruiseOrStop` in `AudioLogicVehicleEngine.cpp`, af732d7f91
 - risk 13: `cAudioManager::ServicePoliceRadioChannel`, `PausePoliceRadio` in `PolRadioChannel.cpp`, f41b8d80c5
 - risk 11: `FindStreamLengths`, `OpenStreamToMeasure` in `SampleManagerStart.cpp`, 13ed38e234
 - risk 9: `cAudioManager::ServicePoliceRadioChannel`, `ResumePoliceRadio` in `PolRadioChannel.cpp`, ab35e2e90f
@@ -220,6 +221,8 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 5: `cAudioManager::SetupCrimeReport`, `AnnounceCrimeInZone` in `PolRadio.cpp`, d0ce4f32f5
 - risk 4: `cAudioManager::ProcessActiveQueues`, `FindPositionOfNewSample` in `AudioActive.cpp`, 2f1498d15b
 - risk 4: `SetFireSample`, `SetDefaultFireSample` in `AudioLogicScriptObject.cpp`, 09dac977a7
+- risk 4: `cAudioManager::ProcessPlayersVehicleEngine`, `PlayAccelSample` in `AudioLogicVehicleEngine.cpp`, 51d0b3b058
+- risk 4: `cAudioManager::ProcessPlayersVehicleEngine`, `FindEnginePosition` in `AudioLogicVehicleEngine.cpp`, 98993a25c4
 - risk 4: `cAudioManager::ProcessPlayersVehicleEngine`, `StartAccelChannel` in `AudioLogicVehicleEngine.cpp`, ba9348a20c
 - risk 4: `cAudioManager::ServicePoliceRadioChannel`, `PlayPoliceMessage` in `PolRadioChannel.cpp`, 28c8e102ac
 - risk 3: `cMusicManager::GetRadioInCar`, `IsRadioSilent` in `RadioStation.cpp`, 81bd8b2f69
@@ -2365,6 +2368,8 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfw.cpp`, 8baf4b25cd: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfwGameStates.cpp`, 0257135f5f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/realpath.cpp`, b786f494e0: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/AudioLogicVehicleEngine.cpp`, 51d0b3b058: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/AudioLogicVehicleEngine.cpp`, 98993a25c4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CameraProcess.cpp`, be409d13c1: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, 9f82e80904: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, d9c1b7b5b6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
