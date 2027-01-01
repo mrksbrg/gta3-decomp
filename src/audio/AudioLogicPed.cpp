@@ -152,17 +152,6 @@ cAudioManager::SetRangeOfFire(float &maxDist, uint8 &Vol)
 	SetPedSoundVolume(PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_VOLUME);
 }
 
-void
-cAudioManager::SetFlamethrowerLoop(void)
-{
-	m_sQueueSample.m_nLoopCount = 0;
-	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-	SET_EMITTING_VOLUME(PED_ONE_SHOT_WEAPON_FLAMETHROWER_VOLUME);
-	m_sQueueSample.m_bIs2D = FALSE;
-	m_sQueueSample.m_bStatic = FALSE;
-	m_sQueueSample.m_nFramesToPlay = 6;
-}
-
 static void
 StartPedSound(cAudioManager *audio, uint32 sample, uint8 &iSound, bool8 &narrowSoundRange)
 {
@@ -321,7 +310,12 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				break;
 			case WEAPONTYPE_FLAMETHROWER:
 				SetSampleOfFlamethrower(this, Vol, maxDist);
-				SetFlamethrowerLoop();
+				m_sQueueSample.m_nLoopCount = 0;
+				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+				SET_EMITTING_VOLUME(PED_ONE_SHOT_WEAPON_FLAMETHROWER_VOLUME);
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_nFramesToPlay = 6;
 				stereo = SetReflectionsOrStereo(this, stereo);
 				break;
 			case WEAPONTYPE_AK47:
