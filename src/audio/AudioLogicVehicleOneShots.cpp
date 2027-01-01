@@ -362,16 +362,6 @@ SetDoorOpenSound(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot &
 	SetDoorFrequencyAndRange(audio);
 }
 
-static void
-SetDoorCloseCounter(cAudioManager *audio, tVehicleOneShot &shot)
-{
-#ifdef THIS_IS_STUPID
-	audio->m_sQueueSample.m_nCounter = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index] + 22;
-#else
-	audio->m_sQueueSample.m_nCounter = shot.event + 22;
-#endif
-}
-
 void
 cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVehicleSoundCounters &counters)
 {
@@ -414,7 +404,11 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 		shot.volume = m_anRandomTable[2] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME) + VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME;
 		m_sQueueSample.m_nSampleIndex = FindDoorCloseSample(aVehicleSettings[params.m_nIndex].m_bDoorType);
 		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		SetDoorCloseCounter(this, shot);
+#ifdef THIS_IS_STUPID
+		m_sQueueSample.m_nCounter = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index] + 22;
+#else
+		m_sQueueSample.m_nCounter = shot.event + 22;
+#endif
 		SetDoorFrequencyAndRange(this);
 		ReflectVehicleSound();
 		break;
