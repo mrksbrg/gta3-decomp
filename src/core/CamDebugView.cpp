@@ -48,6 +48,17 @@ LimitAlpha(CCam *cam)
 	else if(cam->Alpha < DEGTORAD(-89.5f)) cam->Alpha = DEGTORAD(-89.5f);
 }
 
+static void
+WriteWhereCamLooks(CCam *cam)
+{
+	if(CHud::m_Wants_To_Draw_Hud){
+		char str[256];
+		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", cam->Source.x, cam->Source.y, cam->Source.z);
+		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", cam->Front.x, cam->Front.y, cam->Front.z);
+		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", cam->Front.x + cam->Source.x, cam->Front.y + cam->Source.y, cam->Front.z + cam->Source.z);
+	}
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -104,17 +115,6 @@ UpdateSpeed(float &Speed)
 		Speed = 0.0f;
 	if(Speed > 70.0f) Speed = 70.0f;
 	if(Speed < -70.0f) Speed = -70.0f;
-}
-
-static void
-WriteWhereCamLooks(CCam *cam)
-{
-	if(CHud::m_Wants_To_Draw_Hud){
-		char str[256];
-		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", cam->Source.x, cam->Source.y, cam->Source.z);
-		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", cam->Front.x, cam->Front.y, cam->Front.z);
-		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", cam->Front.x + cam->Source.x, cam->Front.y + cam->Source.y, cam->Front.z + cam->Source.z);
-	}
 }
 
 void
@@ -200,17 +200,6 @@ UpdateSpeed(float &Speed)
 		Speed = 0.0f;
 	if(Speed > 70.0f) Speed = 70.0f;
 	if(Speed < -70.0f) Speed = -70.0f;
-}
-
-static void
-WriteWhereCamLooks(CCam *cam)
-{
-	if(CHud::m_Wants_To_Draw_Hud){
-		char str[256];
-		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", cam->Source.x, cam->Source.y, cam->Source.z);
-		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", cam->Front.x, cam->Front.y, cam->Front.z);
-		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", cam->Front.x + cam->Source.x, cam->Front.y + cam->Source.y, cam->Front.z + cam->Source.z);
-	}
 }
 
 void
