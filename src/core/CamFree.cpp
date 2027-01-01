@@ -180,6 +180,13 @@ IsAlphaLimitedByCar(CCam *cam, CVehicle *car)
 	return car->GetModelIndex() != MI_FIRETRUCK && IsCamAboveCar(cam, car);
 }
 
+static bool
+IsNextDirectionForward(CCam *cam, CPad *pad)
+{
+	return !IsPlayerLookingAway(pad) &&
+		cam->DirectionWasLooking == LOOKING_FORWARD;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -210,8 +217,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	CPad* pad = CPad::GetPad(0);
 
 	// Next direction is non-existent in III
-	uint8 nextDirectionIsForward = !IsPlayerLookingAway(pad) &&
-		DirectionWasLooking == LOOKING_FORWARD;
+	uint8 nextDirectionIsForward = IsNextDirectionForward(this, pad);
 
 	uint8 camSetArrPos = FindCarCamSet(car, isBike, isPlane, isHeli);
 
