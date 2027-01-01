@@ -438,6 +438,26 @@ StartSample(cAudioManager *manager, tSound &sample)
 
 #undef WORKING_VOLUME_FIELD
 
+static void
+UpdatePlayingSamples(cAudioManager *manager)
+{
+	for (uint8 i = 0; i < manager->m_nRequestedCount[manager->m_nActiveQueue]; i++) {
+		tSound &sample = manager->m_aRequestedQueue[manager->m_nActiveQueue][manager->m_aRequestedOrderList[manager->m_nActiveQueue][i]];
+		if (sample.m_nSampleIndex != NO_SAMPLE)
+			UpdatePlayingSample(manager, sample);
+	}
+}
+
+static void
+StartNewSamples(cAudioManager *manager)
+{
+	for (uint8 i = 0; i < manager->m_nRequestedCount[manager->m_nActiveQueue]; i++) {
+		tSound &sample = manager->m_aRequestedQueue[manager->m_nActiveQueue][manager->m_aRequestedOrderList[manager->m_nActiveQueue][i]];
+		if (IsSampleToStart(manager, sample))
+			StartSample(manager, sample);
+	}
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -447,17 +467,9 @@ cAudioManager::ProcessActiveQueues()
 
 	ClearPlayedFlags(this);
 
-	for (uint8 i = 0; i < m_nRequestedCount[m_nActiveQueue]; i++) {
-		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
-		if (sample.m_nSampleIndex != NO_SAMPLE)
-			UpdatePlayingSample(this, sample);
-	}
+	UpdatePlayingSamples(this);
 	StopUnusedChannels(this);
-	for (uint8 i = 0; i < m_nRequestedCount[m_nActiveQueue]; i++) {
-		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
-		if (IsSampleToStart(this, sample))
-			StartSample(this, sample);
-	}
+	StartNewSamples(this);
 
 #ifdef USE_TIME_SCALE_FOR_AUDIO
 	ApplyTimeScale(this, timeScale);
