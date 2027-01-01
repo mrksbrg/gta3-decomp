@@ -140,18 +140,24 @@ RenderUnlessBehind(RpAtomic *atomic, RwFrame *clumpframe, float distsq)
 	RENDERCALLBACK(atomic);
 }
 
-RpAtomic*
-CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle(RpAtomic *atomic)
+static RpAtomic*
+RenderNearBigVehicle(RpAtomic *atomic, void (*render)(RpAtomic*, RwFrame*, float))
 {
 	RwFrame *clumpframe;
 	float distsq;
 
 	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
-	distsq = GetDistanceSquaredFromCamera(clumpframe);
-	if(distsq < ms_bigVehicleLod0Dist){
-		RenderUnlessBehind(atomic, clumpframe, distsq);
+	distsq = CVisibilityPlugins::GetDistanceSquaredFromCamera(clumpframe);
+	if(distsq < CVisibilityPlugins::ms_bigVehicleLod0Dist){
+		render(atomic, clumpframe, distsq);
 	}
 	return atomic;
+}
+
+RpAtomic*
+CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle(RpAtomic *atomic)
+{
+	return RenderNearBigVehicle(atomic, RenderUnlessBehind);
 }
 
 static void
@@ -174,15 +180,7 @@ SortUnlessBehind(RpAtomic *atomic, RwFrame *clumpframe, float distsq)
 RpAtomic*
 CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle(RpAtomic *atomic)
 {
-	RwFrame *clumpframe;
-	float distsq;
-
-	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
-	distsq = GetDistanceSquaredFromCamera(clumpframe);
-	if(distsq < ms_bigVehicleLod0Dist){
-		SortUnlessBehind(atomic, clumpframe, distsq);
-	}
-	return atomic;
+	return RenderNearBigVehicle(atomic, SortUnlessBehind);
 }
 
 static float
