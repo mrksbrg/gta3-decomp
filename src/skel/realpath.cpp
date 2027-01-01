@@ -102,9 +102,39 @@ MakeRoom(const char *resolved, ptrdiff_t length, long int path_max, tResolvedPat
    return false;
 }
 
-char *realpath(const char *name, char *resolved)
+static bool
+ResolveComponents(const char *name, const char *resolved, long int path_max, tResolvedPath &path)
 {
    const char *start, *end;
+
+   for (start = end = name; *start; start = end)
+   {
+      FindNextComponent(start, end);
+
+      if (end - start == 0)
+         break;
+      else if (end - start == 1 && start[0] == '.')
+         /* nothing */;
+      else if (IsParentFolder(start, end))
+      {
+         /* Back up to previous component, ignore if at root already.  */
+         BackUpToPreviousFolder(path.start, path.dest);
+      }
+      else
+      {
+         AddSeparatorIfMissing(path.dest);
+
+         if (path.dest + (end - start) >= path.limit && MakeRoom(resolved, end - start, path_max, path))
+            return true;
+
+         CopyComponent(start, end, path);
+      }
+   }
+   return false;
+}
+
+char *realpath(const char *name, char *resolved)
+{
    long int path_max;
    tResolvedPath path;
    path.dest = NULL;
@@ -148,29 +178,8 @@ char *realpath(const char *name, char *resolved)
       path.dest = path.start + 1;
    }
 
-   for (start = end = name; *start; start = end)
-   {
-      FindNextComponent(start, end);
-
-      if (end - start == 0)
-         break;
-      else if (end - start == 1 && start[0] == '.')
-         /* nothing */;
-      else if (IsParentFolder(start, end))
-      {
-         /* Back up to previous component, ignore if at root already.  */
-         BackUpToPreviousFolder(path.start, path.dest);
-      }
-      else
-      {
-         AddSeparatorIfMissing(path.dest);
-
-         if (path.dest + (end - start) >= path.limit && MakeRoom(resolved, end - start, path_max, path))
-            goto error;
-
-         CopyComponent(start, end, path);
-      }
-   }
+   if (ResolveComponents(name, resolved, path_max, path))
+      goto error;
    EndPath(path.start, path.dest);
 
    return path.start;
