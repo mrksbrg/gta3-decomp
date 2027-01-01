@@ -1115,7 +1115,7 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
         import movedmacros
         import wrapped
         try:
-            plain = enums.hoisted(a, wrapped.without(a, b), enums.reader(cc, old, f)) if f.endswith(".cpp") else b
+            plain = enums.hoisted(a, wrapped.without(a, b), enums.reader(cc, old, f)) if f.endswith((".cpp", ".c")) else b
         except (enums.Refused, wrapped.Refused) as e:
             raise Refused("%s, %s" % (f, e))
         odd = first_change(outside(a), outside(movedmacros.put_back(a, plain)))
