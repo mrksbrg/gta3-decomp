@@ -7,6 +7,7 @@
 #include "Camera.h"
 #include "Shadows.h"
 #include "main.h"
+#include "OneOf.h"
 
 #define BRIGHTLIGHTS_MAX_DIST (60.0f)	// invisible beyond this
 #define BRIGHTLIGHTS_FADE_DIST (45.0f)	// strongest between these two
@@ -130,7 +131,11 @@ static void
 FindBrightLightColour(const CBrightLight &light, int &r, int &g, int &b)
 {
 	float flicker = (CGeneral::GetRandomNumber()&0xFF) * 0.2f;
-	switch(light.m_type){
+	if(IsOneOf(light.m_type, BRIGHTLIGHT_FRONT_LONG, BRIGHTLIGHT_FRONT_SMALL, BRIGHTLIGHT_FRONT_BIG, BRIGHTLIGHT_FRONT_TALL)){
+		r = 255; g = 255; b = 255;
+	}else if(IsOneOf(light.m_type, BRIGHTLIGHT_REAR_LONG, BRIGHTLIGHT_REAR_SMALL, BRIGHTLIGHT_REAR_BIG, BRIGHTLIGHT_REAR_TALL)){
+		r = 255; g = flicker; b = flicker;
+	}else switch(light.m_type){
 	case BRIGHTLIGHT_TRAFFIC_GREEN:
 		r = flicker; g = 255; b = flicker;
 		break;
@@ -138,20 +143,6 @@ FindBrightLightColour(const CBrightLight &light, int &r, int &g, int &b)
 		r = 255; g = 128; b = flicker;
 		break;
 	case BRIGHTLIGHT_TRAFFIC_RED:
-		r = 255; g = flicker; b = flicker;
-		break;
-
-	case BRIGHTLIGHT_FRONT_LONG:
-	case BRIGHTLIGHT_FRONT_SMALL:
-	case BRIGHTLIGHT_FRONT_BIG:
-	case BRIGHTLIGHT_FRONT_TALL:
-		r = 255; g = 255; b = 255;
-		break;
-
-	case BRIGHTLIGHT_REAR_LONG:
-	case BRIGHTLIGHT_REAR_SMALL:
-	case BRIGHTLIGHT_REAR_BIG:
-	case BRIGHTLIGHT_REAR_TALL:
 		r = 255; g = flicker; b = flicker;
 		break;
 
