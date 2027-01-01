@@ -219,14 +219,14 @@ RenderParticle2D(CParticle *particle)
 	if ( particle->m_nRotation != 0 )
 	{
 		 CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension(
-				particle->m_vecPosition.x,
+				{ particle->m_vecPosition.x,
 				particle->m_vecPosition.y,
 				particle->m_fSize * 63.0f,
-				particle->m_fSize * 63.0f,
-				particle->m_Color,
+				particle->m_fSize * 63.0f },
+				{ &particle->m_Color,
 				particle->m_nColorIntensity,
-				(float)particle->m_nRotation, //DEGTORAD((float)particle->m_nRotation) ps2
-				particle->m_nAlpha);
+				particle->m_nAlpha },
+				(float)particle->m_nRotation); //DEGTORAD((float)particle->m_nRotation) ps2
 	}
 	else
 	{

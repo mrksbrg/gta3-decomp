@@ -43,6 +43,14 @@ struct CSpritePlace2D
 	float h;
 };
 
+// The colour of a sprite without depth, how strong it is and how much shines through
+struct CSpriteShade2D
+{
+	const RwRGBA *colour;
+	int16 intens;
+	uint8 alpha;
+};
+
 class CSprite
 {
 	static float m_f2DNearScreenZ;
@@ -64,7 +72,7 @@ public:
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA *colours);
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CVector2D *corners, const CRGBA *colours);
 	static void RenderBufferedOneXLUSprite2D(const CSpritePlace2D &place, const RwRGBA &colour, int16 intens, uint8 alpha);
-	static void RenderBufferedOneXLUSprite2D_Rotate_Dimension(float x, float y, float w, float h, const RwRGBA &colour, int16 intens, float rotation, uint8 alpha);
+	static void RenderBufferedOneXLUSprite2D_Rotate_Dimension(const CSpritePlace2D &place, const CSpriteShade2D &shade, float rotation);
 
 };
 
