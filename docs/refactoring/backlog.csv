@@ -152,7 +152,7 @@ G111d,src/peds/PopulationInCar.cpp,mac,3,2.37,161,0.60
 G111g,src/peds/PopulationAddPed.cpp,lap1,3,2.37,155,0.60
 G112,src/control/CarAI.cpp,mac,3,2.49,666,0.59
 G113,src/core/main.cpp,mac,3,2.66,2504,0.52
-G113a,src/core/mainPS2.cpp,win,3,2.66,2504,0.52
+G113a,src/core/mainPS2.cpp,mac,3,2.66,2504,0.52
 G113b,src/core/mainSplash.cpp,lap1,3,2.66,2504,0.52
 G114,src/vehicles/Vehicle.cpp,mac,3,2.67,1385,0.54
 G115,src/control/Script.cpp,mac,3,2.77,3016,0.34
