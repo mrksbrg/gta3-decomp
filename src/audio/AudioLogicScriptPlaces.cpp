@@ -79,6 +79,37 @@ cAudioManager::QueuePornCinemaSamples(uint8 sound, eSfxSample sample)
 	gPornNextTime = time + 2000 + m_anRandomTable[3] % 6000;
 }
 
+// A cinema or a flat: what is heard there and how far
+struct tPornCinema
+{
+	uint8 sound;
+	uint32 loop;
+	uint8 bank;
+	eSfxSample groan;
+	float maxDistance;
+};
+
+static const tPornCinema aPornCinemas[] = {
+	{ SCRIPT_SOUND_PORN_CINEMA_1_S, SFX_PORN_1_LOOP, SFX_BANK_BUILDING_PORN_1, SFX_PORN_1_GROAN_1, PORN_CINEMA_SHORT_MAX_DIST },
+	{ SCRIPT_SOUND_MISTY_SEX_S, SFX_PORN_1_LOOP, SFX_BANK_BUILDING_PORN_1, SFX_PORN_1_GROAN_1, PORN_CINEMA_SHORT_MAX_DIST },
+	{ SCRIPT_SOUND_PORN_CINEMA_1_L, SFX_PORN_1_LOOP, SFX_BANK_BUILDING_PORN_1, SFX_PORN_1_GROAN_1, PORN_CINEMA_LONG_MAX_DIST },
+	{ SCRIPT_SOUND_MISTY_SEX_L, SFX_PORN_1_LOOP, SFX_BANK_BUILDING_PORN_1, SFX_PORN_1_GROAN_1, PORN_CINEMA_LONG_MAX_DIST },
+	{ SCRIPT_SOUND_PORN_CINEMA_2_S, SFX_PORN_2_LOOP, SFX_BANK_BUILDING_PORN_2, SFX_PORN_2_GROAN_1, PORN_CINEMA_SHORT_MAX_DIST },
+	{ SCRIPT_SOUND_PORN_CINEMA_2_L, SFX_PORN_2_LOOP, SFX_BANK_BUILDING_PORN_2, SFX_PORN_2_GROAN_1, PORN_CINEMA_LONG_MAX_DIST },
+	{ SCRIPT_SOUND_PORN_CINEMA_3_S, SFX_PORN_3_LOOP, SFX_BANK_BUILDING_PORN_3, SFX_PORN_3_GROAN_1, PORN_CINEMA_SHORT_MAX_DIST },
+	{ SCRIPT_SOUND_PORN_CINEMA_3_L, SFX_PORN_3_LOOP, SFX_BANK_BUILDING_PORN_3, SFX_PORN_3_GROAN_1, PORN_CINEMA_LONG_MAX_DIST },
+};
+
+static const tPornCinema *
+FindPornCinema(uint8 sound)
+{
+	for (uint32 i = 0; i < ARRAY_SIZE(aPornCinemas); i++) {
+		if (aPornCinemas[i].sound == sound)
+			return &aPornCinemas[i];
+	}
+	return nil;
+}
+
 void
 cAudioManager::ProcessPornCinema(uint8 sound)
 {
@@ -86,58 +117,14 @@ cAudioManager::ProcessPornCinema(uint8 sound)
 	float distSquared;
 	float maxDistSquared;
 
-	switch (sound) {
-	case SCRIPT_SOUND_PORN_CINEMA_1_S:
-	case SCRIPT_SOUND_MISTY_SEX_S:
-		m_sQueueSample.m_nSampleIndex = SFX_PORN_1_LOOP;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_1;
-		maxDistSquared = SQR(PORN_CINEMA_SHORT_MAX_DIST);
-		sample = SFX_PORN_1_GROAN_1;
-		m_sQueueSample.m_MaxDistance = PORN_CINEMA_SHORT_MAX_DIST;
-		break;
-	case SCRIPT_SOUND_PORN_CINEMA_1_L:
-	case SCRIPT_SOUND_MISTY_SEX_L:
-		m_sQueueSample.m_nSampleIndex = SFX_PORN_1_LOOP;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_1;
-		maxDistSquared = SQR(PORN_CINEMA_LONG_MAX_DIST);
-		sample = SFX_PORN_1_GROAN_1;
-		m_sQueueSample.m_MaxDistance = PORN_CINEMA_LONG_MAX_DIST;
-		break;
-	case SCRIPT_SOUND_PORN_CINEMA_2_S:
-		m_sQueueSample.m_nSampleIndex = SFX_PORN_2_LOOP;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_2;
-		maxDistSquared = SQR(PORN_CINEMA_SHORT_MAX_DIST);
-		sample = SFX_PORN_2_GROAN_1;
-		m_sQueueSample.m_MaxDistance = PORN_CINEMA_SHORT_MAX_DIST;
-		break;
-	case SCRIPT_SOUND_PORN_CINEMA_2_L:
-		m_sQueueSample.m_nSampleIndex = SFX_PORN_2_LOOP;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_2;
-		maxDistSquared = SQR(PORN_CINEMA_LONG_MAX_DIST);
-		sample = SFX_PORN_2_GROAN_1;
-		m_sQueueSample.m_MaxDistance = PORN_CINEMA_LONG_MAX_DIST;
-		break;
-	case SCRIPT_SOUND_PORN_CINEMA_3_S:
-		m_sQueueSample.m_nSampleIndex = SFX_PORN_3_LOOP;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_3;
-		maxDistSquared = SQR(PORN_CINEMA_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = PORN_CINEMA_SHORT_MAX_DIST;
-		sample = SFX_PORN_3_GROAN_1;
-		break;
-	case SCRIPT_SOUND_PORN_CINEMA_3_L:
-		m_sQueueSample.m_nSampleIndex = SFX_PORN_3_LOOP;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_3;
-		maxDistSquared = SQR(PORN_CINEMA_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = PORN_CINEMA_LONG_MAX_DIST;
-		sample = SFX_PORN_3_GROAN_1;
-		break;
-	default:
-#ifdef FIX_BUGS
+	const tPornCinema *cinema = FindPornCinema(sound);
+	if (cinema == nil)
 		return;
-#else
-		break;
-#endif
-	}
+	m_sQueueSample.m_nSampleIndex = cinema->loop;
+	m_sQueueSample.m_nBankIndex = cinema->bank;
+	maxDistSquared = SQR(cinema->maxDistance);
+	sample = cinema->groan;
+	m_sQueueSample.m_MaxDistance = cinema->maxDistance;
 	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
 	if (!(distSquared < maxDistSquared))
 		return;
