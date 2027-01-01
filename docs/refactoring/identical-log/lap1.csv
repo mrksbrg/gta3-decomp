@@ -3037,3 +3037,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,E,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,D,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCollisions.cpp:645 is a preprocessor line or switched off in this build, so the comparison cannot see the change: GetCarSpeedOnRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist, float vehSpeedSqr). Other settings do not prove it either: line 658 is outside the changed functions: static float"
 2027-01-01,,D,GetCarSpeedTowardsPed,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,D,FaceHittingCar,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCollisions.cpp:755 is outside functions and no plain declaration: #ifdef VC_PED_PORTS

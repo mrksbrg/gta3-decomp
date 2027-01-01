@@ -435,7 +435,6 @@ GetSpeedOnLeftSide(CPed *ped, CVehicle *veh, const CVector &vehDist, float vehSp
 	return vehRightVecAndSpeedDotProd;
 }
 
-#ifndef VC_PED_PORTS
 static float
 GetSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
 {
@@ -470,6 +469,7 @@ GetSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehS
 	return vehRightVecAndSpeedDotProd;
 }
 
+#ifndef VC_PED_PORTS
 static void
 HitPlayerWithCar(CPed *ped, CVehicle *veh, float vehSpeedSqr)
 {
@@ -641,42 +641,6 @@ LeaveSlowCar(CPed *ped, CVehicle *veh)
 #endif
 
 #ifdef VC_PED_PORTS
-static float
-GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
-{
-	CVector colMinVec = collidingCol->boundingBox.min;
-	CVector colMaxVec = collidingCol->boundingBox.max;
-
-	CVector vehColCenterDist = veh->GetMatrix() * ((colMinVec + colMaxVec) * 0.5f) - ped->GetPosition();
-
-	// TLVC = To look vehicle center
-
-	float angleToVehFront = veh->GetForward().Heading();
-	float angleDiffFromLookingFrontTLVC = angleToVehFront - vehColCenterDist.Heading();
-	angleDiffFromLookingFrontTLVC = CGeneral::LimitRadianAngle(angleDiffFromLookingFrontTLVC);
-
-	// I don't know why do we use that
-	float vehTopRightHeading = Atan2(colMaxVec.x - colMinVec.x, colMaxVec.y - colMinVec.y);
-
-	CVector vehDist = ped->GetPosition() - veh->GetPosition();
-	vehDist.Normalise();
-
-	float vehRightVecAndSpeedDotProd;
-
-	if (Abs(angleDiffFromLookingFrontTLVC) >= vehTopRightHeading && Abs(angleDiffFromLookingFrontTLVC) < PI - vehTopRightHeading) {
-		if (angleDiffFromLookingFrontTLVC <= 0.0f) {
-			vehRightVecAndSpeedDotProd = GetSpeedOnRightSide(ped, veh, vehDist, vehSpeedSqr);
-		} else {
-			vehRightVecAndSpeedDotProd = GetSpeedOnLeftSide(ped, veh, vehDist, vehSpeedSqr);
-		}
-	} else {
-		vehRightVecAndSpeedDotProd = DotProduct(vehDist, veh->m_vecMoveSpeed);
-	}
-	return vehRightVecAndSpeedDotProd;
-}
-#endif
-
-#ifdef VC_PED_PORTS
 static bool
 SufferFromImpulse(CPed *ped, float adjustedImpulse)
 {
@@ -725,7 +689,7 @@ static void
 FaceHittingCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
 {
 	CColModel* collidingCol = CModelInfo::GetModelInfo(collidingVeh->m_modelIndex)->GetColModel();
-	float vehRightVecAndSpeedDotProd = GetCarSpeedTowardsPed(ped, collidingVeh, collidingCol, collidingVehSpeedSqr);
+	float vehRightVecAndSpeedDotProd = GetSpeedTowardsPed(ped, collidingVeh, collidingCol, collidingVehSpeedSqr);
 
 	if (vehRightVecAndSpeedDotProd <= 0.1f) {
 		if (ped->m_nPedState != PED_FIGHT) {
