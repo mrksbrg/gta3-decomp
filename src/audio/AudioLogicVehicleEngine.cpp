@@ -846,6 +846,20 @@ FindAccelerationMultipler(cVehicleParams &params, cTransmission *transmission)
 	return Clamp(relativeVelocityChange, 0.0f, 1.0f);
 }
 
+struct AcceleratingEngine
+{
+	int freqModifier;
+	uint8 engineSoundType;
+	bool8 channelUsed;
+};
+
+static void
+PlayAcceleratingEngine(cAudioManager *manager, CVector &pos, int32 gearFreqAdj, const AcceleratingEngine &engine)
+{
+	PlaceAccelChannel(manager, manager->CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
+	PlayAccelSample(manager, gearFreqAdj + engine.freqModifier + 22050, engine.engineSoundType, engine.channelUsed);
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -919,8 +933,7 @@ PlayCruising:
 				return;
 		}
 
-		PlaceAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
-		PlayAccelSample(this, GearFreqAdj[CurrentPretendGear] + freqModifier + 22050, engineSoundType, channelUsed);
+		PlayAcceleratingEngine(this, pos, GearFreqAdj[CurrentPretendGear], { freqModifier, engineSoundType, channelUsed });
 	}
 	LastAccel = accelerateState;
 
