@@ -634,6 +634,21 @@ IsNothingToDraw(void *arg)
 	return false;
 }
 
+static bool
+StartFrameWithSky(void)
+{
+	if(CWeather::LightningFlash && !CCullZones::CamNoRain()){
+		if(!DoRWStuffStartOfFrame_Horizon({ 255, 255, 255, 255, 255, 255 }, 255))
+			return false;
+	}else{
+		if(!DoRWStuffStartOfFrame_Horizon({ (int16)CTimeCycle::GetSkyTopRed(), (int16)CTimeCycle::GetSkyTopGreen(), (int16)CTimeCycle::GetSkyTopBlue(),
+					(int16)CTimeCycle::GetSkyBottomRed(), (int16)CTimeCycle::GetSkyBottomGreen(), (int16)CTimeCycle::GetSkyBottomBlue() },
+					255))
+			return false;
+	}
+	return true;
+}
+
 void
 Idle(void *arg)
 {
@@ -678,15 +693,8 @@ Idle(void *arg)
 
 		PrepareFrame();
 
-		if(CWeather::LightningFlash && !CCullZones::CamNoRain()){
-			if(!DoRWStuffStartOfFrame_Horizon({ 255, 255, 255, 255, 255, 255 }, 255))
-				goto popret;
-		}else{
-			if(!DoRWStuffStartOfFrame_Horizon({ (int16)CTimeCycle::GetSkyTopRed(), (int16)CTimeCycle::GetSkyTopGreen(), (int16)CTimeCycle::GetSkyTopBlue(),
-						(int16)CTimeCycle::GetSkyBottomRed(), (int16)CTimeCycle::GetSkyBottomGreen(), (int16)CTimeCycle::GetSkyBottomBlue() },
-						255))
-				goto popret;
-		}
+		if(!StartFrameWithSky())
+			goto popret;
 
 		DefinedState();
 
