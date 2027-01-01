@@ -65,6 +65,13 @@ RaiseCamForClosePed(CCam *cam, CPed *Player, int ClosestPed, const CVector &CamT
 }
 
 static void
+NoteTrain(CCam *cam, CEntity *vehicle)
+{
+	if(((CVehicle*)vehicle)->IsTrain())
+		cam->m_bTheHeightFixerVehicleIsATrain = true;
+}
+
+static void
 RememberHighestCar(CCam *cam, CEntity *vehicle, bool &FoundCar, float &HighestCar)
 {
 	float height = vehicle->GetColModel()->boundingBox.GetSize().z;
@@ -74,8 +81,14 @@ RememberHighestCar(CCam *cam, CEntity *vehicle, bool &FoundCar, float &HighestCa
 		FoundCar = true;
 		HighestCar = height;
 	}
-	if(((CVehicle*)vehicle)->IsTrain())
-		cam->m_bTheHeightFixerVehicleIsATrain = true;
+	NoteTrain(cam, vehicle);
+}
+
+static bool
+IsCarAt(CCam *cam, const CVector &TestPoint, CColPoint &colPoint, CEntity *&vehicle)
+{
+	return CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
+	   vehicle->IsVehicle();
 }
 
 static void
@@ -90,24 +103,20 @@ RaiseCamForVehicles(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &c
 	TestBase.z -= 0.15f;
 
 	TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
-	if(CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
-	   vehicle->IsVehicle()){
+	if(IsCarAt(cam, TestPoint, colPoint, vehicle)){
 		float height = vehicle->GetColModel()->boundingBox.GetSize().z;
 		FoundCar = true;
 		HighestCar = height;
-		if(((CVehicle*)vehicle)->IsTrain())
-			cam->m_bTheHeightFixerVehicleIsATrain = true;
+		NoteTrain(cam, vehicle);
 	}
 
 	TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle+DEGTORAD(28.0f)), Sin(BetaAngle+DEGTORAD(28.0f)), 0.0f);
-	if(CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
-	   vehicle->IsVehicle()){
+	if(IsCarAt(cam, TestPoint, colPoint, vehicle)){
 		RememberHighestCar(cam, vehicle, FoundCar, HighestCar);
 	}
 
 	TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle-DEGTORAD(28.0f)), Sin(BetaAngle-DEGTORAD(28.0f)), 0.0f);
-	if(CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
-	   vehicle->IsVehicle()){
+	if(IsCarAt(cam, TestPoint, colPoint, vehicle)){
 		RememberHighestCar(cam, vehicle, FoundCar, HighestCar);
 	}
 
@@ -130,61 +139,189 @@ LimitRoadOffset(CCam *cam, const CColPoint &colPoint)
 	}
 }
 
+// How high the camera would be, and the road below or above it
+struct HeightAboveRoad
+{
+	float z;
+	float RoadZ;
+	float MinHeightAboveRoad;
+};
+
+static void
+KeepCamAboveRoad(CCam *cam, const HeightAboveRoad &height, bool &PreviouslyFailedRoadHeightCheck)
+{
+	if(height.z - height.RoadZ < height.MinHeightAboveRoad){
+		cam->m_fRoadOffSet = height.RoadZ + height.MinHeightAboveRoad - height.z;
+		PreviouslyFailedRoadHeightCheck = true;
+	}else{
+		if(cam->m_bCollisionChecksOn)
+			PreviouslyFailedRoadHeightCheck = false;
+		else
+			cam->m_fRoadOffSet = 0.0f;
+	}
+}
+
+// Where the camera is, seen from its target
+struct WayToCam
+{
+	float DistOnGround;
+	float BetaAngle;
+};
+
+static void
+RaiseCamForRoad(CCam *cam, const WayToCam &way, CColPoint &colPoint, bool &PreviouslyFailedRoadHeightCheck)
+{
+	CVector TestPoint;
+	CEntity *road;
+	float GroundZ = 0.0f;
+	bool FoundGround = false;
+	float RoofZ = 0.0f;
+	bool FoundRoof = false;
+	static float MinHeightAboveRoad = 0.9f;
+
+	TestPoint = cam->CamTargetEntity->GetPosition() - way.DistOnGround * CVector(Cos(way.BetaAngle), Sin(way.BetaAngle), 0.0f);
+	cam->m_fRoadOffSet = 0.0f;
+
+	if(CWorld::ProcessVerticalLine(TestPoint, -1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
+		FoundGround = true;
+		GroundZ = colPoint.point.z;
+	}
+	// Move up if too close to ground
+	if(FoundGround){
+		KeepCamAboveRoad(cam, { TestPoint.z, GroundZ, MinHeightAboveRoad }, PreviouslyFailedRoadHeightCheck);
+	}else{
+		if(CWorld::ProcessVerticalLine(TestPoint, 1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
+			FoundRoof = true;
+			RoofZ = colPoint.point.z;
+		}
+		if(FoundRoof){
+			KeepCamAboveRoad(cam, { TestPoint.z, RoofZ, MinHeightAboveRoad }, PreviouslyFailedRoadHeightCheck);
+		}
+	}
+}
+
+// Which of the peds near the player is closest to the camera
+struct PedClosestToCam
+{
+	int Index;
+	bool Found;
+	float Dist;
+};
+
+static void
+RememberClosestPed(int i, const CVector &CamToPed, PedClosestToCam &closest)
+{
+	if(closest.Found){
+		if(CamToPed.Magnitude2D() < closest.Dist){
+			closest.Index = i;
+			closest.Dist = CamToPed.Magnitude2D();
+		}
+	}else{
+		closest.Found = true;
+		closest.Index = i;
+		closest.Dist = CamToPed.Magnitude2D();
+	}
+}
+
+static void
+RaiseCamForNearPeds(CCam *cam, CPed *Player, const CVector &CamToTarget, float ClosestPedDist)
+{
+	int i = 0;
+	CVector CamToPed;
+	float PedZDist;
+	PedClosestToCam closest = { 0, false, ClosestPedDist };
+
+	// Find ped closest to camera
+	while(i < Player->m_numNearPeds){
+		if(Player->m_nearPeds[i] && Player->m_nearPeds[i]->GetPedState() != PED_DEAD){
+			CamToPed = Player->m_nearPeds[i]->GetPosition() - TheCamera.GetGameCamPosition();
+			RememberClosestPed(i, CamToPed, closest);
+		}
+		i++;
+	}
+
+	if(closest.Found){
+		RaiseCamForClosePed(cam, Player, closest.Index, CamToTarget);
+	}else{
+		PedZDist = 0.0f;
+		cam->m_fPedBetweenCameraHeightOffset = 0.0f;
+	}
+}
+
+static void
+MoveCamUpForRoad(CCam *cam, const WayToCam &way, CColPoint &colPoint, bool &PreviouslyFailedRoadHeightCheck)
+{
+	bool Inside = false;
+	bool OnRoad = IsOnRoadSurface(cam->CamTargetEntity);
+
+	if(CCullZones::PlayerNoRain())
+		Inside = true;
+
+	if(ShouldCheckRoadHeight(cam, Inside, OnRoad, PreviouslyFailedRoadHeightCheck)){
+		RaiseCamForRoad(cam, way, colPoint, PreviouslyFailedRoadHeightCheck);
+	}
+}
+
+static bool
+MovesUpForPeds(int16 Mode)
+{
+	return Mode == CCam::MODE_FOLLOWPED || Mode == CCam::MODE_FIGHT_CAM;
+}
+
+static bool
+IsRaisedForRoadOnly(CCam *cam, bool PreviouslyFailedRoadHeightCheck)
+{
+	return PreviouslyFailedRoadHeightCheck && cam->m_fCloseInPedHeightOffset < 0.0001f;
+}
+
+static void
+SetHeightsForBoat(CCam *cam)
+{
+	cam->m_fRoadOffSet = 0.0f;
+	cam->m_fDimensionOfHighestNearCar = 1.0f;
+	cam->m_fPedBetweenCameraHeightOffset = 0.0f;
+}
+
+static bool
+LooksAtPed(CCam *cam)
+{
+	return cam->CamTargetEntity && cam->CamTargetEntity->IsPed();
+}
+
+static void
+KeepInReach(float &DistOnGround)
+{
+	if(DistOnGround > 10.0f)
+		DistOnGround = 10.0f;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
-	int i = 0;
 	bool StandingOnBoat = false;
 	static bool PreviouslyFailedRoadHeightCheck = false;
-	CVector CamToTarget, CamToPed;
+	CVector CamToTarget;
 	float DistOnGround, BetaAngle;
 	CPed *Player;
-	int ClosestPed = 0;
-	bool FoundPed = false;
-	float ClosestPedDist, PedZDist;
+	float PedZDist;
 	CColPoint colPoint;
 
 	CamToTarget = TheCamera.pTargetEntity->GetPosition() - TheCamera.GetGameCamPosition();
 	DistOnGround = CamToTarget.Magnitude2D();
 	BetaAngle = CGeneral::GetATanOfXY(CamToTarget.x, CamToTarget.y);
 	m_bTheHeightFixerVehicleIsATrain = false;
-	ClosestPedDist = 0.0f;
 	// CGeneral::GetATanOfXY(TheCamera.GetForward().x, TheCamera.GetForward().y);
 	Player = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
 
-	if(DistOnGround > 10.0f)
-		DistOnGround = 10.0f;
+	KeepInReach(DistOnGround);
 
-	if(CamTargetEntity && CamTargetEntity->IsPed()){
+	if(LooksAtPed(this)){
 		if(IsPlayerOnBoat())
 			StandingOnBoat = true;
 
 		// Move up the camera if there is a ped close to it
-		if(Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM){
-			// Find ped closest to camera
-			while(i < Player->m_numNearPeds){
-				if(Player->m_nearPeds[i] && Player->m_nearPeds[i]->GetPedState() != PED_DEAD){
-					CamToPed = Player->m_nearPeds[i]->GetPosition() - TheCamera.GetGameCamPosition();
-					if(FoundPed){
-						if(CamToPed.Magnitude2D() < ClosestPedDist){
-							ClosestPed = i;
-							ClosestPedDist = CamToPed.Magnitude2D();
-						}
-					}else{
-						FoundPed = true;
-						ClosestPed = i;
-						ClosestPedDist = CamToPed.Magnitude2D();
-					}
-				}
-				i++;
-			}
-
-			if(FoundPed){
-				RaiseCamForClosePed(this, Player, ClosestPed, CamToTarget);
-			}else{
-				PedZDist = 0.0f;
-				m_fPedBetweenCameraHeightOffset = 0.0f;
-			}
+		if(MovesUpForPeds(Mode)){
+			RaiseCamForNearPeds(this, Player, CamToTarget, 0.0f);
 		}else
 			PedZDist = 0.0f;
 
@@ -196,67 +333,14 @@ CCam::ProcessSpecialHeightRoutines(void)
 
 		// Move up for road
 		if(MovesUpForRoad(Mode)){
-			bool Inside = false;
-			bool OnRoad = IsOnRoadSurface(CamTargetEntity);
-
-			if(CCullZones::PlayerNoRain())
-				Inside = true;
-
-			if(ShouldCheckRoadHeight(this, Inside, OnRoad, PreviouslyFailedRoadHeightCheck)){
-				CVector TestPoint;
-				CEntity *road;
-				float GroundZ = 0.0f;
-				bool FoundGround = false;
-				float RoofZ = 0.0f;
-				bool FoundRoof = false;
-				static float MinHeightAboveRoad = 0.9f;
-
-				TestPoint = CamTargetEntity->GetPosition() - DistOnGround * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
-				m_fRoadOffSet = 0.0f;
-
-				if(CWorld::ProcessVerticalLine(TestPoint, -1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
-					FoundGround = true;
-					GroundZ = colPoint.point.z;
-				}
-				// Move up if too close to ground
-				if(FoundGround){
-					if(TestPoint.z - GroundZ < MinHeightAboveRoad){
-						m_fRoadOffSet = GroundZ + MinHeightAboveRoad - TestPoint.z;
-						PreviouslyFailedRoadHeightCheck = true;
-					}else{
-						if(m_bCollisionChecksOn)
-							PreviouslyFailedRoadHeightCheck = false;
-						else
-							m_fRoadOffSet = 0.0f;
-					}
-				}else{
-					if(CWorld::ProcessVerticalLine(TestPoint, 1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
-						FoundRoof = true;
-						RoofZ = colPoint.point.z;
-					}
-					if(FoundRoof){
-						if(TestPoint.z - RoofZ < MinHeightAboveRoad){
-							m_fRoadOffSet = RoofZ + MinHeightAboveRoad - TestPoint.z;
-							PreviouslyFailedRoadHeightCheck = true;
-						}else{
-							if(m_bCollisionChecksOn)
-								PreviouslyFailedRoadHeightCheck = false;
-							else
-								m_fRoadOffSet = 0.0f;
-						}
-					}
-				}
-			}
+			MoveCamUpForRoad(this, { DistOnGround, BetaAngle }, colPoint, PreviouslyFailedRoadHeightCheck);
 		}
 
-		if(PreviouslyFailedRoadHeightCheck && m_fCloseInPedHeightOffset < 0.0001f){
+		if(IsRaisedForRoadOnly(this, PreviouslyFailedRoadHeightCheck)){
 			LimitRoadOffset(this, colPoint);
 		}
 	}
 
-	if(StandingOnBoat){
-		m_fRoadOffSet = 0.0f;
-		m_fDimensionOfHighestNearCar = 1.0f;
-		m_fPedBetweenCameraHeightOffset = 0.0f;
-	}
+	if(StandingOnBoat)
+		SetHeightsForBoat(this);
 }
