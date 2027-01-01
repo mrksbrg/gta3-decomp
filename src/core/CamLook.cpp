@@ -174,6 +174,13 @@ FindSideView(CCam *cam, float &Dist, float &TargetOrientation, CVector &TargetCo
 	TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
 }
 
+static void
+PlaceCamAtSide(CCam *cam, const CVector &TargetCoors, float Dist, float angle)
+{
+	cam->Source.x = Dist*Cos(angle) + TargetCoors.x;
+	cam->Source.y = Dist*Sin(angle) + TargetCoors.y;
+}
+
 void
 CCam::LookLeft(void)
 {
@@ -183,8 +190,7 @@ CCam::LookLeft(void)
 	if(IsStringOrBoatCam(this)){
 		LookingLeft = true;
 		FindSideView(this, Dist, TargetOrientation, TargetCoors);
-		Source.x = Dist*Cos(TargetOrientation - HALFPI) + TargetCoors.x;
-		Source.y = Dist*Sin(TargetOrientation - HALFPI) + TargetCoors.y;
+		PlaceCamAtSide(this, TargetCoors, Dist, TargetOrientation - HALFPI);
 		KeepSideViewClear(this, TargetCoors);
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
@@ -205,8 +211,7 @@ CCam::LookRight(void)
 	if(IsStringOrBoatCam(this)){
 		LookingRight = true;
 		FindSideView(this, Dist, TargetOrientation, TargetCoors);
-		Source.x = Dist*Cos(TargetOrientation + HALFPI) + TargetCoors.x;
-		Source.y = Dist*Sin(TargetOrientation + HALFPI) + TargetCoors.y;
+		PlaceCamAtSide(this, TargetCoors, Dist, TargetOrientation + HALFPI);
 		KeepSideViewClear(this, TargetCoors);
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
