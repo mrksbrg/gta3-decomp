@@ -121,11 +121,11 @@ FindDirectionOfBarpost(float fDirectionZ)
 }
 
 static void
-ThrowBarpostPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+ThrowBarpostPieces(const PlaceOfDamage &place, int8 &nFrameGen)
 {
 	for (int32 i = 0; i < 32; i++) {
-		CVector vecDir = FindDirectionOfBarpost(fDirectionZ);
-		ThrowStripedPiece(vecPos, vecDir, nFrameGen);
+		CVector vecDir = FindDirectionOfBarpost(place.fDirectionZ);
+		ThrowStripedPiece(*place.vecPos, vecDir, nFrameGen);
 	}
 }
 
@@ -174,7 +174,7 @@ SmashIntoPieces(CObject *object, const CVector &vecPos, float fDirectionZ, int8 
 	}
 	case DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY: {
 		HideAtRest(object);
-		ThrowBarpostPieces(vecPos, fDirectionZ, nFrameGen);
+		ThrowBarpostPieces({ &vecPos, fDirectionZ }, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, vecPos);
 		break;
 	}
