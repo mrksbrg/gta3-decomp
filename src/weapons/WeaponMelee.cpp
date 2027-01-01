@@ -272,8 +272,15 @@ IsMissed(CPed *victimPed, bool collided)
 	return IsPlayerGettingUp(victimPed) || !collided;
 }
 
+struct MeleeSwing
+{
+	CWeaponInfo *info;
+	bool anim2Playing;
+	CVector *fireSource;
+};
+
 static void
-HitIfInReach(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, CWeaponInfo *info, bool anim2Playing, CVector &fireSource)
+HitIfInReach(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeSwing &swing)
 {
 	if (!IsTargetOfMelee(shooterPed, victimPed))
 		return;
@@ -284,23 +291,23 @@ HitIfInReach(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, CWeaponInfo *in
 	AimLowAtLyingPed(victimPed, victimPedCol);
 
 
-	float victimPedRadius = victimPed->GetBoundRadius() + info->m_fRadius;
+	float victimPedRadius = victimPed->GetBoundRadius() + swing.info->m_fRadius;
 	if (!CanBeHitByMelee(victimPed))
 		return;
 
 	CVector victimPedPos = victimPed->GetPosition();
-	if ( !(SQR(victimPedRadius) > (victimPedPos-fireSource).MagnitudeSqr()) )
+	if ( !(SQR(victimPedRadius) > (victimPedPos-*swing.fireSource).MagnitudeSqr()) )
 		return;
 
 	CVector collisionDist;
 
-	FindSphereHit(victimPedCol, { victimPedPos, fireSource, info }, collisionDist, collided);
+	FindSphereHit(victimPedCol, { victimPedPos, *swing.fireSource, swing.info }, collisionDist, collided);
 
 	if ( IsMissed(victimPed, collided) )
 		return;
 
 	float victimPedHealth = victimPed->m_fHealth;
-	CVector bloodPos = fireSource + (collisionDist*0.7f);
+	CVector bloodPos = *swing.fireSource + (collisionDist*0.7f);
 
 	CVector2D posOffset(shooterPed->GetPosition().x-victimPedPos.x, shooterPed->GetPosition().y-victimPedPos.y);
 
@@ -308,12 +315,12 @@ HitIfInReach(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, CWeaponInfo *in
 
 	bool isBat = weapon->m_eWeaponType == WEAPONTYPE_BASEBALLBAT;
 
-	HurtVictim(weapon, shooterPed, victimPed, { info, isBat, anim2Playing, localDir });
+	HurtVictim(weapon, shooterPed, victimPed, { swing.info, isBat, swing.anim2Playing, localDir });
 
 
 	AddBloodOfHit(bloodPos, isBat, collisionDist, victimPed);
 
-	KnockDownVictim(shooterPed, victimPed, posOffset, { isBat, anim2Playing, localDir, victimPedHealth });
+	KnockDownVictim(shooterPed, victimPed, posOffset, { isBat, swing.anim2Playing, localDir, victimPedHealth });
 
 
 	weapon->m_eWeaponState = WEAPONSTATE_MELEE_MADECONTACT;
@@ -339,7 +346,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		CPed *victimPed = shooterPed->m_nearPeds[i];
 		ASSERT(victimPed!=nil);
 
-		HitIfInReach(this, shooterPed, victimPed, info, anim2Playing, fireSource);
+		HitIfInReach(this, shooterPed, victimPed, { info, anim2Playing, &fireSource });
 	}
 
 	return true;
