@@ -521,18 +521,9 @@ ChooseDamageOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneSho
 }
 
 static bool
-ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
+ChooseDoorCloseOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot &shot)
 {
 	switch (shot.event) {
-	case SOUND_CAR_DOOR_OPEN_BONNET:
-	case SOUND_CAR_DOOR_OPEN_BUMPER:
-	case SOUND_CAR_DOOR_OPEN_FRONT_LEFT:
-	case SOUND_CAR_DOOR_OPEN_FRONT_RIGHT:
-	case SOUND_CAR_DOOR_OPEN_BACK_LEFT:
-	case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
-		SetDoorOpenSound(audio, params, shot);
-		audio->ReflectVehicleSound();
-		break;
 	case SOUND_CAR_DOOR_CLOSE_BONNET:
 	case SOUND_CAR_DOOR_CLOSE_BUMPER:
 	case SOUND_CAR_DOOR_CLOSE_FRONT_LEFT:
@@ -545,6 +536,25 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 		SetDoorCloseCounter(audio, shot);
 		SetDoorFrequencyAndRange(audio);
+		audio->ReflectVehicleSound();
+		break;
+	default:
+		return ChooseDamageOneShot(audio, params, shot);
+	}
+	return false;
+}
+
+static bool
+ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
+{
+	switch (shot.event) {
+	case SOUND_CAR_DOOR_OPEN_BONNET:
+	case SOUND_CAR_DOOR_OPEN_BUMPER:
+	case SOUND_CAR_DOOR_OPEN_FRONT_LEFT:
+	case SOUND_CAR_DOOR_OPEN_FRONT_RIGHT:
+	case SOUND_CAR_DOOR_OPEN_BACK_LEFT:
+	case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
+		SetDoorOpenSound(audio, params, shot);
 		audio->ReflectVehicleSound();
 		break;
 	case SOUND_CAR_ENGINE_START: 
@@ -594,7 +604,7 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		break;
 	}
 	default:
-		return ChooseDamageOneShot(audio, params, shot);
+		return ChooseDoorCloseOneShot(audio, params, shot);
 	}
 	return false;
 }
