@@ -130,13 +130,6 @@ StayAboveBottom(CCam *cam)
 		cam->Source.z = -450.0f;
 }
 
-static void
-TurnWithLeftStick(CCam *cam)
-{
-	cam->Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	cam->Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
-}
-
 void
 CCam::Process_Debug(const CVector&, float, float, float)
 {
@@ -147,7 +140,8 @@ CCam::Process_Debug(const CVector&, float, float, float)
 
 	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 	FOV = DefaultFOV;
-	TurnWithLeftStick(this);
+	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
+	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
 	if(CPad::GetPad(0)->GetLeftMouse()){
 		Alpha += DEGTORAD(CPad::GetPad(0)->GetMouseY()/2.0f);
 		Beta += DEGTORAD(CPad::GetPad(0)->GetMouseX()/2.0f);
