@@ -371,6 +371,12 @@ CMemoryHeap::TidyHeap(void)
 }
 
 // 
+static bool
+IsPointerSet(void **pp)
+{
+	return pp && *pp && *pp != (void*)0xDDDDDDDD;
+}
+
 void
 CMemoryHeap::RegisterMemPointer(void *ptr)
 {
@@ -389,7 +395,7 @@ CMemoryHeap::RegisterMemPointer(void *ptr)
 
 		void **pp = gPtrList[index];
 		// we're replacing an old pointer here??
-		if(pp && *pp && *pp != (void*)0xDDDDDDDD)
+		if(IsPointerSet(pp))
 			GetDescFromHeapPointer(*pp)->m_ptrListIndex = -1;
 
 		gPosnInList++;
