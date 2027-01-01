@@ -84,6 +84,13 @@ SelectAndMoveVehicle(void)
 	PlaceMovedVehicle();
 }
 
+static void
+LetActorGetOutOfCar(void)
+{
+	CSceneEdit::SelectActor();
+	ProcessGetOutCommand();
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -130,8 +137,7 @@ void CSceneEdit::ProcessCommand(void)
 		ProcessGetInCommand();
 		break;
 	case MOVIE_GET_OUT_CAR:
-		SelectActor();
-		ProcessGetOutCommand();
+		LetActorGetOutOfCar();
 		break;
 	case MOVIE_KILL:
 		ProcessKillCommand();
