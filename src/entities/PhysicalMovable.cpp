@@ -146,29 +146,29 @@ RubAtEveryPoint(CPhysical *A, CPhysical *B, const PointsOfContact &points, const
 }
 
 void
-CollideWithMovable(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions, float &impulseA, float &impulseB)
+CollideWithMovable(CPhysical *A, CPhysical *B, const ContactWithMovable &contact)
 {
 	float maxImpulseA = 0.0f;
 	float maxImpulseB = 0.0f;
 	if(A->bHasContacted && B->bHasContacted){
-		for(int i = 0; i < numCollisions; i++){
-			if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
+		for(int i = 0; i < contact.numCollisions; i++){
+			if(!A->ApplyCollision(B, contact.aColPoints[i], *contact.impulseA, *contact.impulseB))
 				continue;
 
-			KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
+			KeepHardestHit(*contact.impulseA, *contact.impulseB, maxImpulseA, maxImpulseB);
 
-			RecordDamageToFirst(A, B, aColPoints[i], impulseA);
+			RecordDamageToFirst(A, B, contact.aColPoints[i], *contact.impulseA);
 
-			RecordDamageToSecond(A, B, aColPoints[i], impulseB);
+			RecordDamageToSecond(A, B, contact.aColPoints[i], *contact.impulseB);
 
-			ReportCollisionSound(A, B, aColPoints[i], impulseA);
+			ReportCollisionSound(A, B, contact.aColPoints[i], *contact.impulseA);
 		}
 	}else if(A->bHasContacted){
 		CVector savedMoveFriction = A->m_vecMoveFriction;
 		CVector savedTurnFriction = A->m_vecTurnFriction;
 		StopFriction(A);
 
-		RubAtEveryPoint(A, B, { aColPoints, numCollisions }, { &impulseA, &impulseB, &maxImpulseA, &maxImpulseB });
+		RubAtEveryPoint(A, B, { contact.aColPoints, contact.numCollisions }, { &*contact.impulseA, &*contact.impulseB, &maxImpulseA, &maxImpulseB });
 
 		RestoreFriction(A, savedMoveFriction, savedTurnFriction);
 	}else if(B->bHasContacted){
@@ -176,11 +176,11 @@ CollideWithMovable(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCol
 		CVector savedTurnFriction = B->m_vecTurnFriction;
 		StopFriction(B);
 
-		RubAtEveryPoint(A, B, { aColPoints, numCollisions }, { &impulseA, &impulseB, &maxImpulseA, &maxImpulseB });
+		RubAtEveryPoint(A, B, { contact.aColPoints, contact.numCollisions }, { &*contact.impulseA, &*contact.impulseB, &maxImpulseA, &maxImpulseB });
 
 		RestoreFriction(B, savedMoveFriction, savedTurnFriction);
 	}else{
-		RubAtEveryPoint(A, B, { aColPoints, numCollisions }, { &impulseA, &impulseB, &maxImpulseA, &maxImpulseB });
+		RubAtEveryPoint(A, B, { contact.aColPoints, contact.numCollisions }, { &*contact.impulseA, &*contact.impulseB, &maxImpulseA, &maxImpulseB });
 	}
 
 	HurtByHit(A, B, maxImpulseA, maxImpulseB);

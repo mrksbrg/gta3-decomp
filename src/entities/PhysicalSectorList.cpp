@@ -445,7 +445,7 @@ CollideWithLoose(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 	if(numCollisions <= 0)
 		return false;
 
-	CollideWithMovable(A, B, colpoints, numCollisions, impulseA, impulseB);
+	CollideWithMovable(A, B, { colpoints, numCollisions, &impulseA, &impulseB });
 
 	LeaveSimplePhysics(B);
 
