@@ -53,12 +53,19 @@ Is3DLocateCollectiveCommand(int32 command)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+// What has been found out about the members, and whether that is final
+struct tDecisionOnMembers
+{
+	bool *result;
+	bool *decided;
+};
+
 static void
-DecideByStoppedPed(CPed* pPed, bool& result, bool& decided)
+DecideByStoppedPed(CPed* pPed, const tDecisionOnMembers &decision)
 {
 	if (!CTheScripts::IsPedStopped(pPed)) {
-		result = false;
-		decided = true;
+		*decision.result = false;
+		*decision.decided = true;
 	}
 }
 #endif
@@ -89,13 +96,13 @@ DecideByVehicleOfMember(CPed* pPed, int32 command, bool &result)
 
 #ifdef GTA_SCRIPT_COLLECTIVE
 static void
-DecideByStopCommand(CPed* pPed, int32 command, bool& result, bool& decided)
+DecideByStopCommand(CPed* pPed, int32 command, const tDecisionOnMembers &decision)
 {
 	switch (command) {
 	case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
 	case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
 	case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
-		DecideByStoppedPed(pPed, result, decided);
+		DecideByStoppedPed(pPed, decision);
 		break;
 	default:
 		break;
@@ -196,7 +203,7 @@ IsCollectiveInPlace(int32 command, const tPlaceToLocateCollective &place, const 
 			continue;
 		}
 		CVector pos = GetPositionOfMember(pPed);
-		DecideByStopCommand(pPed, command, result, decided);
+		DecideByStopCommand(pPed, command, { &result, &decided });
 		if (!decided) {
 			bool in_area = IsMemberInArea(place.b3D, { pos, place.X, place.Y, place.dX, place.dY }, Z, dZ);
 			result = false;
