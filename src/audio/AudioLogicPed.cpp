@@ -253,6 +253,25 @@ SetSoundOfFall(cAudioManager *audio, tPedOneShot &shot)
 }
 
 static void
+PlayPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
+{
+	RestartCounterIfNarrow(shot.narrowSoundRange, iSound);
+	if (!(params.m_fDistance < shot.maxDist))
+		return;
+
+	audio->CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	audio->m_sQueueSample.m_nVolume = audio->ComputeVolume(shot.volume, audio->m_sQueueSample.m_MaxDistance, audio->m_sQueueSample.m_fDistance);
+	if (!(audio->m_sQueueSample.m_nVolume > 0))
+		return;
+
+	QueueFirstSide(audio, shot.stereo);
+	if (!shot.stereo)
+		return;
+
+	QueueOtherStereoSide(audio, shot.weapon, audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index], iSound);
+}
+
+static void
 ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
 {
 	uint32 sampleIndex;
@@ -490,20 +509,7 @@ ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedO
 		return;
 	}
 
-	RestartCounterIfNarrow(shot.narrowSoundRange, iSound);
-	if (!(params.m_fDistance < shot.maxDist))
-		return;
-
-	audio->CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-	audio->m_sQueueSample.m_nVolume = audio->ComputeVolume(shot.volume, audio->m_sQueueSample.m_MaxDistance, audio->m_sQueueSample.m_fDistance);
-	if (!(audio->m_sQueueSample.m_nVolume > 0))
-		return;
-
-	QueueFirstSide(audio, shot.stereo);
-	if (!shot.stereo)
-		return;
-
-	QueueOtherStereoSide(audio, shot.weapon, audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index], iSound);
+	PlayPedOneShot(audio, params, iSound, shot);
 }
 
 void
