@@ -187,6 +187,12 @@ IsNextDirectionForward(CCam *cam, CPad *pad)
 		cam->DirectionWasLooking == LOOKING_FORWARD;
 }
 
+static bool
+IsCarOnWheels(CVehicle *car, bool isCar)
+{
+	return isCar && ((CAutomobile*)car)->m_nWheelsOnGround > 1;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -360,7 +366,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	Beta = WrapToPositiveAngle(Beta);
 
 	if (ShouldLowerCarCam(camSetArrPos, { movement.targetAlpha, Alpha }, carPosChange, newDistance) &&
-	    isCar && ((CAutomobile*)car)->m_nWheelsOnGround > 1)
+	    IsCarOnWheels(car, isCar))
 		// || isBike && GetMysteriousWheelRelatedThingBike(car) > 1)
 		alphaSpeedFromStickY += (movement.targetAlpha - Alpha) * 0.075f;
 
