@@ -219,8 +219,9 @@ StartPlayingGame(void)
 	TRACE("gGameState = GS_PLAYING_GAME;");
 }
 
-void
-ProcessGameState(void)
+// The states before the game is set up
+static void
+PassMovies(void)
 {
 					switch ( gGameState )
 					{
@@ -300,7 +301,14 @@ ProcessGameState(void)
 
 						    break;
 					    }
+					}
+}
 
+void
+ProcessGameState(void)
+{
+					switch ( gGameState )
+					{
 						case GS_INIT_ONCE:
 						{
 							InitialiseGameOnce();
@@ -332,6 +340,10 @@ ProcessGameState(void)
 							ProcessPlayingGame();
 							break;
 						}
+
+						default:
+							PassMovies();
+							break;
 					}
 }
 
