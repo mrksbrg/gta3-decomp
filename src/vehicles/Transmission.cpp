@@ -120,6 +120,12 @@ ShiftGear(const GearInUse &inUse, tGear *pGearRatio, float gasPedal, float fVelo
 	return false;
 }
 
+static float
+GetReverseBoost(cTransmission *transmission)
+{
+	return (transmission->Flags & HANDLING_2G_BOOST) ? 2.0f : 1.0f;
+}
+
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse &inUse, const float &velocity, bool cheat)
 {
@@ -154,7 +160,7 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse
 
 		if(*inUse.gear < 1){
 			// going reverse
-			accelMul = (Flags & HANDLING_2G_BOOST) ? 2.0f : 1.0f;
+			accelMul = GetReverseBoost(this);
 			speedMul = -1.0f;
 		}else if(nNumberOfGears == 1){
 			accelMul = 1.0f;
