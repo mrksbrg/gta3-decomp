@@ -813,3 +813,4 @@ mac-811,src/audio/AudioLogicVehicleOneShots.cpp,smell Complex Method,2027-01-01 
 mac-812,src/core/skyfs.c,smell Complex Method,2027-01-01 18:23,216f68cdb6,8.69,2,2027-01-01 18:24,640a426503,9.84,kept,
 mac-813,src/audio/AudioLogicPed.cpp,smell Complex Method,2027-01-01 18:25,3d6b45f8d8,7.65,19,2027-01-01 18:48,ef58e73394,9.15,kept,9.0
 mac-814,src/audio/AudioLogicVehicleOneShots.cpp,smell Complex Method,2027-01-01 18:49,9a922565cd,8.87,15,2027-01-01 19:02,319053d3c1,10.0,kept,9.0
+mac-815,src/rw/RwMatFX.cpp,smell Excess Number of Function Arguments,2027-01-01 19:12,2d0ef25f22,9.68,,,,,open,
