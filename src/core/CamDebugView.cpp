@@ -105,6 +105,13 @@ UpdatePanSpeedY(float &PanSpeedY)
 }
 
 static void
+LimitSpeed(float &speed)
+{
+	if(speed > 70.0f) speed = 70.0f;
+	if(speed < -70.0f) speed = -70.0f;
+}
+
+static void
 UpdateSpeed(float &Speed)
 {
 	if(CPad::GetPad(1)->GetSquare() || KEYDOWN('W'))
@@ -113,8 +120,7 @@ UpdateSpeed(float &Speed)
 		Speed -= 0.1f;
 	else
 		Speed = 0.0f;
-	if(Speed > 70.0f) Speed = 70.0f;
-	if(Speed < -70.0f) Speed = -70.0f;
+	LimitSpeed(Speed);
 }
 
 void
