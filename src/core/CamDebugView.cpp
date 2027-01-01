@@ -73,6 +73,13 @@ StayAboveBottom(CCam *cam)
 		cam->Source.z = -450.0f;
 }
 
+static void
+TurnWithLeftStick(CCam *cam)
+{
+	cam->Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
+	cam->Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -128,13 +135,6 @@ UpdateSpeed(float &Speed)
 	else
 		Speed = 0.0f;
 	LimitSpeed(Speed);
-}
-
-static void
-TurnWithLeftStick(CCam *cam)
-{
-	cam->Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	cam->Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
 }
 
 void
@@ -217,13 +217,6 @@ UpdateSpeed(float &Speed)
 	else
 		Speed = 0.0f;
 	LimitSpeed(Speed);
-}
-
-static void
-TurnWithLeftStick(CCam *cam)
-{
-	cam->Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	cam->Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
 }
 
 void
