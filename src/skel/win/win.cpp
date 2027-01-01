@@ -1056,6 +1056,25 @@ RunMenuUnlessMinimized(WINDOWPLACEMENT &wp)
 }
 #endif
 
+static void
+SkipMovieOnInput(void)
+{
+	CPad::UpdatePads();
+
+	if ( startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0 )
+		++gGameState;
+	else if ( CPad::GetPad(0)->GetLeftMouseJustDown() )
+		++gGameState;
+	else if ( CPad::GetPad(0)->GetEnterJustDown() )
+		++gGameState;
+	else if ( CPad::GetPad(0)->GetCharJustDown(' ') )
+		++gGameState;
+	else if ( CPad::GetPad(0)->GetAltJustDown() )
+		++gGameState;
+	else if ( CPad::GetPad(0)->GetTabJustDown() )
+		++gGameState;
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1261,20 +1280,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_LOGO_MPEG:
 					{
-						CPad::UpdatePads();
-
-						if ( startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0 )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetLeftMouseJustDown() )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetEnterJustDown() )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetCharJustDown(' ') )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetAltJustDown() )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetTabJustDown() )
-							++gGameState;
+						SkipMovieOnInput();
 
 						break;
 					}
@@ -1290,20 +1296,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INTRO_MPEG:
 					{
-						CPad::UpdatePads();
-
-						if ( startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0 )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetLeftMouseJustDown() )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetEnterJustDown() )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetCharJustDown(' ') )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetAltJustDown() )
-							++gGameState;
-						else if ( CPad::GetPad(0)->GetTabJustDown() )
-							++gGameState;
+						SkipMovieOnInput();
 
 						break;
 					}
