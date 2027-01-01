@@ -743,4 +743,4 @@ mac-741,src/collision/CollisionLine.cpp,smell Excess Number of Function Argument
 mac-742,src/collision/CollisionLineModel.cpp,smell Excess Number of Function Arguments,2027-01-01 08:05,4054b1ebbf,9.38,1,2027-01-01 08:07,d7e02cec38,10.0,kept
 mac-743,src/core/CamMotion.cpp,smell Excess Number of Function Arguments,2027-01-01 08:07,aa7d216832,9.68,1,2027-01-01 08:11,bbdcac7255,9.68,undone
 mac-744,src/core/WorldFindInCubeSectors.cpp,smell Excess Number of Function Arguments,2027-01-01 08:11,0037625b09,9.68,4,2027-01-01 08:16,ed32cb2e43,10.0,kept
-mac-745,src/renderer/EntityLights.cpp,smell Primitive Obsession,2027-01-01 08:17,b97764d878,9.68,,,,,open
+mac-745,src/renderer/EntityLights.cpp,smell Primitive Obsession,2027-01-01 08:17,b97764d878,9.68,1,2027-01-01 08:18,4c17be871c,10.0,kept
