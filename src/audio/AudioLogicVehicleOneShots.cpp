@@ -322,7 +322,7 @@ FindSplashVolume(cAudioManager *audio, uint16 i, float eventVol)
 }
 
 void
-cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVehicleSoundCounters &counters)
+cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, uint8 &WaveIndex, uint8 &GunIndex)
 {
 	int16 event;
 	uint8 Vol;
@@ -437,7 +437,7 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 		if (eventVol <= 300)
 			return;
 		eventRelVol = FindSplashVolume(this, i, eventVol);
-		SetCarSplashSample(this, eventRelVol, *counters.wave);
+		SetCarSplashSample(this, eventRelVol, WaveIndex);
 		Vol = (VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME * eventRelVol);
 		maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
 		break;
@@ -457,7 +457,7 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 		maxDist = SQR(VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
 		m_sQueueSample.m_nSampleIndex = SFX_UZI_LEFT;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_nCounter = TakeCounterAndAdvance(*counters.gun, 53, 58);
+		m_sQueueSample.m_nCounter = TakeCounterAndAdvance(GunIndex, 53, 58);
 		Vol = Vol % 15 + VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_VOLUME;
 		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_UZI_LEFT);
 		m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
@@ -517,6 +517,6 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 	static uint8 GunIndex = 53;
 
 	for (uint16 i = 0; i < m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_AudioEvents; i++) {
-		ProcessVehicleOneShot(params, i, { &WaveIndex, &GunIndex });
+		ProcessVehicleOneShot(params, i, WaveIndex, GunIndex);
 	}
 }
