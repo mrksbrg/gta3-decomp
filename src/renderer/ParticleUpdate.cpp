@@ -142,8 +142,7 @@ StopsAtGround(CParticle *particle, tParticleSystemData *psystem, const FallOfPar
 {
 	if ( psystem->Flags & ZCHECK_FIRST )
 	{
-		if ( EndsOnGround(particle, psystem, bRemoveParticle) )
-			return true;
+		return EndsOnGround(particle, psystem, bRemoveParticle);
 	}
 	else if ( psystem->Flags & ZCHECK_STEP )
 	{
@@ -151,8 +150,7 @@ StopsAtGround(CParticle *particle, tParticleSystemData *psystem, const FallOfPar
 	}
 	else if ( psystem->Flags & ZCHECK_BUMP )
 	{
-		if ( BumpOnGround(particle, psystem, *fall.color, bRemoveParticle) )
-			return true;
+		return BumpOnGround(particle, psystem, *fall.color, bRemoveParticle);
 	}
 	return false;
 }
