@@ -442,3 +442,4 @@ lap1-436,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-31 1
 lap1-437,src/peds/PedCollisions.cpp,smell Bumpy Road Ahead,2026-12-31 18:50,e880fb94ff,9.84,0,2026-12-31 18:50,66b4c49f74,9.84,undone,
 lap1-438,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-31 19:13,d24d12e9be,8.61,9,2026-12-31 19:29,eef6ec9f81,9.68,kept,
 lap1-439,src/core/CameraPs2Transition.cpp,function TurnTheShortWay,2027-01-01 00:15,b9a1f08048,9.84,3,2027-01-01 00:17,3eb792dcf6,10.0,kept,
+lap1-440,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,2027-01-01 02:21,ccebd486bd,9.68,,,,,open,
