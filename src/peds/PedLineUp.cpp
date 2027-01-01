@@ -385,6 +385,79 @@ BlendInBus(CPed *ped, CVehicle *veh, bool &multExtractedFromAnimBus, float &zBle
 }
 #endif
 
+// How far a ped is from the seat while an animation of entering or leaving a car plays
+enum eSeatDistance
+{
+	SEAT_PLAYED_SHARE,
+	SEAT_REMAINING_SHARE,
+	SEAT_REACHED,
+	SEAT_LEFT,
+};
+
+struct tSeatAnim
+{
+	int anim;
+	eSeatDistance distance;
+	float blendStart;	// share of the animation after which the height is blended in, 0: not at all
+};
+
+static const tSeatAnim aSeatAnims[] = {
+	{ ANIM_STD_JACKEDCAR_RHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_JACKEDCAR_LO_RHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_JACKEDCAR_LHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_JACKEDCAR_LO_LHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_VAN_GET_IN_REAR_LHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_VAN_GET_IN_REAR_RHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_QUICKJACKED, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_GETOUT_LHS, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_GETOUT_LO_LHS, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_GETOUT_RHS, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_GETOUT_LO_RHS, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_CRAWLOUT_LHS, SEAT_PLAYED_SHARE, 0.0f },
+	{ ANIM_STD_CRAWLOUT_RHS, SEAT_PLAYED_SHARE, 0.0f },
+	{ ANIM_STD_VAN_GET_OUT_REAR_LHS, SEAT_PLAYED_SHARE, 0.0f },
+	{ ANIM_STD_VAN_GET_OUT_REAR_RHS, SEAT_PLAYED_SHARE, 0.0f },
+	{ ANIM_STD_CAR_GET_IN_RHS, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_CAR_GET_IN_LHS, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_QUICKJACK, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_CAR_GET_IN_LO_LHS, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_CAR_GET_IN_LO_RHS, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_BOAT_DRIVE, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_LHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_LO_LHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_RHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_LO_RHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_SHUFFLE_RHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_SHUFFLE_LO_RHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_LHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_RHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_OPEN_LHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_OPEN_RHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_GET_IN_LHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_GET_IN_RHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_GET_OUT_LHS, SEAT_LEFT, 0.0f },
+};
+
+static const tSeatAnim*
+FindSeatAnim(int anim)
+{
+	for (const tSeatAnim &row : aSeatAnims)
+		if (row.anim == anim)
+			return &row;
+	return nil;
+}
+
+static float
+FindSeatPosMult(eSeatDistance distance, CAnimBlendAssociation *anim)
+{
+	switch (distance) {
+		case SEAT_PLAYED_SHARE: return GetPlayedShare(anim);
+		case SEAT_REMAINING_SHARE: return GetRemainingShare(anim);
+		case SEAT_REACHED: return 0.0f;
+		default: return 1.0f;
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -413,68 +486,19 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	if (m_pVehicleAnim) {
 		vehAnim = m_pVehicleAnim->animId;
 
-		switch (vehAnim) {
-			case ANIM_STD_JACKEDCAR_RHS:
-			case ANIM_STD_JACKEDCAR_LO_RHS:
-			case ANIM_STD_JACKEDCAR_LHS:
-			case ANIM_STD_JACKEDCAR_LO_LHS:
-			case ANIM_STD_VAN_GET_IN_REAR_LHS:
-			case ANIM_STD_VAN_GET_IN_REAR_RHS:
+		const tSeatAnim *row = FindSeatAnim(vehAnim);
+		if (row) {
 #ifdef VC_PED_PORTS
+			if (row->blendStart > 0.0f) {
 				multExtractedFromAnim = true;
-				zBlend = Max(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength - 0.3f, 0.0f) / (1.0f - 0.3f);
-				// fall through
-#endif
-			case ANIM_STD_QUICKJACKED:
-			case ANIM_STD_GETOUT_LHS:
-			case ANIM_STD_GETOUT_LO_LHS:
-			case ANIM_STD_GETOUT_RHS:
-			case ANIM_STD_GETOUT_LO_RHS:
-#ifdef VC_PED_PORTS
-				if (!multExtractedFromAnim) {
-					multExtractedFromAnim = true;
-					zBlend = Max(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength - 0.5f, 0.0f) / (1.0f - 0.5f);
-				}
-				// fall through
-#endif
-			case ANIM_STD_CRAWLOUT_LHS:
-			case ANIM_STD_CRAWLOUT_RHS:
-			case ANIM_STD_VAN_GET_OUT_REAR_LHS:
-			case ANIM_STD_VAN_GET_OUT_REAR_RHS:
-				seatPosMult = GetPlayedShare(m_pVehicleAnim);
-				break;
-			case ANIM_STD_CAR_GET_IN_RHS:
-			case ANIM_STD_CAR_GET_IN_LHS:
-#ifdef VC_PED_PORTS
+				zBlend = Max(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength - row->blendStart, 0.0f) / (1.0f - row->blendStart);
+			}
+			if (vehAnim == ANIM_STD_CAR_GET_IN_RHS || vehAnim == ANIM_STD_CAR_GET_IN_LHS)
 				BlendInBus(this, veh, multExtractedFromAnimBus, zBlend);
-				// fall through
 #endif
-			case ANIM_STD_QUICKJACK:
-			case ANIM_STD_CAR_GET_IN_LO_LHS:
-			case ANIM_STD_CAR_GET_IN_LO_RHS:
-			case ANIM_STD_BOAT_DRIVE:
-				seatPosMult = GetRemainingShare(m_pVehicleAnim);
-				break;
-			case ANIM_STD_CAR_CLOSE_DOOR_LHS:
-			case ANIM_STD_CAR_CLOSE_DOOR_LO_LHS:
-			case ANIM_STD_CAR_CLOSE_DOOR_RHS:
-			case ANIM_STD_CAR_CLOSE_DOOR_LO_RHS:
-			case ANIM_STD_CAR_SHUFFLE_RHS:
-			case ANIM_STD_CAR_SHUFFLE_LO_RHS:
-				seatPosMult = 0.0f;
-				break;
-			case ANIM_STD_CAR_CLOSE_LHS:
-			case ANIM_STD_CAR_CLOSE_RHS:
-			case ANIM_STD_COACH_OPEN_LHS:
-			case ANIM_STD_COACH_OPEN_RHS:
-			case ANIM_STD_COACH_GET_IN_LHS:
-			case ANIM_STD_COACH_GET_IN_RHS:
-			case ANIM_STD_COACH_GET_OUT_LHS:
-				seatPosMult = 1.0f;
-				break;
-			default:
-				break;
+			seatPosMult = FindSeatPosMult(row->distance, m_pVehicleAnim);
 		}
+
 	}
 
 	CVector neededPos;
