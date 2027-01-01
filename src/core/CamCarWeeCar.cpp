@@ -60,17 +60,23 @@ ResetWeeCarCam(CCam *cam, float &RoadHeightFix, float &RoadHeightFixSpeed)
 	}
 }
 
+struct tRoadHeightCheck
+{
+	float *TargetZOffSet;
+	bool *PreviouslyFailed;
+};
+
 static void
-KeepAboveRoad(CCam *cam, float RoadZ, float &TargetZOffSet, bool &PreviouslyFailedRoadHeightCheck)
+KeepAboveRoad(CCam *cam, float RoadZ, const tRoadHeightCheck &check)
 {
 	if(cam->Source.z - RoadZ < 0.9f){
-		PreviouslyFailedRoadHeightCheck = true;
-		TargetZOffSet = RoadZ + 0.9f - cam->Source.z;
+		*check.PreviouslyFailed = true;
+		*check.TargetZOffSet = RoadZ + 0.9f - cam->Source.z;
 	}else{
 		if(cam->m_bCollisionChecksOn)
-			PreviouslyFailedRoadHeightCheck = false;
+			*check.PreviouslyFailed = false;
 		else
-			TargetZOffSet = 0.0f;
+			*check.TargetZOffSet = 0.0f;
 	}
 }
 
@@ -87,7 +93,7 @@ KeepUnderRoof(CCam *cam, CColPoint &colpoint, float &TargetZOffSet, bool &Previo
 		RoofZ = colpoint.point.z;
 	}
 	if(FoundRoof){
-		KeepAboveRoad(cam, RoofZ, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
+		KeepAboveRoad(cam, RoofZ, { &TargetZOffSet, &PreviouslyFailedRoadHeightCheck });
 	}
 }
 
@@ -118,7 +124,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 		}
 
 		if(FoundRoad){
-			KeepAboveRoad(this, RoadZ, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
+			KeepAboveRoad(this, RoadZ, { &TargetZOffSet, &PreviouslyFailedRoadHeightCheck });
 		}else{
 			KeepUnderRoof(this, colpoint, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
 		}
