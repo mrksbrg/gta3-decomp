@@ -829,3 +829,4 @@ mac-827,src/entities/PhysicalWallImpact.cpp,smell Excess Number of Function Argu
 mac-828,src/collision/CollisionVertical.cpp,smell Excess Number of Function Arguments,2027-01-01 22:29,afbb8a6d1c,9.38,2,2027-01-01 22:32,c76ee75700,9.68,undone,9.9
 mac-829,src/collision/CollisionVertical.cpp,smell Excess Number of Function Arguments,2027-01-01 22:36,02bda6cadb,9.38,2,2027-01-01 22:38,0938f91360,9.68,kept,
 mac-830,src/collision/CollisionSphereTriangle.cpp,smell Excess Number of Function Arguments,2027-01-01 22:39,c55439105d,9.68,1,2027-01-01 22:41,35b514d7d3,10.0,kept,9.9
+mac-831,src/core/CamDebugView.cpp,smell Complex Method,2027-01-01 22:42,0cb17365ed,9.05,,,,,open,9.3
