@@ -67,6 +67,17 @@ int numFileInfos;
 
 void WaitVBlank(void);
 
+static void
+SearchFileOnCd(sceCdlFILE *cdfile, const char *name)
+{
+	for(;;){
+		sceCdDiskReady(0);
+		if(sceCdSearchFile(cdfile, name))
+			break;
+		scePrintf("Cannot find %s on CD\n", name);
+	}
+}
+
 void
 SkyRegisterFileOnCd(const char *file)
 {
@@ -78,12 +89,7 @@ SkyRegisterFileOnCd(const char *file)
 		return;
 	}
 
-	for(;;){
-		sceCdDiskReady(0);
-		if(sceCdSearchFile(&cdfile, file))
-			break;
-		scePrintf("Cannot find %s on CD\n", file);
-	}
+	SearchFileOnCd(&cdfile, file);
 	cdFileInfoArray[numFileInfos].pos = cdfile.lsn;
 	cdFileInfoArray[numFileInfos].size = cdfile.size;
 	strcpy(cdFileInfoArray[numFileInfos].path, file);
