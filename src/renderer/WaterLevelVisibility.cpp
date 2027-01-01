@@ -67,21 +67,9 @@ IsHiddenTowards(const CVector &worldPos, const RwV2d &offset)
 #endif
 
 #ifndef MASTER
-bool
-CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
+static bool
+IsCoveredFromAbove(const CVector &worldPos)
 {
-	static RwV2d tab[] =
-	{
-		{ 50.0f, 50.0f },
-		{ -50.0f, 50.0f },
-		{ -50.0f, -50.0f },
-		{ 50.0f, -50.0f },
-		{ 50.0f, 0.0f },
-		{ -50.0f, 0.0f },
-		{ 0.0f, -50.0f },
-		{ 0.0f, 50.0f },
-	};
-
 	CEntity *entity;
 	CColPoint col;
 	CVector lineStart;
@@ -98,6 +86,29 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 			return false;
 		}
 	}
+
+	return true;
+}
+#endif
+
+#ifndef MASTER
+bool
+CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
+{
+	static RwV2d tab[] =
+	{
+		{ 50.0f, 50.0f },
+		{ -50.0f, 50.0f },
+		{ -50.0f, -50.0f },
+		{ 50.0f, -50.0f },
+		{ 50.0f, 0.0f },
+		{ -50.0f, 0.0f },
+		{ 0.0f, -50.0f },
+		{ 0.0f, 50.0f },
+	};
+
+	if (!IsCoveredFromAbove(worldPos))
+		return false;
 
 	for (int32 i = 0; i < ARRAY_SIZE(tab); i++)
 	{
