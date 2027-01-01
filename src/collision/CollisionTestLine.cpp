@@ -145,8 +145,9 @@ CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColMod
 #ifdef VU_COLLISION
 	CMatrix matTransform;
 	Invert(matrix, matTransform);
-	CColLine newline;
-	TransformPoints((CVuVector*)&newline, 2, matTransform, &line.p0, sizeof(CColLine)/2);
+	CVuVector ends[2];	// the vector unit needs them at a multiple of 16
+	TransformPoints(ends, 2, matTransform, &line.p0, sizeof(CColLine)/2);
+	const CColLine &newline = *(CColLine*)ends;
 #else
 	static CMatrix matTransform;
 	Invert(matrix, matTransform);
