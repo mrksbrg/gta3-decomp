@@ -73,19 +73,19 @@ ThrowCardboardPieces(const PlaceOfDamage &place, int8 &nFrameGen)
 }
 
 static void
-ThrowWoodenPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+ThrowWoodenPieces(const PlaceOfDamage &place, int8 &nFrameGen)
 {
 	const RwRGBA color = { 128, 128, 128, 255 };
 	for (int32 i = 0; i < 45; i++) {
 		float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
 		float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
 		float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-		CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+		CVector vecDir(fRandomX, fRandomY, fRandomZ + place.fDirectionZ);
 		++nFrameGen;
 		int32 currentFrame = nFrameGen & 3;
 		float fRandom = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
 		RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom), uint8(color.blue * fRandom), color.alpha };
-		AddPiece(vecPos, vecDir, randomColor, currentFrame);
+		AddPiece(*place.vecPos, vecDir, randomColor, currentFrame);
 	}
 }
 
@@ -162,7 +162,7 @@ SmashIntoPieces(CObject *object, const CVector &vecPos, float fDirectionZ, int8 
 	}
 	case DAMAGE_EFFECT_SMASH_WOODENBOX_COMPLETELY: {
 		HideAtRest(object);
-		ThrowWoodenPieces(vecPos, fDirectionZ, nFrameGen);
+		ThrowWoodenPieces({ &vecPos, fDirectionZ }, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, vecPos);
 		break;
 	}
