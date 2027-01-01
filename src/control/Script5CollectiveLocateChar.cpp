@@ -89,11 +89,18 @@ DecideByVehicleNearChar(CPed* pPed, int32 command, bool &result)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
-static bool
-IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+// The height where the members of a collective have to be, and how far above or below it
+struct tHeightOfCollectiveNearChar
 {
-	return Z - dZ <= pos.z &&
-		Z + dZ >= pos.z;
+	float Z;
+	float dZ;
+};
+
+static bool
+IsWithinHeight(const CVector &pos, const tHeightOfCollectiveNearChar &height)
+{
+	return height.Z - height.dZ <= pos.z &&
+		height.Z + height.dZ >= pos.z;
 }
 
 static void
@@ -125,7 +132,7 @@ IsInPlace(const CVector &pos, const tPlaceOfCollective &place, const float &Z, c
 	bool in_area;
 	if (place.b3D) {
 		in_area = IsWithinDistance2D(pos, CVector2D(place.X, place.Y), CVector2D(place.dX, place.dY)) &&
-			IsWithinHeight(pos, Z, dZ);
+			IsWithinHeight(pos, { Z, dZ });
 	}
 	else {
 		in_area = IsWithinDistance2D(pos, CVector2D(place.X, place.Y), CVector2D(place.dX, place.dY));
