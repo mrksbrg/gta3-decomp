@@ -1,3 +1,7 @@
+**RULE A IS ON FOR ALL LANES: Recipe A may keep a reference as a pointer** (2027-01-01 07:30; 38 planted mistakes refused; 1,244 tool tests). The struct may hold the address of what the function got as a reference, also of one that it writes: `const CVector *pos;`, filled in with `&at` in the braces of the call, read as `*spot.pos` or `spot.pos->x`. `const` stays, no temporary has its address taken, and the pointer ends with the call. `argmap.py` (with `pointed.py`) refuses swapped, dropped and doubled values, and another order of the writes. In the arguments of a macro write `(*spot.pos)`. Please copy `tools/` from `campaign/win-01`.
+
+**NOT ON YET: RULES B, C, D and E.** They follow one by one; use each only once a line here says that it is on.
+
 **TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
 
 **Three repairs of checks** (2027-01-01 03:05), no rule is wider, 1,217 of 1,217 tool tests: `argmap.py` reads a function that stands once per build in each of them (13 planted faults refused), `early.py` lets a value rest that was put into an ordinary variable (8 planted faults refused, and a stale value), `everyswitch.py` leaves the guards of outside headers alone.

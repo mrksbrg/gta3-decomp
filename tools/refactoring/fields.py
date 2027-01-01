@@ -50,11 +50,11 @@ def arguments(text, first, last):
     return out + [(start, last)]
 
 
-def fields_of(body):
-    """[(type, name)] of a struct's fields, or None if one of them is an array or a reference."""
+def fields_of(body, references=False):
+    """[(type, name)] of a struct's fields, or None if one of them is an array, or a reference unless these are asked for."""
     out = []
     for x in body.split(";")[:-1]:
-        m = re.fullmatch(r"\s*([\w\s*]*[\w*\s])\b(\w+)\s*", x)
+        m = re.fullmatch(r"\s*([\w\s*&]*[\w*&\s])\b(\w+)\s*" if references else r"\s*([\w\s*]*[\w*\s])\b(\w+)\s*", x)
         if not m or not m.group(1).strip():
             return None
         out.append((" ".join(m.group(1).split()), m.group(2)))

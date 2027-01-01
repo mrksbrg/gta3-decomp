@@ -41,6 +41,7 @@ import commandtable  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import packed  # noqa: E402
+import pointed  # noqa: E402
 import splits  # noqa: E402
 
 KNOWN = {"CVector2D": ([("float", "x"), ("float", "y")], [0, 1]), "CRGBA": ([("uint8", "r"), ("uint8", "g"), ("uint8", "b"), ("uint8", "a")], [0, 1, 2, 3])}
@@ -1170,6 +1171,23 @@ def compare(old, new, others, effects, safe=lambda name, var: False):
 
 
 def compare_texts(old, new, others, effects, safe):
+    """compare_ways(), and once more with references where a new struct holds the address of what was one: see pointed.py"""
+    bad, read = compare_ways(old, new, others, effects, safe)
+    if bad and pointed.SWITCH:
+        try:
+            other = pointed.as_references(old, new, others)
+        except pointed.Refused as e:
+            return bad + [str(e)], read
+        if other:
+            packed.REFERENCES = True
+            try:
+                return compare_ways(*other, others, effects, safe)
+            finally:
+                packed.REFERENCES = False
+    return bad, read
+
+
+def compare_ways(old, new, others, effects, safe=lambda name, var: False):
     """-> (problems, what a person has to read). `old`, `new`: {file: text} of the step, `others`: the rest of src/. With an #if between
     the arguments of a call, all is asked once for each way to choose those lines (the owner, 30 December 2026). `safe`: see held()."""
     new = {f: with_lists(t, old.get(f)) if f.endswith(".cpp") else t for f, t in new.items()}
