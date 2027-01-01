@@ -357,6 +357,18 @@ DecideHowToPass(CPhysical *A, CPhysical *B, bool &skipCollision, bool &altcollis
 		PassThroughPed(A, B, skipCollision, altcollision);
 }
 
+static bool
+IsOutOfReach(CPhysical *A, CPhysical *B, const CVUVECTOR &center, float radius)
+{
+	if(CannotCollide(A, B))
+		return true;
+	if(!B->GetIsTouching(center, radius)){
+		ForgetCollidingEntity(A, B);
+		return true;
+	}
+	return false;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -391,12 +403,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			Bped = (CPed*)B;
 
 			bool isTouching = true;
-			if(CannotCollide(A, B))
+			if(IsOutOfReach(A, B, center, radius))
 				continue;
-			if(!B->GetIsTouching(center, radius)){
-				ForgetCollidingEntity(A, B);
-				continue;
-			}
 
 			A->bSkipLineCol = false;
 			skipCollision = false;
