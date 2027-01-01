@@ -77,7 +77,7 @@ class Own(unittest.TestCase):
             self.assertTrue(r in unproven.RECIPES or r in {m.RECIPE for m in own.LATER}, r)
             self.assertIn(r, own.WHAT)
             self.assertTrue(os.path.exists(os.path.join(machine.REPO, "tools", "refactoring", tool)))
-            self.assertNotIn(r, step.MANY_FUNCTIONS)
+            self.assertEqual(r == "CC", r in step.MANY_FUNCTIONS)  # CC needs two functions at least, and handed.py refuses a change in any other
 
     def test_the_same_and_planted_faults(self):
         for r, (old, new, faults) in CASES.items():

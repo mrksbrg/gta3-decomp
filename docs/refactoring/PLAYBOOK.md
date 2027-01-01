@@ -841,6 +841,14 @@ It needs the relaxed rule (*Not proven*). By the owner's decision of 31 December
 
 **The check:** `starttable.py`. **What it proves:** the same texts and functions in the same order, and that each name is a plain function without arguments.
 
+## Recipe CC - Hand the Question In
+
+It needs the relaxed rule (*Not proven*). By the owner's decision of 1 January 2027.
+
+Two functions that differ only in which function they call may share one body, which gets that function as its last argument. Each old function stays and only hands on its parameters and the function. `handed.py` reads the shared body once for each of them and has to find the old words again.
+
+**The check:** `handed.py`. **What it proves:** with its function put in, the shared body has the words of each old function.
+
 ## Recipe V - Shared Values
 
 For every lane, by the owner's decision of 28 December 2026.
@@ -1542,3 +1550,4 @@ And later that morning: a struct of Recipe R or V may be made right behind an `#
 | 2027-01-01 02:10 | win | A repair, no new rule. `--trial return`: a static helper may write `CClass::x` for the static member `x` that the member function named without its class (`trial.py`). Each such name has to be a member of that class and no variable of the old function or of the helper; a member that stands without the class is refused. `logic.py` still has to find old and new the same. | Two checks disagreed: one asked for a static function, the other refused the class name that it then needs. 31 planted faults refused, all 1,207 tool tests pass. Tried on `ConvertBufferToObject`. |
 | 2027-01-01 07:30 | win | **Recipe A may keep a reference as a pointer**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. The struct may hold the address of what the function got as a reference, also of one that it writes: `const CVector *pos;`, filled in with `&at` in the braces of the call, read as `*spot.pos` or `spot.pos->x`. `const` stays, no temporary has its address taken, and the pointer ends with the call. `argmap.py` (with `pointed.py`) refuses swapped, dropped and doubled values, and another order of the writes. In the arguments of a macro write `(*spot.pos)`. | It opens files that no rule in force could raise. | 38 planted mistakes refused |
 | 2027-01-01 07:30 | win | **Recipe AA in three more files**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. `PlayerProcessStates.cpp`, `PedSetEntityObjective.cpp` and `CameraCutscene.cpp` may ask for the group first. Not `CameraTrainNodes.cpp`. Write what stays as `if(IsOneOf(...)) { ... } else switch(...) { ... }`. | It opens files that no rule in force could raise. | 165 planted mistakes refused |
+| 2027-01-01 07:30 | win | **Recipe CC, Hand the Question In**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. Two functions that differ only in which function they call may share one body, which gets that function as its last argument. Each old function stays and only hands on its parameters and the function. `handed.py` reads the shared body once for each of them and has to find the old words again. | It opens files that no rule in force could raise. | 29 planted mistakes refused |
