@@ -246,6 +246,12 @@ MovesUpForPeds(int16 Mode)
 	return Mode == CCam::MODE_FOLLOWPED || Mode == CCam::MODE_FIGHT_CAM;
 }
 
+static bool
+IsRaisedForRoadOnly(CCam *cam, bool PreviouslyFailedRoadHeightCheck)
+{
+	return PreviouslyFailedRoadHeightCheck && cam->m_fCloseInPedHeightOffset < 0.0001f;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -288,7 +294,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			MoveCamUpForRoad(this, DistOnGround, BetaAngle, colPoint, PreviouslyFailedRoadHeightCheck);
 		}
 
-		if(PreviouslyFailedRoadHeightCheck && m_fCloseInPedHeightOffset < 0.0001f){
+		if(IsRaisedForRoadOnly(this, PreviouslyFailedRoadHeightCheck)){
 			LimitRoadOffset(this, colPoint);
 		}
 	}
