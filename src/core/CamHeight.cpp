@@ -200,35 +200,48 @@ RaiseCamForRoad(CCam *cam, const WayToCam &way, CColPoint &colPoint, bool &Previ
 	}
 }
 
+// Which of the peds near the player is closest to the camera
+struct PedClosestToCam
+{
+	int Index;
+	bool Found;
+	float Dist;
+};
+
+static void
+RememberClosestPed(int i, const CVector &CamToPed, PedClosestToCam &closest)
+{
+	if(closest.Found){
+		if(CamToPed.Magnitude2D() < closest.Dist){
+			closest.Index = i;
+			closest.Dist = CamToPed.Magnitude2D();
+		}
+	}else{
+		closest.Found = true;
+		closest.Index = i;
+		closest.Dist = CamToPed.Magnitude2D();
+	}
+}
+
 static void
 RaiseCamForNearPeds(CCam *cam, CPed *Player, const CVector &CamToTarget, float ClosestPedDist)
 {
 	int i = 0;
 	CVector CamToPed;
 	float PedZDist;
-	int ClosestPed = 0;
-	bool FoundPed = false;
+	PedClosestToCam closest = { 0, false, ClosestPedDist };
 
 	// Find ped closest to camera
 	while(i < Player->m_numNearPeds){
 		if(Player->m_nearPeds[i] && Player->m_nearPeds[i]->GetPedState() != PED_DEAD){
 			CamToPed = Player->m_nearPeds[i]->GetPosition() - TheCamera.GetGameCamPosition();
-			if(FoundPed){
-				if(CamToPed.Magnitude2D() < ClosestPedDist){
-					ClosestPed = i;
-					ClosestPedDist = CamToPed.Magnitude2D();
-				}
-			}else{
-				FoundPed = true;
-				ClosestPed = i;
-				ClosestPedDist = CamToPed.Magnitude2D();
-			}
+			RememberClosestPed(i, CamToPed, closest);
 		}
 		i++;
 	}
 
-	if(FoundPed){
-		RaiseCamForClosePed(cam, Player, ClosestPed, CamToTarget);
+	if(closest.Found){
+		RaiseCamForClosePed(cam, Player, closest.Index, CamToTarget);
 	}else{
 		PedZDist = 0.0f;
 		cam->m_fPedBetweenCameraHeightOffset = 0.0f;
