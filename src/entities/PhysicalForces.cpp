@@ -403,8 +403,8 @@ ApplyFrictionToPed(CPhysical *A, float adhesiveLimit, CColPoint &colpoint)
 	return false;
 }
 
-bool
-CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
+static bool
+ApplyFrictionToObject(CPhysical *A, float adhesiveLimit, CColPoint &colpoint)
 {
 	CVector speed;
 	float normalSpeed;
@@ -414,32 +414,40 @@ CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 	float fImpulse;
 	float impulseLimit;
 
+	CVector pointpos = colpoint.point - A->GetPosition();
+	speed = A->GetSpeed(pointpos);
+	normalSpeed = DotProduct(speed, colpoint.normal);
+	vOtherSpeed = speed - colpoint.normal*normalSpeed;
+
+	fOtherSpeed = vOtherSpeed.Magnitude();
+	if(fOtherSpeed > 0.0f){
+#ifdef FIX_BUGS // division by 0
+		frictionDir = vOtherSpeed;
+		frictionDir.Normalise();
+#else
+		frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
+#endif
+		fImpulse = -fOtherSpeed * A->m_fMass;
+		impulseLimit = adhesiveLimit*CTimer::GetTimeStep() * 1.5;
+		if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
+		A->ApplyFrictionMoveForce(frictionDir*fImpulse);
+		A->ApplyFrictionTurnForce(frictionDir*fImpulse, pointpos);
+
+		AddFrictionSparks(colpoint, fOtherSpeed, frictionDir);
+		return true;
+	}
+	return false;
+}
+
+bool
+CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
+{
 	if(bPedPhysics){
 		if(ApplyFrictionToPed(this, adhesiveLimit, colpoint))
 			return true;
 	}else{
-		CVector pointpos = colpoint.point - GetPosition();
-		speed = GetSpeed(pointpos);
-		normalSpeed = DotProduct(speed, colpoint.normal);
-		vOtherSpeed = speed - colpoint.normal*normalSpeed;
-
-		fOtherSpeed = vOtherSpeed.Magnitude();
-		if(fOtherSpeed > 0.0f){
-#ifdef FIX_BUGS // division by 0
-			frictionDir = vOtherSpeed;
-			frictionDir.Normalise();
-#else
-			frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
-#endif
-			fImpulse = -fOtherSpeed * m_fMass;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() * 1.5;
-			if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
-			ApplyFrictionMoveForce(frictionDir*fImpulse);
-			ApplyFrictionTurnForce(frictionDir*fImpulse, pointpos);
-
-			AddFrictionSparks(colpoint, fOtherSpeed, frictionDir);
+		if(ApplyFrictionToObject(this, adhesiveLimit, colpoint))
 			return true;
-		}
 	}
 	return false;
 }
