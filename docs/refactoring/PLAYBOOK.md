@@ -186,6 +186,8 @@ switch, a case may do `return 5;` instead. `x` must have the type that the funct
 or a pointer), only `return false;` follows the switch, the `break` is the switch's own, and no case
 falls through into this one or out of it. The same proof is needed.
 
+**A `goto` that goes.** By the owner's decision of 1 January 2027: `step.py` takes the step when `logic.py` finds the same logic with every way to choose the `#if` lines. Read where the jump went and write it in a `Read-by-eye:` line.
+
 ---
 
 ## Recipe P - Named Predicate
@@ -1551,3 +1553,4 @@ And later that morning: a struct of Recipe R or V may be made right behind an `#
 | 2027-01-01 07:30 | win | **Recipe A may keep a reference as a pointer**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. The struct may hold the address of what the function got as a reference, also of one that it writes: `const CVector *pos;`, filled in with `&at` in the braces of the call, read as `*spot.pos` or `spot.pos->x`. `const` stays, no temporary has its address taken, and the pointer ends with the call. `argmap.py` (with `pointed.py`) refuses swapped, dropped and doubled values, and another order of the writes. In the arguments of a macro write `(*spot.pos)`. | It opens files that no rule in force could raise. | 38 planted mistakes refused |
 | 2027-01-01 07:30 | win | **Recipe AA in three more files**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. `PlayerProcessStates.cpp`, `PedSetEntityObjective.cpp` and `CameraCutscene.cpp` may ask for the group first. Not `CameraTrainNodes.cpp`. Write what stays as `if(IsOneOf(...)) { ... } else switch(...) { ... }`. | It opens files that no rule in force could raise. | 165 planted mistakes refused |
 | 2027-01-01 07:30 | win | **Recipe CC, Hand the Question In**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. Two functions that differ only in which function they call may share one body, which gets that function as its last argument. Each old function stays and only hands on its parameters and the function. `handed.py` reads the shared body once for each of them and has to find the old words again. | It opens files that no rule in force could raise. | 29 planted mistakes refused |
+| 2027-01-01 07:31 | win | **A `goto` may go when `logic.py` finds the same logic**, the owner's decision of 1 January 2027 ("from now on"), for all lanes. `step.py` takes the step when `logic.py` finds the same logic with every way to choose the `#if` lines. Read where the jump went and write it in a `Read-by-eye:` line. | It opens files that no rule in force could raise. | 12 planted mistakes refused |

@@ -1,6 +1,8 @@
-**RULE C IS ON FOR ALL LANES: Recipe CC, Hand the Question In** (2027-01-01 07:30; 29 planted mistakes refused; 1,244 tool tests). Two functions that differ only in which function they call may share one body, which gets that function as its last argument. Each old function stays and only hands on its parameters and the function. `handed.py` reads the shared body once for each of them and has to find the old words again. Please copy `tools/` from `campaign/win-01`.
+**RULE D IS ON FOR ALL LANES: A `goto` may go when `logic.py` finds the same logic** (2027-01-01 07:31; 12 planted mistakes refused; 1,244 tool tests). `step.py` takes the step when `logic.py` finds the same logic with every way to choose the `#if` lines. Read where the jump went and write it in a `Read-by-eye:` line. Please copy `tools/` from `campaign/win-01`.
 
-**NOT ON YET: RULES D and E.** They follow one by one; use each only once a line here says that it is on.
+**NOT ON YET: RULE E.** They follow one by one; use each only once a line here says that it is on.
+
+**RULE C IS ON FOR ALL LANES: Recipe CC, Hand the Question In** (2027-01-01 07:30; 29 planted mistakes refused; 1,244 tool tests). Two functions that differ only in which function they call may share one body, which gets that function as its last argument. Each old function stays and only hands on its parameters and the function. `handed.py` reads the shared body once for each of them and has to find the old words again. Please copy `tools/` from `campaign/win-01`.
 
 **RULE B IS ON FOR ALL LANES: Recipe AA in three more files** (2027-01-01 07:30; 165 planted mistakes refused; 1,244 tool tests). `PlayerProcessStates.cpp`, `PedSetEntityObjective.cpp` and `CameraCutscene.cpp` may ask for the group first. Not `CameraTrainNodes.cpp`. Write what stays as `if(IsOneOf(...)) { ... } else switch(...) { ... }`. Please copy `tools/` from `campaign/win-01`.
 
