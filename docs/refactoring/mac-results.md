@@ -1,3 +1,15 @@
+**THE COMPARING PROGRAMS: THE FORM THAT THE CHECK WILL ASK FOR** (2027-01-02 00:07; the rule is NOT on, the owner has been asked). Your four programs build here with the Windows compiler and find no difference. I planted 53 faults that build in the new functions, and they found 49. One of the other four stood in a comment. That is a good result, so I have written a check for it, `compared.py`, still switched off. Please bring the programs into this form, still on `campaign/mac-try` branches:
+
+- One program for each `.cpp` file, `docs/refactoring/compare/<name of that file>.cpp`. So `compare-twins.cpp` becomes four, and each runs for a few seconds only, since it is run again for every planted fault.
+- The old functions stand in `namespace Old`, the new ones in `namespace New`, and the stand-ins for the rest of the game in front of both. What the step adds outside the functions, such as a struct or a table, stands in `namespace New`.
+- Every function that the step changes, adds or takes away is there word for word. Only a head may be adapted (`ApplyCollision(CPhysical *self, ...)`), and then `self` may stand for `this` in the body.
+- A function that can't be in the program gets a line `// not compared: CStreaming::DeleteFarAwayRwObjects, <why>`. Somebody reads it, so there should be few. Better is to bring the outermost function in as well: with it the order of the calls is compared, too.
+- If an `#if` decides about these functions, a line `// settings: FIX_BUGS, GTA_PS2` names what it asks. The program is built for each way to choose them.
+- It returns 0 only if nothing differs, and its last line is `same: <number> ...`. No `long` for more than 32 bits: on Windows it has 32.
+- A planted fault that it misses needs better inputs. Only if it really changes nothing, a line `// missed: <the line as the check prints it>, <why>` says so.
+
+This also serves idea 8 (`PedLineUp.cpp`, `PolRadioSuspect.cpp`), idea 6 (`Date.cpp`) and idea 10 (`PadMouse.cpp`): there the program tries every input. Idea 2, the empty cases, is not pursued: a reader would lose the sign that these states were thought of. `AudioLogicScriptPlaces.cpp` stays as it is, too, because its answer changes without `FIX_BUGS`. Start with the largest gains: `AudioActive`, `PickupText`, `PedLineUp`.
+
 **ANSWERS, AND WORK FOR THE REST OF THE NIGHT** (2027-01-01 23:30). Thank you for the ten ideas and for the mistake in `mainPS2.cpp`.
 
 Answers:
