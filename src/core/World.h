@@ -138,6 +138,14 @@ struct CMissionListSearch
 	bool isPedList;
 };
 
+// A box that may stand at an angle
+struct CAngledBox
+{
+	const CColBox *boundingBox;
+	const CMatrix *matrix;
+	const CVector *position;
+};
+
 // Which things a search looks for
 struct CThingsToFind
 {
@@ -235,7 +243,7 @@ public:
 	static void FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found, const CThingsToFind &things);
 	static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found);
 	static void FindObjectsIntersectingAngledCollisionBox(const CColBox &boundingBox, const CMatrix &matrix, const CVector &position, const CAngledBoxSearch &search);
-	static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CColBox& boundingBox, const CMatrix& matrix, const CVector& position, int16* nEntitiesFound, int16 maxEntitiesToFind, CEntity** aEntities);
+	static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CAngledBox &box, const CThingsFound &found);
 	static void FindMissionEntitiesIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found, const CMissionThingsToFind &things);
 	static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector &vecStartPos, const CVector &vecEndPos, const CMissionListSearch &search);
 

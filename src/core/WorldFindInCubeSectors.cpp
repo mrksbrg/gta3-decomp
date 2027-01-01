@@ -61,21 +61,18 @@ CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &vec
 }
 
 void
-CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList &list, const CColBox &boundingBox,
-                                                            const CMatrix &matrix, const CVector &position,
-                                                            int16 *nEntitiesFound, int16 maxEntitiesToFind,
-                                                            CEntity **aEntities)
+CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList &list, const CAngledBox &box, const CThingsFound &found)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CEntity *pEntity = (CEntity *)pNode->item;
 		if(pEntity->m_scanCode != GetCurrentScanCode()) {
 			pEntity->m_scanCode = GetCurrentScanCode();
 			CColSphere sphere;
-			CVector vecDistance = pEntity->GetPosition() - position;
+			CVector vecDistance = pEntity->GetPosition() - *box.position;
 			sphere.radius = pEntity->GetBoundRadius();
-			sphere.center = Multiply3x3(vecDistance, matrix);
-			if(CCollision::TestSphereBox(sphere, boundingBox) && *nEntitiesFound < maxEntitiesToFind) {
-				AddFoundEntity(aEntities, nEntitiesFound, pEntity);
+			sphere.center = Multiply3x3(vecDistance, *box.matrix);
+			if(CCollision::TestSphereBox(sphere, *box.boundingBox) && *found.count < found.max) {
+				AddFoundEntity(found.entities, found.count, pEntity);
 			}
 		}
 	}

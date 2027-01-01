@@ -72,44 +72,24 @@ CWorld::FindObjectsIntersectingAngledCollisionBox(const CColBox &boundingBox, co
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
 			if(search.buildings) {
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_BUILDINGS], boundingBox, matrix, position,
-				    search.count, search.max, search.entities);
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], boundingBox, matrix, position,
-				    search.count, search.max, search.entities);
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_BUILDINGS], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
 			}
 			if(search.vehicles) {
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_VEHICLES], boundingBox, matrix, position,
-				    search.count, search.max, search.entities);
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], boundingBox, matrix, position,
-				    search.count, search.max, search.entities);
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
 			}
 			if(search.peds) {
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_PEDS], boundingBox, matrix, position, search.count,
-				    search.max, search.entities);
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], boundingBox, matrix, position,
-				    search.count, search.max, search.entities);
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_PEDS], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
 			}
 			if(search.objects) {
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_OBJECTS], boundingBox, matrix, position, search.count,
-				    search.max, search.entities);
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], boundingBox, matrix, position,
-				    search.count, search.max, search.entities);
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
 			}
 			if(search.dummies) {
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_DUMMIES], boundingBox, matrix, position, search.count,
-				    search.max, search.entities);
-				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], boundingBox, matrix, position,
-				    search.count, search.max, search.entities);
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_DUMMIES], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
+				FindObjectsIntersectingAngledCollisionBoxSectorList(pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], { &boundingBox, &matrix, &position }, { search.count, search.max, search.entities });
 			}
 		}
 	}
