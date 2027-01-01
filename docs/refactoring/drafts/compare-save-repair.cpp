@@ -16,9 +16,10 @@ uint8 work_buff[55000],work_buff2[55000]; uint32 CheckSum; const char*DefaultPCS
 inline uint32 align4bytes(int32 s){return (s+3)&~3u;}
 std::vector<uint8> in; size_t ip; int left;
 uint32 h(const uint8*d,uint32 n){uint32 r=1;for(uint32 i=0;i<n;i++)r=r*31+d[i];return r;}
-struct CFileMgr{static int OpenFile(const char*,const char*){L(1);return 5;}static int OpenFileForWriting(const char*){L(2);return 6;}static int Read(int f,char*d,int n){L(3);L(f);L(n);for(int i=0;i<n;i++)d[i]=ip<in.size()?in[ip++]:0;return n;}static int Write(int f,const char*d,int n){L(4);L(f);L(h((uint8*)d,n));return left-- >0?n:0;}static void CloseFile(int f){L(5);L(f);}};
+void N(const char*n){while(*n&&*n!='.')L(*n++);L(strlen(n));if(*n)L(n[1]);} // a name without its clock
+struct CFileMgr{static int OpenFile(const char*n,const char*){L(1);N(n);return 5;}static int OpenFileForWriting(const char*n){L(2);N(n);return 6;}static int Read(int f,char*d,int n){L(3);L(f);L(n);for(int i=0;i<n;i++)d[i]=ip<in.size()?in[ip++]:0;return n;}static int Write(int f,const char*d,int n){L(4);L(f);L(h((uint8*)d,n));return left-- >0?n:0;}static void CloseFile(int f){L(5);L(f);}};
 struct{bool PcClassSaveRoutine(int f,uint8*d,uint32 n){L(6);L(f);L(n);L(h(d,n));CheckSum+=n;return left-- >0;}}PcSaveHelper;
-int caserename(const char*,const char*){L(7);return 0;}
+int caserename(const char*a,const char*b){L(7);N(a);N(b);return 0;}
 void MakeSpaceForSizeInBufferPointer(uint8*&p,uint8*&b,uint8*&q){p=b;b+=4;q=b;}
 void CopySizeAndPreparePointer(uint8*&b,uint8*&p,uint8*&q,uint32&u,uint32&s){memcpy(b,&s,4);b+=align4bytes(s);p=q+align4bytes(s);}
 #define F(name,k) void name(uint8 t,uint8*b,uint8*c,uint32*s){L(k);L(t);L(*s);uint32 n=*s%2000;for(uint32 i=0;i<n;i++)c[i]=b[i]+k;*s=n;}

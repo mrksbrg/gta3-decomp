@@ -1,4 +1,4 @@
-// The old and the new functions side by side: same input, and everything they do compared in order
+// The old and the new functions side by side: same input, and everything they do compared in order. Try it with -DRW_D3D9 (both tables), with -DLOAD_INI_SETTINGS and with neither
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -8,7 +8,7 @@ typedef uint32_t uint32;
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof(*(a)))
 std::vector<int>*lg; uint32 ms_padButtonsInited; enum{JOYSTICK=3,JOYSTICK1=0}; struct{struct{int m_nVendorID,m_nProductID;}m_aJoys[1];}AllValidWinJoys;
 struct CCamera{bool m_bStartingSpline;}; std::string in;size_t ip;
-struct CFileMgr{static int Read(int,char*c,int){if(ip<in.size()){*c=in[ip++];}else*c=0;return 1;}};
+struct CFileMgr{static int Read(int,char*c,int n){lg->push_back(-7000-n);if(ip<in.size()){*c=in[ip++];}else*c=0;return 1;}};
 void ClearPathSplines(CCamera*){lg->push_back(-1);} void StorePathValue(CCamera*,int i,int j,const char*t){lg->push_back(i);lg->push_back(j);for(int k=0;k<32;k++)lg->push_back(t[k]);}
 template<class... T>bool IsOneOf(char c,T... t){bool r=false;int x[]={(r=r||c==t,0)...};return r;}
 enum e_ControllerAction{CAMERA_CHANGE_VIEW_ALL_SITUATIONS,GO_BACK,GO_FORWARD,GO_LEFT,GO_RIGHT,PED_CENTER_CAMERA_BEHIND_PLAYER,PED_CYCLE_WEAPON_LEFT,PED_CYCLE_WEAPON_RIGHT,PED_FIREWEAPON,PED_JUMPING,PED_LOCK_TARGET,PED_LOOKBEHIND,PED_SNIPER_ZOOM_IN,PED_SNIPER_ZOOM_OUT,PED_SPRINT,TOGGLE_SUBMISSIONS,VEHICLE_ACCELERATE,VEHICLE_BRAKE,VEHICLE_CHANGE_RADIO_STATION,VEHICLE_ENTER_EXIT,VEHICLE_FIREWEAPON,VEHICLE_HANDBRAKE,VEHICLE_HORN,VEHICLE_LOOKBEHIND,VEHICLE_LOOKLEFT,VEHICLE_LOOKRIGHT};
@@ -380,6 +380,6 @@ LoadPathSplines(CCamera*self,int file)
 }
 }
 int main(){std::vector<int>a,b;long n=0;
-for(int pad=0;pad<2;pad++)for(uint32 m=0;m<20;m++)for(uint32 k=0;k<25;k++){AllValidWinJoys.m_aJoys[0]={pad?0x3427:1,0x1190};CControllerConfigManager c;a.clear();b.clear();lg=&a;ms_padButtonsInited=m;Old::InitDefaultControlConfigJoyPad(&c,k);a.push_back(ms_padButtonsInited);lg=&b;ms_padButtonsInited=m;New::InitDefaultControlConfigJoyPad(&c,k);b.push_back(ms_padButtonsInited);if(a!=b){printf("joy differs %u %u\n",m,k);return 1;}n++;}
-uint32 s=1;const char al[]="0123456789+-.eE,;,;,; \nxf";long p=0;for(int i=0;i<300000;i++){in="";int run=0;int len=(s=s*1103515245+12345)>>8&63;for(int k=0;k<len;k++){s=s*1103515245+12345;char c=al[(s>>10)%25];if(strchr(",;",c))run=0;else if(++run>30)c=',',run=0;in+=c;}CCamera c;a.clear();b.clear();lg=&a;ip=0;Old::LoadPathSplines(&c,0);a.push_back(ip);lg=&b;ip=0;New::LoadPathSplines(&c,0);b.push_back(ip);if(a!=b){printf("path differs\n");return 1;}p++;}
+for(int pad=0;pad<2;pad++)for(uint32 m=0;m<20;m++)for(uint32 k=0;k<25;k++){AllValidWinJoys.m_aJoys[0]={pad?0x3427:1,0x1190};CControllerConfigManager c;c.m_bFirstCapture=false;a.clear();b.clear();lg=&a;ms_padButtonsInited=m;Old::InitDefaultControlConfigJoyPad(&c,k);a.push_back(ms_padButtonsInited);a.push_back(c.m_bFirstCapture);c.m_bFirstCapture=false;lg=&b;ms_padButtonsInited=m;New::InitDefaultControlConfigJoyPad(&c,k);b.push_back(ms_padButtonsInited);b.push_back(c.m_bFirstCapture);if(a!=b){printf("joy differs %u %u\n",m,k);return 1;}n++;}
+uint32 s=1;const char al[]="0123456789+-.eE,;,;,; \nxf";long p=0;for(int i=0;i<300000;i++){in="";int run=0;int len=(s=s*1103515245+12345)>>8&63;for(int k=0;k<len;k++){s=s*1103515245+12345;char c=al[(s>>10)%25];if(strchr(",;",c))run=0;else if(++run>30)c=',',run=0;in+=c;}CCamera c;c.m_bStartingSpline=true;a.clear();b.clear();lg=&a;ip=0;Old::LoadPathSplines(&c,0);a.push_back(ip);a.push_back(c.m_bStartingSpline);c.m_bStartingSpline=true;lg=&b;ip=0;New::LoadPathSplines(&c,0);b.push_back(ip);b.push_back(c.m_bStartingSpline);if(a!=b){printf("path differs\n");return 1;}p++;}
 printf("same: %ld joypads, %ld paths\n",n,p);}
