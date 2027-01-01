@@ -384,6 +384,12 @@ ReadThroughBuffer(skyFile *fp, void *addr, int cdpos, int bytesRead2)
 	fp->bufferPos += bytesRead2;
 }
 
+static RwBool
+CanReadDirectly(const skyFile *fp, const void *addr, int bytesRead2)
+{
+	return bytesRead2 >= READBUFFERSIZE && ((uint)addr&0x3F)==0 && (fp->POS % 2048)==0;
+}
+
 static size_t
 skyFread(void *addr, size_t size, size_t count, void *fptr)
 {
@@ -440,7 +446,7 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 			int cdpos;
 
 			bytesRead2 = numBytesToRead - bytesRead;
-			if(bytesRead2 >= READBUFFERSIZE && ((uint)addr&0x3F)==0 && (fp->POS % 2048)==0) {
+			if(CanReadDirectly(fp, addr, bytesRead2)) {
 				bytesRead2 = ReadDirectly(fp, addr, bytesRead2);
 			} else {
 				// go through buffer.
