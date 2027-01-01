@@ -65,6 +65,13 @@ RaiseCamForClosePed(CCam *cam, CPed *Player, int ClosestPed, const CVector &CamT
 }
 
 static void
+NoteTrain(CCam *cam, CEntity *vehicle)
+{
+	if(((CVehicle*)vehicle)->IsTrain())
+		cam->m_bTheHeightFixerVehicleIsATrain = true;
+}
+
+static void
 RememberHighestCar(CCam *cam, CEntity *vehicle, bool &FoundCar, float &HighestCar)
 {
 	float height = vehicle->GetColModel()->boundingBox.GetSize().z;
@@ -101,8 +108,7 @@ RaiseCamForVehicles(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &c
 		float height = vehicle->GetColModel()->boundingBox.GetSize().z;
 		FoundCar = true;
 		HighestCar = height;
-		if(((CVehicle*)vehicle)->IsTrain())
-			cam->m_bTheHeightFixerVehicleIsATrain = true;
+		NoteTrain(cam, vehicle);
 	}
 
 	TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle+DEGTORAD(28.0f)), Sin(BetaAngle+DEGTORAD(28.0f)), 0.0f);
