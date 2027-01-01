@@ -33,6 +33,40 @@ IsInsideWorld(const CVector &lineEnd)
 #endif
 
 #ifndef MASTER
+static bool
+IsHiddenTowards(const CVector &worldPos, const RwV2d &offset)
+{
+	CEntity *entity;
+	CColPoint col;
+	CVector lineStart, lineEnd;
+
+	lineStart = worldPos;
+	lineEnd = worldPos;
+
+	lineEnd.x += offset.x;
+	lineEnd.y += offset.y;
+	lineEnd.z += 100.0f;
+
+	if (!IsInsideWorld(lineEnd))
+		return true;
+	if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
+	{
+		lineStart.x += 0.4f;
+		lineStart.y += 0.4f;
+		lineEnd.x += 0.4f;
+		lineEnd.y += 0.4f;
+
+		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+#endif
+
+#ifndef MASTER
 bool
 CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 {
@@ -50,7 +84,7 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 
 	CEntity *entity;
 	CColPoint col;
-	CVector lineStart, lineEnd;
+	CVector lineStart;
 
 	lineStart = worldPos;
 
@@ -67,27 +101,8 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 
 	for (int32 i = 0; i < ARRAY_SIZE(tab); i++)
 	{
-		lineStart = worldPos;
-		lineEnd = worldPos;
-
-		lineEnd.x += tab[i].x;
-		lineEnd.y += tab[i].y;
-		lineEnd.z += 100.0f;
-
-		if (!IsInsideWorld(lineEnd))
-			continue;
-		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
-		{
-			lineStart.x += 0.4f;
-			lineStart.y += 0.4f;
-			lineEnd.x += 0.4f;
-			lineEnd.y += 0.4f;
-
-			if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
-			{
-				return false;
-			}
-		}
+		if (!IsHiddenTowards(worldPos, tab[i]))
+			return false;
 	}
 
 	return true;
