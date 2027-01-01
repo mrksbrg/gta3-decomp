@@ -110,21 +110,27 @@ MoveMem(void **ptr)
 	return false;
 }
 
+static bool
+MoveMemAndStop(void **ptr, bool onlyOne)
+{
+	return MoveMem(ptr) && onlyOne;
+}
+
 bool
 MoveAtomicMemory(RpAtomic *atomic, bool onlyOne)
 {
 	RpGeometry *geo = RpAtomicGetGeometry(atomic);
 
 #if THIS_IS_COMPATIBLE_WITH_GTA3_RW31
-	if(MoveMem((void**)&geo->triangles) && onlyOne)
+	if(MoveMemAndStop((void**)&geo->triangles, onlyOne))
 		return true;
-	if(MoveMem((void**)&geo->matList.materials) && onlyOne)
+	if(MoveMemAndStop((void**)&geo->matList.materials, onlyOne))
 		return true;
-	if(MoveMem((void**)&geo->preLitLum) && onlyOne)
+	if(MoveMemAndStop((void**)&geo->preLitLum, onlyOne))
 		return true;
-	if(MoveMem((void**)&geo->texCoords[0]) && onlyOne)
+	if(MoveMemAndStop((void**)&geo->texCoords[0], onlyOne))
 		return true;
-	if(MoveMem((void**)&geo->texCoords[1]) && onlyOne)
+	if(MoveMemAndStop((void**)&geo->texCoords[1], onlyOne))
 		return true;
 
 	// verts and normals of morph target are allocated together
@@ -165,17 +171,17 @@ MoveColModelMemory(CColModel &colModel, bool onlyOne)
 		return false;
 #endif
 
-	if(MoveMem((void**)&colModel.spheres) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.spheres, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.lines) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.lines, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.boxes) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.boxes, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.vertices) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.vertices, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.triangles) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.triangles, onlyOne))
 		return true;
-	if(MoveMem((void**)&colModel.trianglePlanes) && onlyOne)
+	if(MoveMemAndStop((void**)&colModel.trianglePlanes, onlyOne))
 		return true;
 	return false;
 }
