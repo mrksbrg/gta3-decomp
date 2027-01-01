@@ -143,6 +143,24 @@ FindColModelToHit(CPed *ped, CPed *nearPed)
 	}
 }
 
+static void
+FindPieceToHit(CPed *ped, CPed *nearPed, CColModel *ourCol, const CVector &touchedNodePos, CVector &attackDistance, bool &pedFound, ePedPieceTypes &closestPedPiece)
+{
+	for (int j = 0; j < ourCol->numSpheres; j++) {
+		attackDistance = nearPed->GetPosition() + ourCol->spheres[j].center;
+		attackDistance -= touchedNodePos;
+		CColSphere *ourPieces = ourCol->spheres;
+		float maxDistanceToBeat = ourPieces[j].radius + tFightMoves[ped->m_curFightMove].strikeRadius;
+
+		// We can beat him too
+		if (sq(maxDistanceToBeat) > attackDistance.MagnitudeSqr()) {
+			pedFound = true;
+			closestPedPiece = (ePedPieceTypes) ourPieces[j].piece;
+			break;
+		}
+	}
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -174,19 +192,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 
 				ourCol = FindColModelToHit(this, nearPed);
 
-				for (int j = 0; j < ourCol->numSpheres; j++) {
-					attackDistance = nearPed->GetPosition() + ourCol->spheres[j].center;
-					attackDistance -= touchedNodePos;
-					CColSphere *ourPieces = ourCol->spheres;
-					float maxDistanceToBeat = ourPieces[j].radius + tFightMoves[m_curFightMove].strikeRadius;
-
-					// We can beat him too
-					if (sq(maxDistanceToBeat) > attackDistance.MagnitudeSqr()) {
-						pedFound = true;
-						closestPedPiece = (ePedPieceTypes) ourPieces[j].piece;
-						break;
-					}
-				}
+				FindPieceToHit(this, nearPed, ourCol, touchedNodePos, attackDistance, pedFound, closestPedPiece);
 			}
 		}
 		if (pedFound)
