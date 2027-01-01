@@ -513,11 +513,11 @@ CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CVector2D *corners, const CRG
 }
 
 void
-CSprite::RenderBufferedOneXLUSprite2D(float x, float y, float w, float h, const RwRGBA &colour, int16 intens, uint8 alpha)
+CSprite::RenderBufferedOneXLUSprite2D(const CSpritePlace2D &place, const RwRGBA &colour, int16 intens, uint8 alpha)
 {
 	m_bFlushSpriteBufferSwitchZTest = 1;
 	CRGBA col(intens * colour.red >> 8, intens * colour.green >> 8, intens * colour.blue >> 8, alpha);
-	CRect rect(x - w, y - h, x + h, y + h);
+	CRect rect(place.x - place.w, place.y - place.h, place.x + place.h, place.y + place.h);
 	CRGBA colours[4] = { col, col, col, col };
 	Set6Vertices2D(&SpriteBufferVerts[6 * nSpriteBufferIndex], rect, colours);
 	nSpriteBufferIndex++;
