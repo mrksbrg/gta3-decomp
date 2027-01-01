@@ -58,16 +58,7 @@ DeleteNotInFrustumRowByRow(const SectorBlock &block, size_t mem)
 static void
 DeleteFromFarthestColumn(const SectorBlock &block, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(y = block.ymin; y <= block.ymax; y++){
-		for(x = block.xmax; x != block.xmin; x -= block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return;
-		}
-	}
+	DeleteBehindCameraRowByRow({ block.xmax, block.xmin, block.ymin, block.ymax, -block.inc }, mem);
 }
 
 static void
@@ -152,16 +143,7 @@ DeleteNotInFrustumColumnByColumn(const SectorBlock &block, size_t mem)
 static void
 DeleteFromFarthestRow(const SectorBlock &block, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(x = block.xmin; x <= block.xmax; x++){
-		for(y = block.ymax; y != block.ymin; y -= block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return;
-		}
-	}
+	DeleteBehindCameraColumnByColumn({ block.xmin, block.xmax, block.ymax, block.ymin, -block.inc }, mem);
 }
 
 static void
