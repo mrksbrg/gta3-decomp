@@ -32,6 +32,7 @@
 #include "GenericGameStorage.h"
 #include "MemoryCard.h"
 #include "Camera.h"
+#include "OneOf.h"
 
 static void
 StoreSplineValue(CCamPathSplines *splines, int i, int j, const char *token)
@@ -61,16 +62,11 @@ CCamera::LoadPathSplines(int file)
 	j = 0;
 	while(reading){
 		CFileMgr::Read(file, &c, 1);
-		switch(c){
+		if(IsOneOf(c, '+', '-', '.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'e', 'E'))
+			token[n++] = c;
+		else switch(c){
 		case '\0':
 			reading = false;
-			break;
-
-		case '+': case '-': case '.':
-		case '0': case '1': case '2': case '3': case '4':
-		case '5': case '6': case '7': case '8': case '9':
-		case 'e': case 'E':
-			token[n++] = c;
 			break;
 
 		case ',':
