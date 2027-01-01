@@ -285,12 +285,7 @@ trySkyFopen(const RwChar * fname, const RwChar * access)
 
 		if(!found){
 			sceCdlFILE cdfile;
-			for(;;){
-				sceCdDiskReady(0);
-				if(sceCdSearchFile(&cdfile, name))
-					break;
-				scePrintf("Cannot find %s on CD\n", name);
-			}
+			SearchFileOnCd(&cdfile, name);
 			pos = cdfile.lsn;
 			size = cdfile.size;
 		}
