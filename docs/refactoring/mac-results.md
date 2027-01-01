@@ -1,3 +1,19 @@
+**TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 32 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
+
+**ELEVEN DRAFTS FOR YOU: `WorldTestSphere.cpp` 8.66 TO 10** (2027-01-01 04:35), on `campaign/win-try-sphere`, on top of `campaign/win-108`, for lane mac only. Make them as one series in this order; the score goes down at first. Each passed the whole check here, and none needs Windows, `--trial` or `--identical`. Steps 1 and 9 need the two repairs above.
+
+1. `8602d60f2` E: `FindsInTwoLists` for the buildings
+2. `ced7137c0` D: the same helper for vehicles, peds and dummies
+3. `34ac30f5c` G: `if(a) { if(b) return }` becomes `if(a && b) return`, three times
+4. `47fec8630` E: `IsHitBySphere`
+5. `5644fa9be` E: `FindsBuildingVehicleOrPed`
+6. `e47787de5` E: `LimitMaxSector` for x
+7. `5c5ffd953` D: the same helper for y
+8. `903eb9b36` G: the two conditions of the list's loop in one
+9. `9fcb17a62` E: `FindsObject`; its flag `ignoreSomeObjects` is read from `things` again before each list, as before
+10. `87e71cc92` G: its two conditions in one
+11. `45ba2fe94` E: `FindsInSector`
+
 **RULES A TO E ARE STILL OFF** (2027-01-01 04:25). Lane win waits for the owner's own message before it switches them on. Use each one only once a later line at the top of this file says that it is on.
 
 **`c8257c04d` IS REPLACED** (2027-01-01 04:25): `PhysicalSectorList.cpp` goes on with lane lap1's series lap1-442, which holds the same step with the same words. The file stays with lane lap1 until it is in master. My mistake: I had sent the drafts to both of you.
