@@ -427,6 +427,27 @@ CollideWithLoose(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 	return true;
 }
 
+static bool
+CollideWithOne(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impulseA)
+{
+	A->bSkipLineCol = false;
+	bool skipCollision = false;
+	bool altcollision = false;
+
+	DecideHowToPass(A, B, skipCollision, altcollision);
+
+	if(!A->bUsesCollision || skipCollision){
+		B->m_scanCode = CWorld::GetCurrentScanCode();
+		A->ProcessEntityCollision(B, colpoints);
+	}else if(IsImmovable(B, altcollision)){
+		if(CollideWithFixed(A, B, colpoints, impulseA))
+			return true;
+	}else if(CollideWithLoose(A, B, colpoints, impulseA))
+		return true;
+
+	return false;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -438,7 +459,6 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 	CObject *Aobj, *Bobj;
 	CPed *Aped, *Bped;
 	int j;
-	bool skipCollision, altcollision;
 	float impulseA = -1.0f;
 
 	A = (CPhysical*)this;
@@ -461,23 +481,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			if(IsOutOfReach(A, B, center, radius))
 				continue;
 
-			A->bSkipLineCol = false;
-			skipCollision = false;
-			altcollision = false;
-
-			DecideHowToPass(A, B, skipCollision, altcollision);
-
-
-
-			if(!A->bUsesCollision || skipCollision){
-				B->m_scanCode = CWorld::GetCurrentScanCode();
-				A->ProcessEntityCollision(B, aColPoints);
-			}else if(IsImmovable(B, altcollision)){
-				if(CollideWithFixed(A, B, aColPoints, impulseA))
-					return true;
-			}else if(CollideWithLoose(A, B, aColPoints, impulseA))
+			if(CollideWithOne(A, B, aColPoints, impulseA))
 				return true;
-			
 		}
 	}
 
