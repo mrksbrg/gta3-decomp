@@ -172,6 +172,14 @@ TurnWithMouse(CCam *cam, CPad *pad, float &stepsLeftToChangeBetaByMouse, CarCamM
 }
 #endif
 
+static bool
+IsAlphaLimitedByCar(CCam *cam, CVehicle *car)
+{
+	// if (!isBike || GetMysteriousWheelRelatedThingBike(car) > 3)
+	// if (!isHeli && (!isPlane || car->GetWheelsOnGround())) {
+	return car->GetModelIndex() != MI_FIRETRUCK && IsCamAboveCar(cam, car);
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -285,14 +293,9 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	// This is also original LCS and SA bug, or some attempt to fix lag. We'll never know
 
 	// if (car->m_vecMoveSpeed.MagnitudeSqr() < sq(0.2f))
-		if (car->GetModelIndex() != MI_FIRETRUCK) {
-			// if (!isBike || GetMysteriousWheelRelatedThingBike(car) > 3)
-				// if (!isHeli && (!isPlane || car->GetWheelsOnGround())) {
-
-					if (IsCamAboveCar(this, car)) {
-						maxAlphaAllowed = FindMaxAlphaAboveCar(this, car, TargetCoors, isCar);
-					}
-				}
+		if (IsAlphaLimitedByCar(this, car)) {
+			maxAlphaAllowed = FindMaxAlphaAboveCar(this, car, TargetCoors, isCar);
+		}
 
 	float targetAlpha = Asin(Clamp(Front.z, -1.0f, 1.0f)) - zoomModeAlphaOffset;
 	targetAlpha = LimitToRange(targetAlpha, -CARCAM_SET[camSetArrPos][14], maxAlphaAllowed);
