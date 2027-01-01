@@ -208,13 +208,22 @@ HitMovingBody(const BodiesInContact &bodies, CColPoint &colpoint)
 	return false;
 }
 
-static bool
-BreaksAtImpact(CPhysical *A, CPhysical *B, CObject *Bobj, CColPoint &colpoint, const CVector &pointposA, const float &impulseA)
+// A body and the object that it hits, how hard and where; Bobj is the same as B, as an object
+struct ImpactOnObject
 {
-	if(IsDamagedByImpact(Bobj, impulseA)){
-		Bobj->ObjectDamage(impulseA);
-		if(!B->bUsesCollision){
-			PushBackLightly(A, colpoint, pointposA, impulseA);
+	CPhysical *A;
+	CPhysical *B;
+	CObject *Bobj;
+	const float *impulseA;
+};
+
+static bool
+BreaksAtImpact(const ImpactOnObject &hit, CColPoint &colpoint, const CVector &pointposA)
+{
+	if(IsDamagedByImpact(hit.Bobj, *hit.impulseA)){
+		hit.Bobj->ObjectDamage(*hit.impulseA);
+		if(!hit.B->bUsesCollision){
+			PushBackLightly(hit.A, colpoint, pointposA, *hit.impulseA);
 			return true;
 		}
 	}
@@ -271,7 +280,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					impulseA = eA * speedA * A->GetMass(pointposA, colpoint.normal);
 					impulseB = impulseA;
 
-					if(BreaksAtImpact(A, B, Bobj, colpoint, pointposA, impulseA))
+					if(BreaksAtImpact({ A, B, Bobj, &impulseA }, colpoint, pointposA))
 						return false;
 
 					if(IsTornLoose(A, B, Bobj, impulseA)){
