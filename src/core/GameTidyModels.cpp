@@ -239,12 +239,20 @@ MoveRwObjectMemory(CBaseModelInfo *modelInfo, bool onlyone)
 	return false;
 }
 
-bool
-TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
+static bool
+MoveOwnColModel(CBaseModelInfo *modelInfo, bool onlyone)
 {
 	if(modelInfo->GetColModel() && modelInfo->DoesOwnColModel())
 		if(MoveColModelMemory(*modelInfo->GetColModel(), onlyone))
 			return true;
+	return false;
+}
+
+bool
+TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
+{
+	if(MoveOwnColModel(modelInfo, onlyone))
+		return true;
 
 	if(MoveRwObjectMemory(modelInfo, onlyone))
 		return true;
