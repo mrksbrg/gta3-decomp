@@ -182,6 +182,18 @@ LacksTxd(CBaseModelInfo *mi)
 #endif
 }
 
+static void
+TryAgainWithTxd(CBaseModelInfo *mi, int32 streamId)
+{
+	debug("failed to load %s because TXD %s is not in memory\n", mi->GetModelName(), CTxdStore::GetTxdName(mi->GetTxdSlot()));
+	CStreaming::RemoveModel(streamId);
+#ifndef FIX_BUGS
+	// if we're just waiting for it to load, don't remove this
+	CStreaming::RemoveTxd(mi->GetTxdSlot());
+#endif
+	CStreaming::ReRequestModel(streamId);
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -205,13 +217,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 
 		// Txd has to be loaded
 		if(LacksTxd(mi)){
-			debug("failed to load %s because TXD %s is not in memory\n", mi->GetModelName(), CTxdStore::GetTxdName(mi->GetTxdSlot()));
-			RemoveModel(streamId);
-#ifndef FIX_BUGS
-			// if we're just waiting for it to load, don't remove this
-			RemoveTxd(mi->GetTxdSlot());
-#endif
-			ReRequestModel(streamId);
+			TryAgainWithTxd(mi, streamId);
 			RwStreamClose(stream, &mem);
 			return false;
 		}
