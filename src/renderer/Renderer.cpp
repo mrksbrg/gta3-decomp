@@ -441,38 +441,38 @@ CRenderer::RenderOneBuilding(CEntity *ent, float camdist)
 	ent->bImBeingRendered = false;	// TODO: this seems wrong, but do we even need it?
 }
 
+static bool
+IsBigBuildingOrRoad(CEntity *e)
+{
+	return e->bIsBIGBuilding || IsRoad(e);
+}
+
 static void
-RenderSortedBuildings()
+RenderSortedBuildings(bool isForRoads)
 {
 	CEntity *e;
 	for(CLink<EntityInfo> *node = gSortedBuildings.tail.prev;
 	    node != &gSortedBuildings.head;
 	    node = node->prev){
 		e = node->item.ent;
-		if(!(e->bIsBIGBuilding || IsRoad(e)))
+		if(IsBigBuildingOrRoad(e) == isForRoads)
 			CRenderer::RenderOneBuilding(e);
 	}
 }
 
 static void
-RenderBuildingsWithoutRoads(void)
+RenderBuildings(bool isForRoads)
 {
 	CEntity *e;
 	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
-	RenderSortedBuildings();
+	RenderSortedBuildings(isForRoads);
 	for(node = CVisibilityPlugins::m_alphaBuildingList.tail.prev;
 	    node != &CVisibilityPlugins::m_alphaBuildingList.head;
 	    node = node->prev){
 		e = node->item.entity;
-		if(!(e->bIsBIGBuilding || IsRoad(e)))
+		if(IsBigBuildingOrRoad(e) == isForRoads)
 			CRenderer::RenderOneBuilding(e, node->item.sort);
 	}
-}
-
-static bool
-IsBigBuildingOrRoad(CEntity *e)
-{
-	return e->bIsBIGBuilding || IsRoad(e);
 }
 
 void
@@ -500,20 +500,7 @@ CRenderer::RenderWorld(int pass)
 				RenderOneBuilding(e);
 		}
 */
-		for(CLink<EntityInfo> *node = gSortedBuildings.tail.prev;
-		    node != &gSortedBuildings.head;
-		    node = node->prev){
-			e = node->item.ent;
-			if(IsBigBuildingOrRoad(e))
-				RenderOneBuilding(e);
-		}
-		for(node = CVisibilityPlugins::m_alphaBuildingList.tail.prev;
-		    node != &CVisibilityPlugins::m_alphaBuildingList.head;
-		    node = node->prev){
-			e = node->item.entity;
-			if(IsBigBuildingOrRoad(e))
-				RenderOneBuilding(e, node->item.sort);
-		}
+		RenderBuildings(true);
 
 		// KLUDGE for road puddles which have to be rendered at road-time
 		// only very temporary, there are more rendering issues
@@ -534,7 +521,7 @@ CRenderer::RenderWorld(int pass)
 				RenderOneBuilding(e);
 		}
 */
-		RenderBuildingsWithoutRoads();
+		RenderBuildings(false);
 		// Now we have iterated through all visible buildings (unsorted and sorted)
 		// and the transparency list is done.
 
