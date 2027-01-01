@@ -220,9 +220,7 @@ CMemoryHeap::Realloc(void *ptr, uint32 size)
 	if(ptr == nil)
 		return Malloc(size);
 
-	// weird way to round up
-	if((size & 0xF) != 0)
-		size = (size&~0xF) + 0x10;
+	size = RoundUpSize(size);
 
 	HeapBlockDesc *block = GetDescFromHeapPointer(ptr);
 
