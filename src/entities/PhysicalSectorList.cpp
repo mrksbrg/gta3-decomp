@@ -389,6 +389,21 @@ HitFixedAgain(CPhysical *A, CPhysical *B, CColPoint *colpoints, int numCollision
 	}
 }
 
+static void
+HitAndRubFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, int numCollisions, float &impulseA, FixedHits &hits)
+{
+	for(int i = 0; i < numCollisions; i++){
+		if(!A->ApplyCollisionAlt(B, colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
+			continue;
+
+		hits.numResponses++;
+
+		ReportHitOnFixed(A, B, colpoints[i], impulseA);
+
+		RubAgainstFixed(A, colpoints[i], impulseA, numCollisions);
+	}
+}
+
 // This is the case where B doesn't move
 static bool
 CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impulseA)
@@ -401,16 +416,7 @@ CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 	if(A->bHasContacted){
 		HitFixedAgain(A, B, colpoints, numCollisions, impulseA, hits);
 	}else{
-		for(int i = 0; i < numCollisions; i++){
-			if(!A->ApplyCollisionAlt(B, colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
-				continue;
-
-			hits.numResponses++;
-
-			ReportHitOnFixed(A, B, colpoints[i], impulseA);
-
-			RubAgainstFixed(A, colpoints[i], impulseA, numCollisions);
-		}
+		HitAndRubFixed(A, B, colpoints, numCollisions, impulseA, hits);
 	}
 
 	if(hits.numResponses){
