@@ -254,20 +254,26 @@ FreesEnoughMemory(CEntity *e, size_t mem)
 	return CStreaming::ms_memoryUsed < mem;
 }
 
-bool
-CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
+static bool
+DeleteRwObjectsInList(CPtrList &list, size_t mem, bool (*canDelete)(CEntity*))
 {
 	CPtrNode *node;
 	CEntity *e;
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		if(!CanDeleteObject(e))
+		if(!canDelete(e))
 			continue;
 		if(FreesEnoughMemory(e, mem))
 			return true;
 	}
 	return false;
+}
+
+bool
+CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
+{
+	return DeleteRwObjectsInList(list, mem, CanDeleteObject);
 }
 
 static bool
@@ -280,15 +286,5 @@ CanDeleteHiddenObject(CEntity *e)
 bool
 CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, size_t mem)
 {
-	CPtrNode *node;
-	CEntity *e;
-
-	for(node = list.first; node; node = node->next){
-		e = (CEntity*)node->item;
-		if(!CanDeleteHiddenObject(e))
-			continue;
-		if(FreesEnoughMemory(e, mem))
-			return true;
-	}
-	return false;
+	return DeleteRwObjectsInList(list, mem, CanDeleteHiddenObject);
 }
