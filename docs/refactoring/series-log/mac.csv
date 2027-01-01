@@ -740,4 +740,4 @@ mac-738,src/renderer/Clouds.cpp,smell Excess Number of Function Arguments,2027-0
 mac-739,src/renderer/Renderer.cpp,smell Excess Number of Function Arguments,2027-01-01 07:59,cfa3311d27,9.53,1,2027-01-01 08:00,1309c01195,9.84,kept
 mac-740,src/vehicles/Transmission.cpp,smell Excess Number of Function Arguments,2027-01-01 08:00,2fd1795ac2,9.16,3,2027-01-01 08:03,dac70a4a70,8.95,undone
 mac-741,src/collision/CollisionLine.cpp,smell Excess Number of Function Arguments,2027-01-01 08:03,6788342950,9.68,1,2027-01-01 08:05,cfa059f508,10.0,kept
-mac-742,src/collision/CollisionLineModel.cpp,smell Excess Number of Function Arguments,2027-01-01 08:05,4054b1ebbf,9.38,,,,,open
+mac-742,src/collision/CollisionLineModel.cpp,smell Excess Number of Function Arguments,2027-01-01 08:05,4054b1ebbf,9.38,1,2027-01-01 08:07,d7e02cec38,10.0,kept
