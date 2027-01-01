@@ -115,6 +115,14 @@ CompareDates(CDate &date1, CDate &date2)
 	return d;
 }
 
+template<class T> static void
+RememberFile(T &file, const CDate &date1, CDate &date2, char *filename)
+{
+	char *entryname = (char *)file.EntryName;
+	date2 = date1;
+	strncpy(filename, entryname, 28);
+}
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -172,10 +180,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 				
 				if ( d == 1 )
 				{
-					char *entryname = (char *)Cards[CARD_ONE].table[entry].EntryName;
-					
-					date2 = date1;
-					strncpy(filename, entryname, 28);
+					RememberFile(Cards[CARD_ONE].table[entry], date1, date2, filename);
 				}
 				else
 				{
@@ -183,9 +188,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 					
 					if ( d == 0 )
 					{
-						char *entryname = (char *)Cards[CARD_ONE].table[entry].EntryName;
-						date2 = date1;
-						strncpy(filename, entryname, 28);
+						RememberFile(Cards[CARD_ONE].table[entry], date1, date2, filename);
 					}
 				}
 			}
@@ -274,10 +277,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 				
 				if ( d == 1 )
 				{
-					char *entryname = (char *)Cards[CARD_ONE].table[entry].EntryName;
-					
-					date2 = date1;
-					strncpy(filename, entryname, 28);
+					RememberFile(Cards[CARD_ONE].table[entry], date1, date2, filename);
 				}
 				else
 				{
@@ -285,9 +285,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 					
 					if ( d == 0 )
 					{
-						char *entryname = (char *)Cards[CARD_ONE].table[entry].EntryName;
-						date2 = date1;
-						strncpy(filename, entryname, 28);
+						RememberFile(Cards[CARD_ONE].table[entry], date1, date2, filename);
 					}
 				}
 			}
