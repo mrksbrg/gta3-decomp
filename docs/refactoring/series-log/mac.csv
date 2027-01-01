@@ -825,4 +825,4 @@ mac-823,src/core/WorldLineOfSightSectors.cpp,smell Excess Number of Function Arg
 mac-824,src/core/skyfs.c,smell Bumpy Road Ahead,2027-01-01 22:18,33aeb06ea6,9.84,2,2027-01-01 22:19,5be432cdef,10.0,kept,
 mac-825,src/skel/realpath.cpp,smell Primitive Obsession,2027-01-01 22:20,58d03b0883,9.24,0,2027-01-01 22:20,bf7a0949c4,9.24,undone,
 mac-826,src/entities/PhysicalMovable.cpp,smell Excess Number of Function Arguments,2027-01-01 22:25,33bf3218d4,9.68,1,2027-01-01 22:27,5283576c27,10.0,kept,9.9
-mac-827,src/entities/PhysicalWallImpact.cpp,smell Excess Number of Function Arguments,2027-01-01 22:27,95ea012190,9.68,,,,,open,9.9
+mac-827,src/entities/PhysicalWallImpact.cpp,smell Excess Number of Function Arguments,2027-01-01 22:27,95ea012190,9.68,1,2027-01-01 22:29,5526aacf69,10.0,kept,9.9
