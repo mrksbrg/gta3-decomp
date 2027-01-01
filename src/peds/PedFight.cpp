@@ -345,18 +345,98 @@ AttackSeveralPeds(CPed *ped, const GroundKick &kick, bool goForward, int &nextFi
 	}
 }
 
+// How a ped goes on in a fight, and the ped on the ground that it may kick
+struct NextAttack
+{
+	bool goForward;
+	bool canAffectMultiplePeople;
+	float nextAngle;
+	bool kickGround;
+	float angleForGroundKick;
+	CPed *pedOnGround;
+};
+
+// A ped nearby, how far away it is, and how far one has to turn to face it
+struct NearVictim
+{
+	CPed *ped;
+	float dist;
+	float neededTurn;
+};
+
+static void
+AttackStandingPed(const NearVictim &victim, const FightSkills &skills, NextAttack &attack, int &nextFightMove)
+{
+	if (IsInReach(victim.dist, victim.neededTurn, 0.8f, DEGTORAD(75.0f)) && skills.canKneeHead) {
+		attack.canAffectMultiplePeople = false;
+	} else if (CannotFightNextToPed(victim.dist, victim.neededTurn, skills.hasShoppingBags)) {
+
+		if (IsReachableByKick(victim.dist, victim.neededTurn, skills.canKick, skills.hasShoppingBags)) {
+
+			ChooseKick(skills.hasShoppingBags, skills.canRoundhouse, nextFightMove);
+			attack.canAffectMultiplePeople = false;
+		} else if (IsInReach(victim.dist, victim.neededTurn, 2.0f, DEGTORAD(30.0f)) && skills.canKick) {
+			attack.canAffectMultiplePeople = false;
+			nextFightMove = FIGHTMOVE_LONGKICK;
+		} else if (victim.neededTurn < DEGTORAD(30.0f)) {
+			attack.goForward = true;
+		}
+	} else {
+		ChooseMoveNextToPed(skills.punchOnly, nextFightMove);
+
+		attack.canAffectMultiplePeople = false;
+	}
+}
+
+static void
+AttackNearPed(const NearVictim &victim, const FightSkills &skills, NextAttack &attack, int &nextFightMove)
+{
+	if (!victim.ped->OnGroundOrGettingUp()) {
+
+		AttackStandingPed(victim, skills, attack, nextFightMove);
+	} else if (CannotHurtPedOnGround(victim.dist, victim.neededTurn, skills.punchOnly)) {
+
+		GoForwardToPed(victim.dist, victim.neededTurn, attack.goForward);
+
+	} else if (victim.ped->m_nPedState != PED_DEAD || attack.pedOnGround) {
+		HurtPedOnGround(victim.ped, attack.canAffectMultiplePeople, nextFightMove);
+
+	} else {
+		attack.pedOnGround = victim.ped;
+		attack.kickGround = true;
+		attack.angleForGroundKick = attack.nextAngle;
+	}
+}
+
+static void
+AttackNearPeds(CPed *ped, const FightSkills &skills, NextAttack &attack, int &nextFightMove)
+{
+	for (int i = 0; i < ped->m_numNearPeds; i++) {
+
+		CPed *nearPed = ped->m_nearPeds[i];
+		float nearPedDist = (nearPed->GetPosition() - ped->GetPosition()).Magnitude();
+		if (nearPedDist < 3.0f) {
+			attack.nextAngle = GetAngleTo(ped, nearPed);
+			ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
+
+			float neededTurn = GetNeededTurn(ped, attack.nextAngle);
+
+			AttackNearPed({ nearPed, nearPedDist, neededTurn }, skills, attack, nextFightMove);
+		}
+
+		if (!attack.canAffectMultiplePeople) {
+			FaceVictim(ped, nearPed, attack.nextAngle);
+			break;
+		}
+	}
+}
+
 static void
 AttackWithNextMove(CPed *ped)
 {
 	bool hasShoppingBags, punchOnly, canKick, canKneeHead, canRoundhouse;
-	float nextAngle;
-	bool goForward = false;
 	int nextFightMove;
-	bool canAffectMultiplePeople = true;
-	nextAngle = ped->m_fRotationCur;
-	bool kickGround = false;
-	float angleForGroundKick = 0.0f;
-	CPed *pedOnGround = nil;
+	NextAttack attack = { false, true, ped->m_fRotationCur, false, 0.0f, nil };
 
 	ped->Say(SOUND_PED_ATTACK);
 
@@ -381,65 +461,16 @@ AttackWithNextMove(CPed *ped)
 	// Attack isn't scripted, find the victim
 	if (FindsOwnVictim(ped)) {
 
-		for (int i = 0; i < ped->m_numNearPeds; i++) {
-
-			CPed *nearPed = ped->m_nearPeds[i];
-			float nearPedDist = (nearPed->GetPosition() - ped->GetPosition()).Magnitude();
-			if (nearPedDist < 3.0f) {
-				nextAngle = GetAngleTo(ped, nearPed);
-				ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
-
-				float neededTurn = GetNeededTurn(ped, nextAngle);
-
-				if (!nearPed->OnGroundOrGettingUp()) {
-
-					if (IsInReach(nearPedDist, neededTurn, 0.8f, DEGTORAD(75.0f)) && canKneeHead) {
-						canAffectMultiplePeople = false;
-					} else if (CannotFightNextToPed(nearPedDist, neededTurn, hasShoppingBags)) {
-
-						if (IsReachableByKick(nearPedDist, neededTurn, canKick, hasShoppingBags)) {
-
-							ChooseKick(hasShoppingBags, canRoundhouse, nextFightMove);
-							canAffectMultiplePeople = false;
-						} else if (IsInReach(nearPedDist, neededTurn, 2.0f, DEGTORAD(30.0f)) && canKick) {
-							canAffectMultiplePeople = false;
-							nextFightMove = FIGHTMOVE_LONGKICK;
-						} else if (neededTurn < DEGTORAD(30.0f)) {
-							goForward = true;
-						}
-					} else {
-						ChooseMoveNextToPed(punchOnly, nextFightMove);
-
-						canAffectMultiplePeople = false;
-					}
-				} else if (CannotHurtPedOnGround(nearPedDist, neededTurn, punchOnly)) {
-
-					GoForwardToPed(nearPedDist, neededTurn, goForward);
-
-				} else if (nearPed->m_nPedState != PED_DEAD || pedOnGround) {
-					HurtPedOnGround(nearPed, canAffectMultiplePeople, nextFightMove);
-
-				} else {
-					pedOnGround = nearPed;
-					kickGround = true;
-					angleForGroundKick = nextAngle;
-				}
-			}
-
-			if (!canAffectMultiplePeople) {
-				FaceVictim(ped, nearPed, nextAngle);
-				break;
-			}
-		}
+		AttackNearPeds(ped, { hasShoppingBags, punchOnly, canKick, canKneeHead, canRoundhouse }, attack, nextFightMove);
 	} else {
 		// Because we're in a scripted fight with some particular ped.
-		canAffectMultiplePeople = false;
+		attack.canAffectMultiplePeople = false;
 
 		ChooseMoveAgainstTarget(ped, { hasShoppingBags, punchOnly, canKick, canKneeHead, canRoundhouse }, nextFightMove);
 	}
 
-	if (canAffectMultiplePeople) {
-		AttackSeveralPeds(ped, { kickGround, angleForGroundKick, pedOnGround }, goForward, nextFightMove);
+	if (attack.canAffectMultiplePeople) {
+		AttackSeveralPeds(ped, { attack.kickGround, attack.angleForGroundKick, attack.pedOnGround }, attack.goForward, nextFightMove);
 	}
 
 	StartChosenMove(ped, nextFightMove);
