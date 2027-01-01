@@ -86,12 +86,12 @@ IsInArea(const CVector &pos, const SwitchedArea &area)
 }
 
 static void
-SwitchNodeInArea(CPathFind *paths, int i, const SwitchedArea &area, bool disable)
+SwitchNodeInArea(CPathFind *paths, const SwitchedArea &area, const tNodeSwitch &change)
 {
-	CVector pos = paths->m_pathNodes[i].GetPosition();
+	CVector pos = paths->m_pathNodes[change.node].GetPosition();
 	if(IsInArea(pos, area) &&
-		disable != paths->m_pathNodes[i].bDisabled)
-		paths->SwitchOffNodeAndNeighbours(i, disable);
+		change.disable != paths->m_pathNodes[change.node].bDisabled)
+		paths->SwitchOffNodeAndNeighbours(change.node, change.disable);
 }
 
 void
@@ -100,7 +100,7 @@ CPathFind::SwitchRoadsOffInArea(const RoadArea &area, bool disable)
 	int i;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		SwitchNodeInArea(this, i, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, disable);
+		SwitchNodeInArea(this, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, { i, disable });
 	}
 }
 
@@ -110,7 +110,7 @@ CPathFind::SwitchPedRoadsOffInArea(const RoadArea &area, bool disable)
 	int i;
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
-		SwitchNodeInArea(this, i, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, disable);
+		SwitchNodeInArea(this, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, { i, disable });
 	}
 }
 
