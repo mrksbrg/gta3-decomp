@@ -133,6 +133,15 @@ IsClosedSaveFile(const CMemoryCardInfo &card, int32 entry)
 }
 #endif
 
+#if !defined(PS2)
+static bool
+IsSaveFile(const CMemoryCardInfo &card, int32 entry)
+{
+	return card.table[entry].FileSizeByte != 0
+		&& card.table[entry].FileSizeByte >= SAVE_FILE_SIZE;
+}
+#endif
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -259,8 +268,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			{
 				SetDate(date1, Cards[CARD_ONE].table[entry]._Modify);
 				
-				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
-					&& Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
+				if ( IsSaveFile(Cards[CARD_ONE], entry) )
 				{
 					found = true;
 				}
@@ -270,8 +278,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			{
 				SetDate(date1, Cards[CARD_ONE].table[entry]._Create);
 				
-				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
-					&& Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
+				if ( IsSaveFile(Cards[CARD_ONE], entry) )
 				{
 					found = true;
 				}
