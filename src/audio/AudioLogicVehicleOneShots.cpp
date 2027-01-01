@@ -545,7 +545,7 @@ ChooseDoorCloseOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOne
 }
 
 static bool
-ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
+ChooseDoorOpenOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot &shot)
 {
 	switch (shot.event) {
 	case SOUND_CAR_DOOR_OPEN_BONNET:
@@ -557,6 +557,16 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		SetDoorOpenSound(audio, params, shot);
 		audio->ReflectVehicleSound();
 		break;
+	default:
+		return ChooseDoorCloseOneShot(audio, params, shot);
+	}
+	return false;
+}
+
+static bool
+ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
+{
+	switch (shot.event) {
 	case SOUND_CAR_ENGINE_START: 
 		SetEngineStartSound(audio, shot.volume, shot.maxDist);
 		audio->ReflectVehicleSound();
@@ -604,7 +614,7 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		break;
 	}
 	default:
-		return ChooseDoorCloseOneShot(audio, params, shot);
+		return ChooseDoorOpenOneShot(audio, params, shot);
 	}
 	return false;
 }
