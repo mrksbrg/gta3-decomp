@@ -263,8 +263,8 @@ CCamera::RenderMotionBlur(void)
 		return;
 
 	CMBlur::MotionBlurRender(m_pRwCamera,
-		m_BlurRed, m_BlurGreen, m_BlurBlue,
-		m_motionBlur, m_BlurType, m_imotionBlurAddAlpha);
+		{ (uint32)m_BlurRed, (uint32)m_BlurGreen, (uint32)m_BlurBlue,
+		(uint32)m_motionBlur }, m_BlurType, m_imotionBlurAddAlpha);
 }
 
 void
