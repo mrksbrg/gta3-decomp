@@ -454,6 +454,15 @@ CMemoryHeap::PushMemId(int32 id)
 	m_currentMemID = id;
 }
 
+static void
+WriteLineStart(int fd, uint32 addrQW, char *tmp)
+{
+	if((addrQW & 0x3F) == 0){
+		sprintf(tmp, "\n%5dK:", addrQW>>6);
+		CFileMgr::Write(fd, tmp, 8);
+	}
+}
+
 void
 CMemoryHeap::ParseHeap(void)
 {
@@ -470,18 +479,12 @@ CMemoryHeap::ParseHeap(void)
 			chr = block->m_memId-1 + 'A';
 		int numQW = block->m_size>>4;
 
-		if((addrQW & 0x3F) == 0){
-			sprintf(tmp, "\n%5dK:", addrQW>>6);
-			CFileMgr::Write(fd, tmp, 8);
-		}
+		WriteLineStart(fd, addrQW, tmp);
 		CFileMgr::Write(fd, "#", 1);	// the descriptor, has to be 16 bytes!!!!
 		addrQW++;
 
 		while(numQW--){
-			if((addrQW & 0x3F) == 0){
-				sprintf(tmp, "\n%5dK:", addrQW>>6);
-				CFileMgr::Write(fd, tmp, 8);
-			}
+			WriteLineStart(fd, addrQW, tmp);
 			CFileMgr::Write(fd, &chr, 1);
 			addrQW++;
 		}
