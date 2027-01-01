@@ -29,51 +29,49 @@ CWorld::ProcessVerticalLine(const CVector &point1, float z2, const CSightSearch 
 	AdvanceCurrentScanCode();
 	CVector point2(point1.x, point1.y, z2);
 	return ProcessVerticalLineSector(*GetSector(GetSectorIndexX(point1.x), GetSectorIndexY(point1.y)),
-	                                 CColLine(point1, point2), *search.point, *search.entity, search.checkBuildings,
+	                                 CColLine(point1, point2), { &*search.point, &*search.entity, search.checkBuildings,
 	                                 search.checkVehicles, search.checkPeds, search.checkObjects,
-	                                 search.checkDummies, search.ignoreSeeThrough, poly);
+	                                 search.checkDummies, search.ignoreSeeThrough }, poly);
 }
 
 bool
-CWorld::ProcessVerticalLineSector(CSector &sector, const CColLine &line, CColPoint &point, CEntity *&entity,
-                                  bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects,
-                                  bool checkDummies, bool ignoreSeeThrough, CStoredCollPoly *poly)
+CWorld::ProcessVerticalLineSector(CSector &sector, const CColLine &line, const CSightSearch &search, CStoredCollPoly *poly)
 {
 	float mindist = 1.0f;
 
-	if(checkBuildings) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_BUILDINGS], line, point, mindist, entity,
-		                              ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line, point, mindist,
-		                              entity, ignoreSeeThrough, poly);
+	if(search.checkBuildings) {
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_BUILDINGS], line, *search.point, mindist, *search.entity,
+		                              search.ignoreSeeThrough, poly);
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line, *search.point, mindist,
+		                              *search.entity, search.ignoreSeeThrough, poly);
 	}
 
-	if(checkVehicles) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_VEHICLES], line, point, mindist, entity,
-		                              ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line, point, mindist, entity,
-		                              ignoreSeeThrough, poly);
+	if(search.checkVehicles) {
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_VEHICLES], line, *search.point, mindist, *search.entity,
+		                              search.ignoreSeeThrough, poly);
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line, *search.point, mindist, *search.entity,
+		                              search.ignoreSeeThrough, poly);
 	}
 
-	if(checkPeds) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_PEDS], line, point, mindist, entity,
-		                              ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, point, mindist, entity,
-		                              ignoreSeeThrough, poly);
+	if(search.checkPeds) {
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_PEDS], line, *search.point, mindist, *search.entity,
+		                              search.ignoreSeeThrough, poly);
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, *search.point, mindist, *search.entity,
+		                              search.ignoreSeeThrough, poly);
 	}
 
-	if(checkObjects) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_OBJECTS], line, point, mindist, entity,
-		                              ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, point, mindist, entity,
-		                              ignoreSeeThrough, poly);
+	if(search.checkObjects) {
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_OBJECTS], line, *search.point, mindist, *search.entity,
+		                              search.ignoreSeeThrough, poly);
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, *search.point, mindist, *search.entity,
+		                              search.ignoreSeeThrough, poly);
 	}
 
-	if(checkDummies) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_DUMMIES], line, point, mindist, entity,
-		                              ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, point, mindist, entity,
-		                              ignoreSeeThrough, poly);
+	if(search.checkDummies) {
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_DUMMIES], line, *search.point, mindist, *search.entity,
+		                              search.ignoreSeeThrough, poly);
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, *search.point, mindist, *search.entity,
+		                              search.ignoreSeeThrough, poly);
 	}
 
 	return mindist < 1.0f;
