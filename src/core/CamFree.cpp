@@ -213,6 +213,14 @@ IsCamAimedAboveRoof(CVehicle *car, bool isHeli)
 	return !isHeli || car->GetStatus() == STATUS_PLAYER_REMOTE;
 }
 
+static void
+TurnIfOutOfGarage(CCam *cam)
+{
+	if (TheCamera.m_bJustCameOutOfGarage) {
+		TurnOutOfGarage(cam);
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -379,9 +387,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	ChangeBetaByStep(this, betaSpeedFromStickX, movement.byMouse);
 
-	if (TheCamera.m_bJustCameOutOfGarage) {
-		TurnOutOfGarage(this);
-	}
+	TurnIfOutOfGarage(this);
 
 	Beta = WrapToPositiveAngle(Beta);
 
