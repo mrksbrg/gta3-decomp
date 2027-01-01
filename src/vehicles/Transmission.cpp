@@ -89,25 +89,6 @@ CanShiftUp(uint8 gear, float gasPedal)
 	return gear != 0 || gasPedal > 0.0f;
 }
 
-static void
-FindMultipliers(cTransmission *transmission, uint8 gear, float &speedMul, float &accelMul)
-{
-	if(gear < 1){
-		// going reverse
-		accelMul = (transmission->Flags & HANDLING_2G_BOOST) ? 2.0f : 1.0f;
-		speedMul = -1.0f;
-	}else if(transmission->nNumberOfGears == 1){
-		accelMul = 1.0f;
-		speedMul = 1.0f;
-	}else{
-		// BUG or not? this is 1.0 normally but 0.0 in the highest gear
-		float f = 1.0f - (gear-1)/(transmission->nNumberOfGears-1);
-		speedMul = 3.0f*sq(f) + 1.0f;
-		// This is pretty ugly, could be written more clearly
-		accelMul = GetBoost(transmission->Flags, gear);
-	}
-}
-
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse &inUse, const float &velocity, bool cheat)
 {
@@ -151,7 +132,20 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse
 	}else{
 		float speedMul, accelMul;
 
-		FindMultipliers(this, *inUse.gear, speedMul, accelMul);
+		if(*inUse.gear < 1){
+			// going reverse
+			accelMul = (Flags & HANDLING_2G_BOOST) ? 2.0f : 1.0f;
+			speedMul = -1.0f;
+		}else if(nNumberOfGears == 1){
+			accelMul = 1.0f;
+			speedMul = 1.0f;
+		}else{
+			// BUG or not? this is 1.0 normally but 0.0 in the highest gear
+			float f = 1.0f - (*inUse.gear-1)/(nNumberOfGears-1);
+			speedMul = 3.0f*sq(f) + 1.0f;
+			// This is pretty ugly, could be written more clearly
+			accelMul = GetBoost(Flags, *inUse.gear);
+		}
 
 		fCheat = GetCheatFactor(cheat);
 		float targetVelocity = Gears[*inUse.gear].fMaxVelocity*speedMul*fCheat;
