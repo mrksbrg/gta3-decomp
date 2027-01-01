@@ -314,7 +314,8 @@ CheckSphereResult(const TrianglesNearSphere &triangles, const CColTriangle *last
 		if(depth > triangles.spherepoints[triangles.numCollisions].depth){
 			triangles.spherepoints[triangles.numCollisions].point = point;
 			triangles.spherepoints[triangles.numCollisions].normal = normal;
-			triangles.spherepoints[triangles.numCollisions].Set(depth,
+			triangles.spherepoints[triangles.numCollisions].depth = depth;
+			triangles.spherepoints[triangles.numCollisions].Set(
 				triangles.sphA->surface, triangles.sphA->piece, lasttri->surface, 0);
 			registeredCol = true;
 		}else
