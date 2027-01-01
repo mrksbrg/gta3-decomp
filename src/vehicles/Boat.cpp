@@ -528,13 +528,22 @@ GetSteerFactor(CBoat *boat)
 	return steerFactor;
 }
 
+// Where the propeller sprays water to, and in which colours
+struct BoatSpray
+{
+	CVector *jetDir;
+	CVector *propellerWorld;
+	const RwRGBA *splashColor;
+	const RwRGBA *jetColor;
+};
+
 static void
-SprayParticles(CBoat *boat, CVector &jetDir, CVector &propellerWorld, const RwRGBA &splashColor, const RwRGBA &jetColor)
+SprayParticles(CBoat *boat, const BoatSpray &spray)
 {
 	if(boat->GetStatus() == STATUS_PLAYER){
-		SprayJet(boat, jetDir, splashColor, jetColor);
+		SprayJet(boat, *spray.jetDir, *spray.splashColor, *spray.jetColor);
 	}else if((CTimer::GetFrameCounter() + boat->m_randomSeed) & 1){
-		SplashPropeller(jetDir, propellerWorld, splashColor, jetColor);
+		SplashPropeller(*spray.jetDir, *spray.propellerWorld, *spray.splashColor, *spray.jetColor);
 	}
 }
 
@@ -563,7 +572,7 @@ DriveWithPropeller(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColo
 			// Spray some particles
 			CVector jetDir = -0.04f * force;
 			if(boat->m_fGasPedal > 0.0f)
-				SprayParticles(boat, jetDir, propellerWorld, splashColor, jetColor);
+				SprayParticles(boat, { &jetDir, &propellerWorld, &splashColor, &jetColor });
 		}else if(!onLand){
 			SteerWithoutGas(boat, propellerDepth, steerSin, propeller);
 		}

@@ -187,15 +187,14 @@ HitTriangles(const LineAtModel &at, CColPoint &point, float &coldist)
 	int i;
 	for(i = 0; i < at.model->numTriangles; i++){
 		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
-		CCollision::ProcessLineTriangle(*at.line, at.model->vertices, at.model->triangles[i], at.model->trianglePlanes[i], point, coldist);
+		CCollision::ProcessLineTriangle(*at.line, { at.model->vertices, &at.model->triangles[i], &at.model->trianglePlanes[i] }, point, coldist);
 	}
 }
 #endif
 
 bool
 CCollision::ProcessLineOfSight(const CColLine &line,
-	const CMatrix &matrix, CColModel &model,
-	CColPoint &point, float &mindist, bool ignoreSeeThrough)
+	const CMatrix &matrix, CColModel &model, const CPointInSight &inSight)
 {
 #ifdef VU_COLLISION
 	CMatrix matTransform;
@@ -205,25 +204,25 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	CVuVector newline[2];
 	TransformPoints(newline, 2, matTransform, &line.p0, sizeof(CColLine)/2);
 
-	if(mindist < 1.0f)
-		newline[1] = newline[0] + (newline[1] - newline[0])*mindist;
+	if(*inSight.mindist < 1.0f)
+		newline[1] = newline[0] + (newline[1] - newline[0])**inSight.mindist;
 
 	// If we don't intersect with the bounding box, no chance on the rest
 	if(!TestLineBox(*(CColLine*)newline, model.boundingBox))
 		return false;
 
 	float coldist = 1.0f;
-	HitSpheresVu({ newline, &model, ignoreSeeThrough }, point, coldist);
+	HitSpheresVu({ newline, &model, inSight.ignoreSeeThrough }, *inSight.point, coldist);
 
-	HitBoxesVu({ newline, &model, ignoreSeeThrough }, point, coldist);
+	HitBoxesVu({ newline, &model, inSight.ignoreSeeThrough }, *inSight.point, coldist);
 
 	CalculateTrianglePlanes(&model);
-	HitTrianglesVu({ newline, &model, ignoreSeeThrough }, point, coldist);
+	HitTrianglesVu({ newline, &model, inSight.ignoreSeeThrough }, *inSight.point, coldist);
 
 	if(coldist < 1.0f){
-		point.point = matrix * point.point;
-		point.normal = Multiply3x3(matrix, point.normal);
-		mindist *= coldist;
+		inSight.point->point = matrix * inSight.point->point;
+		inSight.point->normal = Multiply3x3(matrix, inSight.point->normal);
+		*inSight.mindist *= coldist;
 		return true;
 	}
 	return false;
@@ -238,17 +237,17 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	if(!TestLineBox(newline, model.boundingBox))
 		return false;
 
-	float coldist = mindist;
-	HitSpheres({ &newline, &model, ignoreSeeThrough }, point, coldist);
+	float coldist = *inSight.mindist;
+	HitSpheres({ &newline, &model, inSight.ignoreSeeThrough }, *inSight.point, coldist);
 
-	HitBoxes({ &newline, &model, ignoreSeeThrough }, point, coldist);
+	HitBoxes({ &newline, &model, inSight.ignoreSeeThrough }, *inSight.point, coldist);
 
 	CalculateTrianglePlanes(&model);
-	HitTriangles({ &newline, &model, ignoreSeeThrough }, point, coldist);
+	HitTriangles({ &newline, &model, inSight.ignoreSeeThrough }, *inSight.point, coldist);
 
-	if(coldist < mindist){
-		MoveHitToWorld(matrix, point);
-		mindist = coldist;
+	if(coldist < *inSight.mindist){
+		MoveHitToWorld(matrix, *inSight.point);
+		*inSight.mindist = coldist;
 		return true;
 	}
 	return false;

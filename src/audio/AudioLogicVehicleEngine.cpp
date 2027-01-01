@@ -846,6 +846,27 @@ FindAccelerationMultipler(cVehicleParams &params, cTransmission *transmission)
 	return Clamp(relativeVelocityChange, 0.0f, 1.0f);
 }
 
+struct AcceleratingEngine
+{
+	int freqModifier;
+	uint8 engineSoundType;
+	bool8 channelUsed;
+};
+
+static void
+PlayAcceleratingEngine(cAudioManager *manager, CVector &pos, int32 gearFreqAdj, const AcceleratingEngine &engine)
+{
+	PlaceAccelChannel(manager, manager->CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
+	PlayAccelSample(manager, gearFreqAdj + engine.freqModifier + 22050, engine.engineSoundType, engine.channelUsed);
+}
+
+static void
+RememberGrip(CAutomobile *automobile, bool8 lostTraction, bool8 &bHandbrakeOnLastFrame, bool8 &bLostTractionLastFrame)
+{
+	bHandbrakeOnLastFrame = !!automobile->bIsHandbrakeOn;
+	bLostTractionLastFrame = lostTraction;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -901,7 +922,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 
 		CurrentPretendGear = Max(1, currentGear);
 	} else if (nCruising > 0) {
-PlayCruising:
 		bAccelSampleStopped = TRUE;
 		CruiseOrStop(this, params, nCruising, { automobile, accelerateState, currentGear, lostTraction, freqModifier, soundOffset, engineSoundType });
 	} else if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
@@ -911,19 +931,18 @@ PlayCruising:
 		FindEnginePosition(this, pos);
 		RestartAccelSample(currentGear, CurrentPretendGear, processedAccelSampleStopped, bAccelSampleStopped);
 
-		if (!channelUsed) {
-			if (MustCruiseFromNow(params, processedAccelSampleStopped, CurrentPretendGear, nCruising))
-				goto PlayCruising;
-
-			if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset))
-				return;
+		if (channelUsed) {
+			PlayAcceleratingEngine(this, pos, GearFreqAdj[CurrentPretendGear], { freqModifier, engineSoundType, channelUsed });
+		} else if (MustCruiseFromNow(params, processedAccelSampleStopped, CurrentPretendGear, nCruising)) {
+			bAccelSampleStopped = TRUE;
+			CruiseOrStop(this, params, nCruising, { automobile, accelerateState, currentGear, lostTraction, freqModifier, soundOffset, engineSoundType });
+		} else if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset)) {
+			return;
+		} else {
+			PlayAcceleratingEngine(this, pos, GearFreqAdj[CurrentPretendGear], { freqModifier, engineSoundType, channelUsed });
 		}
-
-		PlaceAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
-		PlayAccelSample(this, GearFreqAdj[CurrentPretendGear] + freqModifier + 22050, engineSoundType, channelUsed);
 	}
 	LastAccel = accelerateState;
 
-	bHandbrakeOnLastFrame = !!automobile->bIsHandbrakeOn;
-	bLostTractionLastFrame = lostTraction;
+	RememberGrip(automobile, lostTraction, bHandbrakeOnLastFrame, bLostTractionLastFrame);
 }
