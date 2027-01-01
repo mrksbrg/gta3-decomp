@@ -892,33 +892,31 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 
 	engineSoundType = aVehicleSettings[params.m_nIndex].m_nBank;
 	soundOffset = 3 * (engineSoundType - CAR_SFX_BANKS_OFFSET);
-	if (accelerateState > 0) {
-		if (nCruising > 0) {
-PlayCruising:
-			bAccelSampleStopped = TRUE;
-			CruiseOrStop(this, params, nCruising, { automobile, accelerateState, currentGear, lostTraction, freqModifier, soundOffset, engineSoundType });
-		} else if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
-			justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
-			PlayRevvingEngine(this, { automobile, lostTraction, justLostGrip, freqModifier, engineSoundType, channelUsed }, accelerationMultipler, bAccelSampleStopped);
-		} else {
-			FindEnginePosition(this, pos);
-			RestartAccelSample(currentGear, CurrentPretendGear, processedAccelSampleStopped, bAccelSampleStopped);
-
-			if (!channelUsed) {
-				if (MustCruiseFromNow(params, processedAccelSampleStopped, CurrentPretendGear, nCruising))
-					goto PlayCruising;
-
-				if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset))
-					return;
-			}
-
-			PlaceAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
-			PlayAccelSample(this, GearFreqAdj[CurrentPretendGear] + freqModifier + 22050, engineSoundType, channelUsed);
-		}
-	} else {
+	if (!(accelerateState > 0)) {
 		PlayEngineOffGas(params, { this, automobile, slowingDown, LastAccel, lostTraction, channelUsed, soundOffset, engineSoundType, gasPedalAudio }, nCruising, bAccelSampleStopped);
 
 		CurrentPretendGear = Max(1, currentGear);
+	} else if (nCruising > 0) {
+PlayCruising:
+		bAccelSampleStopped = TRUE;
+		CruiseOrStop(this, params, nCruising, { automobile, accelerateState, currentGear, lostTraction, freqModifier, soundOffset, engineSoundType });
+	} else if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
+		justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
+		PlayRevvingEngine(this, { automobile, lostTraction, justLostGrip, freqModifier, engineSoundType, channelUsed }, accelerationMultipler, bAccelSampleStopped);
+	} else {
+		FindEnginePosition(this, pos);
+		RestartAccelSample(currentGear, CurrentPretendGear, processedAccelSampleStopped, bAccelSampleStopped);
+
+		if (!channelUsed) {
+			if (MustCruiseFromNow(params, processedAccelSampleStopped, CurrentPretendGear, nCruising))
+				goto PlayCruising;
+
+			if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset))
+				return;
+		}
+
+		PlaceAccelChannel(this, CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
+		PlayAccelSample(this, GearFreqAdj[CurrentPretendGear] + freqModifier + 22050, engineSoundType, channelUsed);
 	}
 	LastAccel = accelerateState;
 
