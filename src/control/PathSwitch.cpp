@@ -137,16 +137,23 @@ LimitAngleToFullTurn(float &angle)
 	while(angle > TWOPI) angle -= TWOPI;
 }
 
+// The nodes of one type, from the first to the one behind the last
+struct tNodesOfType
+{
+	int *firstNode;
+	int *lastNode;
+};
+
 static void
-FindNodesOfType(CPathFind *paths, uint8 type, int &firstNode, int &lastNode)
+FindNodesOfType(CPathFind *paths, uint8 type, const tNodesOfType &nodes)
 {
 	// this is NOT PATH_CAR
 	if(type != 0){
-		firstNode = 0;
-		lastNode = paths->m_numCarPathNodes;
+		*nodes.firstNode = 0;
+		*nodes.lastNode = paths->m_numCarPathNodes;
 	}else{
-		firstNode = paths->m_numCarPathNodes;
-		lastNode = paths->m_numPathNodes;
+		*nodes.firstNode = paths->m_numCarPathNodes;
+		*nodes.lastNode = paths->m_numPathNodes;
 	}
 }
 
@@ -169,7 +176,7 @@ CPathFind::SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 mode)
 	int i;
 	int firstNode, lastNode;
 
-	FindNodesOfType(this, type, firstNode, lastNode);
+	FindNodesOfType(this, type, { &firstNode, &lastNode });
 
 	SortHeights({ &area.z1, &area.z2 });
 
