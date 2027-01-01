@@ -134,9 +134,12 @@ CutThrustWhenBraking(float brake, bool &bBraking, float &thrust)
 }
 
 void
-CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
-	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
+CVehicle::ProcessWheel(const tWheelOnGround &wheel, tWheelState *wheelState, uint16 wheelStatus)
 {
+	float thrust = wheel.thrust;
+	float brake = wheel.brake;
+	float adhesion = wheel.adhesion;
+
 	// BUG: using statics here is probably a bad idea
 	static bool bAlreadySkidding = false;	// this is never reset
 	static bool bBraking;
@@ -153,8 +156,8 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 	CutThrustWhenBraking(brake, bBraking, thrust);
 	bDriving = thrust != 0.0f;
 
-	float contactSpeedFwd = DotProduct(wheelContactSpeed, wheelFwd);
-	float contactSpeedRight = DotProduct(wheelContactSpeed, wheelRight);
+	float contactSpeedFwd = DotProduct(*wheel.contactSpeed, *wheel.fwd);
+	float contactSpeedRight = DotProduct(*wheel.contactSpeed, *wheel.right);
 
 	ResetWheelState(wheelState, bAlreadySkidding);
 
@@ -163,7 +166,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 	// moving sideways
 	if(contactSpeedRight != 0.0f){
 		// exert opposing force
-		right = -contactSpeedRight/wheelsOnGround;
+		right = -contactSpeedRight/wheel.wheelsOnGround;
 		// BUG?
 		// contactSpeedRight is independent of framerate but right has timestep as a factor
 		// so we probably have to fix this
@@ -180,7 +183,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		// limit sideways force (why?)
 		KeepWithinLimit(adhesion, right);
 	}else if(contactSpeedFwd != 0.0f){
-		fwd = -contactSpeedFwd/wheelsOnGround;
+		fwd = -contactSpeedFwd/wheel.wheelsOnGround;
 #ifdef FIX_BUGS
 		// contactSpeedFwd is independent of framerate but fwd has timestep as a factor
 		// so we probably have to fix this
@@ -208,19 +211,12 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 	}
 
 	if(fwd != 0.0f || right != 0.0f){
-		CVector direction = fwd*wheelFwd + right*wheelRight;
+		CVector direction = fwd*(*wheel.fwd) + right*(*wheel.right);
 		float speed = direction.Magnitude();
 		direction.Normalise();
 
-		PushCarAtWheel(this, direction, speed, wheelContactPoint);
+		PushCarAtWheel(this, direction, speed, *wheel.contactPoint);
 	}
-}
-
-void
-CVehicle::ProcessBikeWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint, int32 wheelsOnGround, float thrust,
-                           float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, eBikeWheelSpecial special, uint16 wheelStatus)
-{
-	// TODO: mobile code
 }
 
 float

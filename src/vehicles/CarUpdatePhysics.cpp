@@ -133,23 +133,19 @@ RollWheelOnGround(CAutomobile *car, const AxleForces &axle, const WheelDirection
 	axle.WheelState[wheel] = car->m_aWheelState[wheel];
 
 	if(car->Damage.GetWheelStatus(wheel) == WHEEL_STATUS_BURST)
-		car->ProcessWheel(*directions.wheelFwd, *directions.wheelRight,
-			axle.contactSpeeds[wheel], axle.contactPoints[wheel],
+		car->ProcessWheel({ directions.wheelFwd, directions.wheelRight,
+			&axle.contactSpeeds[wheel], &axle.contactPoints[wheel],
 			car->m_nWheelsOnGround, *axle.fThrust,
 			*axle.brake*axle.brakeBias,
-			adhesion*axle.tractionBias*car->Damage.m_fWheelDamageEffect,
-			wheel,
-			&car->m_aWheelSpeed[wheel],
+			adhesion*axle.tractionBias*car->Damage.m_fWheelDamageEffect },
 			&axle.WheelState[wheel],
 			WHEEL_STATUS_BURST);
 	else
-		car->ProcessWheel(*directions.wheelFwd, *directions.wheelRight,
-			axle.contactSpeeds[wheel], axle.contactPoints[wheel],
+		car->ProcessWheel({ directions.wheelFwd, directions.wheelRight,
+			&axle.contactSpeeds[wheel], &axle.contactPoints[wheel],
 			car->m_nWheelsOnGround, *axle.fThrust,
 			*axle.brake*axle.brakeBias,
-			adhesion*axle.tractionBias,
-			wheel,
-			&car->m_aWheelSpeed[wheel],
+			adhesion*axle.tractionBias },
 			&axle.WheelState[wheel],
 			WHEEL_STATUS_OK);
 }

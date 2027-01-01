@@ -105,6 +105,19 @@ enum eBikeWheelSpecial {
 };
 
 
+// A wheel that touches the ground, and what the car wants it to do
+struct tWheelOnGround
+{
+	CVector *fwd;
+	CVector *right;
+	CVector *contactSpeed;
+	CVector *contactPoint;
+	int32 wheelsOnGround;
+	float thrust;
+	float brake;
+	float adhesion;
+};
+
 class CVehicle : public CPhysical
 {
 public:
@@ -240,10 +253,7 @@ public:
 	bool FlyHeli(void);
 	void FlyPlane(eFlightModel flightModel);
 	void FlyDodoPlane(void);
-	void ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
-		int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus);
-	void ProcessBikeWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint, int32 wheelsOnGround, float thrust,
-	                      float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, eBikeWheelSpecial special, uint16 wheelStatus);
+	void ProcessWheel(const tWheelOnGround &wheel, tWheelState *wheelState, uint16 wheelStatus);
 	void ExtinguishCarFire(void);
 	void ProcessDelayedExplosion(void);
 	float ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVector &speed, float radius);
