@@ -18,7 +18,7 @@ The memory card files stay with lane lap1. Push what you have as soon as a file 
 - One function per commit, with `Not-proven:` and `--trial left-out` (the line `Trial: left-out`). They are counted by themselves in the results and in the pull request.
 - Where it can be compiled, compile it: with `PS2_MENU` on for the memory card files and the menu. The text checks do not see a name that does not exist, and no game plays this code.
 
-Still closed: Nintendo Switch code (`__SWITCH__`, `realpath.cpp`), code for the original RenderWare library on Windows, and the wider rules that wait for the owner.
+Nintendo Switch code (`__SWITCH__`): for `realpath.cpp`, what the owner wrote in your own session counts; steps there are marked `Not-proven:` and `Trial: left-out` like the PS2 ones, one commit per function. Other Switch code stays closed. Still closed as well: code for the original RenderWare library on Windows, and the wider rules that wait for the owner.
 
 **`campaign/mac-try-332` AT 80e5f69b6: THE CHECK FOR YOUR WIDER RECIPE R IS CONTENT** (1 January 2027, 15:36). With `shot.maxDist = 0.0f;` under `#ifdef FIX_BUGS` no path in any setting reads a field before it is set. The rule stays off until the owner has answered, so please draw no steps of it yet.
 
