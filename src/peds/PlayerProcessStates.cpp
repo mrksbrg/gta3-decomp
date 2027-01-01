@@ -18,6 +18,7 @@
 #include "CarCtrl.h"
 #include "SaveBuf.h"
 #include "PlayerProcessStates.h"
+#include "OneOf.h"
 
 static void
 SetSpeedOfMoveState(CPlayerPed *player)
@@ -313,20 +314,12 @@ ActOnTheWay(CPlayerPed *player, CPad *padUsed)
 static bool
 ActInFight(CPlayerPed *player, CPad *padUsed)
 {
-	switch (player->m_nPedState) {
-		case PED_NONE:
-		case PED_IDLE:
-		case PED_FLEE_POS:
-		case PED_FLEE_ENTITY:
-		case PED_ATTACK:
-		case PED_FIGHT:
-		case PED_AIM_GUN:
-			MoveAndAttackOnFoot(player, padUsed);
-			break;
-		default:
-			return ActOnTheWay(player, padUsed);
+	if (IsOneOf(player->m_nPedState, PED_NONE, PED_IDLE, PED_FLEE_POS, PED_FLEE_ENTITY,
+			PED_ATTACK, PED_FIGHT, PED_AIM_GUN)) {
+		MoveAndAttackOnFoot(player, padUsed);
+		return true;
 	}
-	return true;
+	return ActOnTheWay(player, padUsed);
 }
 
 bool
