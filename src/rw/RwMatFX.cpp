@@ -152,6 +152,15 @@ SetDiffuseTexture(int flags, RwTexture *texture)
 		RwD3D8SetTexture(nil, 0);
 }
 
+static void
+SetEnvSourceBlend(MatFXEnv *env)
+{
+	if(env->envFBalpha)
+		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+	else
+		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+}
+
 void
 _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int sel, RwTexture *texture, RwTexture *envMap)
 {
@@ -184,10 +193,7 @@ _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int se
 
 	// This is of course not using framebuffer alpha,
 	// but if the diffuse texture had no alpha, the result should actually be rather the same
-	if(env->envFBalpha)
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-	else
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+	SetEnvSourceBlend(env);
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 	RwD3D8GetRenderState(D3DRS_LIGHTING, &lighting);
 	RwD3D8GetRenderState(D3DRS_ZWRITEENABLE, &zwrite);
