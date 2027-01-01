@@ -764,3 +764,4 @@ mac-762,src/control/Script5CollectiveLocatePlayer.cpp,smell Primitive Obsession,
 mac-763,src/control/SceneEditCommand.cpp,smell Complex Method,2027-01-01 14:06,2394373b2e,9.26,0,2027-01-01 14:06,ad50e6a80c,9.26,undone
 mac-764,src/control/Script5CollectiveObjective.cpp,smell Code Duplication,2027-01-01 14:06,c91d6724b0,9.09,1,2027-01-01 14:07,ff8eb918af,10.0,kept
 mac-765,src/core/CamCarWeeCar.cpp,smell Bumpy Road Ahead,2027-01-01 14:07,be59755b19,9.84,2,2027-01-01 14:09,5ea5f09e23,10.0,kept
+mac-766,src/entities/PhysicalForces.cpp,smell Complex Method,2027-01-01 14:10,5cb5e4971f,8.81,,,,,open
