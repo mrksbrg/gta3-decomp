@@ -161,22 +161,29 @@ SetEnvSourceBlend(MatFXEnv *env)
 		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
 }
 
+// The texture of a material, and the one for what it reflects
+struct tEnvMapTextures
+{
+	RwTexture *texture;
+	RwTexture *envMap;
+};
+
 void
-_rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int sel, RwTexture *texture, RwTexture *envMap)
+_rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int sel, const tEnvMapTextures &textures)
 {
 	MatFX *matfx = *RWPLUGINOFFSET(MatFX*, inst->material, MatFXMaterialDataOffset);
 	MatFXEnv *env = &matfx->fx[sel].e;
 
 	uint8 intens = (uint8)(env->envCoeff*255.0f);
 
-	if(intens == 0 || envMap == nil){
+	if(intens == 0 || textures.envMap == nil){
 		if(sel == 0)
-			_rpMatFXD3D8AtomicMatFXDefaultRender(inst, flags, texture);
+			_rpMatFXD3D8AtomicMatFXDefaultRender(inst, flags, textures.texture);
 		return;
 	}
 
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)(inst->vertexAlpha || inst->material->color.alpha != 0xFF));
-	SetDiffuseTexture(flags, texture);
+	SetDiffuseTexture(flags, textures.texture);
 	RwD3D8SetPixelShader(0);
 	RwD3D8SetVertexShader(inst->vertexShader);
 	RwD3D8SetStreamSource(0, inst->vertexBuffer, inst->stride);
@@ -185,7 +192,7 @@ _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int se
 
 	// Effect pass
 	
-	ApplyEnvMapTextureMatrix(envMap, 0, env->envFrame);
+	ApplyEnvMapTextureMatrix(textures.envMap, 0, env->envFrame);
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 	RwUInt32 src, dst, lighting, zwrite, fog, fogcol;
 	RwRenderStateGet(rwRENDERSTATESRCBLEND, &src);
@@ -259,7 +266,7 @@ RenderEffect(RxD3D8InstanceData *inst, RwUInt32 flags)
 	{
 		// TODO: matfx switch in the settings
 		//_rpMatFXD3D8AtomicMatFXEnvRender(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
-		_rpMatFXD3D8AtomicMatFXEnvRender_ps2(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
+		_rpMatFXD3D8AtomicMatFXEnvRender_ps2(inst, flags, 0, { inst->material->texture, matfx->fx[0].e.envTex });
 		break;
 	}
 	case rpMATFXEFFECTBUMPENVMAP:
