@@ -207,6 +207,12 @@ IsCarWithFourWheels(CVehicle *car, const tOtherKindOfVehicle &other)
 	return car->IsCar() && !other.isPlane && !other.isHeli && !other.isBike;
 }
 
+static bool
+IsCamAimedAboveRoof(CVehicle *car, bool isHeli)
+{
+	return !isHeli || car->GetStatus() == STATUS_PLAYER_REMOTE;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -266,7 +272,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	float minDistForThisCar = approxCarLength * CARCAM_SET[camSetArrPos][3];
 
-	if (!isHeli || car->GetStatus() == STATUS_PLAYER_REMOTE) {
+	if (IsCamAimedAboveRoof(car, isHeli)) {
 		float radiusToStayOutside = colMaxZ * CARCAM_SET[camSetArrPos][0] - CARCAM_SET[camSetArrPos][2];
 		RaiseCarCamTarget(TargetCoors, radiusToStayOutside, newDistance, zoomModeAlphaOffset);
 	} else {
