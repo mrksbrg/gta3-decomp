@@ -47,6 +47,12 @@ CollectFloat(uint32 *pIp, int16 i)
 	ScriptParams[i] = *(int32*)&tmp;
 }
 
+static bool
+IsGlobalVariable(uint16 varIndex)
+{
+	return varIndex >= 8 && varIndex < CTheScripts::GetSizeOfVariableSpace();
+}
+
 void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 {
 	for (int16 i = 0; i < total; i++){
@@ -58,7 +64,7 @@ void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 			break;
 		case ARGUMENT_GLOBALVAR:
 			varIndex = CTheScripts::Read2BytesFromScript(pIp);
-			script_assert(varIndex >= 8 && varIndex < CTheScripts::GetSizeOfVariableSpace());
+			script_assert(IsGlobalVariable(varIndex));
 			ScriptParams[i] = *((int32*)&CTheScripts::ScriptSpace[varIndex]);
 			break;
 		case ARGUMENT_LOCALVAR:
