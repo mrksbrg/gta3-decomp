@@ -213,6 +213,13 @@ UpdateSpeed(float &Speed)
 	LimitSpeed(Speed);
 }
 
+static void
+StayAboveBottom(CCam *cam)
+{
+	if(cam->Source.z < -450.0f)
+		cam->Source.z = -450.0f;
+}
+
 void
 CCam::Process_Debug(const CVector&, float, float, float)
 {
@@ -236,8 +243,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	Front.Normalise();
 	Source = Source + Front*Speed;
 
-	if(Source.z < -450.0f)
-		Source.z = -450.0f;
+	StayAboveBottom(this);
 
 	if(CPad::GetPad(1)->GetRightShoulder2JustDown()){
 		if(FindPlayerVehicle())
