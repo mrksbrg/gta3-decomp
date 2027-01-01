@@ -324,23 +324,14 @@ RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
 	}
 }
 
-// Where a sprite is in the sky, and where and how large on the screen
-struct SkySprite
-{
-	RwV3d *worldpos;
-	RwV3d *screenpos;
-	float *szx;
-	float *szy;
-};
-
 static void
-RenderRainbowStripe(const SkySprite &sprite, int i)
+RenderRainbowStripe(RwV3d &worldpos, RwV3d &screenpos, float &szx, float &szy, int i)
 {
-	if(CSprite::CalcScreenCoors(*sprite.worldpos, &*sprite.screenpos, &*sprite.szx, &*sprite.szy, false))
-		CSprite::RenderBufferedOneXLUSprite(sprite.screenpos->x, sprite.screenpos->y, sprite.screenpos->z,
-			2.0f * *sprite.szx, 50.0 * *sprite.szy,
+	if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false))
+		CSprite::RenderBufferedOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
+			2.0f*szx, 50.0*szy,
 			BowRed[i]*CWeather::Rainbow, BowGreen[i]*CWeather::Rainbow, BowBlue[i]*CWeather::Rainbow,
-			255, 1.0f/sprite.screenpos->z, 255);
+			255, 1.0f/screenpos.z, 255);
 }
 
 static void
@@ -403,7 +394,7 @@ CClouds::Render(void)
 		for(i = 0; i < 6; i++){
 			RwV3d pos = { i*1.5f, 100.0f, 5.0f };
 			RwV3dAdd(&worldpos, &campos, &pos);
-			RenderRainbowStripe({ &worldpos, &screenpos, &szx, &szy }, i);
+			RenderRainbowStripe(worldpos, screenpos, szx, szy, i);
 
 		}
 		CSprite::FlushSpriteBuffer();
