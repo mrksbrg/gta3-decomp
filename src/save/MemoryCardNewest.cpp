@@ -142,6 +142,26 @@ IsSaveFile(const CMemoryCardInfo &card, int32 entry)
 }
 #endif
 
+template<class T> static void
+RememberIfNewest(T &file, CDate &date1, CDate &date2, char *filename)
+{
+	int32 d = CompareDates(date1, date2);
+
+	if ( d == 1 )
+	{
+		RememberFile(file, date1, date2, filename);
+	}
+	else
+	{
+		int32 d = CompareDates(date1, date2);
+	
+		if ( d == 0 )
+		{
+			RememberFile(file, date1, date2, filename);
+		}
+	}
+}
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -190,23 +210,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			}
 			
 			if ( found )
-			{
-				int32 d = CompareDates(date1, date2);
-				
-				if ( d == 1 )
-				{
-					RememberFile(Cards[CARD_ONE].table[entry], date1, date2, filename);
-				}
-				else
-				{
-					int32 d = CompareDates(date1, date2);
-					
-					if ( d == 0 )
-					{
-						RememberFile(Cards[CARD_ONE].table[entry], date1, date2, filename);
-					}
-				}
-			}
+				RememberIfNewest(Cards[CARD_ONE].table[entry], date1, date2, filename);
 		}
 		
 		if ( IsDateSet(date2) )
@@ -285,23 +289,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			}
 			
 			if ( found )
-			{
-				int32 d = CompareDates(date1, date2);
-				
-				if ( d == 1 )
-				{
-					RememberFile(Cards[CARD_ONE].table[entry], date1, date2, filename);
-				}
-				else
-				{
-					int32 d = CompareDates(date1, date2);
-					
-					if ( d == 0 )
-					{
-						RememberFile(Cards[CARD_ONE].table[entry], date1, date2, filename);
-					}
-				}
-			}
+				RememberIfNewest(Cards[CARD_ONE].table[entry], date1, date2, filename);
 		}
 		
 		if ( IsDateSet(date2) )
