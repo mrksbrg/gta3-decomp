@@ -1,6 +1,6 @@
 # Lane lap1: what stops the files below 10
 
-As of 1 January, 02:30. One line per refusal: the file, its score now, its score with the draft, the exact message of the tool, and what would help. The drafts with a name in the last
+As of 1 January, 03:15. One line per refusal: the file, its score now, its score with the draft, the exact message of the tool, and what would help. The drafts with a name in the last
 column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brings this table; none of them is in `src/`.
 
 "None" as help means that no check stands in the way: the draft lowers the score, or there is no idea yet.
@@ -18,7 +18,6 @@ column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brin
 | `peds/PedSetEntityObjective.cpp` | 9.60 | 9.66 with Recipe G, 10 with Recipe AA behind it | for Recipe G: "not the same words: IsObjectiveRepeated, line 79: `true` became ``"; for Recipe AA the same as above | a repair of `samewords.py` for `if(E) return true; break;` in front of `return false;`, and the owner's yes for this file | `PedSetEntityObjective.patch` |
 | `objects/ObjectDamage.cpp` | 9.68 | 10 (Recipe A in five steps, one struct for place and height, with a field `const CVector *`) | `argmap.py`: "with the struct written out, ThrowCardboardPieces has not exactly the types that it had" | a reference stored as a pointer, `{ &vecPos, fDirectionZ }` at the call and `*place.vecPos` in the function | `ObjectDamage.patch` |
 | `core/WorldLineOfSight.cpp` | 9.38 | 9.53 (Recipe A in four steps, Recipe E in two: the four static functions with 15 arguments get 2) | `argmap.py`: "with the struct written out, ScanColumnUpwards has not exactly the types that it had" | the same, with fields `CColPoint *`, `float *` and `CEntity **` too. `ProcessLineOfSight` keeps its 11, since the test driver calls it | `WorldLineOfSight.patch` |
-| `extras/screendroplets.cpp` | 9.68 | 10 (Recipe A in two steps, no reference in the structs) | `argmap.py` for the first: "several functions RenderIndexedPrimitive_UV2 have the same number of parameters". It stands once under `#ifdef RW_D3D9` and once under `#ifdef RW_GL3`, and both change alike. The second, `NewDrop`, passes `argmap.py`, but brings nothing alone | two functions of one name with the same parameters, each in an `#if` of its own, count as one if both change alike | `screendroplets.patch` |
 | `core/FrontendOptionTexts.cpp` | 9.38 | not scored again | "FindNameOfMap, line 109: `tMapName map` became `Row row`" | a template for two types of row: the owner's decision | |
 | `core/FrontendStats.cpp` | 8.59 | not scored | the macros of `ConstructStatLine` hold a `return 0;` | a rule for a `return` inside a macro: the owner's decision | |
 | `peds/PedProcess.cpp` | 9.84 | 10 | `DriveInCar` would give back four values | the owner's decision | |
