@@ -801,4 +801,4 @@ mac-799,src/audio/AudioLogicVehicleOneShots.cpp,smell Complex Method,2027-01-01 
 mac-800,src/rw/RwPS2AlphaTest.cpp,smell Complex Method,2027-01-01 17:27,f687b43f94,7.74,15,2027-01-01 17:35,6a03cbeafe,10.0,kept,
 mac-801,src/rw/RwMatFX.cpp,smell Complex Method,2027-01-01 17:35,bafbacfe6f,8.83,5,2027-01-01 17:37,c8f1830a18,9.68,kept,
 mac-802,src/rw/TexturePools.cpp,smell Complex Method,2027-01-01 17:38,0a570060bb,7.55,4,2027-01-01 17:40,ecaef4beea,9.38,kept,
-mac-803,src/control/Script5CollectiveLocateCar.cpp,smell Primitive Obsession,2027-01-01 17:40,480924e18c,10.0,,,,,open,
+mac-803,src/control/Script5CollectiveLocateCar.cpp,smell Primitive Obsession,2027-01-01 17:40,480924e18c,10.0,1,2027-01-01 17:41,fe9e5aab19,10.0,undone,
