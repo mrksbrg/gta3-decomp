@@ -104,10 +104,9 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 			CSector *sector = GetSector(curX, curY);
 			if(FindsBuildingVehicleOrPed(sector, { centre, radius, entityToIgnore, false }, things, foundE))
 				return foundE;
-			if(things.checkObjects) {
-				if(FindsObject(sector, { centre, radius, entityToIgnore, false }, things, foundE))
-					return foundE;
-			}
+			if(things.checkObjects &&
+			   FindsObject(sector, { centre, radius, entityToIgnore, false }, things, foundE))
+				return foundE;
 			if(!things.checkDummies)
 				continue;
 			if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_DUMMIES], &sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
