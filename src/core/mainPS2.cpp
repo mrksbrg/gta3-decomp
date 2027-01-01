@@ -165,6 +165,12 @@ LoadMostRecentGame(void)
 	}
 }
 
+static bool
+IsBlurOfScreenNeeded(void)
+{
+	return (TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) && TheCamera.m_ScreenReductionPercentage > 0.0f;
+}
+
 static void
 RenderGame(void)
 {
@@ -260,12 +266,6 @@ static bool
 IsGameVisible(void)
 {
 	return (!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu == true) && TheCamera.GetScreenFadeStatus() != FADE_2;
-}
-
-static bool
-IsBlurOfScreenNeeded(void)
-{
-	return (TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) && TheCamera.m_ScreenReductionPercentage > 0.0f;
 }
 
 static bool
