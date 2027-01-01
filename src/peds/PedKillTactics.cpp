@@ -195,7 +195,7 @@ FindEntityBeforeCar(CPed *ped, CVehicle *vehOfTarget, CWeaponInfo *wepInfo)
 	CEntity *foundEnt;
 
 	CWorld::bIncludeDeadPeds = true;
-	CWorld::ProcessLineOfSight(ourHead, maxShotPos, foundCol, foundEnt, true, true, true, true, false, true, false);
+	CWorld::ProcessLineOfSight(ourHead, maxShotPos, { &foundCol, &foundEnt, true, true, true, true, false, true }, false);
 	CWorld::bIncludeDeadPeds = false;
 	return foundEnt;
 }
@@ -271,7 +271,7 @@ FindEntityInLineOfFire(CPed *ped, CWeaponInfo *wepInfo)
 	CEntity *foundEnt = nil;
 
 	CWorld::bIncludeDeadPeds = true;
-	CWorld::ProcessLineOfSight(ourHead, target, foundCol, foundEnt, true, true, true, true, false, true, false);
+	CWorld::ProcessLineOfSight(ourHead, target, { &foundCol, &foundEnt, true, true, true, true, false, true }, false);
 	CWorld::bIncludeDeadPeds = false;
 	return foundEnt;
 }

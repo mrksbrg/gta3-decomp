@@ -41,7 +41,7 @@ CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, CT
 	TestPoint2 = TargetCoors + Offset;
 	TestPoint1 = TargetCoors;
 	TestPoint1.z = TestPoint2.z;
-	if(CWorld::ProcessLineOfSight(TestPoint1, TestPoint2, colPoint, entity, true, false, false, false, false, false, false)){
+	if(CWorld::ProcessLineOfSight(TestPoint1, TestPoint2, { &colPoint, &entity, true, false, false, false, false, false }, false)){
 		// What is this even?
 		dy = TestPoint1.y - colPoint.point.y;
 		if(dy > yDistLimit)
@@ -89,14 +89,14 @@ FindPedHeightAboveRoof(const CVector &TargetCoors, float HeightTarget)
 	TestSource = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
 	TestTarget = TestSource;
 	TestTarget.z = TargetCoors.z;
-	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
+	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, { &colPoint, &entity, true, false, false, false, false, false }, false)){
 		HeightTarget = RaiseAboveRoof(TargetCoors, colPoint, HeightTarget);
 	}else{
 		TestSource = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
 		TestTarget = TestSource;
 		TestSource.z += HeightTarget;
 		TestTarget.z = TestSource.z + 10.0f;
-		if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
+		if(CWorld::ProcessLineOfSight(TestTarget, TestSource, { &colPoint, &entity, true, false, false, false, false, false }, false)){
 			if(TargetCoors.z+9.0f+HeightTarget < colPoint.point.z+3.0f)
 				HeightTarget = colPoint.point.z+3.0f - (TargetCoors.z+9.0f);
 		}

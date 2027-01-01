@@ -87,7 +87,7 @@ MeasureReflection(cAudioManager *manager, const CVector &camPos, int32 side)
 	CColPoint colpoint;
 	CEntity *ent;
 
-	if (CWorld::ProcessLineOfSight(camPos, manager->m_avecReflectionsPos[side], colpoint, ent, true, false, false, true, false, true, true))
+	if (CWorld::ProcessLineOfSight(camPos, manager->m_avecReflectionsPos[side], { &colpoint, &ent, true, false, false, true, false, true }, true))
 		manager->m_afReflectionsDistances[side] = Distance(camPos, colpoint.point);
 	else
 		manager->m_afReflectionsDistances[side] = 50.0f;

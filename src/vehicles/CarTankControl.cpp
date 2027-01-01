@@ -122,7 +122,7 @@ CAutomobile::TankControl(void)
 		CWeapon::DoTankDoomAiming(FindPlayerVehicle(), FindPlayerPed(), &point1, &point2);
 		CColPoint colpoint;
 		CEntity *entity = nil;
-		CWorld::ProcessLineOfSight(point1, point2, colpoint, entity, true, true, true, true, true, true, false);
+		CWorld::ProcessLineOfSight(point1, point2, { &colpoint, &entity, true, true, true, true, true, true }, false);
 		StopShotAtHit(entity, colpoint, point1, point2);
 
 		CExplosion::AddExplosion({ nil, FindPlayerPed() }, EXPLOSION_TANK_GRENADE, point2, 0);

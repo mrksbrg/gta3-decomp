@@ -173,7 +173,7 @@ CPed::InTheAir(void)
 	if (DyingOrDead())
 		return;
 
-	if (CWorld::ProcessLineOfSight(ourPos, bitBelow, foundCol, foundEnt, true, true, false, true, false, false, false)) {
+	if (CWorld::ProcessLineOfSight(ourPos, bitBelow, { &foundCol, &foundEnt, true, true, false, true, false, false }, false)) {
 		if (GetPosition().z - foundCol.point.z < 1.3f
 #ifdef VC_PED_PORTS
 			|| bIsStanding

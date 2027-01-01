@@ -81,8 +81,8 @@ RemoveIfNotSeen(CCopPed *cop)
 			CColPoint foundCol;
 			CVector lookPos = cop->GetPosition() + CVector(0.0f, 0.0f, 0.7f);
 			CVector camPos = TheCamera.GetGameCamPosition();
-			CWorld::ProcessLineOfSight(camPos, lookPos, foundCol, foundBuilding,
-				true, false, false, false, false, false, false);
+			CWorld::ProcessLineOfSight(camPos, lookPos, { &foundCol, &foundBuilding,
+				true, false, false, false, false, false }, false);
 
 			// He's at least 15.0 far, in disabled zone, collided into somewhere (that's why m_bStopAndShootDisabledZone set),
 			// and now has building on front of him. He's stupid, we don't need him.

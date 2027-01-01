@@ -53,7 +53,7 @@ PullOutOfWall(CCamera *camera, CVector &CamSource)
 {
 	CColPoint colpoint;
 	CEntity *entity = nil;
-	if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), CamSource, colpoint, entity, true, false, false, true, false, true, true)){
+	if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), CamSource, { &colpoint, &entity, true, false, false, true, false, true }, true)){
 		CamSource = colpoint.point;
 		RwCameraSetNearClipPlane(Scene.camera, 0.05f);
 	}

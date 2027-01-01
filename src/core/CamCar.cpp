@@ -144,7 +144,7 @@ CCam::FixCamWhenObscuredByVehicle(const CVector &TargetCoors)
 	CEntity *entity = nil;
 
 	float HeightTarget = 0.0f;
-	if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, false, true, false, false, false, false, false)){
+	if(CWorld::ProcessLineOfSight(TargetCoors, Source, { &colPoint, &entity, false, true, false, false, false, false }, false)){
 		CBaseModelInfo *mi = CModelInfo::GetModelInfo(entity->GetModelIndex());
 		HeightTarget = mi->GetColModel()->boundingBox.max.z + 1.0f + TargetCoors.z - Source.z;
 		if(HeightTarget < 0.0f)

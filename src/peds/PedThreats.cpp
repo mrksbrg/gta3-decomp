@@ -53,7 +53,7 @@ CPed::OurPedCanSeeThisOne(CEntity *target)
 	// Check line of sight from head
 	CVector headPos = this->GetPosition();
 	headPos.z += 1.0f;
-	return !CWorld::ProcessLineOfSight(headPos, target->GetPosition(), colpoint, ent, true, false, false, false, false, false);
+	return !CWorld::ProcessLineOfSight(headPos, target->GetPosition(), { &colpoint, &ent, true, false, false, false, false, false });
 }
 
 struct ThreatPlaces
@@ -145,8 +145,8 @@ IsInLineOfSight(const CVector &ourPos, CPed *nearPed)
 
 	// We don't see him yet but he's behind a ped, vehicle or object
 	// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
-	return !CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), foundCol, foundEnt,
-		true, false, false, false, false, false, false);
+	return !CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), { &foundCol, &foundEnt,
+		true, false, false, false, false, false }, false);
 }
 
 // What a ped knows of its enemies while it looks for them

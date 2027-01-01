@@ -73,13 +73,13 @@ CCam::Process_TopDown(const CVector &CameraTarget, float TargetOrientation, floa
 	TestSource = Source;
 	TestTarget = TestSource;
 	TestTarget.z = Target.z;
-	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
+	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, { &colPoint, &entity, true, false, false, false, false, false }, false)){
 		RaiseAboveObstacle(Source, colPoint, HeightTarget);
 	}else{
 		TestSource = Source;
 		TestTarget = TestSource;
 		TestTarget.z += 10.0f;
-		if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false))
+		if(CWorld::ProcessLineOfSight(TestTarget, TestSource, { &colPoint, &entity, true, false, false, false, false, false }, false))
 			RaiseAboveObstacle(Source, colPoint, HeightTarget);
 	}
 	WellBufferMe(HeightTarget, &AdjustHeightTargetMoveBuffer, &AdjustHeightTargetMoveSpeed, 0.2f, 0.02f, false);

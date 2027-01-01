@@ -87,7 +87,7 @@ RememberHighestCar(CCam *cam, CEntity *vehicle, bool &FoundCar, float &HighestCa
 static bool
 IsCarAt(CCam *cam, const CVector &TestPoint, CColPoint &colPoint, CEntity *&vehicle)
 {
-	return CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
+	return CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, { &colPoint, &vehicle, false, true, false, false, false, false }) &&
 	   vehicle->IsVehicle();
 }
 

@@ -76,14 +76,14 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 
 		if (!IsInsideWorld(lineEnd))
 			continue;
-		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
+		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, { &col, &entity, true, false, false, false, true, false }))
 		{
 			lineStart.x += 0.4f;
 			lineStart.y += 0.4f;
 			lineEnd.x += 0.4f;
 			lineEnd.y += 0.4f;
 
-			if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
+			if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, { &col, &entity, true, false, false, false, true, false }))
 			{
 				return false;
 			}

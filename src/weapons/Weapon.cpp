@@ -244,7 +244,7 @@ CWeapon::HitsGround(CEntity *holder, CVector *fireSource, CEntity *aimingTo)
 	target = aimEntity->GetPosition();
 	target.z += 0.6f;
 
-	CWorld::ProcessLineOfSight(source, target, foundCol, foundEnt, true, false, false, false, false, false, false);
+	CWorld::ProcessLineOfSight(source, target, { &foundCol, &foundEnt, true, false, false, false, false, false }, false);
 	if (IsBuilding(foundEnt)) {
 		// That was supposed to be Magnitude, according to leftover code in assembly
 		float diff = (foundCol.point.z - source.z);
@@ -322,7 +322,7 @@ CWeapon::HasWeaponAmmoToBeUsed(void)
 bool
 CWeapon::ProcessLineOfSight(CVector const &point1, CVector const &point2, CColPoint &point, CEntity *&entity, eWeaponType type, CEntity *shooter, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
 {
-	return CWorld::ProcessLineOfSight(point1, point2, point, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+	return CWorld::ProcessLineOfSight(point1, point2, { &point, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough }, ignoreSomeObjects);
 }
 
 #ifdef COMPATIBLE_SAVES

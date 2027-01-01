@@ -15,7 +15,7 @@ IsEntityObscured(bool UseEntityPos, const CVector &EntityPos, const CVector &Tem
 	CEntity *ent;
 	bool Obscured = true;
 	if(UseEntityPos)
-		Obscured = CWorld::ProcessLineOfSight(EntityPos, TempSource, colPoint, ent, true, false, false, true, false, true, true);
+		Obscured = CWorld::ProcessLineOfSight(EntityPos, TempSource, { &colPoint, &ent, true, false, false, true, false, true }, true);
 	return Obscured;
 }
 
@@ -103,7 +103,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 	float Dist2 = 0.0f;
 	CEntity *ent;
 	if(MustLookForObstacles(this, LastObscured)){
-		Obscured1 = CWorld::ProcessLineOfSight(Target, TempSource, colPoint, ent, true, false, false, true, false, true, true);
+		Obscured1 = CWorld::ProcessLineOfSight(Target, TempSource, { &colPoint, &ent, true, false, false, true, false, true }, true);
 		if(Obscured1){
 			Dist1 = (Target - colPoint.point).Magnitude2D();
 			Fix1 = true;
@@ -114,7 +114,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 			TempSource.y = Target.y - d*Sin(TargetOrientation);
 
 			// same check again
-			Obscured2 = CWorld::ProcessLineOfSight(Target, TempSource, colPoint, ent, true, false, false, true, false, true, true);
+			Obscured2 = CWorld::ProcessLineOfSight(Target, TempSource, { &colPoint, &ent, true, false, false, true, false, true }, true);
 			MeasureObstacle({ &Target, &TempSource, &EntityPos, UseEntityPos }, colPoint, Dist2, Obscured2);
 		}
 		LastObscured = Obscured1 || Obscured2;

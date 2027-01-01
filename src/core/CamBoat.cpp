@@ -69,7 +69,7 @@ IsBoatObscured(CCam *cam, const CVector &TargetCoors, float WaterLevel, CColPoin
 		(TheCamera.CarZoomValueSmooth + 7.0f) * -s +
 		TargetCoors.y;
 	TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
-	return CWorld::ProcessLineOfSight(TestPoint, TargetCoors, colPoint, entity, true, false, false, true, false, true, true);
+	return CWorld::ProcessLineOfSight(TestPoint, TargetCoors, { &colPoint, &entity, true, false, false, true, false, true }, true);
 }
 
 static void
@@ -155,7 +155,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 	}
 
 	if(Obscured){
-		CWorld::ProcessLineOfSight(Source, TargetCoors, colPoint, entity, true, false, false, true, false, true, true);
+		CWorld::ProcessLineOfSight(Source, TargetCoors, { &colPoint, &entity, true, false, false, true, false, true }, true);
 		Source = colPoint.point;
 	}else{
 		// inlined

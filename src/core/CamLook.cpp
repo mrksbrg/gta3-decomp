@@ -46,7 +46,7 @@ LookBehindPed(CCam *cam, const CVector &TargetCoors)
 	cam->Source.z = 1.15f + TargetCoors.z;
 	TestCoors = TargetCoors;
 	TestCoors.z = cam->Source.z;
-	if(CWorld::ProcessLineOfSight(TestCoors, cam->Source, colPoint, entity, true, true, false, true, false, true, true)){
+	if(CWorld::ProcessLineOfSight(TestCoors, cam->Source, { &colPoint, &entity, true, true, false, true, false, true }, true)){
 		cam->Source.x = colPoint.point.x;
 		cam->Source.y = colPoint.point.y;
 		if((TargetCoors - cam->Source).Magnitude2D() < 1.15f)
@@ -106,7 +106,7 @@ CCam::LookBehind(void)
 		Source.x = Dist*Cos(TargetOrientation) + TargetCoors.x;
 		Source.y = Dist*Sin(TargetOrientation) + TargetCoors.y;
 		Source.z -= 1.0f;
-		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, false, false, true, false, true, true)){
+		if(CWorld::ProcessLineOfSight(TargetCoors, Source, { &colPoint, &entity, true, false, false, true, false, true }, true)){
 			RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 			Source = colPoint.point;
 		}
@@ -149,7 +149,7 @@ KeepSideViewClear(CCam *cam, const CVector &TargetCoors)
 	CEntity *entity;
 
 	cam->Source.z -= 1.0f;
-	if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, colPoint, entity, true, false, false, true, false, true, true)){
+	if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, { &colPoint, &entity, true, false, false, true, false, true }, true)){
 		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
 		cam->Source = colPoint.point;
 	}

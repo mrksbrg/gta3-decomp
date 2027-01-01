@@ -17,8 +17,8 @@ HasClearShot(const CVector &gunPos, CPhysical *playerOrHisVeh)
 	CColPoint foundCol;
 	CEntity *foundEnt;
 
-	return !CWorld::ProcessLineOfSight(gunPos, playerOrHisVeh->GetPosition(), foundCol, foundEnt,
-		false, true, false, false, true, false, false)
+	return !CWorld::ProcessLineOfSight(gunPos, playerOrHisVeh->GetPosition(), { &foundCol, &foundEnt,
+		false, true, false, false, true, false }, false)
 		|| foundEnt && foundEnt == playerOrHisVeh;
 }
 

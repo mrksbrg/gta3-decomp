@@ -73,12 +73,12 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	// Clip Source and fix near clip
 	CWorld::pIgnoreEntity = CamTargetEntity;
 	entity = nil;
-	if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, true, true, true, false, false, true)){
+	if(CWorld::ProcessLineOfSight(TargetCoors, Source, { &colPoint, &entity, true, true, true, true, false, false }, true)){
 		float PedColDist = (TargetCoors - colPoint.point).Magnitude();
 		float ColCamDist = CamDist - PedColDist;
 		if(entity->IsPed() && ColCamDist > DEFAULT_NEAR + 0.1f){
 			// Ped in the way but not clipping through
-			if(CWorld::ProcessLineOfSight(colPoint.point, Source, colPoint, entity, true, true, true, true, false, false, true)){
+			if(CWorld::ProcessLineOfSight(colPoint.point, Source, { &colPoint, &entity, true, true, true, true, false, false }, true)){
 				PedColDist = (TargetCoors - colPoint.point).Magnitude();
 				Source = colPoint.point;
 				SetNearClipForPedCol(PedColDist);

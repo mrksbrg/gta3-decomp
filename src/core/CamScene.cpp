@@ -320,7 +320,7 @@ CCam::Process_Player_Fallen_Water(const CVector &CameraTarget, float TargetOrien
 	m_cvecTargetCoorsForFudgeInter = CameraTarget;
 	Front = CameraTarget - Source;
 	Front.Normalise();
-	if(CWorld::ProcessLineOfSight(CameraTarget, Source, colPoint, entity, true, false, false, true, false, true, true))
+	if(CWorld::ProcessLineOfSight(CameraTarget, Source, { &colPoint, &entity, true, false, false, true, false, true }, true))
 		Source = colPoint.point;
 	GetVectorsReadyForRW();
 	Front = CameraTarget - Source;

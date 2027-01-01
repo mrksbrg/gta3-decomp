@@ -53,7 +53,7 @@ MeasureObscuredFraction(CCam *cam, const CVector &PlayerPos, const CVector &Rota
 {
 	CColPoint colpoint;
 	CEntity *entity;
-	if(CWorld::ProcessLineOfSight(PlayerPos, RotatedSource, colpoint, entity, true, false, false, true, false, false, false)){
+	if(CWorld::ProcessLineOfSight(PlayerPos, RotatedSource, { &colpoint, &entity, true, false, false, true, false, false }, false)){
 		if((PlayerPos - RotatedSource).Magnitude() != 0.0f)
 			cam->m_fAmountFractionObscured = (PlayerPos - colpoint.point).Magnitude() / (PlayerPos - RotatedSource).Magnitude();
 		else
@@ -337,7 +337,7 @@ FinishFollowPed(CCam *cam, bool GoingBehind, CVector &TargetCoors)
 	if(ShouldClipSource(cam, GoingBehind, ClipSource)){
 		CColPoint colpoint;
 		CEntity *entity;
-		if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, colpoint, entity, true, false, false, true, false, true, true)){
+		if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, { &colpoint, &entity, true, false, false, true, false, true }, true)){
 			cam->Source = colpoint.point;
 			if((TargetCoors - cam->Source).Magnitude2D() < 1.0f)
 				RwCameraSetNearClipPlane(Scene.camera, 0.05f);

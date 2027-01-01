@@ -65,7 +65,7 @@ struct tSoundLine
 static void
 FindSoundDistTowards(const tSoundLine &line, CColPoint &colPoint, CEntity *&entity, float &soundDist)
 {
-	if(CWorld::ProcessLineOfSight(line.center, line.end, colPoint, entity, true, false, false, false, true, true, true))
+	if(CWorld::ProcessLineOfSight(line.center, line.end, { &colPoint, &entity, true, false, false, false, true, true }, true))
 		soundDist = (colPoint.point - line.center).Magnitude();
 	else
 		soundDist = SOUND_DIST;

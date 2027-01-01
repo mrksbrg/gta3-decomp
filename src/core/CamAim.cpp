@@ -882,7 +882,7 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	if(Source.z < TargetCoors.z + HeightDown)
 		Source.z = TargetCoors.z + HeightDown;
 
-	CameraObscured = CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, false, false, true, false, true, true);
+	CameraObscured = CWorld::ProcessLineOfSight(TargetCoors, Source, { &colPoint, &entity, true, false, false, true, false, true }, true);
 	// PreviousDistForInter unused
 	if(CameraObscured){
 		PreviousDistForInter = (TargetCoors - colPoint.point).Magnitude2D();
@@ -950,7 +950,7 @@ CCam::Process_Syphon_Crim_In_Front(const CVector &CameraTarget, float, float, fl
 	Source.x += Cos(Beta) * TargetDist;
 	Source.y += Sin(Beta) * TargetDist;
 
-	if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, false, false, true, false, true, true)){
+	if(CWorld::ProcessLineOfSight(TargetCoors, Source, { &colPoint, &entity, true, false, false, true, false, true }, true)){
 		Beta = CGeneral::GetATanOfXY(Source.x - TargetCoors.x, Source.y - TargetCoors.y);
 		fDist = (TargetCoors - colPoint.point).Magnitude2D();
 		Source.x = TargetCoors.x;

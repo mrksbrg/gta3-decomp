@@ -605,7 +605,7 @@ PlaceFixedCamForSniper(CCamera *camera, float fixedModeDist, float camAngle)
 	fixedPos.x += fixedModeDist*Cos(camAngle);
 	fixedPos.y += fixedModeDist*Sin(camAngle);
 	fixedPos.z += 1.15f;
-	if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), fixedPos, colPoint, entity, true, false, false, true, false, true, true))
+	if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), fixedPos, { &colPoint, &entity, true, false, false, true, false, true }, true))
 		camera->SetCamPositionForFixedMode(colPoint.point, CVector(0.0f, 0.0f, 0.0f));
 	else
 		camera->SetCamPositionForFixedMode(fixedPos, CVector(0.0f, 0.0f, 0.0f));

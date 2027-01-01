@@ -124,7 +124,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 
 	CColPoint point;
 	CEntity *victim;
-	CWorld::ProcessLineOfSight(*source, *target, point, victim, true, true, true, true, true, true, false);
+	CWorld::ProcessLineOfSight(*source, *target, { &point, &victim, true, true, true, true, true, true }, false);
 
 	CParticle::AddParticle(PARTICLE_HELI_ATTACK, *source, ((*target) - (*source)) * 0.15f);
 

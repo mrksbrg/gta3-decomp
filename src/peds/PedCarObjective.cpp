@@ -167,7 +167,7 @@ ShootAtCarToDestroy(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc)
 	CEntity *foundEnt;
 
 	CWorld::bIncludeDeadPeds = true;
-	CWorld::ProcessLineOfSight(ourHead, maxShotPos, foundCol, foundEnt, true, true, true, true, false, true, false);
+	CWorld::ProcessLineOfSight(ourHead, maxShotPos, { &foundCol, &foundEnt, true, true, true, true, false, true }, false);
 	CWorld::bIncludeDeadPeds = false;
 	if (foundEnt == ped->m_carInObjective) {
 		ped->SetAttack(ped->m_carInObjective);

@@ -383,7 +383,7 @@ KeepCameraBeforeWall(const CVector &focus, CVector &camera_pt)
 {
 	CColPoint cp;
 	CEntity* pe = nil;
-	if (CWorld::ProcessLineOfSight(focus, camera_pt, cp, pe, true, false, false, false, false, true, true)){
+	if (CWorld::ProcessLineOfSight(focus, camera_pt, { &cp, &pe, true, false, false, false, false, true }, true)){
 		camera_pt = cp.point;
 		CVector direction = focus - cp.point;
 		direction.Normalise();

@@ -254,7 +254,7 @@ public:
 
 	static bool CameraToIgnoreThisObject(CEntity *ent);
 
-	static bool ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoint &point, CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects = false);
+	static bool ProcessLineOfSight(const CVector &point1, const CVector &point2, const CSightSearch &search, bool ignoreSomeObjects = false);
 	static bool ProcessLineOfSightSector(CSector &sector, const CColLine &line, const CLineSearch &search, bool ignoreSomeObjects = false);
 	static bool ProcessLineOfSightSectorList(CPtrList &list, const CLineHit &hit, bool ignoreSeeThrough, bool ignoreSomeObjects = false);
 	static bool ProcessVerticalLine(const CVector &point1, float z2, const CSightSearch &search, CStoredCollPoly *poly);

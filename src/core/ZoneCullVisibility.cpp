@@ -21,7 +21,7 @@ IsBlockedByOther(const CVector &start, const CVector &end, CEntity *testEntity)
 	CColPoint colPoint;
 	CEntity *entity;
 
-	return CWorld::ProcessLineOfSight(start, end, colPoint, entity, true, false, false, false, false, true, false) &&
+	return CWorld::ProcessLineOfSight(start, end, { &colPoint, &entity, true, false, false, false, false, true }, false) &&
 	   testEntity != entity;
 }
 

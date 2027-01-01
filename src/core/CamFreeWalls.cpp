@@ -34,12 +34,12 @@ KeepCarCamInFrontOfWalls(CCam *cam, const CVector &TargetCoors, float newDistanc
 	CColPoint colPoint;
 	CEntity* entity;
 	CWorld::pIgnoreEntity = cam->CamTargetEntity;
-	if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) && !IS_TRAFFIC_LIGHT(entity)){
+	if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, { &colPoint, &entity, true, dontCollideWithCars < 0.1f, false, true, false, true }, true) && !IS_TRAFFIC_LIGHT(entity)){
 		float PedColDist = (TargetCoors - colPoint.point).Magnitude();
 		float ColCamDist = newDistance - PedColDist;
 		if(entity->IsPed() && ColCamDist > DEFAULT_NEAR + 0.1f){
 			// Ped in the way but not clipping through
-			if(CWorld::ProcessLineOfSight(colPoint.point, cam->Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) || IS_TRAFFIC_LIGHT(entity)){
+			if(CWorld::ProcessLineOfSight(colPoint.point, cam->Source, { &colPoint, &entity, true, dontCollideWithCars < 0.1f, false, true, false, true }, true) || IS_TRAFFIC_LIGHT(entity)){
 				PedColDist = (TargetCoors - colPoint.point).Magnitude();
 				PlaceCamAtWall(cam, colPoint, PedColDist);
 			}else{

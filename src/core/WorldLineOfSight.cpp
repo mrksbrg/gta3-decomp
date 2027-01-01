@@ -105,9 +105,7 @@ ScanRow(const SectorRow &row, const LineSearch &search)
 }
 
 bool
-CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoint &point, CEntity *&entity,
-                           bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects,
-                           bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
+CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, const CSightSearch &search, bool ignoreSomeObjects)
 {
 	int x, xstart, xend;
 	int ystart, yend;
@@ -116,7 +114,7 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 
 	AdvanceCurrentScanCode();
 
-	entity = nil;
+	*search.entity = nil;
 	dist = 1.0f;
 
 	xstart = GetSectorIndexX(point1.x);
@@ -130,14 +128,14 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 
 	if(xstart == xend && ystart == yend) {
 		// Only one sector
-		return ProcessLineOfSightSector(*GetSector(xstart, ystart), CColLine(point1, point2), { &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough }, ignoreSomeObjects);
+		return ProcessLineOfSightSector(*GetSector(xstart, ystart), CColLine(point1, point2), { &*search.point, &dist, &*search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough }, ignoreSomeObjects);
 	} else if(xstart == xend) {
 		// Only step in y
-		ScanColumn({ xstart, ystart, yend }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+		ScanColumn({ xstart, ystart, yend }, { &point1, &point2, &*search.point, &dist, &*search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, ignoreSomeObjects });
 		return dist < 1.0f;
 	} else if(ystart == yend) {
 		// Only step in x
-		ScanRow({ xstart, xend, ystart }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+		ScanRow({ xstart, xend, ystart }, { &point1, &point2, &*search.point, &dist, &*search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, ignoreSomeObjects });
 		return dist < 1.0f;
 	} else {
 		if(point1.x < point2.x) {
@@ -146,12 +144,12 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 
 			y1 = ystart;
 			y2 = GetSectorIndexY((GetWorldX(xstart + 1) - point1.x) * m + point1.y);
-			ScanColumn({ xstart, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+			ScanColumn({ xstart, y1, y2 }, { &point1, &point2, &*search.point, &dist, &*search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, ignoreSomeObjects });
 
 			for(x = xstart + 1; x < xend; x++) {
 				y1 = y2;
 				y2 = GetSectorIndexY((GetWorldX(x + 1) - point1.x) * m + point1.y);
-				ScanColumn({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+				ScanColumn({ x, y1, y2 }, { &point1, &point2, &*search.point, &dist, &*search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, ignoreSomeObjects });
 			}
 		} else {
 			// Step from right to left
@@ -159,18 +157,18 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 
 			y1 = ystart;
 			y2 = GetSectorIndexY((GetWorldX(xstart) - point1.x) * m + point1.y);
-			ScanColumn({ xstart, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+			ScanColumn({ xstart, y1, y2 }, { &point1, &point2, &*search.point, &dist, &*search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, ignoreSomeObjects });
 
 			for(x = xstart - 1; x > xend; x--) {
 				y1 = y2;
 				y2 = GetSectorIndexY((GetWorldX(x) - point1.x) * m + point1.y);
-				ScanColumn({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+				ScanColumn({ x, y1, y2 }, { &point1, &point2, &*search.point, &dist, &*search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, ignoreSomeObjects });
 			}
 		}
 
 		y1 = y2;
 		y2 = yend;
-		ScanColumn({ xend, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+		ScanColumn({ xend, y1, y2 }, { &point1, &point2, &*search.point, &dist, &*search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, ignoreSomeObjects });
 		return dist < 1.0f;
 	}
 

@@ -368,7 +368,7 @@ CBulletInfo::MoveBullet(CBulletInfo *pBullet, bool &bAddSound)
 	CWorld::pIgnoreEntity = pBullet->m_pSource;
 	CColPoint point;
 	CEntity* pHitEntity;
-	if (CWorld::ProcessLineOfSight(vecOldPos, vecNewPos, point, pHitEntity, true, true, true, true, true, true)) {
+	if (CWorld::ProcessLineOfSight(vecOldPos, vecNewPos, { &point, &pHitEntity, true, true, true, true, true, true })) {
 		CountBulletHitOfPlayer(pBullet->m_pSource, pHitEntity);
 		if (pHitEntity->IsPed()) {
 			pBullet->HitBody(pHitEntity, point, vecNewPos, bAddSound);

@@ -130,7 +130,7 @@ MoveInFrontOfWall(CCamera *camera, CVector &CamSource)
 		if(IsFreeToLookAtPlayer(camera)){
 			CEntity *entity = nil;
 			CColPoint colPoint;
-			if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), CamSource, colPoint, entity, true, false, false, true, false, true, true)){
+			if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), CamSource, { &colPoint, &entity, true, false, false, true, false, true }, true)){
 				CamSource = colPoint.point;
 				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
 			}
