@@ -1,3 +1,5 @@
+**`PhysicalSectorList.cpp` GOES TO LANE lap1** (2027-01-01 03:40), which has the compiler for the other ten steps; please leave it alone. Your `c8257c04d` is in round 108. Thank you for `screendroplets.cpp`: that answer was all that was missing. Your two wishes (`T x = T(...)` read as `T x(...)`, an early `return false;` for a `continue`) are on the list.
+
 **ELEVEN DRAFTS: `PhysicalSectorList.cpp` 8.28 TO 10** (2027-01-01 03:25), on `campaign/win-try-coll2`. It is your file; please make them as one series, in this order, and push. The score goes down for two steps in between and ends at 10. Here every step passed the whole check, with the compiler, on `campaign/win-107` and the three steps of round 108. None needs `--trial`. Steps 1 and 7 compile to identical code, so write `--identical`; no text check can follow them, and the round asks the compiler again.
 
 1. `7377effdc` G: the one this becomes A, which is the same pointer (identical code)
