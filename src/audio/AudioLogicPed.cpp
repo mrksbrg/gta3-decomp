@@ -302,6 +302,44 @@ SetSoundOfStep(cAudioManager *audio, cPedParams &params, tPedOneShot &shot)
 	audio->SetSoundOnGround(PED_ONE_SHOT_STEP_MAX_DIST, shot.volume);
 }
 
+static bool
+SetReloadSample(cAudioManager *audio, const tPedOneShot &shot)
+{
+	switch (shot.weapon->m_eWeaponType) {
+	case WEAPONTYPE_COLT45:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_PISTOL_RELOAD;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_PISTOL_RELOAD) + audio->RandomDisplacement(300);
+		break;
+	case WEAPONTYPE_UZI:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_M16_RELOAD;
+		audio->m_sQueueSample.m_nFrequency = 39243;
+		break;
+	case WEAPONTYPE_AK47:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_AK47_RELOAD;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_AK47_RELOAD);
+		break;
+	case WEAPONTYPE_M16:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_M16_RELOAD;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_M16_RELOAD);
+		break;
+	case WEAPONTYPE_SHOTGUN:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_AK47_RELOAD;
+		audio->m_sQueueSample.m_nFrequency = 30290;
+		break;
+	case WEAPONTYPE_ROCKETLAUNCHER:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_ROCKET_RELOAD;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_ROCKET_RELOAD);
+		break;
+	case WEAPONTYPE_SNIPERRIFLE:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_RIFLE_RELOAD;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RIFLE_RELOAD);
+		break;
+	default:
+		return true;
+	}
+	return false;
+}
+
 static void
 ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
 {
@@ -404,38 +442,8 @@ ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedO
 		break;
 	case SOUND_WEAPON_RELOAD:
 		shot.weapon = &shot.ped->m_weapons[shot.ped->m_currentWeapon];
-		switch (shot.weapon->m_eWeaponType) {
-		case WEAPONTYPE_COLT45:
-			audio->m_sQueueSample.m_nSampleIndex = SFX_PISTOL_RELOAD;
-			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_PISTOL_RELOAD) + audio->RandomDisplacement(300);
-			break;
-		case WEAPONTYPE_UZI:
-			audio->m_sQueueSample.m_nSampleIndex = SFX_M16_RELOAD;
-			audio->m_sQueueSample.m_nFrequency = 39243;
-			break;
-		case WEAPONTYPE_AK47:
-			audio->m_sQueueSample.m_nSampleIndex = SFX_AK47_RELOAD;
-			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_AK47_RELOAD);
-			break;
-		case WEAPONTYPE_M16:
-			audio->m_sQueueSample.m_nSampleIndex = SFX_M16_RELOAD;
-			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_M16_RELOAD);
-			break;
-		case WEAPONTYPE_SHOTGUN:
-			audio->m_sQueueSample.m_nSampleIndex = SFX_AK47_RELOAD;
-			audio->m_sQueueSample.m_nFrequency = 30290;
-			break;
-		case WEAPONTYPE_ROCKETLAUNCHER:
-			audio->m_sQueueSample.m_nSampleIndex = SFX_ROCKET_RELOAD;
-			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_ROCKET_RELOAD);
-			break;
-		case WEAPONTYPE_SNIPERRIFLE:
-			audio->m_sQueueSample.m_nSampleIndex = SFX_RIFLE_RELOAD;
-			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RIFLE_RELOAD);
-			break;
-		default:
+		if (SetReloadSample(audio, shot))
 			return;
-		}
 		shot.volume = PED_ONE_SHOT_WEAPON_RELOAD_VOLUME;
 		audio->m_sQueueSample.m_nCounter = iSound++;
 		shot.narrowSoundRange = TRUE;
