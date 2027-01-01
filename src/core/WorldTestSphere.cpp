@@ -83,6 +83,21 @@ FindsObject(CSector *sector, const CSphereToTest &sphere, const CThingsToHit &th
 	return false;
 }
 
+static bool
+FindsInSector(CSector *sector, const CSphereToTest &sphere, const CThingsToHit &things, CEntity *&foundE)
+{
+	if(FindsBuildingVehicleOrPed(sector, sphere, things, foundE))
+		return true;
+	if(things.checkObjects &&
+	   FindsObject(sector, sphere, things, foundE))
+		return true;
+	if(!things.checkDummies)
+		return false;
+	if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_DUMMIES], &sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], sphere, foundE))
+		return true;
+	return false;
+}
+
 CEntity *
 CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, const CThingsToHit &things)
 {
@@ -102,14 +117,7 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	for(int curY = minY; curY <= maxY; curY++) {
 		for(int curX = minX; curX <= maxX; curX++) {
 			CSector *sector = GetSector(curX, curY);
-			if(FindsBuildingVehicleOrPed(sector, { centre, radius, entityToIgnore, false }, things, foundE))
-				return foundE;
-			if(things.checkObjects &&
-			   FindsObject(sector, { centre, radius, entityToIgnore, false }, things, foundE))
-				return foundE;
-			if(!things.checkDummies)
-				continue;
-			if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_DUMMIES], &sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
+			if(FindsInSector(sector, { centre, radius, entityToIgnore, false }, things, foundE))
 				return foundE;
 		}
 	}
