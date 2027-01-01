@@ -139,16 +139,16 @@ public:
 	void ApplyMoveSpeed(void);
 	void ApplyTurnSpeed(void);
 	// Force actually means Impulse here
-	void ApplyMoveForce(float jx, float jy, float jz);
-	void ApplyMoveForce(const CVector &j) { ApplyMoveForce(j.x, j.y, j.z); }
+	void ApplyMoveForce(float jx, float jy, float jz) { ApplyMoveForce(CVector(jx, jy, jz)); }
+	void ApplyMoveForce(const CVector &j);
 	// j(x,y,z) is direction of force, p(x,y,z) is point relative to model center where force is applied
-	void ApplyTurnForce(float jx, float jy, float jz, float px, float py, float pz);
+	void ApplyTurnForce(float jx, float jy, float jz, float px, float py, float pz) { ApplyTurnForce(CVector(jx, jy, jz), CVector(px, py, pz)); }
 	// j is direction of force, p is point relative to model center where force is applied
-	void ApplyTurnForce(const CVector &j, const CVector &p) { ApplyTurnForce(j.x, j.y, j.z, p.x, p.y, p.z); }
-	void ApplyFrictionMoveForce(float jx, float jy, float jz);
-	void ApplyFrictionMoveForce(const CVector &j) { ApplyFrictionMoveForce(j.x, j.y, j.z); }
-	void ApplyFrictionTurnForce(float jx, float jy, float jz, float rx, float ry, float rz);
-	void ApplyFrictionTurnForce(const CVector &j, const CVector &p) { ApplyFrictionTurnForce(j.x, j.y, j.z, p.x, p.y, p.z); }
+	void ApplyTurnForce(const CVector &j, const CVector &p);
+	void ApplyFrictionMoveForce(float jx, float jy, float jz) { ApplyFrictionMoveForce(CVector(jx, jy, jz)); }
+	void ApplyFrictionMoveForce(const CVector &j);
+	void ApplyFrictionTurnForce(float jx, float jy, float jz, float rx, float ry, float rz) { ApplyFrictionTurnForce(CVector(jx, jy, jz), CVector(rx, ry, rz)); }
+	void ApplyFrictionTurnForce(const CVector &j, const CVector &p);
 	// springRatio: 1.0 fully extended, 0.0 fully compressed
 	bool ApplySpringCollision(float springConst, CVector &springDir, CVector &point, float springRatio, float bias);
 	bool ApplySpringDampening(float damping, CVector &springDir, CVector &point, CVector &speed);

@@ -56,30 +56,30 @@ CPhysical::ApplyTurnSpeed(void)
 }
 
 void
-CPhysical::ApplyMoveForce(float jx, float jy, float jz)
+CPhysical::ApplyMoveForce(const CVector &j)
 {
-	m_vecMoveSpeed += CVector(jx, jy, jz)*(1.0f/m_fMass);
+	m_vecMoveSpeed += j*(1.0f/m_fMass);
 }
 
 void
-CPhysical::ApplyTurnForce(float jx, float jy, float jz, float px, float py, float pz)
+CPhysical::ApplyTurnForce(const CVector &j, const CVector &p)
 {
 	CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
-	CVector turnimpulse = CrossProduct(CVector(px, py, pz)-com, CVector(jx, jy, jz));
+	CVector turnimpulse = CrossProduct(p-com, j);
 	m_vecTurnSpeed += turnimpulse*(1.0f/m_fTurnMass);
 }
 
 void
-CPhysical::ApplyFrictionMoveForce(float jx, float jy, float jz)
+CPhysical::ApplyFrictionMoveForce(const CVector &j)
 {
-	m_vecMoveFriction += CVector(jx, jy, jz)*(1.0f/m_fMass);
+	m_vecMoveFriction += j*(1.0f/m_fMass);
 }
 
 void
-CPhysical::ApplyFrictionTurnForce(float jx, float jy, float jz, float px, float py, float pz)
+CPhysical::ApplyFrictionTurnForce(const CVector &j, const CVector &p)
 {
 	CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
-	CVector turnimpulse = CrossProduct(CVector(px, py, pz)-com, CVector(jx, jy, jz));
+	CVector turnimpulse = CrossProduct(p-com, j);
 	m_vecTurnFriction += turnimpulse*(1.0f/m_fTurnMass);
 }
 
