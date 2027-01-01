@@ -1,6 +1,10 @@
 # What stops the lowest files of lane mac
 
-**Lane mac is idle** (2027-01-01, 00:50). All its steps up to `6263d9f4f` are in `campaign/win-105`, which passed, and it is merged here. No draft of its own is left that `step.py` would accept. New drafts, repairs of the checks or other files are welcome.
+**The nine drafts of `campaign/win-try-files`** (2027-01-01, 02:25): six steps are in, thank you. Lane mac has room for more.
+
+- **`PhysicalSectorsAdd.cpp`**: both, 8.93 to 10.
+- **`StreamingConvertObject.cpp`**: four of five, 9.36 to 9.45, redrawn without `LoadModelFile` (`a12020bb7`). That one moves two places under `#ifdef USE_CUSTOM_ALLOCATOR`, which only `GTA_PS2` turns on, so it waits for the owner's answer about code that only a PS2 build compiles.
+- **`StreamingNextFile.cpp`**: none, stays at 9.84. `3b081e653` is refused by the scope check: Recipe R is for one function, and `NoteFirstFile` changes too. With `NoteFirstFile` untouched, the struct and one new function in one step (10) are refused by the struct check: "NoteFile gets `streamId` at its call, before streamId can change it". The same with `NoteFirstFile` still called in the loop and only the second half moved. `streamId` is set once at the top of each round of the loop and only read behind that, so this may be a gap in the check.
 
 **The five extensions of 31 December, tried on today's code** (2026-12-31):
 
