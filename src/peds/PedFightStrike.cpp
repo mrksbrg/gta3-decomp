@@ -229,6 +229,31 @@ FindPieceOfPed(const tPedInReach &reach, CVector &attackDistance, bool &pedFound
 	}
 }
 
+static void
+LandStrike(CPed *ped, CPed *nearPed, ePedPieceTypes closestPedPiece, const CVector &touchedNodePos, CVector &attackDistance)
+{
+	float oldVictimHealth = nearPed->m_fHealth;
+	CVector bloodPos = 0.5f * attackDistance + touchedNodePos;
+	int damageMult = tFightMoves[ped->m_curFightMove].damage * ((CGeneral::GetRandomNumber() & 1) + 2) + 1;
+
+	CVector2D diff (ped->GetPosition() - nearPed->GetPosition());
+	int direction = nearPed->GetLocalDirection(diff);
+	StrengthenHit(ped, damageMult);
+
+	TurnDirectionIfKicked(ped, direction);
+	nearPed->ReactToAttack(ped);
+
+	DefendAgainstHit(ped, nearPed, direction, damageMult);
+	ped->PlayHitSound(nearPed);
+	ped->m_fightState = FIGHTSTATE_JUST_ATTACKED;
+	RpAnimBlendClumpGetAssociation(ped->GetClump(), tFightMoves[ped->m_curFightMove].animId)->speed = 0.6f;
+	HurtIfAlive(ped, nearPed, damageMult, { closestPedPiece, (uint8)direction });
+
+	SpillBloodOfDying(ped, nearPed, bloodPos, attackDistance);
+	KnockDownWeakPed(ped, oldVictimHealth, direction, nearPed);
+	EndHit(ped, nearPed, damageMult, attackDistance);
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -259,26 +284,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		if (nearPed->IsPlayer() && nearPed->m_nPedState == PED_GETUP)
 			return false;
 
-		float oldVictimHealth = nearPed->m_fHealth;
-		CVector bloodPos = 0.5f * attackDistance + touchedNodePos;
-		int damageMult = tFightMoves[m_curFightMove].damage * ((CGeneral::GetRandomNumber() & 1) + 2) + 1;
-
-		CVector2D diff (GetPosition() - nearPed->GetPosition());
-		int direction = nearPed->GetLocalDirection(diff);
-		StrengthenHit(this, damageMult);
-
-		TurnDirectionIfKicked(this, direction);
-		nearPed->ReactToAttack(this);
-
-		DefendAgainstHit(this, nearPed, direction, damageMult);
-		PlayHitSound(nearPed);
-		m_fightState = FIGHTSTATE_JUST_ATTACKED;
-		RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId)->speed = 0.6f;
-		HurtIfAlive(this, nearPed, damageMult, { closestPedPiece, (uint8)direction });
-
-		SpillBloodOfDying(this, nearPed, bloodPos, attackDistance);
-		KnockDownWeakPed(this, oldVictimHealth, direction, nearPed);
-		EndHit(this, nearPed, damageMult, attackDistance);
+		LandStrike(this, nearPed, closestPedPiece, touchedNodePos, attackDistance);
 	}
 
 	RememberStrike(this, touchedNodePos);
