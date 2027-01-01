@@ -167,7 +167,7 @@ CCollision::ProcessLineTriangle(const CColLine &line, const CColTriangleInModel 
 	float p0dist = DotProduct(line.p1 - line.p0, normal);
 
 #ifdef FIX_BUGS
-	// line lines in the *triangle.plane, assume no collision
+	// line lines in the plane, assume no collision
 	if (p0dist == 0.0f)
 		return false;
 #endif
