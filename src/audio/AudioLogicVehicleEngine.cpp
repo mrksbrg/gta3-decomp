@@ -859,7 +859,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	int16 accelerateState;
 	bool8 channelUsed;
 	uint8 currentGear;
-	float gasPedalAudio;
 	CVector pos;
 	bool8 justLostGrip;
 	bool8 slowingDown;
@@ -890,7 +889,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	channelUsed = SampleManager.GetChannelUsedFlag(CHANNEL_PLAYER_VEHICLE_ENGINE);
 	transmission = params.m_pTransmission;
 	accelerationMultipler = FindAccelerationMultipler(params, transmission);
-	gasPedalAudio = accelerationMultipler;
 	currentGear = params.m_pVehicle->m_nCurrentGear;
 
 	lostTraction = HasLostTraction(automobile, transmission);
@@ -900,7 +898,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	engineSoundType = aVehicleSettings[params.m_nIndex].m_nBank;
 	soundOffset = 3 * (engineSoundType - CAR_SFX_BANKS_OFFSET);
 	if (!(accelerateState > 0)) {
-		PlayEngineOffGas(params, { this, automobile, slowingDown, LastAccel, lostTraction, channelUsed, soundOffset, engineSoundType, gasPedalAudio }, nCruising, bAccelSampleStopped);
+		PlayEngineOffGas(params, { this, automobile, slowingDown, LastAccel, lostTraction, channelUsed, soundOffset, engineSoundType, accelerationMultipler }, nCruising, bAccelSampleStopped);
 
 		CurrentPretendGear = Max(1, currentGear);
 	} else if (nCruising > 0) {
