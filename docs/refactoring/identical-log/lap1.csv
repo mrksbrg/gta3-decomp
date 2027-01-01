@@ -3000,3 +3000,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,E,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,E,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,G,CollideWithFixed,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,R,CollideWithFixed,src/entities/PhysicalSectorList.cpp,refused,19.44.35230,d06a7ceb3560,src/entities/PhysicalSectorList.cpp:372 is outside functions and no plain declaration: struct FixedHits
+2027-01-01,,E,CollideWithFixed,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
