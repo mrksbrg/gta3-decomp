@@ -1210,12 +1210,11 @@ PrintFloat(char *tmp, int value, bool var)
 }
 
 static void
-LogInput(CRunningScript *script, int32 command, int i)
+PrintInput(CRunningScript *script, eScriptArgument type, char *tmp)
 {
-	char tmp[16];
 	bool var = false;
 	int value;
-	switch (commands[command].input[i]) {
+	switch (type) {
 	case ARGTYPE_INT:
 	case ARGTYPE_PED_HANDLE:
 	case ARGTYPE_VEHICLE_HANDLE:
@@ -1226,7 +1225,14 @@ LogInput(CRunningScript *script, int32 command, int i)
 	case ARGTYPE_BOOL: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); PrintBool(tmp, value, var); break;
 	case ARGTYPE_ANDOR: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, " %d %ss", (value + 1) % 10, value / 10 == 0 ? "AND" : "OR"); break;
 	default: script_assert(0);
-	}
+	}}
+
+static void
+LogInput(CRunningScript *script, int32 command, int i)
+{
+	char tmp[16];
+	PrintInput(script, commands[command].input[i], tmp);
+
 	strcat(CRunningScript::commandInfo, tmp);
 	if (commands[command].position == i)
 		strcat(CRunningScript::commandInfo, commands[command].name_override);
