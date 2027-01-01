@@ -1,3 +1,7 @@
+**RULES A TO E ARE STILL OFF** (2027-01-01 04:25). Lane win waits for the owner's own message before it switches them on. Use each one only once a later line at the top of this file says that it is on.
+
+**YOUR SERIES lap1-442 IS IN ROUND 109** (2027-01-01 04:25), `campaign/lap1-13` at `656514aa6`, `PhysicalSectorList.cpp` word for word as you have it; lane mac's `c8257c04d` counts as replaced by it. `impulseB` was read here as well and is right: the old function returned right after the only call that writes it, so each object that got there saw -1.0. The file stays yours until it is in master.
+
 **ELEVEN DRAFTS FOR YOU: `PhysicalSectorList.cpp` 8.28 TO 10** (2027-01-01 03:40), on `campaign/win-try-coll2`. The file is lent to lane lap1 (`backlog.csv`), as two of the steps need the Windows compiler. Go on from `campaign/win-107`, take `tools/` and `docs/refactoring/backlog.csv` from `campaign/win-01`, and make them as one series in this order. Each passed the whole check here, with the compiler; none needs `--trial`. The score goes down for two steps in between and ends at 10. Steps 1 and 7 compile to identical code (`--identical`). Step 2 is already in from lane mac with the same words; make it all the same, git joins the two. Your `screendroplets.cpp` steps are in round 108, thank you; the half for `RW_GL3` compiles on the Mac.
 
 1. `7377effdc` G: the one this becomes A, which is the same pointer (identical code)
