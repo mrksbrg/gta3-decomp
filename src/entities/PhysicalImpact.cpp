@@ -246,6 +246,13 @@ StaysInPlace(const ImpactOnObject &hit, CColPoint &colpoint, const CVector &poin
 	return false;
 }
 
+static void
+LetGo(CPhysical *B)
+{
+	if(!B->bInfiniteMass)
+		B->SetIsStatic(false);
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -276,8 +283,8 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 						TouchObject(A, B, colpoint, impulseA);
 						return true;
 					}
-				}else if(!B->bInfiniteMass)
-					B->SetIsStatic(false);
+				}else
+					LetGo(B);
 	
 				if(B->bInfiniteMass){
 					impulseA = -speedA * A->m_fMass;
@@ -300,8 +307,8 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 
 					if(StaysInPlace({ A, B, Bobj, &impulseA }, colpoint, pointposA))
 						return true;
-				}else if(!B->bInfiniteMass)
-					B->SetIsStatic(false);
+				}else
+					LetGo(B);
 			}
 		}
 	
