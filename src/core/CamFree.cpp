@@ -406,14 +406,51 @@ FindMaxAlphaOfCarCam(CCam *cam, const CVector &TargetCoors, bool isCar, const fl
 	return maxAlphaAllowed;
 }
 
+// Where the camera was before
+struct CarCamHistory
+{
+	CVector m_aTargetHistoryPosOne;
+	CVector m_aTargetHistoryPosTwo;
+	CVector m_aTargetHistoryPosThree;
+	int m_nCurrentHistoryPoints;
+};
+
+struct CarCamDistances
+{
+	float newDistance;
+	float nextDistance;
+	float alpha;
+};
+
+static void
+StartCarCamHistory(CCam *cam, const CVector &TargetCoors, const CarCamDistances &view, CarCamHistory &history)
+{
+	PlaceCamBehindCar(cam, (CVehicle*)cam->CamTargetEntity);
+	// }
+
+	history.m_aTargetHistoryPosOne = TargetCoors - view.nextDistance * cam->Front;
+
+	history.m_aTargetHistoryPosTwo = TargetCoors - view.newDistance * cam->Front;
+
+	history.m_nCurrentHistoryPoints = 0;
+	if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
+		cam->Alpha = -view.alpha;
+}
+
+static void
+KeepCarCamHistory(CCam *cam, const CVector &TargetCoors, const CarCamDistances &view, CarCamHistory &history)
+{
+	history.m_aTargetHistoryPosThree = history.m_aTargetHistoryPosOne;
+	CVector nextFront = GetNextFront(cam, view.alpha);
+	history.m_aTargetHistoryPosOne = FindPosBehind(TargetCoors, nextFront, view.nextDistance);
+	history.m_aTargetHistoryPosTwo = FindPosBehind(TargetCoors, nextFront, view.newDistance);
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
 	// Missing things on III CCam
-	static CVector m_aTargetHistoryPosOne;
-	static CVector m_aTargetHistoryPosTwo;
-	static CVector m_aTargetHistoryPosThree;
-	static int m_nCurrentHistoryPoints = 0;
+	static CarCamHistory history;
 	static float lastBeta = -9999.0f;
 	static float lastAlpha = -9999.0f;
 	static float stepsLeftToChangeBetaByMouse;
@@ -443,9 +480,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	const float *set = CARCAM_SET[camSetArrPos];
 
 	// RC Heli/planes use same alpha values with heli/planes (LCS firetruck will fallback to 0)
-	uint8 alphaArrPos = FindAlphaArrPos(camSetArrPos, isPlane, isHeli);
 	float zoomModeAlphaOffset = 0.0f;
-	FindAlphaOffsetOfZoom(car, isHeli, alphaArrPos, zoomModeAlphaOffset);
+	FindAlphaOffsetOfZoom(car, isHeli, FindAlphaArrPos(camSetArrPos, isPlane, isHeli), zoomModeAlphaOffset);
 
 	CColModel* carCol = (CColModel*)car->GetColModel();
 	float colMaxZ = carCol->boundingBox.max.z;  // As opposed to LCS and SA, VC does this: carCol->boundingBox.max.z - carCol->boundingBox.min.z;
@@ -474,19 +510,10 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// Called when we just entered the car, just started to look behind or returned back from looking left, right or behind
 	if (ShouldResetCarCam(this)) {
-		PlaceCamBehindCar(this, car);
-		// }
-
-		m_aTargetHistoryPosOne = TargetCoors - nextDistance * Front;
-
-		m_aTargetHistoryPosTwo = TargetCoors - newDistance * Front;
-
-		m_nCurrentHistoryPoints = 0;
-		if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
-			Alpha = -zoomModeAlphaOffset;
+		StartCarCamHistory(this, TargetCoors, { newDistance, nextDistance, zoomModeAlphaOffset }, history);
 	}
 
-	Front = TargetCoors - m_aTargetHistoryPosOne;
+	Front = TargetCoors - history.m_aTargetHistoryPosOne;
 	Front.Normalise();
 
 	float betaChangeMult1 = CTimer::GetTimeStep() * set[10];
@@ -494,7 +521,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	float targetBeta = FindCarTargetBeta(this, car, betaChangeMult1, betaChangeLimit);
 
-	float carPosChange = (TargetCoors - m_aTargetHistoryPosTwo).Magnitude();
+	float carPosChange = (TargetCoors - history.m_aTargetHistoryPosTwo).Magnitude();
 	KeepDistToMovingCar(carPosChange, minDistForThisCar, newDistance);
 	float maxAlphaAllowed = FindMaxAlphaOfCarCam(this, TargetCoors, isCar, set);
 
@@ -514,11 +541,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	Source = TargetCoors - newDistance * Front;
 
 	m_cvecTargetCoorsForFudgeInter = TargetCoors;
-	m_aTargetHistoryPosThree = m_aTargetHistoryPosOne;
-	float nextAlpha = alphaWithSpeedAccounted + zoomModeAlphaOffset;
-	CVector nextFront = GetNextFront(this, nextAlpha);
-	m_aTargetHistoryPosOne = FindPosBehind(TargetCoors, nextFront, nextDistance);
-	m_aTargetHistoryPosTwo = FindPosBehind(TargetCoors, nextFront, newDistance);
+	KeepCarCamHistory(this, TargetCoors, { newDistance, nextDistance, alphaWithSpeedAccounted + zoomModeAlphaOffset }, history);
 
 	// SA calls SetColVarsVehicle in here
 	if (nextDirectionIsForward) {
