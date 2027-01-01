@@ -184,6 +184,19 @@ SetMeshTexture(RxD3D8InstanceData *instancedData, RwUInt32 flags, RwBool forceBl
 	}
 }
 
+static void
+SetNoTexture(RwBool forceBlack)
+{
+	RwD3D8SetTexture(NULL, 0);
+
+	if (forceBlack) {
+		RwD3D8SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+		RwD3D8SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
+
+		RwD3D8SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+	}
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -217,14 +230,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 
 	/* Set texture to NULL if hasn't any texture flags */
 	if ((flags & (rxGEOMETRY_TEXTURED | rpGEOMETRYTEXTURED2)) == 0) {
-		RwD3D8SetTexture(NULL, 0);
-
-		if (forceBlack) {
-			RwD3D8SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-			RwD3D8SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
-
-			RwD3D8SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-		}
+		SetNoTexture(forceBlack);
 	}
 
 	/* Get vertex alpha Blend state */
