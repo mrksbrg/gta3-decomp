@@ -332,6 +332,22 @@ skyFexist(const RwChar * name)
 	return (FALSE);
 }
 
+static int
+CountBufferedBytes(skyFile *fp, size_t numBytesToRead)
+{
+	int bytesRead;
+
+	if (numBytesToRead < (READBUFFERSIZE - fp->bufferPos)) {
+		/* Can satisfy entirely from buffer */
+		bytesRead = numBytesToRead;
+	} else {
+		/* Pull as much as possible from the buffer */
+		bytesRead = READBUFFERSIZE - fp->bufferPos;
+	}
+
+	return bytesRead;
+}
+
 static size_t
 skyFread(void *addr, size_t size, size_t count, void *fptr)
 {
@@ -349,13 +365,7 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 	if ((fp->bufferPos < READBUFFERSIZE) &&
 	    (bytesRead < (RwInt32) numBytesToRead)) {
 		/* Pull from the buffer */
-		if (numBytesToRead < (READBUFFERSIZE - fp->bufferPos)) {
-			/* Can satisfy entirely from buffer */
-			bytesRead = numBytesToRead;
-		} else {
-			/* Pull as much as possible from the buffer */
-			bytesRead = READBUFFERSIZE - fp->bufferPos;
-		}
+		bytesRead = CountBufferedBytes(fp, numBytesToRead);
 
 		/* Copy it */
 		memcpy(addr, &fp->readBuffer[fp->bufferPos], bytesRead);
