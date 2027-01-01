@@ -97,14 +97,21 @@ CMemoryHeap::RegisterFree(HeapBlockDesc *block)
 	m_totalBlocksUsed--;
 }
 
+static uint32
+RoundUpSize(uint32 size)
+{
+	// weird way to round up
+	if((size & 0xF) != 0)
+		size = (size&~0xF) + 0x10;
+	return size;
+}
+
 void*
 CMemoryHeap::Malloc(uint32 size)
 {
 	static int recursion = 0;
 
-	// weird way to round up
-	if((size & 0xF) != 0)
-		size = (size&~0xF) + 0x10;
+	size = RoundUpSize(size);
 
 	recursion++;
 
