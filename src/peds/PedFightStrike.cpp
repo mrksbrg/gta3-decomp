@@ -122,6 +122,15 @@ MustSpillBlood(CPed *ped, CPed *nearPed)
 		&& nearPed->GetIsOnScreen();
 }
 
+static void
+SpillBloodOfDying(CPed *ped, CPed *nearPed, const CVector &bloodPos, CVector &attackDistance)
+{
+	if (MustSpillBlood(ped, nearPed)) {
+
+		SpillBlood(bloodPos, attackDistance);
+	}
+}
+
 static CColModel *
 FindColModelToHit(CPed *ped, CPed *nearPed)
 {
@@ -246,10 +255,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, damageMult * 3.0f, { closestPedPiece, (uint8)direction });
 		}
 
-		if (MustSpillBlood(this, nearPed)) {
-
-			SpillBlood(bloodPos, attackDistance);
-		}
+		SpillBloodOfDying(this, nearPed, bloodPos, attackDistance);
 		KnockDownWeakPed(this, oldVictimHealth, direction, nearPed);
 		EndHit(this, nearPed, damageMult, attackDistance);
 	}
