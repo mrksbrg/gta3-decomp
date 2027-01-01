@@ -96,6 +96,36 @@ DrawMesh(RxD3D8InstanceData *instancedData)
 		RwD3D8DrawPrimitive(instancedData->primType, instancedData->baseIndex, instancedData->numVertices);
 }
 
+static void
+DrawWithAlphaTest(RxD3D8InstanceData *instancedData)
+{
+	RwD3D8SetIndices(instancedData->indexBuffer, instancedData->baseIndex);
+
+	int hasAlpha, alphafunc, alpharef, zwrite;
+	RwD3D8GetRenderState(D3DRS_ALPHABLENDENABLE, &hasAlpha);
+	RwD3D8GetRenderState(D3DRS_ZWRITEENABLE, &zwrite);
+	if (hasAlpha && zwrite) {
+		RwD3D8GetRenderState(D3DRS_ALPHAFUNC, &alphafunc);
+		RwD3D8GetRenderState(D3DRS_ALPHAREF, &alpharef);
+
+		RwD3D8SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL);
+		RwD3D8SetRenderState(D3DRS_ALPHAREF, 128);
+
+		DrawMesh(instancedData);
+
+		RwD3D8SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_LESS);
+		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
+
+		DrawMesh(instancedData);
+
+		RwD3D8SetRenderState(D3DRS_ALPHAFUNC, alphafunc);
+		RwD3D8SetRenderState(D3DRS_ALPHAREF, alpharef);
+		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+	} else {
+		DrawMesh(instancedData);
+	}
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -223,31 +253,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 				RwD3D8DrawPrimitive((D3DPRIMITIVETYPE)instancedData->primType, instancedData->baseIndex, instancedData->numVertices);
 			}
 		} else {
-			RwD3D8SetIndices(instancedData->indexBuffer, instancedData->baseIndex);
-
-			int hasAlpha, alphafunc, alpharef, zwrite;
-			RwD3D8GetRenderState(D3DRS_ALPHABLENDENABLE, &hasAlpha);
-			RwD3D8GetRenderState(D3DRS_ZWRITEENABLE, &zwrite);
-			if (hasAlpha && zwrite) {
-				RwD3D8GetRenderState(D3DRS_ALPHAFUNC, &alphafunc);
-				RwD3D8GetRenderState(D3DRS_ALPHAREF, &alpharef);
-
-				RwD3D8SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL);
-				RwD3D8SetRenderState(D3DRS_ALPHAREF, 128);
-
-				DrawMesh(instancedData);
-
-				RwD3D8SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_LESS);
-				RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
-
-				DrawMesh(instancedData);
-
-				RwD3D8SetRenderState(D3DRS_ALPHAFUNC, alphafunc);
-				RwD3D8SetRenderState(D3DRS_ALPHAREF, alpharef);
-				RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-			} else {
-				DrawMesh(instancedData);
-			}
+			DrawWithAlphaTest(instancedData);
 		}
 
 		/* Move onto the next instancedData */
