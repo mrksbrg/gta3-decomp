@@ -227,12 +227,10 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 
 	if (lighting) {
 		SetEmissiveSource(flags);
-	} else {
-		if ((flags & rxGEOMETRY_PRELIT) == 0) {
-			forceBlack = TRUE;
+	} else if ((flags & rxGEOMETRY_PRELIT) == 0) {
+		forceBlack = TRUE;
 
-			StartForceBlack(ditherEnable, shadeMode);
-		}
+		StartForceBlack(ditherEnable, shadeMode);
 	}
 
 	/* Enable clipping */
