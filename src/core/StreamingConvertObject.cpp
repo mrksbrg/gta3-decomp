@@ -149,6 +149,17 @@ MarkAsLoaded(int32 streamId)
 	}
 }
 
+static bool
+LacksTxd(CBaseModelInfo *mi)
+{
+#ifdef FIX_BUGS
+	return !CStreaming::HasTxdLoaded(mi->GetTxdSlot());
+#else
+	// texDict will exist even if only first part has loaded
+	return CTxdStore::GetSlot(mi->GetTxdSlot())->texDict == nil;
+#endif
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -171,12 +182,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 		mi = CModelInfo::GetModelInfo(streamId);
 
 		// Txd has to be loaded
-#ifdef FIX_BUGS
-		if(!HasTxdLoaded(mi->GetTxdSlot())){
-#else
-		// texDict will exist even if only first part has loaded
-		if(CTxdStore::GetSlot(mi->GetTxdSlot())->texDict == nil){
-#endif
+		if(LacksTxd(mi)){
 			debug("failed to load %s because TXD %s is not in memory\n", mi->GetModelName(), CTxdStore::GetTxdName(mi->GetTxdSlot()));
 			RemoveModel(streamId);
 #ifndef FIX_BUGS
