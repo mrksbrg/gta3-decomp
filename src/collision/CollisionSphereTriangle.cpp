@@ -116,34 +116,34 @@ FindClosestPoint(const SidesOfTriangle &sides, const SphereAndPlane &plane, CVec
 
 bool
 CCollision::ProcessSphereTriangle(const CColSphere &sphere,
-	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
+	const CColTriangleInModel &triangle,
 	CColPoint &point, float &mindistsq)
 {
 #ifdef VU_COLLISION
 	// not used in favour of optimized loops
 	VuTriangle vutri;
-	verts[tri.a].Unpack(vutri.v0);
-	verts[tri.b].Unpack(vutri.v1);
-	verts[tri.c].Unpack(vutri.v2);
-	plane.Unpack(vutri.plane);
+	triangle.verts[triangle.tri->a].Unpack(vutri.v0);
+	triangle.verts[triangle.tri->b].Unpack(vutri.v1);
+	triangle.verts[triangle.tri->c].Unpack(vutri.v2);
+	triangle.plane->Unpack(vutri.plane);
 
 	SphereToTriangleCollisionCompressed(*(CVuVector*)&sphere, vutri);
 
 	return TakeVuResult(sphere, point, mindistsq);
 #else
 	// If sphere and plane don't intersect, no collision
-	float planedist = plane.CalcPoint(sphere.center);
+	float planedist = triangle.plane->CalcPoint(sphere.center);
 	float distsq = planedist*planedist;
 	if(Abs(planedist) > sphere.radius || distsq > mindistsq)
 		return false;
 
-	const CVector &va = verts[tri.a].Get();
-	const CVector &vb = verts[tri.b].Get();
-	const CVector &vc = verts[tri.c].Get();
+	const CVector &va = triangle.verts[triangle.tri->a].Get();
+	const CVector &vb = triangle.verts[triangle.tri->b].Get();
+	const CVector &vc = triangle.verts[triangle.tri->c].Get();
 
 	// calculate two orthogonal basis vectors for the triangle
 	CVector normal;
-	plane.GetNormal(normal);
+	triangle.plane->GetNormal(normal);
 	CVector vec2 = vb - va;
 	float len = vec2.Magnitude();
 	vec2 = vec2 * (1.0f/len);
@@ -174,7 +174,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 #ifndef VU_COLLISION
 	point.surfaceA = sphere.surface;
 	point.pieceA = sphere.piece;
-	point.surfaceB = tri.surface;
+	point.surfaceB = triangle.tri->surface;
 	point.pieceB = 0;
 #endif
 	point.depth = sphere.radius - dist;
