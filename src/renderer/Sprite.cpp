@@ -526,18 +526,18 @@ CSprite::RenderBufferedOneXLUSprite2D(const CSpritePlace2D &place, const RwRGBA 
 }
 
 void
-CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension(const CSpritePlace2D &place, const CSpriteShade2D &shade, float rotation)
+CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension(float x, float y, float w, float h, const RwRGBA &colour, int16 intens, float rotation, uint8 alpha)
 {
 	m_bFlushSpriteBufferSwitchZTest = 1;
-	CRGBA col(shade.intens * shade.colour->red >> 8, shade.intens * shade.colour->green >> 8, shade.intens * shade.colour->blue >> 8, shade.alpha);
+	CRGBA col(intens * colour.red >> 8, intens * colour.green >> 8, intens * colour.blue >> 8, alpha);
 	float c = Cos(DEGTORAD(rotation));
 	float s = Sin(DEGTORAD(rotation));
 
 	CVector2D corners[4] = {
-		CVector2D(place.x + c*place.w - s*place.h, place.y - c*place.h - s*place.w),
-		CVector2D(place.x + c*place.w + s*place.h, place.y + c*place.h - s*place.w),
-		CVector2D(place.x - c*place.w - s*place.h, place.y - c*place.h + s*place.w),
-		CVector2D(place.x - c*place.w + s*place.h, place.y + c*place.h + s*place.w)
+		CVector2D(x + c*w - s*h, y - c*h - s*w),
+		CVector2D(x + c*w + s*h, y + c*h - s*w),
+		CVector2D(x - c*w - s*h, y - c*h + s*w),
+		CVector2D(x - c*w + s*h, y + c*h + s*w)
 	};
 	CRGBA colours[4] = { col, col, col, col };
 	Set6Vertices2D(&SpriteBufferVerts[6 * nSpriteBufferIndex], corners, colours);
