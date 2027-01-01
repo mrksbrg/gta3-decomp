@@ -796,6 +796,37 @@ MustCruiseFromNow(cVehicleParams &params, bool8 processedAccelSampleStopped, uin
 	return false;
 }
 
+struct EngineOffGas
+{
+	cAudioManager *manager;
+	CAutomobile *automobile;
+	bool8 slowingDown;
+	int16 LastAccel;
+	bool8 lostTraction;
+	bool8 channelUsed;
+	uint32 soundOffset;
+	uint8 engineSoundType;
+	float gasPedalAudio;
+};
+
+static void
+PlayEngineOffGas(cVehicleParams &params, const EngineOffGas &engine, uint32 &nCruising, bool8 &bAccelSampleStopped)
+{
+	float gasPedalAudio = engine.gasPedalAudio;
+
+	if (engine.slowingDown) {
+		StopEngineSampleIfPlaying(engine.manager, engine.channelUsed, bAccelSampleStopped);
+		gasPedalAudio = FindSlowingGasPedalAudio(params, engine.automobile, engine.lostTraction);
+		engine.automobile->m_fGasPedalAudio = gasPedalAudio;
+	} else if (engine.LastAccel > 0) {
+		StopEngineSampleIfPlaying(engine.manager, engine.channelUsed, bAccelSampleStopped);
+		nCruising = 0;
+		LowerGasPedalAudio(params, engine.automobile, engine.lostTraction, gasPedalAudio);
+		PlayFingerOffAccel(engine.manager, gasPedalAudio, engine.soundOffset, engine.engineSoundType);
+	}
+	PlayIdleEngine(engine.manager, gasPedalAudio, engine.engineSoundType);
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -879,17 +910,7 @@ PlayCruising:
 			PlayAccelSample(this, GearFreqAdj[CurrentPretendGear] + freqModifier + 22050, engineSoundType, channelUsed);
 		}
 	} else {
-		if (slowingDown) {
-			StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
-			gasPedalAudio = FindSlowingGasPedalAudio(params, automobile, lostTraction);
-			automobile->m_fGasPedalAudio = gasPedalAudio;
-		} else if (LastAccel > 0) {
-			StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
-			nCruising = 0;
-			LowerGasPedalAudio(params, automobile, lostTraction, gasPedalAudio);
-			PlayFingerOffAccel(this, gasPedalAudio, soundOffset, engineSoundType);
-		}
-		PlayIdleEngine(this, gasPedalAudio, engineSoundType);
+		PlayEngineOffGas(params, { this, automobile, slowingDown, LastAccel, lostTraction, channelUsed, soundOffset, engineSoundType, gasPedalAudio }, nCruising, bAccelSampleStopped);
 
 		CurrentPretendGear = Max(1, currentGear);
 	}
