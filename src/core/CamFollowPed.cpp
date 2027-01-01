@@ -576,6 +576,29 @@ PlaceCamDirectly(CCam *cam, const CVector &TargetCoors, const CPedCamDirect &dir
 	}
 }
 
+// How far to look for a clear view behind the player
+struct CPedCamBehind
+{
+	float CenterDist;
+	float LateralDist;
+	float RealGroundDist;
+	float BetaOffset;
+	float AngleToGoToSpeed;
+};
+
+static void
+FindClearAngleBehind(CCam *cam, const CVector &TargetCoors, const CPedCamBehind &behind, float &AngleToGoTo)
+{
+	AngleToGoTo = cam->GetPedBetaAngleForClearView(TargetCoors, behind.CenterDist * behind.RealGroundDist, 0.0f, { true, false, false, true, false });
+	if(AngleToGoTo != 0.0f){
+		TurnFurther(AngleToGoTo, behind.AngleToGoToSpeed);
+	}else{
+		float LateralLeft = cam->GetPedBetaAngleForClearView(TargetCoors, behind.LateralDist * behind.RealGroundDist, behind.BetaOffset, { true, false, false, true, false });
+		float LateralRight = cam->GetPedBetaAngleForClearView(TargetCoors, behind.LateralDist * behind.RealGroundDist, -behind.BetaOffset, { true, false, false, true, false });
+		TurnToClearSide(AngleToGoTo, LateralLeft, LateralRight);
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -647,14 +670,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		GoingBehind = true;
 		float OriginalBeta = TurnBetaBehindPlayer(this, TargetCoors, TargetOrientation);
 
-		AngleToGoTo = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, { true, false, false, true, false });
-		if(AngleToGoTo != 0.0f){
-			TurnFurther(AngleToGoTo, AngleToGoToSpeed);
-		}else{
-			float LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetGoingBehind, { true, false, false, true, false });
-			float LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetGoingBehind, { true, false, false, true, false });
-			TurnToClearSide(AngleToGoTo, LateralLeft, LateralRight);
-		}
+		FindClearAngleBehind(this, TargetCoors, { CenterDist, LateralDist, RealGroundDist, BetaOffsetGoingBehind, AngleToGoToSpeed }, AngleToGoTo);
 
 		TargetCoors.z += 0.1f;
 		Beta = OriginalBeta;

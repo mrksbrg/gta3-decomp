@@ -209,6 +209,13 @@ enum LOADING_STATUS { LOADING_STATUS_NOT_LOADED = 0, LOADING_STATUS_LOADED, LOAD
 
 struct CPlayerCarSound;
 
+// The next number for the sound of a wave, and for that of a gun
+struct tVehicleSoundCounters
+{
+	uint8 *wave;
+	uint8 *gun;
+};
+
 class cAudioManager
 {
 public:
@@ -371,7 +378,8 @@ public:
 	bool8 HasAirBrakes(uint32 model); // inlined on PS2
 	bool8 ProcessEngineDamage(cVehicleParams &params);
 	bool8 ProcessCarBombTick(cVehicleParams &params);
-	void ProcessVehicleOneShot(cVehicleParams &params, uint16 i, uint8 &WaveIndex, uint8 &GunIndex);
+	void ProcessVehicleOneShot(cVehicleParams &params, uint16 i, const tVehicleSoundCounters &counters);
+	void ReflectVehicleSound(void);
 	void ProcessVehicleOneShots(cVehicleParams &params);
 	void PlayVehicleOneShot(cVehicleParams &params, uint8 Vol, float maxDist, bool8 bLoop);
 	void PlayNearTrainSound(uint8 Vol);
@@ -398,6 +406,12 @@ public:
 	void ProcessPed(CPhysical *ped); // inlined on PS2
 	void ProcessPedHeadphones(cPedParams &params);
 	void ProcessPedOneShots(cPedParams &params);
+	void SetFlamethrowerLoop(void);
+	void SetRangeOfFire(float &maxDist, uint8 &Vol);
+	void SetReflectedPedVolume(uint8 volume);
+	void SetPedSoundVolume(uint8 volume);
+	void SetSoundOnGround(int32 maxDistance, uint8 volume);
+	void SetPedSoundRange(uint8 priority, int32 maxDistance, float &maxDist);
 
 	// ped comments
 	void SetupPedComments(cPedParams &params, uint16 sound);

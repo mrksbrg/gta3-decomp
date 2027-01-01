@@ -183,7 +183,7 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line, const CColTriangle
 	// intersection parameter on line
 	float h = (line.p1 - p0).z;
 	t = -triangle.plane->CalcPoint(p0) / (h * normal.z);
-	// early out if we're beyond the *hit.mindist
+	// early out if we're beyond the mindist
 	if(t >= *hit.mindist)
 		return false;
 	CVector p(p0.x, p0.y, p0.z + h*t);

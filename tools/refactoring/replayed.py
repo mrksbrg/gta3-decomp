@@ -1816,7 +1816,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
             problems.append("%s is empty in the played build: only identical code counts" % f)
             continue
         try:
-            plain = wrapped.without(before, after) if f.endswith(".cpp") else after
+            plain = wrapped.without(before, after) if f.endswith((".cpp", ".c")) else after
             why = wrapped.compare(*(roots() + (f, (before, after)))) if plain != after and roots() else ""
             if why and (wrapped.excused(tip) if tip else wrapped.excused_now(files, base)):
                 why = ""

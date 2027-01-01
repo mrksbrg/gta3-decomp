@@ -148,6 +148,39 @@ CreateTexture(int width, int height, int levels, D3DFORMAT Format, IDirect3DText
 		return _RwD3DDevice->CreateTexture(width, height, levels, 0, Format, D3DPOOL_MANAGED, texture);
 }
 
+static bool
+IsPoolForTexture(CTexturePool &pool, const D3DSURFACE_DESC &SURFACE_DESC, int levels)
+{
+	return SURFACE_DESC.Width == pool.GetSize() && SURFACE_DESC.Format == pool.Format && levels == pool.levels;
+}
+
+static bool
+HasPoolSize(const D3DSURFACE_DESC &SURFACE_DESC)
+{
+	return SURFACE_DESC.Width == SURFACE_DESC.Height &&
+	       (SURFACE_DESC.Width == 64 || SURFACE_DESC.Width == 128 || SURFACE_DESC.Width == 256);
+}
+
+static void
+GiveToPool(CTexturePool &pool, IDirect3DTexture8 *texture)
+{
+	if (!pool.AddTexture(texture)) {
+		if (pool.texturesUsed > 3 * pool.texturesMax / 2) {
+			pool.Resize(2 * pool.texturesMax);
+			pool.texturesUsed--;
+			pool.AddTexture(texture);
+		} else {
+			texture->Release();
+		}
+	}
+}
+
+static bool
+CanAddPool(int levels)
+{
+	return numTexturePools < 12 && bUsePaletteIndex && levels != 0;
+}
+
 void
 ReleaseTexture(IDirect3DTexture8 *texture)
 {
@@ -161,22 +194,13 @@ ReleaseTexture(IDirect3DTexture8 *texture)
 
 	if (SURFACE_DESC.Width == SURFACE_DESC.Height) {
 		for (int i = 0; i < numTexturePools; i++) {
-			if (SURFACE_DESC.Width == aTexturePools[i].GetSize() && SURFACE_DESC.Format == aTexturePools[i].Format && levels == aTexturePools[i].levels) {
-				if (!aTexturePools[i].AddTexture(texture)) {
-					if (aTexturePools[i].texturesUsed > 3 * aTexturePools[i].texturesMax / 2) {
-						aTexturePools[i].Resize(2 * aTexturePools[i].texturesMax);
-						aTexturePools[i].texturesUsed--;
-						aTexturePools[i].AddTexture(texture);
-					} else {
-						texture->Release();
-					}
-				}
+			if (IsPoolForTexture(aTexturePools[i], SURFACE_DESC, levels)) {
+				GiveToPool(aTexturePools[i], texture);
 				return;
 			}
 		}
 	}
-	if (numTexturePools < 12 && bUsePaletteIndex && levels != 0 && SURFACE_DESC.Width == SURFACE_DESC.Height &&
-	    (SURFACE_DESC.Width == 64 || SURFACE_DESC.Width == 128 || SURFACE_DESC.Width == 256)) {
+	if (CanAddPool(levels) && HasPoolSize(SURFACE_DESC)) {
 		aTexturePools[numTexturePools].Create(SURFACE_DESC.Format, SURFACE_DESC.Width, 1, 16);
 		aTexturePools[numTexturePools].AddTexture(texture);
 		numTexturePools++;

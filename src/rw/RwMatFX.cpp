@@ -134,6 +134,33 @@ ApplyEnvMapTextureMatrix(RwTexture *tex, int n, RwFrame *frame)
 		RwD3D8SetTransform(D3DTS_TEXTURE0+n, &scalenormal);
 }
 
+static void
+DrawMesh(RxD3D8InstanceData *inst)
+{
+	if(inst->indexBuffer)
+		RwD3D8DrawIndexedPrimitive(inst->primType, 0, inst->numVertices, 0, inst->numIndices);
+	else
+		RwD3D8DrawPrimitive(inst->primType, inst->baseIndex, inst->numVertices);
+}
+
+static void
+SetDiffuseTexture(int flags, RwTexture *texture)
+{
+	if(flags & (rpGEOMETRYTEXTURED|rpGEOMETRYTEXTURED2) && texture)
+		RwD3D8SetTexture(texture, 0);
+	else
+		RwD3D8SetTexture(nil, 0);
+}
+
+static void
+SetEnvSourceBlend(MatFXEnv *env)
+{
+	if(env->envFBalpha)
+		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+	else
+		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+}
+
 void
 _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int sel, RwTexture *texture, RwTexture *envMap)
 {
@@ -149,18 +176,12 @@ _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int se
 	}
 
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)(inst->vertexAlpha || inst->material->color.alpha != 0xFF));
-	if(flags & (rpGEOMETRYTEXTURED|rpGEOMETRYTEXTURED2) && texture)
-		RwD3D8SetTexture(texture, 0);
-	else
-		RwD3D8SetTexture(nil, 0);
+	SetDiffuseTexture(flags, texture);
 	RwD3D8SetPixelShader(0);
 	RwD3D8SetVertexShader(inst->vertexShader);
 	RwD3D8SetStreamSource(0, inst->vertexBuffer, inst->stride);
 	RwD3D8SetIndices(inst->indexBuffer, inst->baseIndex);
-	if(inst->indexBuffer)
-		RwD3D8DrawIndexedPrimitive(inst->primType, 0, inst->numVertices, 0, inst->numIndices);
-	else
-		RwD3D8DrawPrimitive(inst->primType, inst->baseIndex, inst->numVertices);
+	DrawMesh(inst);
 
 	// Effect pass
 	
@@ -172,10 +193,7 @@ _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int se
 
 	// This is of course not using framebuffer alpha,
 	// but if the diffuse texture had no alpha, the result should actually be rather the same
-	if(env->envFBalpha)
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-	else
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+	SetEnvSourceBlend(env);
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 	RwD3D8GetRenderState(D3DRS_LIGHTING, &lighting);
 	RwD3D8GetRenderState(D3DRS_ZWRITEENABLE, &zwrite);
@@ -196,10 +214,7 @@ _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int se
 	//RwD3D8SetTextureStageState(1, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
 	//RwD3D8SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
 
-	if(inst->indexBuffer)
-		RwD3D8DrawIndexedPrimitive(inst->primType, 0, inst->numVertices, 0, inst->numIndices);
-	else
-		RwD3D8DrawPrimitive(inst->primType, inst->baseIndex, inst->numVertices);
+	DrawMesh(inst);
 
 	// Reset states
 
@@ -225,6 +240,43 @@ _rwD3D8EnableClippingIfNeeded(void *object, RwUInt8 type)
 	else
 		clip = !RwD3D8CameraIsBBoxFullyInsideFrustum(RwCameraGetCurrentCameraMacro(), &((RpWorldSector *)object)->tightBoundingBox);
 	RwD3D8SetRenderState(D3DRS_CLIPPING, clip);
+}
+
+static void
+RenderEffect(RxD3D8InstanceData *inst, RwUInt32 flags)
+{
+	MatFX *matfx = *RWPLUGINOFFSET(MatFX *, inst->material, MatFXMaterialDataOffset);
+	int effect = matfx ? matfx->effects : rpMATFXEFFECTNULL;
+	switch (effect) {
+	case rpMATFXEFFECTNULL:
+	default:
+		_rpMatFXD3D8AtomicMatFXDefaultRender(inst, flags, inst->material->texture);
+		break;
+	case rpMATFXEFFECTBUMPMAP:
+		_rpMatFXD3D8AtomicMatFXBumpMapRender(inst, flags, inst->material->texture, matfx->fx[0].b.bumpedTex, nil);
+		break;
+	case rpMATFXEFFECTENVMAP:
+	{
+		// TODO: matfx switch in the settings
+		//_rpMatFXD3D8AtomicMatFXEnvRender(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
+		_rpMatFXD3D8AtomicMatFXEnvRender_ps2(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
+		break;
+	}
+	case rpMATFXEFFECTBUMPENVMAP:
+		_rpMatFXD3D8AtomicMatFXBumpMapRender(inst, flags, inst->material->texture, matfx->fx[0].b.bumpedTex, matfx->fx[1].e.envTex);
+		break;
+	case rpMATFXEFFECTDUAL:
+		_rpMatFXD3D8AtomicMatFXDualPassRender(inst, flags, inst->material->texture, matfx->fx[0].d.dualTex);
+		break;
+	}
+}
+
+static void
+RenderMesh(RxD3D8InstanceData *inst, RwUInt32 flags, RwBool lighting)
+{
+	if (lighting)
+		RwD3D8SetSurfaceProperties(&inst->material->color, &inst->material->surfaceProps, flags & rpGEOMETRYMODULATEMATERIALCOLOR);
+	RenderEffect(inst, flags);
 }
 
 void
@@ -263,32 +315,7 @@ _rwD3D8AtomicMatFXRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 typ
 		if (forceBlack)
 			_rpMatFXD3D8AtomicMatFXRenderBlack(inst);
 		else {
-			if (lighting)
-				RwD3D8SetSurfaceProperties(&inst->material->color, &inst->material->surfaceProps, flags & rpGEOMETRYMODULATEMATERIALCOLOR);
-			MatFX *matfx = *RWPLUGINOFFSET(MatFX *, inst->material, MatFXMaterialDataOffset);
-			int effect = matfx ? matfx->effects : rpMATFXEFFECTNULL;
-			switch (effect) {
-			case rpMATFXEFFECTNULL:
-			default:
-				_rpMatFXD3D8AtomicMatFXDefaultRender(inst, flags, inst->material->texture);
-				break;
-			case rpMATFXEFFECTBUMPMAP:
-				_rpMatFXD3D8AtomicMatFXBumpMapRender(inst, flags, inst->material->texture, matfx->fx[0].b.bumpedTex, nil);
-				break;
-			case rpMATFXEFFECTENVMAP:
-			{
-				// TODO: matfx switch in the settings
-				//_rpMatFXD3D8AtomicMatFXEnvRender(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
-				_rpMatFXD3D8AtomicMatFXEnvRender_ps2(inst, flags, 0, inst->material->texture, matfx->fx[0].e.envTex);
-				break;
-			}
-			case rpMATFXEFFECTBUMPENVMAP:
-				_rpMatFXD3D8AtomicMatFXBumpMapRender(inst, flags, inst->material->texture, matfx->fx[0].b.bumpedTex, matfx->fx[1].e.envTex);
-				break;
-			case rpMATFXEFFECTDUAL:
-				_rpMatFXD3D8AtomicMatFXDualPassRender(inst, flags, inst->material->texture, matfx->fx[0].d.dualTex);
-				break;
-			}
+			RenderMesh(inst, flags, lighting);
 		}
 		inst++;
 	}
