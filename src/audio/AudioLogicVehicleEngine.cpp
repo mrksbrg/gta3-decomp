@@ -855,7 +855,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	float accelerationMultipler;
 	int freqModifier;
 	uint32 soundOffset;
-	uint8 engineSoundType;
 	int16 accelerateState;
 	bool8 channelUsed;
 	uint8 currentGear;
@@ -895,7 +894,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 
 	freqModifier = FindSlopeFreqModifier(params, slowingDown);
 
-	engineSoundType = aVehicleSettings[params.m_nIndex].m_nBank;
+	uint8 engineSoundType = aVehicleSettings[params.m_nIndex].m_nBank;
 	soundOffset = 3 * (engineSoundType - CAR_SFX_BANKS_OFFSET);
 	if (!(accelerateState > 0)) {
 		PlayEngineOffGas(params, { this, automobile, slowingDown, LastAccel, lostTraction, channelUsed, soundOffset, engineSoundType, accelerationMultipler }, nCruising, bAccelSampleStopped);
