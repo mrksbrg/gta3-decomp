@@ -154,25 +154,33 @@ CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle(RpAtomic *atomic)
 	return atomic;
 }
 
+static void
+SortUnlessBehind(RpAtomic *atomic, RwFrame *clumpframe, float distsq)
+{
+	float dot;
+	uint32 flags;
+
+	flags = CVisibilityPlugins::GetAtomicId(atomic);
+	dot = CVisibilityPlugins::GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
+		RwFrameGetLTM(clumpframe), flags);
+	if(dot > 0.0f)
+		if(distsq > CVisibilityPlugins::ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0)
+			return;
+
+	if(!CVisibilityPlugins::InsertAtomicIntoSortedList(atomic, distsq + dot))
+		RENDERCALLBACK(atomic);
+}
+
 RpAtomic*
 CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle(RpAtomic *atomic)
 {
 	RwFrame *clumpframe;
-	float distsq, dot;
-	uint32 flags;
+	float distsq;
 
 	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
 	distsq = GetDistanceSquaredFromCamera(clumpframe);
 	if(distsq < ms_bigVehicleLod0Dist){
-		flags = GetAtomicId(atomic);
-		dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
-			RwFrameGetLTM(clumpframe), flags);
-		if(dot > 0.0f)
-			if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0)
-				return atomic;
-
-		if(!InsertAtomicIntoSortedList(atomic, distsq + dot))
-			RENDERCALLBACK(atomic);
+		SortUnlessBehind(atomic, clumpframe, distsq);
 	}
 	return atomic;
 }
