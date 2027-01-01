@@ -27,6 +27,40 @@ SetEmissiveSource(RwUInt32 flags)
 	}
 }
 
+static void
+SetClipping(void *object, RwUInt8 type)
+{
+	if (type == rpATOMIC) {
+		RpAtomic *atomic;
+		RwCamera *cam;
+
+		atomic = (RpAtomic *)object;
+
+		cam = RwCameraGetCurrentCamera();
+		// RWASSERT(cam);
+
+		if (RwD3D8CameraIsSphereFullyInsideFrustum(cam, RpAtomicGetWorldBoundingSphere(atomic))) {
+			RwD3D8SetRenderState(D3DRS_CLIPPING, FALSE);
+		} else {
+			RwD3D8SetRenderState(D3DRS_CLIPPING, TRUE);
+		}
+	} else {
+		RpWorldSector *worldSector;
+		RwCamera *cam;
+
+		worldSector = (RpWorldSector *)object;
+
+		cam = RwCameraGetCurrentCamera();
+		// RWASSERT(cam);
+
+		if (RwD3D8CameraIsBBoxFullyInsideFrustum(cam, RpWorldSectorGetTightBBox(worldSector))) {
+			RwD3D8SetRenderState(D3DRS_CLIPPING, FALSE);
+		} else {
+			RwD3D8SetRenderState(D3DRS_CLIPPING, TRUE);
+		}
+	}
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -61,35 +95,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 	}
 
 	/* Enable clipping */
-	if (type == rpATOMIC) {
-		RpAtomic *atomic;
-		RwCamera *cam;
-
-		atomic = (RpAtomic *)object;
-
-		cam = RwCameraGetCurrentCamera();
-		// RWASSERT(cam);
-
-		if (RwD3D8CameraIsSphereFullyInsideFrustum(cam, RpAtomicGetWorldBoundingSphere(atomic))) {
-			RwD3D8SetRenderState(D3DRS_CLIPPING, FALSE);
-		} else {
-			RwD3D8SetRenderState(D3DRS_CLIPPING, TRUE);
-		}
-	} else {
-		RpWorldSector *worldSector;
-		RwCamera *cam;
-
-		worldSector = (RpWorldSector *)object;
-
-		cam = RwCameraGetCurrentCamera();
-		// RWASSERT(cam);
-
-		if (RwD3D8CameraIsBBoxFullyInsideFrustum(cam, RpWorldSectorGetTightBBox(worldSector))) {
-			RwD3D8SetRenderState(D3DRS_CLIPPING, FALSE);
-		} else {
-			RwD3D8SetRenderState(D3DRS_CLIPPING, TRUE);
-		}
-	}
+	SetClipping(object, type);
 
 	/* Set texture to NULL if hasn't any texture flags */
 	if ((flags & (rxGEOMETRY_TEXTURED | rpGEOMETRYTEXTURED2)) == 0) {
