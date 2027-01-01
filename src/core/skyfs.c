@@ -486,6 +486,27 @@ ReadFromFile(skyFile *fp, void *addr, size_t numBytesLeft)
 }
 #endif
 
+static int
+ReadInParts(skyFile *fp, void *addr, size_t numBytesToRead, int bytesRead)
+{
+	int bytesRead2;
+
+	while (numBytesToRead - bytesRead > 0) {
+		bytesRead2 = numBytesToRead - bytesRead;
+		if(CanReadDirectly(fp, addr, bytesRead2)) {
+			bytesRead2 = ReadDirectly(fp, addr, bytesRead2);
+		} else {
+			bytesRead2 = ReadNextPart(fp, addr, bytesRead2);
+		}
+
+		addr = (void *) ((RwUInt8 *) addr + bytesRead2);
+		fp->POS += bytesRead2;
+		bytesRead += bytesRead2;
+	}
+
+	return bytesRead;
+}
+
 static size_t
 skyFread(void *addr, size_t size, size_t count, void *fptr)
 {
@@ -527,18 +548,7 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 	} else
 #endif
 	{
-		while (numBytesToRead - bytesRead > 0) {
-			bytesRead2 = numBytesToRead - bytesRead;
-			if(CanReadDirectly(fp, addr, bytesRead2)) {
-				bytesRead2 = ReadDirectly(fp, addr, bytesRead2);
-			} else {
-				bytesRead2 = ReadNextPart(fp, addr, bytesRead2);
-			}
-
-			addr = (void *) ((RwUInt8 *) addr + bytesRead2);
-			fp->POS += bytesRead2;
-			bytesRead += bytesRead2;
-		}
+		bytesRead = ReadInParts(fp, addr, numBytesToRead, bytesRead);
 	}
 
 	return (bytesRead / size);
