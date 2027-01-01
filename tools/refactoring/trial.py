@@ -180,6 +180,22 @@ def through(first, block, old, cls, known, own):
     return re.sub(behind, r"\1", block)
 
 
+def unqualified(block, old, cls, known, own):
+    """The block with `x` for `cls::x`, as the member function wrote it, or None if that could be something else. `x` has to be a
+    member of `cls`, and no variable of the old function or of the helper (`own`). A member that still stands alone in the
+    block would be another thing of that name there, as the helper is no member."""
+    line = known.above(cls) if known else None
+    if not line:
+        return None
+    is_member = members(known.read(c)[1] for c in line).__contains__
+    there = r"(?<![\w.])(?<!: : )(?<!- > )(?<!\. )%s : : (\w+)" % re.escape(cls)
+    names = set(re.findall(there, block))
+    alone = {m.group(0) for m in re.finditer(WORD % r"[A-Za-z_]\w*", re.sub(there, " ", block))}
+    if not names or any(not is_member(w) or w in own or w in declared(old) for w in names) or any(is_member(w) and w not in own for w in alone):
+        return None
+    return re.sub(there, r"\1", block)
+
+
 STATEMENT = re.compile(r"(?:(?:for|if|while|switch) \( )?(?:(?:const|static|struct|unsigned|register) )*(?!(?:return|else|delete|new|case|goto|throw|do)\b)"
                        r"[A-Za-z_]\w*(?: : : \w+)*(?: < [^;]* >)?(?: (?:const|\*|&(?! &)(?<!& &)))* ([A-Za-z_]\w*)(?= (?:=(?! =)|[,\[:]|\()| *$)")
 
@@ -272,7 +288,8 @@ def own_variables(block, was, now):
 
 def uncovered(head, body, calls, known=None):
     """The block has to move word by word, with one constant for every `return` in it. A static helper of a member function may
-    write `p->m_x` for its `m_x`, p being a pointer to the same class that it gets for `this`: through(). `calls`: caller, its old text, the call."""
+    write `p->m_x` for its `m_x`, p being a pointer to the same class that it gets for `this`: through(). It may write `CClass::x`
+    for a static member `x`: unqualified(). `calls`: caller, its old text, the call."""
     values = [v.strip() for v in re.findall(r"\breturn\b([^;]*);", body)]
     if len(calls) != 1:
         return "it is called %d times: only a block that moves has one call" % len(calls)
@@ -299,6 +316,11 @@ def uncovered(head, body, calls, known=None):
                 return ""
         block = re.sub(r"\b%s\b" % re.escape(taken[0]), "this", block)
     if (" " + block + " ") not in " " + tokens(was) + " ":
+        cls = caller.split("::")[-2:-1]
+        if cls and "this" not in block.split() and re.match(r"\s*static\b", head) and "::" not in head[:head.index("(")]:  # no member: it has to name the class
+            short = unqualified(block, tokens(was), cls[0], known, set(taken) | declared("{ " + block, sure=True))
+            if short is not None and " " + short + " " in " " + tokens(was) + " ":
+                return ""
         return "its block does not stand in the old %s word by word, with `return%s;` at the same places" % (caller, " " + value if value else "")
     return ""
 

@@ -1,3 +1,5 @@
+**202 TEST GAMES, A FRESH MAP, AND A REPAIRED CHECK** (2027-01-01 02:10). `--trial return` takes a static helper that names the class of a static member, `CClass::x`. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
+
 **TWO REPAIRS FOR EVERY LANE** (2026-12-31 23:42, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
 
 - Recipe Z: a case that stays in the smaller `switch` may run on into the next one, if that one stays too and stands right behind it, word for word as before. Running on into a case that became a row stays refused. 14 planted faults, all refused.
@@ -156,6 +158,10 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **Your logs are whole again:** `identical-log/lap2.csv`, `series-log/lap2.csv` and `splits.csv` on `campaign/win-01` were old, short versions, and a merge of lane win had copied them over the long ones. If your branch has a short one, take these from `campaign/win-83`.
 
+**ROUND 106 PASSED** (2027-01-01 01:09), 199 of 199. No step of yours is in it. Go on from `campaign/win-106`; push the next batch as soon as it is ready.
+
+**ROUND 105 PASSED** (2027-01-01 00:43), 199 of 199. No step of yours is in it. Go on from `campaign/win-105`; push the next batch as soon as it is ready.
+
 **ROUND 104 PASSED** (2027-01-01 00:06), 199 of 199. No step of yours is in it. Go on from `campaign/win-104`; push the next batch as soon as it is ready.
 
 **ROUND 103 PASSED** (2026-12-31 23:37), 199 of 199. No step of yours is in it. Go on from `campaign/win-103`; push the next batch as soon as it is ready.
@@ -291,7 +297,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and passed round 69, 199 of 199, on 2026-12-30: all of them stay, also the five with a relaxed rule), and those that this list held back before.
 - **Divided again** on 2026-12-30 10:05 (`backlog.csv`), until your computer works again. Lane mac has `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`; lane lap1 has the rest of `src/peds`; lane win has all the others.
 - **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
-- **Before your next step:** merge the branch of lane win (`campaign/win-104` passed round 104; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (`campaign/win-106` passed round 106; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.

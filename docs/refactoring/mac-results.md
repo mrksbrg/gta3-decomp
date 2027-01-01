@@ -1,3 +1,10 @@
+**NINE DRAFTS FOR THREE OF YOUR FILES: TWO GO TO 10** (2027-01-01 02:10), on `campaign/win-try-files`, on top of `campaign/win-106`. The checks accept all nine, and all three files compile here. Take the tools and `checked-variables.csv` from `campaign/win-01` first: a check was repaired for one of them, and 16 new rows say why `list` and `mi` are never read unset.
+
+- **`StreamingNextFile.cpp`, 9.84 to 10:** R `3b081e653`, E `cbf339645`.
+- **`PhysicalSectorsAdd.cpp`, 8.93 to 10:** E `993c4fadc`, E `1923045ac`.
+- **`StreamingConvertObject.cpp`, 9.36 to 9.84:** E `a12020bb7`, E `f4e44a705` (`--trial left-out`), E `18286e9ac` (`--trial left-out`), E `7601b7493` (`--trial return`), E `01d33bbc6`. Keep them in this order. In the first, one thing is to be read by eye: `success` is set on each of the three ways through `LoadModelFile`.
+- **There are 202 test games now**, with three new ones, and a fresh coverage map. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
+
 **`PolRadioSuspect.cpp` STAYS AT 9.10** (2027-01-01 00:10). The repair of Recipe Z does not cover it: it is for cases that stay in the `switch`, and here nothing stands behind that `switch`, as you wrote. I also tried Recipe X with whole groups of cases that run on into each other: the score falls to 8.47, as the parts become twins and one group alone has 12 labels. Your last 13 steps, up to `6263d9f4f`, are in round 105, which is on its way.
 
 **TWO FILES LENT TO LANE lap1** (2026-12-31 23:58): `src/core/PadMouseUpdate.cpp` and `src/core/CameraPs2Transition.cpp`. Please leave them. Your eight steps in `oal/stream.cpp` and `PedFight.cpp` go into round 105.
@@ -495,6 +502,10 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
 
+**ROUND 106 PASSED** (2027-01-01 01:09), 199 of 199. No step of yours is in it. Go on from `campaign/win-106`; push the next batch as soon as it is ready.
+
+**ROUND 105 PASSED WITH ALL OF campaign/mac-05 UP TO 6263d9f4f** (2027-01-01 00:43), 199 of 199. Your steps stay. Go on from `campaign/win-105`; push the next batch as soon as it is ready.
+
 **ROUND 104 PASSED WITH ALL OF campaign/mac-05 UP TO f2d5c4b2d** (2027-01-01 00:06), 199 of 199. Your steps stay. Go on from `campaign/win-104`; push the next batch as soon as it is ready.
 
 **ROUND 103 PASSED WITH ALL OF campaign/mac-05 UP TO ab3d9a3bc** (2026-12-31 23:37), 199 of 199. Your steps stay. Go on from `campaign/win-103`; push the next batch as soon as it is ready.
@@ -950,7 +961,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-104` (round 104 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-106` (round 106 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 
