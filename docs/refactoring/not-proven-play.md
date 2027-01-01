@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1785 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1801 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -34,6 +34,7 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 25: `CFileLoader::LoadCullZone`, `CCullZones::AddCullZone` in `ZoneCullAdd.cpp`, 80fa93ebd6, compared only by eye
 - risk 25: `CFileLoader::LoadZone`, `CTheZones::CreateZone` in `FileLoaderSceneLines.cpp`, f4a1db8d37, compared only by eye
 - risk 25: `CFileLoader::LoadZone`, `CTheZones::CreateZone` in `Zones.cpp`, f4a1db8d37, compared only by eye
+- risk 24: `Idle`, `RenderGameOrClearScreen` in `mainEvents.cpp`, ae671b9ca3, compared only by eye
 - risk 23: `ChooseGangsOfZone`, `AddGangIf` in `StreamingTraffic.cpp`, 5ad911311f
 - risk 22: `CCullZone::DoThoroughLineTest`, `FindSidesOfLine` in `ZoneCullVisibility.cpp`, 56b92f92db, compared only by eye
 - risk 20: `CAnimViewer::Update`, `CreateTarget` in `AnimViewer.cpp`, ed44ab8a1a
@@ -48,6 +49,7 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 19: `CStreaming::ConvertBufferToObject`, `LacksTxd` in `StreamingConvertObject.cpp`, b324414e58, compared only by eye
 - risk 19: `FadeOutAfterLoading` in `mainEvents.cpp`, 21b931f758, compared only by eye
 - risk 18: `CStreaming::LoadCdDirectory` in `StreamingInit.cpp`, 752ebadf9d, compared only by eye
+- risk 18: `RenderGameOrClearScreen` in `mainEvents.cpp`, 91c0f7ea52, compared only by eye
 - risk 17: `CStreaming::RequestModelStream`, `GatherAdjacentFiles` in `StreamingRequest.cpp`, 68983eac7c, compared only by eye
 - risk 17: `SaveINISettings`, `SaveScreenSettings` in `re3.cpp`, d70a8dbd0b
 - risk 16: `CGame::Initialise`, `InitWorldAndParticles` in `GameStart.cpp`, 570c5ce0c5
@@ -87,6 +89,8 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 1: `DeleteRwObjectsWestOrEast`, `DeleteNotInFrustumRowByRow` in `StreamingDelete.cpp`, b4465c16c9
 - risk 1: `CCullZone::TestEntityVisibilityFromCullZone`, `IsBoxInsideZone` in `ZoneCullEntityVisibility.cpp`, 0ebaf55696
 - risk 0: `GetCrimeForEvent` in `EventCrime.cpp`, 3776763dbd
+- risk 0: `CStreaming::DeleteRwObjectsBehindCameraInSectorList`, `CStreaming::DeleteRwObjectsNotInFrustumInSectorList`, `DeleteRwObjectsInList` in `StreamingDeleteByView.cpp`, 68c947a6ec
+- risk 0: `DeleteBehindCameraRowByRow`, `DeleteNotInFrustumRowByRow`, `DeleteRowByRow` in `StreamingDeleteByView.cpp`, 9d5c566ac1
 - risk 0: `CStreaming::RequestModelStream`, `ReadChannel` in `StreamingRequest.cpp`, 5278d7a250
 - risk 0: `MustFileWait` in `StreamingRequest.cpp`, f0364cb2e2
 - risk 0: `CSurfaceTable::GetAdhesionGroup`, `FindValue` in `SurfaceTable.cpp`, 737db3a6a8
@@ -193,6 +197,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 23: `cAudioManager::ProcessMissionAudio`, `ClearAndStopMissionAudio` in `AudioLogicMissionPlay.cpp`, 36c8e9e380
 - risk 21: `cAudioManager::ProcessGarages`, `ProcessGarage` in `AudioLogicGarages.cpp`, 643f31e672, compared only by eye
 - risk 21: `cAudioManager::ProcessPlayersVehicleEngine`, `PrepareAccelChannel` in `AudioLogicVehicleEngine.cpp`, 424fca69fe, compared only by eye
+- risk 21: `cAudioManager::ProcessPlayersVehicleEngine` in `AudioLogicVehicleEngine.cpp`, 5cc3f3db84, compared only by eye
 - risk 21: `cAudioManager::PlaySuspectLastSeen` in `PolRadio.cpp`, 254dacb9cd, compared only by eye
 - risk 21: `cAudioManager::SetupCrimeReport`, `AddPlaceInZone` in `PolRadio.cpp`, 6417f1a59b, compared only by eye
 - risk 20: `cAudioManager::ProcessMissionAudio`, `UpdatePoliceMissionAudio` in `AudioLogicMission.cpp`, efb9a1d8c5
@@ -318,6 +323,8 @@ Drive round each island by day and by night, in rain and fog. Look at lights, sh
 - risk 26: `RenderSmallSector`, `CWaterLevel::RenderOneWavySector` in `WaterLevelRender.cpp`, 290c6dd04f, compared only by eye
 - risk 26: `RenderSmallSector`, `CWaterLevel::RenderOneWavySector` in `WaterLevelWaves.cpp`, 290c6dd04f, compared only by eye
 - risk 23: `CEntity::ProcessLightsForEntity`, `FlashLight` in `Coronas.cpp`, 9fed38d7f2
+- risk 22: `RenderRainbowStripe`, `CClouds::Render` in `Clouds.cpp`, 8949ccc3dc
+- risk 20: `UpdateFlicker`, `FlickerAtRandom`, `FindStateOfFlicker`, `FindStateOfFlash` in `EntityLights.cpp`, 4c17be871c
 - risk 20: `CRenderer::RenderOneNonRoad`, `IsEntityNotDrawn` in `RendererEntity.cpp`, c17f711054, compared only by eye
 - risk 19: `CWaterLevel::RenderWater`, `CWaterLevel::RenderLargeSectors` in `WaterLevelRender.cpp`, 62919556bb, compared only by eye
 - risk 18: `RenderCoronaItself`, `RenderFogInBeam`, `RenderFogNearLight`, `CSprite::RenderOneXLUSprite_Rotate_Aspect` in `CoronaRender.cpp`, 943acd1065
@@ -326,8 +333,10 @@ Drive round each island by day and by night, in rain and fog. Look at lights, sh
 - risk 16: `IsEntityNotDrawn` in `RendererEntity.cpp`, 845a063a78, compared only by eye
 - risk 14: `DrawPickup`, `RenderStars`, `RenderMoon`, `RenderFlares` in `Clouds.cpp`, c4b39d844a
 - risk 14: `DrawPickup`, `RenderStars`, `RenderMoon`, `RenderFlares` in `CoronaRender.cpp`, c4b39d844a
+- risk 14: `RenderMoon`, `CClouds::Render` in `Clouds.cpp`, 3a5df47d44
 - risk 13: `HighlightFluffyClouds`, `CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect` in `Clouds.cpp`, df03326d1e
 - risk 13: `CEntity::ProcessLightsForEntity`, `FlickerAtRandom` in `Coronas.cpp`, d51d3d5db7
+- risk 12: `FindSectorsOfArea`, `CRenderer::ScanWorld`, `CRenderer::RequestObjectsInFrustum` in `Renderer.cpp`, 1309c01195
 - risk 11: `SetupMissingEntity`, `RequestModel` in `RendererVisibility.cpp`, ce76c1e02b
 - risk 10: `CRenderer::SetupEntityVisibility`, `SetupMissingEntity` in `RendererVisibility.cpp`, ab63c721df
 - risk 6: `CEntity::ProcessLightsForEntity`, `IsNight` in `Coronas.cpp`, 20c110535a
@@ -576,6 +585,7 @@ Start the game, change the resolution, window and full screen, and leave it with
 - risk 4: `mINI::INIReader::operator>>` in `ini.h`, 8126f26654
 - risk 2: `WinMain`, `ReadSettingsFiles` in `win.cpp`, 4377f48db9
 - risk 2: `CommandLineToArgv`, `FindArgs` in `win.cpp`, 6c376deb97
+- risk 0: `CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle`, `CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle`, `RenderNearBigVehicle` in `VisibilityVehicles.cpp`, d181363350
 - risk 0: `SetNamedKey` in `events.cpp`, 65b071bf1b
 - risk 0: `SetNamedKey` in `events.cpp`, d8329e5ca7
 - risk 0: `HandleEventByDefault`, `HandleStartOrStop` in `skeleton.cpp`, ef32942095
@@ -1007,6 +1017,7 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 1: `TurnIfDoorIsFar`, `IsDoorFar` in `CameraFollow.cpp`, f14f28d8aa
 - risk 0: `ProcessCurrentMode`, `ProcessModeWithoutTarget` in `CamProcess.cpp`, 162f7b5e51
 - risk 0: `ProcessCurrentMode` in `CamProcess.cpp`, cb886d2d18
+- risk 0: `CCamera::LoadPathSplines` in `CameraCutscene.cpp`, e31a7b5d86
 - risk 0: `CCamera::TryToStartNewCamMode`, `TryModeAheadOfPlayer` in `CameraObbe.cpp`, 398215cd89
 - risk 0: `CCamera::TryToStartNewCamMode`, `TryModeForChase` in `CameraObbe.cpp`, f09ac3925a
 - risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveDriver` in `CameraObbeTime.cpp`, ada73503aa
@@ -1043,12 +1054,16 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 30: `CWorld::FindObjectsInRange`, `CWorld::FindObjectsInRangeSectorList` in `WorldFind.cpp`, b4d80fe0ce
 - risk 30: `CWorld::FindObjectsInRange`, `CWorld::FindObjectsInRangeSectorList` in `WorldFindInRangeSectors.cpp`, b4d80fe0ce
 - risk 30: `CWorld::FindObjectsKindaColliding`, `CWorld::FindObjectsKindaCollidingSectorList` in `WorldFindColliding.cpp`, f0854eed84
+- risk 30: `CWorld::FindObjectsIntersectingAngledCollisionBox`, `CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList` in `WorldFindInCube.cpp`, e46ffbd114
+- risk 30: `CWorld::FindObjectsIntersectingAngledCollisionBox`, `CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList` in `WorldFindInCubeSectors.cpp`, e46ffbd114
 - risk 27: `IsInBox`, `CWorld::ClearCarsFromArea`, `CWorld::ClearPedsFromArea` in `WorldArea.cpp`, c8091010fe, compared only by eye
 - risk 27: `CWorld::CallOffChaseForArea`, `CWorld::CallOffChaseForAreaSectorListVehicles` in `WorldCallOffChase.cpp`, fc02f73db0, compared only by eye
 - risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `WorldExplosion.cpp`, c328cb3127, compared only by eye
 - risk 26: `NoteObstacleInPath`, `CRunningScript::RotateObject`, `CWorld::FindObjectsIntersectingAngledCollisionBox` in `WorldFindInCube.cpp`, 61b477b15a
 - risk 26: `CWorld::TestSphereAgainstWorld` in `WorldTestSphere.cpp`, 6931a8cd8f, compared only by eye
 - risk 24: `CWorld::TestSphereAgainstWorld`, `CWorld::TestSphereAgainstSectorList` in `WorldTestSphere.cpp`, f721f45e96
+- risk 22: `CWorld::FindObjectsIntersectingCube`, `CWorld::FindObjectsIntersectingCubeSectorList` in `WorldFindInCube.cpp`, 69a8f467ef
+- risk 22: `CWorld::FindObjectsIntersectingCube`, `CWorld::FindObjectsIntersectingCubeSectorList` in `WorldFindInCubeSectors.cpp`, 69a8f467ef
 - risk 21: `CCollision::ProcessSphereTriangle`, `FindClosestEdge` in `CollisionSphereTriangle.cpp`, 383a2b1d7c, compared only by eye
 - risk 20: `CCollision::IsStoredPolyStillValidVerticalLine` in `CollisionVerticalTriangle.cpp`, 032d89fc5f, compared only by eye
 - risk 20: `CWorld::ShutDown`, `FlushListsOfSector` in `World.cpp`, 63266937a0
@@ -1062,6 +1077,7 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 14: `CWorld::GetIsLineOfSightClear`, `IsDiagonalWayClear` in `WorldLineOfSightClear.cpp`, 404eddc7ac
 - risk 12: `ScanColumn`, `CWorld::ProcessLineOfSight` in `WorldLineOfSight.cpp`, 3789e6722f
 - risk 11: `CPathFind::DoPathSearch`, `CPathFind::FindNodeClosestToCoors`, `CRestart::FindClosestHospitalRestartPoint`, `SetPoliceRestartPoint` in `WorldProcess.cpp`, ce37c50586
+- risk 11: `IsWantedInCube`, `CWorld::FindMissionEntitiesIntersectingCubeSectorList` in `WorldFindInCubeSectors.cpp`, ed32cb2e43
 - risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClear.cpp`, 3bab1b57c7
 - risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 3bab1b57c7
 - risk 10: `CCollision::ProcessVerticalLine`, `IsSurfaceIgnored` in `CollisionVertical.cpp`, 49a853dd2e
@@ -1281,6 +1297,8 @@ Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, 
 - risk 15: `CAutomobile::PreRender`, `SmokeFromMiddleWheel` in `CarPreRender.cpp`, 3d1620de19
 - risk 13: `CAutomobile::ProcessOpenDoor`, `SwingDoor` in `CarDoorAnim.cpp`, 23a6d8b584
 - risk 12: `MoveCarByPhysics`, `RollFrontWheelsOnGround` in `CarUpdatePhysics.cpp`, efa0978b51
+- risk 12: `FindDriveAcceleration`, `cTransmission::CalculateDriveAcceleration` in `CarUpdatePhysics.cpp`, d24b096b0b
+- risk 12: `FindDriveAcceleration`, `cTransmission::CalculateDriveAcceleration` in `Transmission.cpp`, d24b096b0b
 - risk 11: `ShakeBySurface`, `ShakeAtLeast` in `CarUpdateWheels.cpp`, e141a0d28f
 - risk 11: `CVehicle::FlyingControl`, `CVehicle::FlyDodoPlane` in `VehicleFlying.cpp`, 5f7d0f2136
 - risk 8: `MoveCarByPhysics`, `ControlFlying` in `CarUpdatePhysics.cpp`, ad8224ebb0
@@ -1337,6 +1355,7 @@ Save in all three hide-outs with cars in the garage, use Pay 'n' Spray with and 
 - risk 0: `CGarages::CloseHideOutGaragesBeforeSave` in `GaragesHideOut.cpp`, 4da89c4bb9
 - risk 0: `SetFirstState`, `SetFirstStateOfUsualGarage` in `GaragesSetup.cpp`, 9a230c3b45
 - risk 0: `SetFirstStateOfUsualGarage` in `GaragesSetup.cpp`, f39ccbd196
+- risk 0: `IsAnySphereOutsideMargin`, `IsAnySphereWithinMargin2D`, `CGarage::EntityHasASphereWayOutsideGarage`, `IsAnySphereInMargin` in `GaragesTest.cpp`, f681c6094d
 
 ## 17. Fighting on foot
 
@@ -1884,6 +1903,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/FrontendControllerBound.cpp`, ae38621c37: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/Frontend_PS2.cpp`, b93d097569: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/WorldTestSphere.cpp`, f721f45e96: the same in every #if branch, also in those that the played build leaves out (argmap.py)
+- `src/core/mainEvents.cpp`, ae671b9ca3: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/skel/glfw/glfwSystem.cpp`, fc77becb94: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/AudioLogicMissionPlay.cpp`, 36c8e9e380: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_milesMP3List.cpp`, 888011f8d4: the same in every #if branch, also in those that the played build leaves out (logic.py)
