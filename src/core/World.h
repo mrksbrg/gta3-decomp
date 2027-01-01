@@ -128,6 +128,16 @@ struct CThingsFound
 	CEntity **entities;
 };
 
+// Where a search puts the mission entities it finds, and what the list it looks in holds
+struct CMissionListSearch
+{
+	int16 *count;
+	int16 max;
+	CEntity **entities;
+	bool isVehicleList;
+	bool isPedList;
+};
+
 // Which things a search looks for
 struct CThingsToFind
 {
@@ -227,7 +237,7 @@ public:
 	static void FindObjectsIntersectingAngledCollisionBox(const CColBox &boundingBox, const CMatrix &matrix, const CVector &position, const CAngledBoxSearch &search);
 	static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CColBox& boundingBox, const CMatrix& matrix, const CVector& position, int16* nEntitiesFound, int16 maxEntitiesToFind, CEntity** aEntities);
 	static void FindMissionEntitiesIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found, const CMissionThingsToFind &things);
-	static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& vecStartPos, const CVector& vecEndPos, int16* nIntersecting, int16 maxEntitiesToFind, CEntity** aEntities, bool bIsVehicleList, bool bIsPedList);
+	static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector &vecStartPos, const CVector &vecEndPos, const CMissionListSearch &search);
 
 	static void ClearCarsFromArea(const CAreaToClear &area);
 	static void ClearPedsFromArea(const CAreaToClear &area);
