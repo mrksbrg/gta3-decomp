@@ -27,6 +27,20 @@
 #include "DMAudio.h"
 #include "CamDebugHelpers.h"
 
+static void
+StayInsideSectors(CCam *cam)
+{
+	// stay inside sectors
+	while(CWorld::GetSectorX(cam->Source.x) > NUMSECTORS_X-5.0f)
+		cam->Source.x -= 1.0f;
+	while(CWorld::GetSectorX(cam->Source.x) < 5.0f)
+		cam->Source.x += 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) > NUMSECTORS_X-5.0f)
+		cam->Source.y -= 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) < 5.0f)
+		cam->Source.y += 1.0f;
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -83,20 +97,6 @@ UpdateSpeed(float &Speed)
 		Speed = 0.0f;
 	if(Speed > 70.0f) Speed = 70.0f;
 	if(Speed < -70.0f) Speed = -70.0f;
-}
-
-static void
-StayInsideSectors(CCam *cam)
-{
-	// stay inside sectors
-	while(CWorld::GetSectorX(cam->Source.x) > NUMSECTORS_X-5.0f)
-		cam->Source.x -= 1.0f;
-	while(CWorld::GetSectorX(cam->Source.x) < 5.0f)
-		cam->Source.x += 1.0f;
-	while(CWorld::GetSectorY(cam->Source.y) > NUMSECTORS_X-5.0f)
-		cam->Source.y -= 1.0f;
-	while(CWorld::GetSectorY(cam->Source.y) < 5.0f)
-		cam->Source.y += 1.0f;
 }
 
 void
@@ -188,20 +188,6 @@ UpdateSpeed(float &Speed)
 		Speed = 0.0f;
 	if(Speed > 70.0f) Speed = 70.0f;
 	if(Speed < -70.0f) Speed = -70.0f;
-}
-
-static void
-StayInsideSectors(CCam *cam)
-{
-	// stay inside sectors
-	while(CWorld::GetSectorX(cam->Source.x) > NUMSECTORS_X-5.0f)
-		cam->Source.x -= 1.0f;
-	while(CWorld::GetSectorX(cam->Source.x) < 5.0f)
-		cam->Source.x += 1.0f;
-	while(CWorld::GetSectorY(cam->Source.y) > NUMSECTORS_X-5.0f)
-		cam->Source.y -= 1.0f;
-	while(CWorld::GetSectorY(cam->Source.y) < 5.0f)
-		cam->Source.y += 1.0f;
 }
 
 void
