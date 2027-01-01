@@ -253,6 +253,13 @@ LetGo(CPhysical *B)
 		B->SetIsStatic(false);
 }
 
+static void
+KeepMoving(CPhysical *B)
+{
+	if(!B->bInfiniteMass)
+		B->AddToMovingList();
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -314,8 +321,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 	
 		if(B->GetIsStatic())
 			return false;
-		if(!B->bInfiniteMass)
-			B->AddToMovingList();
+		KeepMoving(B);
 	}
 
 	// B is not static
