@@ -71,20 +71,13 @@ IsInArea(const CVector &pos, const SwitchedArea &area)
 		   IsInRange(pos.z, area.z1, area.z2);
 }
 
-// A node, and whether it is to be switched off
-struct tNodeSwitch
-{
-	int node;
-	bool disable;
-};
-
 static void
-SwitchNodeInArea(CPathFind *paths, const SwitchedArea &area, const tNodeSwitch &change)
+SwitchNodeInArea(CPathFind *paths, int i, const SwitchedArea &area, bool disable)
 {
-	CVector pos = paths->m_pathNodes[change.node].GetPosition();
+	CVector pos = paths->m_pathNodes[i].GetPosition();
 	if(IsInArea(pos, area) &&
-		change.disable != paths->m_pathNodes[change.node].bDisabled)
-		paths->SwitchOffNodeAndNeighbours(change.node, change.disable);
+		disable != paths->m_pathNodes[i].bDisabled)
+		paths->SwitchOffNodeAndNeighbours(i, disable);
 }
 
 void
@@ -93,7 +86,7 @@ CPathFind::SwitchRoadsOffInArea(const RoadArea &area, bool disable)
 	int i;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		SwitchNodeInArea(this, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, { i, disable });
+		SwitchNodeInArea(this, i, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, disable);
 	}
 }
 
@@ -103,7 +96,7 @@ CPathFind::SwitchPedRoadsOffInArea(const RoadArea &area, bool disable)
 	int i;
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
-		SwitchNodeInArea(this, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, { i, disable });
+		SwitchNodeInArea(this, i, { area.x1, area.x2, area.y1, area.y2, area.z1, area.z2 }, disable);
 	}
 }
 
@@ -164,10 +157,10 @@ IsAboveOrBelow(const CVector &pos, float z1, float z2)
 }
 
 static void
-SwitchNodeIfNeeded(CPathFind *paths, const tNodeSwitch &change)
+SwitchNodeIfNeeded(CPathFind *paths, int i, bool disable)
 {
-	if(paths->m_pathNodes[change.node].bDisabled != change.disable)
-		paths->SwitchOffNodeAndNeighbours(change.node, change.disable);
+	if(paths->m_pathNodes[i].bDisabled != disable)
+		paths->SwitchOffNodeAndNeighbours(i, disable);
 }
 
 void
@@ -204,7 +197,7 @@ CPathFind::SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 mode)
 		dot = DotProduct2D(d, v23);
 		if(IsOutside(dot, area.length))
 			continue;
-		SwitchNodeIfNeeded(this, { i, disable });
+		SwitchNodeIfNeeded(this, i, disable);
 	}
 }
 
