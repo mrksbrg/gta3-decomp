@@ -442,12 +442,7 @@ ApplyFrictionToObject(CPhysical *A, float adhesiveLimit, CColPoint &colpoint)
 bool
 CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 {
-	if(bPedPhysics){
-		if(ApplyFrictionToPed(this, adhesiveLimit, colpoint))
-			return true;
-	}else{
-		if(ApplyFrictionToObject(this, adhesiveLimit, colpoint))
-			return true;
-	}
-	return false;
+	if(bPedPhysics)
+		return ApplyFrictionToPed(this, adhesiveLimit, colpoint);
+	return ApplyFrictionToObject(this, adhesiveLimit, colpoint);
 }
