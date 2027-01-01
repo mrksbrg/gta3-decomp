@@ -170,6 +170,20 @@ SetMeshLighting(RxD3D8InstanceData *instancedData, RwUInt32 flags)
 	RwD3D8SetSurfaceProperties(&instancedData->material->color, &instancedData->material->surfaceProps, (flags & rxGEOMETRY_MODULATE));
 }
 
+static void
+SetMeshTexture(RxD3D8InstanceData *instancedData, RwUInt32 flags, RwBool forceBlack)
+{
+	if ((flags & (rxGEOMETRY_TEXTURED | rpGEOMETRYTEXTURED2))) {
+		RwD3D8SetTexture(instancedData->material->texture, 0);
+
+		if (forceBlack) {
+			/* Only change the colorop, we need to use the texture alpha channel */
+			RwD3D8SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+			RwD3D8SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
+		}
+	}
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -242,15 +256,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 	while (numMeshes--) {
 		// RWASSERT(instancedData->material != NULL);
 
-		if ((flags & (rxGEOMETRY_TEXTURED | rpGEOMETRYTEXTURED2))) {
-			RwD3D8SetTexture(instancedData->material->texture, 0);
-
-			if (forceBlack) {
-				/* Only change the colorop, we need to use the texture alpha channel */
-				RwD3D8SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-				RwD3D8SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
-			}
-		}
+		SetMeshTexture(instancedData, flags, forceBlack);
 
 		SetVertexAlpha(instancedData, vertexAlphaBlend);
 
