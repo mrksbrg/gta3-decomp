@@ -39,6 +39,7 @@ import early  # noqa: E402
 import fields  # noqa: E402
 import packed  # noqa: E402
 import guard  # noqa: E402
+import hiddenreturn  # noqa: E402
 import names  # noqa: E402
 import numbertypes  # noqa: E402
 import ownrefs  # noqa: E402
@@ -1978,6 +1979,11 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
     changed = other_macros([*given.values(), *beside.values()])
     if changed:
         return changed
+    if hiddenreturn.ON:  # rule H
+        try:
+            given = {f: tuple(hiddenreturn.written_out(t) for t in ab) for f, ab in given.items()}
+        except hiddenreturn.Refused as e:
+            return [str(e)]
     raw = given
     given = packed.unpacked({**given, **beside}, (lambda n: {}) if alone or texts_of else lambda n: splits.grep(n, tip))
     for f in files:

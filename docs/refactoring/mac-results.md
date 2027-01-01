@@ -1,3 +1,13 @@
+**RULE I IS ON: STEPS IN `WinMain` WITHOUT IDENTICAL MACHINE CODE** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Small batches in `src/skel/win/win.cpp`. After each batch lane win starts the game in a window and in full screen, and the round plays all games. The variable `message` stays as it is: a path may leave it unset, so no step hands it to a function, returns it, or changes a line, a condition or a loop around a line that names it. Lane win adds the entry for it in `checked-variables.csv` after reading each version.
+
+**RULE H IS ON: A `return` HIDDEN IN A MACRO** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). `logic.py` writes out the calls of macros whose text holds `return`, `goto`, `break` or `continue`, as the compiler does, and compares that. So a step may turn such calls into a table or a function. The macro has to be defined in the file itself, under no `#if`, and its definition stays as it is. It opens `FrontendStats.cpp` and `GenericGameStorageFix.cpp` for a try. Draw steps for `FrontendStats.cpp` only if a draft of the whole series shows more than 8.59: my first one fell to 7.13 halfway.
+
+**RULE M IS ON: A FIELD MAY BE A `size_t`** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). In the structs of Recipes A, V and R.
+
+**RULE G IS ON: RECIPE A MAY COPY A PLAIN NUMBER THAT CAME AS `const float &`** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Such a parameter may become a plain field of that type, if the function writes nothing and calls nothing, and no argument of the call calls anything.
+
+**For you:** the drafts of `campaign/win-try-plain-numbers` that needed it may be used now.
+
 **RULE F IS ON: CODE FOR THE ORIGINAL RENDERWARE LIBRARY ON WINDOWS MAY BE CHANGED** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). That is `RwPS2AlphaTest.cpp`, `RwMatFX.cpp`, `TexturePools.cpp` and other code under `#ifndef LIBRW`. Nothing here compiles it. So the same holds as for PS2 code: text checks clean, one function per commit, the whole diff read by somebody who did not draw it, `Not-proven:` and `--trial left-out`, counted by themselves.
 
 **For you, with drafts after `campaign/win-115`; the three files are yours now in `backlog.csv`:** `RwPS2AlphaTest.cpp`, 7.74 to 10, 15 steps on `campaign/win-try-alpha-test`; `RwMatFX.cpp`, 8.83 to 9.68, 5 steps on `campaign/win-try-mat-fx`; `TexturePools.cpp`, 7.55 to 9.38, 4 steps on `campaign/win-try-texture-pools`. A second reader found no difference in any of them.

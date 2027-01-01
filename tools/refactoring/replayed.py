@@ -1361,6 +1361,9 @@ def cut_in_two(more, before, after):
 # around them (rwbase.h); CRGBA has constructors, so it is not here.
 FIELD = re.compile(r"(?:[cC]onst\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|bool8|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|RwRGBA|CVector|CVector2D|unsigned)"
                    r"(?:\s+\w+(?:\s*,\s*\w+)*|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
+SIZES = True  # rule M, the owner's decision of 1 January 2027: a field may be a `size_t`
+if SIZES:
+    FIELD = re.compile(FIELD.pattern.replace("|RwBool|", "|size_t|RwBool|", 1))
 STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
 
 

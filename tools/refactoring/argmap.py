@@ -791,6 +791,12 @@ def copies(c, order, rel, notes, effects, text=""):
         if is_copy(c, leaf, kind, order):
             mine.setdefault(kind, set()).update((leaf[1], c.old[order[leaf]][1]))
     for kind, names in sorted(mine.items()):
+        if kind in heldcopy.PLAIN:
+            why = heldcopy.does_something(body(text, c.name), callorder.QUIET | {"return", "if"})
+            given_calls = [m.group(2) for _, d, given, _ in notes if d is c for m in callorder.CALL.finditer(" , ".join(" ".join(v) for v in given)) if m.group(2) not in callorder.NO_CALL | callorder.QUIET]
+            if why or given_calls:
+                return "a %s of %s would be a copy now: %s" % (kind, c.name, why or "an argument calls `%s`" % given_calls[0])
+            continue
         whose = [callerslocal.why_not(c.name, n, kind, text, effects) for _, leaf in c.leaves if is_copy(c, leaf, kind, order) for n in [c.old[order[leaf]][1]]] if c.alone else [""]
         if not any(w is not None for w in whose):
             continue  # each caller gives a variable of its own that nobody else can write to
