@@ -211,7 +211,7 @@ TurnFromEdge(CPed *ped)
 
 	CEntity *foundEnt;
 	CColPoint foundCol;
-	bool found = CWorld::ProcessVerticalLine(forwardPos, forwardMat.GetPosition().z - 100.0f, foundCol, foundEnt, 1, 0, 0, 0, 1, 0, 0);
+	bool found = CWorld::ProcessVerticalLine(forwardPos, forwardMat.GetPosition().z - 100.0f, { &foundCol, &foundEnt, 1, 0, 0, 0, 1, 0 }, 0);
 
 	if (!found || Abs(forwardPos.z - forwardMat.GetPosition().z) > 1.0f) {
 		ped->m_fRotationDest += DEGTORAD(112.5f);

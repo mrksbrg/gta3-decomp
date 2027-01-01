@@ -121,7 +121,7 @@ CPed::CheckIfInTheAir(void)
 	CEntity *foundEntity;
 
 	float startZ = pos.z - 1.54f;
-	bool foundGround = CWorld::ProcessVerticalLine(pos, startZ, foundColPoint, foundEntity, true, true, false, true, false, false, nil);
+	bool foundGround = CWorld::ProcessVerticalLine(pos, startZ, { &foundColPoint, &foundEntity, true, true, false, true, false, false }, nil);
 	if (!foundGround && m_nPedState != PED_JUMP)
 	{
 		pos.z -= FEET_OFFSET;

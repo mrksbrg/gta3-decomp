@@ -24,15 +24,14 @@
 #include "World.h"
 
 bool
-CWorld::ProcessVerticalLine(const CVector &point1, float z2, CColPoint &point, CEntity *&entity, bool checkBuildings,
-                            bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
-                            bool ignoreSeeThrough, CStoredCollPoly *poly)
+CWorld::ProcessVerticalLine(const CVector &point1, float z2, const CSightSearch &search, CStoredCollPoly *poly)
 {
 	AdvanceCurrentScanCode();
 	CVector point2(point1.x, point1.y, z2);
 	return ProcessVerticalLineSector(*GetSector(GetSectorIndexX(point1.x), GetSectorIndexY(point1.y)),
-	                                 CColLine(point1, point2), point, entity, checkBuildings, checkVehicles,
-	                                 checkPeds, checkObjects, checkDummies, ignoreSeeThrough, poly);
+	                                 CColLine(point1, point2), *search.point, *search.entity, search.checkBuildings,
+	                                 search.checkVehicles, search.checkPeds, search.checkObjects,
+	                                 search.checkDummies, search.ignoreSeeThrough, poly);
 }
 
 bool

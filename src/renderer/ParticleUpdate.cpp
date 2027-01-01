@@ -35,8 +35,8 @@ FallsToGround(CParticle *particle, CVector &moveStep)
 	CColPoint point;
 	CEntity *entity;
 
-	if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, point, entity,
-									true, false, false, false, true, false, nil) )
+	if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, { &point, &entity,
+									true, false, false, false, true, false }, nil) )
 	{
 		if ( moveStep.z <= point.point.z )
 		{

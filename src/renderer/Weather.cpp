@@ -573,7 +573,7 @@ void CWeather::AddRain()
 		CColPoint point;
 		CEntity* entity;
 		CVector np = fp + CVector(CGeneral::GetRandomNumberInRange(-SPLASH_CHECK_RADIUS, SPLASH_CHECK_RADIUS), CGeneral::GetRandomNumberInRange(-SPLASH_CHECK_RADIUS, SPLASH_CHECK_RADIUS), 0.0f);
-		if (CWorld::ProcessVerticalLine(np + CVector(0.0f, 0.0f, 40.0f), -40.0f, point, entity, true, false, false, false, true, false, nil)) {
+		if (CWorld::ProcessVerticalLine(np + CVector(0.0f, 0.0f, 40.0f), -40.0f, { &point, &entity, true, false, false, false, true, false }, nil)) {
 			AddSplashes(np, point, num_splashes, colour);
 		}
 	}

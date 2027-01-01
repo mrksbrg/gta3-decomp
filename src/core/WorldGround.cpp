@@ -9,7 +9,7 @@ CWorld::FindGroundZForCoord(float x, float y)
 {
 	CColPoint point;
 	CEntity *ent;
-	if(ProcessVerticalLine(CVector(x, y, 1000.0f), -1000.0f, point, ent, true, false, false, false, true, false,
+	if(ProcessVerticalLine(CVector(x, y, 1000.0f), -1000.0f, { &point, &ent, true, false, false, false, true, false },
 	                       nil))
 		return point.point.z;
 	else
@@ -26,7 +26,7 @@ static bool
 HitsBuilding(const CVector &start, float toZ, CColPoint &point)
 {
 	CEntity *ent;
-	return CWorld::ProcessVerticalLine(start, toZ, point, ent, true, false, false, false, false, false, nil);
+	return CWorld::ProcessVerticalLine(start, toZ, { &point, &ent, true, false, false, false, false, false }, nil);
 }
 
 float
@@ -56,7 +56,7 @@ CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *found)
 {
 	CColPoint point;
 	CEntity *ent;
-	if(ProcessVerticalLine(CVector(x, y, z), 1000.0f, point, ent, true, false, false, false, true, false, nil)) {
+	if(ProcessVerticalLine(CVector(x, y, z), 1000.0f, { &point, &ent, true, false, false, false, true, false }, nil)) {
 		SetFound(found, true);
 		return point.point.z;
 	} else {

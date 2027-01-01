@@ -182,7 +182,7 @@ RaiseCamForRoad(CCam *cam, const WayToCam &way, CColPoint &colPoint, bool &Previ
 	TestPoint = cam->CamTargetEntity->GetPosition() - way.DistOnGround * CVector(Cos(way.BetaAngle), Sin(way.BetaAngle), 0.0f);
 	cam->m_fRoadOffSet = 0.0f;
 
-	if(CWorld::ProcessVerticalLine(TestPoint, -1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
+	if(CWorld::ProcessVerticalLine(TestPoint, -1000.0f, { &colPoint, &road, true, false, false, false, false, false }, nil)){
 		FoundGround = true;
 		GroundZ = colPoint.point.z;
 	}
@@ -190,7 +190,7 @@ RaiseCamForRoad(CCam *cam, const WayToCam &way, CColPoint &colPoint, bool &Previ
 	if(FoundGround){
 		KeepCamAboveRoad(cam, { TestPoint.z, GroundZ, MinHeightAboveRoad }, PreviouslyFailedRoadHeightCheck);
 	}else{
-		if(CWorld::ProcessVerticalLine(TestPoint, 1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
+		if(CWorld::ProcessVerticalLine(TestPoint, 1000.0f, { &colPoint, &road, true, false, false, false, false, false }, nil)){
 			FoundRoof = true;
 			RoofZ = colPoint.point.z;
 		}

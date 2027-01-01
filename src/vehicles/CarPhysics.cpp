@@ -200,8 +200,8 @@ CAutomobile::PlaceOnRoadProperly(void)
 	CVector front(GetPosition().x + GetForward().x*lenFwd,
 	              GetPosition().y + GetForward().y*lenFwd,
 	              GetPosition().z + 5.0f);
-	if(CWorld::ProcessVerticalLine(front, GetPosition().z - 5.0f, point, entity,
-			true, false, false, false, false, false, nil)){
+	if(CWorld::ProcessVerticalLine(front, GetPosition().z - 5.0f, { &point, &entity,
+			true, false, false, false, false, false }, nil)){
 		frontZ = point.point.z;
 		m_pCurGroundEntity = entity;
 	}else{
@@ -211,8 +211,8 @@ CAutomobile::PlaceOnRoadProperly(void)
 	CVector rear(GetPosition().x - GetForward().x*lenBack,
 	             GetPosition().y - GetForward().y*lenBack,
 	             GetPosition().z + 5.0f);
-	if(CWorld::ProcessVerticalLine(rear, GetPosition().z - 5.0f, point, entity,
-			true, false, false, false, false, false, nil)){
+	if(CWorld::ProcessVerticalLine(rear, GetPosition().z - 5.0f, { &point, &entity,
+			true, false, false, false, false, false }, nil)){
 		rearZ = point.point.z;
 		m_pCurGroundEntity = entity;
 	}else{

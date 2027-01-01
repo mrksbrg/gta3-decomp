@@ -354,7 +354,7 @@ FindFirstGround(CParticle *pParticle, CVector const &vecPos)
 		
 		if ( !CWorld::ProcessVerticalLine(
 					pParticle->m_vecPosition + CVector(0.0f, 0.0f, 0.5f),
-					-100.0f, point, entity, true, true, false, false, true, false, nil) )
+					-100.0f, { &point, &entity, true, true, false, false, true, false }, nil) )
 		{
 			return false;
 		}

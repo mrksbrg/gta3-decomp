@@ -75,7 +75,7 @@ UpdateReflectionAbove(cAudioManager *manager)
 	camPos = TheCamera.GetPosition();
 	manager->m_avecReflectionsPos[4] = camPos;
 	manager->m_avecReflectionsPos[4].z += 50.0f;
-	if (CWorld::ProcessVerticalLine(camPos, manager->m_avecReflectionsPos[4].z, colpoint, ent, true, false, false, false, true, false, nil))
+	if (CWorld::ProcessVerticalLine(camPos, manager->m_avecReflectionsPos[4].z, { &colpoint, &ent, true, false, false, false, true, false }, nil))
 		manager->m_afReflectionsDistances[4] = colpoint.point.z - camPos.z;
 	else
 		manager->m_afReflectionsDistances[4] = 50.0f;

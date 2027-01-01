@@ -194,7 +194,7 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 	CColPoint obstacleForFlying, obstacleForFlyingOtherDir;
 
 	// Check is there any room for being knocked up in reverse direction of force
-	if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, obstacleForFlying, foundEnt, true, false, false, false, false, false, nil)) {
+	if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, { &obstacleForFlying, &foundEnt, true, false, false, false, false, false }, nil)) {
 		obstacleForFlyingZ = obstacleForFlying.point.z;
 	} else {
 		obstacleForFlyingZ = 500.0f;
@@ -203,7 +203,7 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 	posToCheck = ped->GetPosition() - offsetToCheck;
 
 	// Now check for direction of force ped time
-	if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, obstacleForFlyingOtherDir, foundEnt, true, false, false, false, false, false, nil)) {
+	if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, { &obstacleForFlyingOtherDir, &foundEnt, true, false, false, false, false, false }, nil)) {
 		obstacleForFlyingOtherDirZ = obstacleForFlyingOtherDir.point.z;
 	} else {
 		obstacleForFlyingOtherDirZ = 501.0f;
@@ -233,7 +233,7 @@ LandOnGround(CPed *ped, CColPoint &foundCol, CEntity *&foundEnt)
 	offsetToCheck = ped->GetPosition();
 	offsetToCheck.z += 0.5f;
 
-	if (CWorld::ProcessVerticalLine(offsetToCheck, ped->GetPosition().z - FEET_OFFSET, foundCol, foundEnt, true, true, false, true, false, false, nil)) {
+	if (CWorld::ProcessVerticalLine(offsetToCheck, ped->GetPosition().z - FEET_OFFSET, { &foundCol, &foundEnt, true, true, false, true, false, false }, nil)) {
 #ifdef VC_PED_PORTS
 		if (!ped->bSomeVCflag1 || FEET_OFFSET + foundCol.point.z < ped->GetPosition().z) {
 			ped->GetMatrix().GetPosition().z = FEET_OFFSET + foundCol.point.z;

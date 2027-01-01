@@ -94,11 +94,11 @@ FindRoadHeightForCar(CVehicle* pVehicle, const CVector2D& position, CStoredCollP
 	  pVehicle->GetPosition().z - 3.0f, point, &poly))
 		return point.point.z;
 	if (CWorld::ProcessVerticalLine(CVector(position.x, position.y, pVehicle->GetPosition().z + 1.5f),
-	  pVehicle->GetPosition().z - 2.0f, point,
-	  pRoadObject, true, false, false, false, false, false, &poly) ||
+	  pVehicle->GetPosition().z - 2.0f, { &point,
+	  &pRoadObject, true, false, false, false, false, false }, &poly) ||
 	  CWorld::ProcessVerticalLine(CVector(position.x, position.y, pVehicle->GetPosition().z + 3.0f),
-	  pVehicle->GetPosition().z - 3.0f, point,
-	  pRoadObject, true, false, false, false, false, false, &poly)){
+	  pVehicle->GetPosition().z - 3.0f, { &point,
+	  &pRoadObject, true, false, false, false, false, false }, &poly)){
 		pVehicle->m_pCurGroundEntity = pRoadObject;
 		if (CCarCtrl::ThisRoadObjectCouldMove(pRoadObject->GetModelIndex()))
 			poly.valid = false;

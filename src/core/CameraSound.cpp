@@ -89,7 +89,7 @@ CCamera::UpdateSoundDistances(void)
 	n = CTimer::GetFrameCounter() % 12;
 	if(n == 0){
 		SoundDistUpAsReadOld = SoundDistUpAsRead;
-		if(CWorld::ProcessVerticalLine(center, center.z+SOUND_DIST, colPoint, entity, true, false, false, false, true, false, nil))
+		if(CWorld::ProcessVerticalLine(center, center.z+SOUND_DIST, { &colPoint, &entity, true, false, false, false, true, false }, nil))
 			SoundDistUpAsRead = colPoint.point.z - center.z;
 		else
 			SoundDistUpAsRead = SOUND_DIST;

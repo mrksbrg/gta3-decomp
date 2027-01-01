@@ -297,7 +297,7 @@ CPacManPickups::GeneratePMPickUps(CVector pos, float scrambleMult, int16 count, 
 			newPos.x += ((nRand & 0xFF) - 128) * scrambleMult / 128.0f;
 			newPos.y += (((nRand >> 8) & 0xFF) - 128) * scrambleMult / 128.0f;
 			newPos.z = 1000.0f;
-			if (CWorld::ProcessVerticalLine(newPos, -1000.0f, colPoint, pRoad, true, false, false, false, true, false, nil) && IsRoad(pRoad)) {
+			if (CWorld::ProcessVerticalLine(newPos, -1000.0f, { &colPoint, &pRoad, true, false, false, false, true, false }, nil) && IsRoad(pRoad)) {
 				newPos.z = 0.7f + colPoint.point.z;
 				aPMPickUps[i].m_eType = type;
 				aPMPickUps[i].m_vecPosn = newPos;

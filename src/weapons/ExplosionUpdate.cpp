@@ -86,7 +86,7 @@ FindGroundForMolotov(uint8 iteration, const CVector &position, float &zShift)
 		point1.z += 5.0f;
 		CColPoint colPoint;
 		CEntity *pEntity;
-		CWorld::ProcessVerticalLine(point1, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil);
+		CWorld::ProcessVerticalLine(point1, -1000.0f, { &colPoint, &pEntity, true, false, false, false, true, false }, nil);
 		zShift = colPoint.point.z;
 	}
 }

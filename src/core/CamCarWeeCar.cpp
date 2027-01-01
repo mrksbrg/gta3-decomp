@@ -87,7 +87,7 @@ KeepUnderRoof(CCam *cam, CColPoint &colpoint, float &TargetZOffSet, bool &Previo
 	bool FoundRoof = false;
 	float RoofZ = 0.0f;
 
-	if(CWorld::ProcessVerticalLine(cam->Source, 1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
+	if(CWorld::ProcessVerticalLine(cam->Source, 1000.0f, { &colpoint, &ent, true, false, false, false, false, false }, nil) &&
 	   ent->IsBuilding()){
 		FoundRoof = true;
 		RoofZ = colpoint.point.z;
@@ -117,7 +117,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 		bool FoundRoad = false;
 		float RoadZ = 0.0f;
 
-		if(CWorld::ProcessVerticalLine(Source, -1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
+		if(CWorld::ProcessVerticalLine(Source, -1000.0f, { &colpoint, &ent, true, false, false, false, false, false }, nil) &&
 		   ent->IsBuilding()){
 			FoundRoad = true;
 			RoadZ = colpoint.point.z;

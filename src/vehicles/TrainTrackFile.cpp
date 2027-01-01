@@ -171,7 +171,7 @@ CTrain::ReadAndInterpretTrackFile(const TrainLine &line, CTrainNode **nodes, int
 		for(i = 0; i < *numNodes; i++){
 			CVector p = (*nodes)[i].p;
 			p.z += 1.0f;
-			if(CWorld::ProcessVerticalLine(p, p.z-0.5f, colpoint, entity, true, false, false, false, true, false, nil))
+			if(CWorld::ProcessVerticalLine(p, p.z-0.5f, { &colpoint, &entity, true, false, false, false, true, false }, nil))
 				(*nodes)[i].p.z = colpoint.point.z;
 			(*nodes)[i].p.z += 0.2f;
 		}

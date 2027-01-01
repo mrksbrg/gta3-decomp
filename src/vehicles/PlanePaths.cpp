@@ -168,7 +168,7 @@ CPlane::InitPlanes(void)
 		CColPoint colpoint;
 		CEntity *entity;
 		for(i = 0; i < NumPathNodes; i++){
-			if(CWorld::ProcessVerticalLine(pPathNodes[i].p, 1000.0f, colpoint, entity, true, false, false, false, true, false, nil)){
+			if(CWorld::ProcessVerticalLine(pPathNodes[i].p, 1000.0f, { &colpoint, &entity, true, false, false, false, true, false }, nil)){
 				pPathNodes[i].p.z = colpoint.point.z;
 				pPathNodes[i].bOnGround = true;
 			}else

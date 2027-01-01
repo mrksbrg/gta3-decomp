@@ -45,7 +45,7 @@ CPed::PlacePedOnDryLand(void)
 	CVector posToCheck = 0.5f * potentialGroundDist + gaTempSphereColPoints[0].point;
 	posToCheck.z = 3.0f + waterLevel;
 
-	if (CWorld::ProcessVerticalLine(posToCheck, waterLevel - 1.0f, foundCol, foundEnt, true, true, false, true, false, false, nil)) {
+	if (CWorld::ProcessVerticalLine(posToCheck, waterLevel - 1.0f, { &foundCol, &foundEnt, true, true, false, true, false, false }, nil)) {
 		foundColZ = foundCol.point.z;
 		if (foundColZ >= waterLevel) {
 			posToCheck.z = 0.8f + foundColZ;
@@ -59,7 +59,7 @@ CPed::PlacePedOnDryLand(void)
 	posToCheck = 5.0f * potentialGroundDist + GetPosition();
 	posToCheck.z = 3.0f + waterLevel;
 
-	if (!CWorld::ProcessVerticalLine(posToCheck, waterLevel - 1.0f, foundCol, foundEnt, true, true, false, true, false, false, nil))
+	if (!CWorld::ProcessVerticalLine(posToCheck, waterLevel - 1.0f, { &foundCol, &foundEnt, true, true, false, true, false, false }, nil))
 		return false;
 
 	foundColZ = foundCol.point.z;

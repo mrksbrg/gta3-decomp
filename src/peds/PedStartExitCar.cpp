@@ -101,7 +101,7 @@ CPed::SetExitBoat(CVehicle *boat)
 			m_pCurrentPhysSurface = boat;
 			CColPoint foundCol;
 			CEntity *foundEnt = nil;
-			if (CWorld::ProcessVerticalLine(newPos, newPos.z - 1.4f, foundCol, foundEnt, false, true, false, false, false, false, nil))
+			if (CWorld::ProcessVerticalLine(newPos, newPos.z - 1.4f, { &foundCol, &foundEnt, false, true, false, false, false, false }, nil))
 				newPos.z = FEET_OFFSET + foundCol.point.z;
 /*		// VC specific
 		} else {
@@ -195,14 +195,14 @@ PlaceOnGroundOrVehicle(CPed *ped)
 	CVector vec = ped->GetPosition();
 	vec.z += 1.5f;
 
-	if (CWorld::ProcessVerticalLine(vec, startZ, foundCol, foundEnt, true, true, false, false, true, false, nil))
+	if (CWorld::ProcessVerticalLine(vec, startZ, { &foundCol, &foundEnt, true, true, false, false, true, false }, nil))
 		foundColZ = foundCol.point.z;
 
 	// Adjust coords and do a second test
 	vec.x += 0.1f;
 	vec.y += 0.1f;
 
-	if (CWorld::ProcessVerticalLine(vec, startZ, foundCol, foundEnt, true, true, false, false, true, false, nil))
+	if (CWorld::ProcessVerticalLine(vec, startZ, { &foundCol, &foundEnt, true, true, false, false, true, false }, nil))
 		foundColZ2 = foundCol.point.z;
 
 	zForPed = Max(foundColZ, foundColZ2);

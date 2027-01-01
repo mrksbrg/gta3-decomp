@@ -74,7 +74,7 @@ CHeli::PreRender(void)
 		CVector dir = CVector(pos.x, pos.y, 1.0f)*0.01f;
 		pos += GetPosition();
 
-		if(CWorld::ProcessVerticalLine(pos, testLowZ, point, entity, true, false, false, false, true, false, nil))
+		if(CWorld::ProcessVerticalLine(pos, testLowZ, { &point, &entity, true, false, false, false, true, false }, nil))
 			m_fHeliDustZ[frm] = point.point.z;
 		else
 			m_fHeliDustZ[frm] = -101.0f;

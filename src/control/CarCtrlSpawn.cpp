@@ -80,9 +80,9 @@ FindGroundZForCar(const CVector& finalPosition)
 	float groundZ = INFINITE_Z;
 	CColPoint colPoint;
 	CEntity* pEntity;
-	if (CWorld::ProcessVerticalLine(finalPosition, 1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil))
+	if (CWorld::ProcessVerticalLine(finalPosition, 1000.0f, { &colPoint, &pEntity, true, false, false, false, true, false }, nil))
 		groundZ = colPoint.point.z;
-	if (CWorld::ProcessVerticalLine(finalPosition, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil)){
+	if (CWorld::ProcessVerticalLine(finalPosition, -1000.0f, { &colPoint, &pEntity, true, false, false, false, true, false }, nil)){
 		if (ABS(colPoint.point.z - finalPosition.z) < ABS(groundZ - finalPosition.z))
 			groundZ = colPoint.point.z;
 	}

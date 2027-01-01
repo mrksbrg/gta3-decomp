@@ -305,7 +305,7 @@ FindHeightAboveRoad(CRegisteredCorona *corona)
 	CColPoint point;
 	CEntity *entity;
 
-	if(!CWorld::ProcessVerticalLine(corona->coors, -1000.0f, point, entity, true, false, false, false, true, false, nil))
+	if(!CWorld::ProcessVerticalLine(corona->coors, -1000.0f, { &point, &entity, true, false, false, false, true, false }, nil))
 		return false;
 	corona->heightAboveRoad = corona->coors.z - point.point.z;
 	return true;

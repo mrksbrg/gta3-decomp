@@ -202,7 +202,7 @@ RideInParkedCar(CCivilianPed *civilian)
 	CEntity* foundEnt;
 
 	CWorld::ProcessVerticalLine(civilian->m_pMyVehicle->GetPosition(), -100.0f,
-		foundCol, foundEnt, true, false, false, false, false, false, nil);
+		{ &foundCol, &foundEnt, true, false, false, false, false, false }, nil);
 
 	if (civilian->m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() < sq(0.01f)
 		&& IsOffRoad(foundCol)) {

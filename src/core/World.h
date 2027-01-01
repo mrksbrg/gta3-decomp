@@ -89,6 +89,19 @@ struct CAreaToClear
 
 struct CChaseArea;
 
+// What a line looks for, and where to put what it hits first
+struct CSightSearch
+{
+	CColPoint *point;
+	CEntity **entity;
+	bool checkBuildings;
+	bool checkVehicles;
+	bool checkPeds;
+	bool checkObjects;
+	bool checkDummies;
+	bool ignoreSeeThrough;
+};
+
 struct CSightChecks
 {
 	bool checkBuildings;
@@ -244,7 +257,7 @@ public:
 	static bool ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoint &point, CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects = false);
 	static bool ProcessLineOfSightSector(CSector &sector, const CColLine &line, const CLineSearch &search, bool ignoreSomeObjects = false);
 	static bool ProcessLineOfSightSectorList(CPtrList &list, const CLineHit &hit, bool ignoreSeeThrough, bool ignoreSomeObjects = false);
-	static bool ProcessVerticalLine(const CVector &point1, float z2, CColPoint &point, CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough, CStoredCollPoly *poly);
+	static bool ProcessVerticalLine(const CVector &point1, float z2, const CSightSearch &search, CStoredCollPoly *poly);
 	static bool ProcessVerticalLineSector(CSector &sector, const CColLine &line, CColPoint &point, CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough, CStoredCollPoly *poly);
 	static bool ProcessVerticalLineSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist, CEntity *&entity, bool ignoreSeeThrough, CStoredCollPoly *poly);
 	static bool GetIsLineOfSightClear(const CVector &point1, const CVector &point2, const CSightChecks &checks);

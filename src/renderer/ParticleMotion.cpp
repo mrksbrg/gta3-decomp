@@ -219,8 +219,8 @@ KeepParticleAboveGround(CParticle *particle, tParticleSystemData *psystem, CVect
 	CColPoint point;
 	CEntity *entity;
 
-	if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, point, entity, 
-										true, true, false, false, true, false, nil) )
+	if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, { &point, &entity, 
+										true, true, false, false, true, false }, nil) )
 	{
 		if ( moveStep.z <= point.point.z )
 		{

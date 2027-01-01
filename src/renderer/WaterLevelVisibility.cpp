@@ -54,12 +54,12 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 
 	lineStart = worldPos;
 
-	if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
+	if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, { &col, &entity, true, false, false, false, true, false }, nil))
 	{
 		lineStart.x += 0.4f;
 		lineStart.y += 0.4f;
 
-		if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
+		if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, { &col, &entity, true, false, false, false, true, false }, nil))
 		{
 			return false;
 		}

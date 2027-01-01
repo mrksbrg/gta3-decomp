@@ -174,7 +174,7 @@ IsAboveBoat(CPed *ped)
 {
 	CEntity *entity;
 	CColPoint point;
-	return CWorld::ProcessVerticalLine(ped->GetPosition(), ped->GetPosition().z - 3.0f, point, entity, false, true, false, false, false, false, nil)
+	return CWorld::ProcessVerticalLine(ped->GetPosition(), ped->GetPosition().z - 3.0f, { &point, &entity, false, true, false, false, false, false }, nil)
 		&& entity->IsVehicle() && ((CVehicle*)entity)->IsBoat();
 }
 

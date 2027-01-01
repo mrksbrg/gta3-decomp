@@ -36,7 +36,7 @@ HasGroundBelow(CPed *ped)
 	CColPoint colPoint;
 	CEntity *pEntity; 
 
-	return CWorld::ProcessVerticalLine(point, -100.0f, colPoint, pEntity, true, false, false, false, false, false, nil);
+	return CWorld::ProcessVerticalLine(point, -100.0f, { &colPoint, &pEntity, true, false, false, false, false, false }, nil);
 }
 
 static void

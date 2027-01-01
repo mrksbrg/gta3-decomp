@@ -197,7 +197,7 @@ RenderFogInBeam(const CRegisteredPointLight &light, float fogginess, int16 xi, i
 		return;
 	CVector fogcoors(xi, yi, light.coors.z + 10.0f);
 	if(!CWorld::ProcessVerticalLine(fogcoors, fogcoors.z - 20.0f,
-			point, entity, true, false, false, false, true, false, nil))
+			{ &point, &entity, true, false, false, false, true, false }, nil))
 		return;
 	// Now same check again in xyz
 	fogcoors.z = point.point.z + 1.3f;
@@ -330,7 +330,7 @@ RenderPointFog(const CRegisteredPointLight &light, float fogginess)
 	int16 xi, yi;
 
 	if(CWorld::ProcessVerticalLine(light.coors, light.coors.z - 20.0f,
-			point, entity, true, false, false, false, true, false, nil)){
+			{ &point, &entity, true, false, false, false, true, false }, nil)){
 
 		xmin = light.coors.x - FOG_AREA_RADIUS;
 		ymin = light.coors.y - FOG_AREA_RADIUS;

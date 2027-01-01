@@ -226,7 +226,7 @@ CObject::Init(void)
 	CColPoint point;
 	CEntity* outEntity = nil;
 	const CVector& vecPos = GetMatrix().GetPosition();
-	if (CWorld::ProcessVerticalLine(vecPos, vecPos.z - 10.0f, point, outEntity, true, false, false, false, false, false, nil))
+	if (CWorld::ProcessVerticalLine(vecPos, vecPos.z - 10.0f, { &point, &outEntity, true, false, false, false, false, false }, nil))
 		m_pCurSurface = outEntity;
 	else
 		m_pCurSurface = nil;

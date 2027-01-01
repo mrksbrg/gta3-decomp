@@ -48,7 +48,7 @@ FindGround(CVector &pos, bool &groundFound)
 		CColPoint cp;
 		CEntity* pEntity;
 		groundFound = CWorld::ProcessVerticalLine(CVector(pos.x, pos.y, 1000.0f), -1000.0f,
-			cp, pEntity, true, false, false, false, false, false, nil);
+			{ &cp, &pEntity, true, false, false, false, false, false }, nil);
 		PlaceOnGroundIfFound(pos, cp, groundFound);
 	}
 }
