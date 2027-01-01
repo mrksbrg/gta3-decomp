@@ -133,6 +133,26 @@ ResolveComponents(const char *name, const char *resolved, long int path_max, tRe
    return false;
 }
 
+static bool
+StartPath(const char *name, long int path_max, tResolvedPath &path)
+{
+   if (name[0] != '/')
+   {
+      if (!getcwd(path.start, path_max))
+      {
+         path.start[0] = '\0';
+         return true;
+      }
+      path.dest = (char*)memchr(path.start, '\0', path_max);
+   }
+   else
+   {
+      path.start[0] = '/';
+      path.dest = path.start + 1;
+   }
+   return false;
+}
+
 char *realpath(const char *name, char *resolved)
 {
    long int path_max;
@@ -163,20 +183,8 @@ char *realpath(const char *name, char *resolved)
       path.start = resolved;
    path.limit = path.start + path_max;
 
-   if (name[0] != '/')
-   {
-      if (!getcwd(path.start, path_max))
-      {
-         path.start[0] = '\0';
-         goto error;
-      }
-      path.dest = (char*)memchr(path.start, '\0', path_max);
-   }
-   else
-   {
-      path.start[0] = '/';
-      path.dest = path.start + 1;
-   }
+   if (StartPath(name, path_max, path))
+      goto error;
 
    if (ResolveComponents(name, resolved, path_max, path))
       goto error;
