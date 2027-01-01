@@ -41,6 +41,13 @@ StayInsideSectors(CCam *cam)
 		cam->Source.y += 1.0f;
 }
 
+static void
+LimitAlpha(CCam *cam)
+{
+	if(cam->Alpha > DEGTORAD(89.5f)) cam->Alpha = DEGTORAD(89.5f);
+	else if(cam->Alpha < DEGTORAD(-89.5f)) cam->Alpha = DEGTORAD(-89.5f);
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -120,8 +127,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
 	TargetCoors.z = Source.z + Sin(Alpha) * 3.0f;
 
-	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
-	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
+	LimitAlpha(this);
 
 	UpdateSpeed(Speed);
 
@@ -185,8 +191,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
 	TargetCoors.z = Source.z + Sin(Alpha) * 3.0f;
 
-	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
-	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
+	LimitAlpha(this);
 
 #ifdef GTA_PC_CONTROLS
 	if(CPad::GetPad(1)->GetSquare() || CPad::GetPad(1)->GetLeftMouse())
