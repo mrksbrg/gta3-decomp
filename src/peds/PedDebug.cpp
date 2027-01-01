@@ -265,7 +265,7 @@ CPed::DebugRenderOnePedText(void)
 		RwV3d screenCoords;
 		CVector bitAbove = GetPosition();
 		bitAbove.z += 2.0f;
-		if (CSprite::CalcScreenCoors(bitAbove, &screenCoords, { &width, &height }, true)) {
+		if (CSprite::CalcScreenCoors(bitAbove, &screenCoords, &width, &height, true)) {
 
 			float lineHeight = SCREEN_SCALE_Y(Min(height / 100.0f, 0.7f) * 22.0f);
 

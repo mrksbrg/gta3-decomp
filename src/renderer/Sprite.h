@@ -51,13 +51,6 @@ struct CSpriteShade2D
 	uint8 alpha;
 };
 
-// Where to put how big a thing is on the screen
-struct CSpriteSize
-{
-	float *outw;
-	float *outh;
-};
-
 class CSprite
 {
 	static float m_f2DNearScreenZ;
@@ -66,7 +59,7 @@ class CSprite
 	static int32 m_bFlushSpriteBufferSwitchZTest;
 public:
 	static float CalcHorizonCoors(void);
-	static bool CalcScreenCoors(const RwV3d &in, RwV3d *out, const CSpriteSize &size, bool farclip);
+	static bool CalcScreenCoors(const RwV3d &in, RwV3d *out, float *outw, float *outh, bool farclip);
 	static void InitSpriteBuffer(void);
 	static void InitSpriteBuffer2D(void);
 	static void FlushSpriteBuffer(void);

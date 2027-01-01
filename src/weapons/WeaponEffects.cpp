@@ -83,7 +83,7 @@ CWeaponEffects::Render(void)
 
 		RwV3d pos;
 		float w, h;
-		if ( CSprite::CalcScreenCoors(gCrossHair.m_vecPos, &pos, { &w, &h }, true) )
+		if ( CSprite::CalcScreenCoors(gCrossHair.m_vecPos, &pos, &w, &h, true) )
 		{
 			PUSH_RENDERGROUP("CWeaponEffects::Render");
 

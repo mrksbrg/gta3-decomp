@@ -349,7 +349,7 @@ DrawPickup(CPacManPickup &pickup)
 	RwV3d pos;
 	float w, h;
 
-	if (CSprite::CalcScreenCoors(pickup.m_vecPosn, &pos, { &w, &h }, true) && pos.z < 100.0f) {
+	if (CSprite::CalcScreenCoors(pickup.m_vecPosn, &pos, &w, &h, true) && pos.z < 100.0f) {
 		if (pickup.m_pObject != nil) {
 			pickup.m_pObject->GetMatrix().SetRotateZOnly((CTimer::GetTimeInMilliseconds() % 1024) * TWOPI / 1024.0f);
 			pickup.m_pObject->GetMatrix().UpdateRW();

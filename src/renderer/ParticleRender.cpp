@@ -94,7 +94,7 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 	float fRotation;
 	float fTrailLength;
 	
-	if ( CSprite::CalcScreenCoors(vecPrevPos, &particle->m_vecScreenPosition, { &fTrailLength, &fRotation }, true) )
+	if ( CSprite::CalcScreenCoors(vecPrevPos, &particle->m_vecScreenPosition, &fTrailLength, &fRotation, true) )
 	{
 		CVector2D vecDist
 		(
@@ -420,7 +420,7 @@ RenderParticleSystem(int32 i, uint32 &flags, RwRaster *&prevFrame)
 			float w;
 			float h;
 
-			if ( CSprite::CalcScreenCoors(particle->m_vecPosition, &coors, { &w, &h }, true) )
+			if ( CSprite::CalcScreenCoors(particle->m_vecPosition, &coors, &w, &h, true) )
 			{
 #ifdef PC_PARTICLE
 				if ( IsParticleSmallEnough(particleBanned, w, h) )

@@ -256,7 +256,7 @@ RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 
 	CVector spriteCoors;
 	float spritew, spriteh;
-	if(!CSprite::CalcScreenCoors(corona->coors, &spriteCoors, { &spritew, &spriteh }, true)){
+	if(!CSprite::CalcScreenCoors(corona->coors, &spriteCoors, &spritew, &spriteh, true)){
 		NoteOffScreen(corona);
 		return;
 	}
@@ -343,7 +343,7 @@ RenderReflection(CRegisteredCorona *corona, int i)
 
 	CVector spriteCoors;
 	float spritew, spriteh;
-	if(!CSprite::CalcScreenCoors(coors, &spriteCoors, { &spritew, &spriteh }, true))
+	if(!CSprite::CalcScreenCoors(coors, &spriteCoors, &spritew, &spriteh, true))
 		return;
 
 	float drawDist = 0.75f * corona->drawDist;

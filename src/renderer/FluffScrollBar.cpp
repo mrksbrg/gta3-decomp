@@ -175,7 +175,7 @@ void CScrollBar::RenderColumn(int i, uint8 r, uint8 g, uint8 b)
 		// Render main coronas
 		if (m_MessageBar[i] & (1 << j))
 		{
-			if (CSprite::CalcScreenCoors(coronaCoord, &screenCoord, { &screenW, &screenH }, true))
+			if (CSprite::CalcScreenCoors(coronaCoord, &screenCoord, &screenW, &screenH, true))
 			{
 				CSprite::RenderBufferedOneXLUSprite(
 					screenCoord.x, screenCoord.y, screenCoord.z,
@@ -186,7 +186,7 @@ void CScrollBar::RenderColumn(int i, uint8 r, uint8 g, uint8 b)
 		}
 		// Render smaller and faded coronas for a trailing effect
 		else if (m_MessageBar[i - 1] & (1 << j) &&
-		    CSprite::CalcScreenCoors(coronaCoord, &screenCoord, { &screenW, &screenH }, true))
+		    CSprite::CalcScreenCoors(coronaCoord, &screenCoord, &screenW, &screenH, true))
 		{
 			CSprite::RenderBufferedOneXLUSprite(
 				screenCoord.x, screenCoord.y, screenCoord.z,

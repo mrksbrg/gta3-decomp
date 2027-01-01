@@ -153,7 +153,7 @@ RenderLowClouds(const RwV3d &campos, const tCloudColour &colour)
 			worldpos.x = campos.x + pos.x;
 			worldpos.y = campos.y + pos.y;
 			worldpos.z = 40.0f + pos.z;
-			if(CSprite::CalcScreenCoors(worldpos, &screenpos, { &szx, &szy }, false))
+			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false))
 				CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension({ screenpos.x, screenpos.y, screenpos.z,
 					szx*320.0f, szy*40.0f }, { (uint8)colour.r, (uint8)colour.g, (uint8)colour.b, 255, 255 }, 1.0f/screenpos.z, CClouds::ms_cameraRoll);
 		}
@@ -181,7 +181,7 @@ RenderStars(int starintens, const RwV3d &campos)
 			RwV3dAdd(&worldpos, &campos, &pos);
 			worldpos.y -= 90.0f*StarCoorsX[i%9];
 			worldpos.z += 80.0f*StarCoorsY[i%9];
-			if(CSprite::CalcScreenCoors(worldpos, &screenpos, { &szx, &szy }, false)){
+			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 				float sz = 0.8f*StarSizes[i%9];
 				CSprite::RenderBufferedOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
 					szx*sz, szy*sz, brightness, brightness, brightness, 255, 1.0f/screenpos.z, 255);
@@ -194,7 +194,7 @@ RenderStars(int starintens, const RwV3d &campos)
 		RwV3d pos = { 100.0f, 0.0f, 10.0f };
 		RwV3dAdd(&worldpos, &campos, &pos);
 		worldpos.y -= 90.0f;
-		if(CSprite::CalcScreenCoors(worldpos, &screenpos, { &szx, &szy }, false)){
+		if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 			brightness *= (CGeneral::GetRandomNumber()&127) / 640.0f + 0.5f;
 			CSprite::RenderOneXLUSprite({ screenpos.x, screenpos.y, screenpos.z, szx*5.0f, szy*5.0f },
 				{ (uint8)brightness, (uint8)brightness, (uint8)brightness, 255, 255 },
@@ -238,7 +238,7 @@ HighlightFluffyClouds(const RwV3d &campos, const CCloudRotation &rotation, const
 
 	for(int i = 0; i < 37; i++){
 		PlaceFluffyCloud(i, campos, rotation, worldpos);
-		if(bCloudOnScreen[i] && CSprite::CalcScreenCoors(worldpos, &screenpos, { &szx, &szy }, false)){
+		if(bCloudOnScreen[i] && CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 			// BUG: this is stupid....would have to do this for each cloud individually
 			if(hilight > 0.0f){
 				CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect({ screenpos.x, screenpos.y, screenpos.z, szx*30.0f, szy*30.0f },
@@ -256,7 +256,7 @@ RenderFluffyCloud(RwV3d &worldpos, int fluffyalpha, float &hilight)
 	float szx;
 	float szy;
 
-	if(CSprite::CalcScreenCoors(worldpos, &screenpos, { &szx, &szy }, false)){
+	if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 		float sundist = Sqrt(sq(screenpos.x-CCoronas::SunScreenX) + sq(screenpos.y-CCoronas::SunScreenY));
 		int tr = CTimeCycle::GetFluffyCloudsTopRed();
 		int tg = CTimeCycle::GetFluffyCloudsTopGreen();
@@ -336,7 +336,7 @@ struct SkySprite
 static void
 RenderRainbowStripe(const SkySprite &sprite, int i)
 {
-	if(CSprite::CalcScreenCoors(*sprite.worldpos, &*sprite.screenpos, { &*sprite.szx, &*sprite.szy }, false))
+	if(CSprite::CalcScreenCoors(*sprite.worldpos, &*sprite.screenpos, &*sprite.szx, &*sprite.szy, false))
 		CSprite::RenderBufferedOneXLUSprite(sprite.screenpos->x, sprite.screenpos->y, sprite.screenpos->z,
 			2.0f * *sprite.szx, 50.0 * *sprite.szy,
 			BowRed[i]*CWeather::Rainbow, BowGreen[i]*CWeather::Rainbow, BowBlue[i]*CWeather::Rainbow,
@@ -346,7 +346,7 @@ RenderRainbowStripe(const SkySprite &sprite, int i)
 static void
 RenderMoon(const SkySprite &sprite, int brightness)
 {
-	if(CSprite::CalcScreenCoors(*sprite.worldpos, &*sprite.screenpos, { &*sprite.szx, &*sprite.szy }, false)){
+	if(CSprite::CalcScreenCoors(*sprite.worldpos, &*sprite.screenpos, &*sprite.szx, &*sprite.szy, false)){
 		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[2]));
 		if(CCoronas::bSmallMoon){
 			*sprite.szx *= 4.0f;

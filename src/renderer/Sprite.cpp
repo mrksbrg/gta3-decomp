@@ -24,7 +24,7 @@ CSprite::CalcHorizonCoors(void)
 }
 
 bool 
-CSprite::CalcScreenCoors(const RwV3d &in, RwV3d *out, const CSpriteSize &size, bool farclip)
+CSprite::CalcScreenCoors(const RwV3d &in, RwV3d *out, float *outw, float *outh, bool farclip)
 {
 	CVector viewvec = TheCamera.m_viewMatrix * in;
 	*out = viewvec;
@@ -38,11 +38,11 @@ CSprite::CalcScreenCoors(const RwV3d &in, RwV3d *out, const CSpriteSize &size, b
 	float fovScale = fov / CDraw::GetFOV();
 
 #ifdef FIX_SPRITES
-	*size.outw = CDraw::ms_bFixSprites ? (fovScale * recip * SCREEN_HEIGHT) : (fovScale * SCREEN_SCALE_AR(recip) * SCREEN_WIDTH);
+	*outw = CDraw::ms_bFixSprites ? (fovScale * recip * SCREEN_HEIGHT) : (fovScale * SCREEN_SCALE_AR(recip) * SCREEN_WIDTH);
 #else
-	*size.outw = fovScale * SCREEN_SCALE_AR(recip) * SCREEN_WIDTH;
+	*outw = fovScale * SCREEN_SCALE_AR(recip) * SCREEN_WIDTH;
 #endif
-	*size.outh = fovScale * recip * SCREEN_HEIGHT;
+	*outh = fovScale * recip * SCREEN_HEIGHT;
 
 	return true;
 }
