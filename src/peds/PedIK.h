@@ -33,6 +33,13 @@ struct LimbTarget
 	float targetPitch;
 };
 
+// Where the angles of a limb go
+struct LimbAngles
+{
+	float *yaw;
+	float *pitch;
+};
+
 class CPedIK
 {
 public:
@@ -64,7 +71,7 @@ public:
 	void RotateTorso(AnimBlendFrameData* animBlend, LimbOrientation* limb, bool changeRoll);
 	void ExtractYawAndPitchLocal(RwMatrix *mat, float *yaw, float *pitch);
 	void ExtractYawAndPitchLocalSkinned(AnimBlendFrameData *node, float *yaw, float *pitch);
-	void ExtractYawAndPitchWorld(RwMatrix *mat, float *yaw, float *pitch);
+	void ExtractYawAndPitchWorld(RwMatrix *mat, const LimbAngles &angles);
 	LimbMoveStatus MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, LimbMovementInfo &moveInfo);
 	bool RestoreGunPosn(void);
 	void RotateHead(void);

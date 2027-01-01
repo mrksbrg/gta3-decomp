@@ -121,7 +121,7 @@ CPedIK::RotateTorso(AnimBlendFrameData *node, LimbOrientation *limb, bool change
 			forwardVector.z = s * mat->at.x - c * mat->at.y;
 
 			float curYaw, curPitch;
-			ExtractYawAndPitchWorld(mat, &curYaw, &curPitch);
+			ExtractYawAndPitchWorld(mat, { &curYaw, &curPitch });
 			RwMatrixRotate(RwFrameGetMatrix(f), &rightVector, RADTODEG(limb->pitch), rwCOMBINEPOSTCONCAT);
 			RwMatrixRotate(RwFrameGetMatrix(f), &upVector, RADTODEG(limb->yaw - (curYaw - m_ped->m_fRotationCur)), rwCOMBINEPOSTCONCAT);
 			RwMatrixRotate(RwFrameGetMatrix(f), &forwardVector, RADTODEG(alpha), rwCOMBINEPOSTCONCAT);
@@ -272,7 +272,7 @@ LookInDirectionSkinned(CPedIK *ik, const LimbTarget &target, bool &success)
 
 	// parent of head is torso
 	RwMatrix worldMat = *GetBoneMatrix(ik->m_ped, BONE_torso);
-	ik->ExtractYawAndPitchWorld(&worldMat, &yaw, &pitch);
+	ik->ExtractYawAndPitchWorld(&worldMat, { &yaw, &pitch });
 
 	LimbMoveStatus headStatus = ik->MoveLimb(ik->m_headOrient, CGeneral::LimitRadianAngle(target.targetYaw - yaw),
 		CGeneral::LimitRadianAngle(DEGTORAD(10.0f)), ik->ms_headInfo);
@@ -315,7 +315,7 @@ CPedIK::LookInDirection(float targetYaw, float targetPitch)
 		RwMatrix *worldMat = RwMatrixCreate();
 		worldMat = GetWorldMatrix(RwFrameGetParent(frame), worldMat);
 
-		ExtractYawAndPitchWorld(worldMat, &yaw, &pitch);
+		ExtractYawAndPitchWorld(worldMat, { &yaw, &pitch });
 		RwMatrixDestroy(worldMat);
 
 		yaw += m_torsoOrient.yaw;
@@ -379,13 +379,13 @@ MeasureUpperArm(CPedIK *ik)
 	if(IsClumpSkinned(ik->m_ped->GetClump())){
 		matrix = RwMatrixCreate();
 		*matrix = *GetComponentMatrix(ik->m_ped, PED_UPPERARMR);
-		ik->ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		ik->ExtractYawAndPitchWorld(matrix, { &yaw, &pitch });
 		RwMatrixDestroy(matrix);
 	}else
 #endif
 	{
 		matrix = CPedIK::GetWorldMatrix(RwFrameGetParent(ik->m_ped->m_pFrames[PED_UPPERARMR]->frame), RwMatrixCreate());
-		ik->ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		ik->ExtractYawAndPitchWorld(matrix, { &yaw, &pitch });
 		RwMatrixDestroy(matrix);
 	}
 	//
@@ -467,7 +467,7 @@ CPedIK::PointGunInDirectionUsingArm(const LimbTarget &target)
 	if(IsClumpSkinned(m_ped->GetClump())){
 		matrix = RwMatrixCreate();
 		*matrix = *GetComponentMatrix(m_ped, PED_UPPERARMR);
-		ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		ExtractYawAndPitchWorld(matrix, { &yaw, &pitch });
 		RwMatrixDestroy(matrix);
 	}else
 #endif
@@ -480,7 +480,7 @@ CPedIK::PointGunInDirectionUsingArm(const LimbTarget &target)
 		upVector.y = matrix->up.z;
 		upVector.z = matrix->at.z;
 
-		ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		ExtractYawAndPitchWorld(matrix, { &yaw, &pitch });
 		RwMatrixDestroy(matrix);
 	}
 
@@ -604,15 +604,15 @@ CPedIK::RestoreLookAt(void)
 }
 
 void
-CPedIK::ExtractYawAndPitchWorld(RwMatrix *mat, float *yaw, float *pitch)
+CPedIK::ExtractYawAndPitchWorld(RwMatrix *mat, const LimbAngles &angles)
 {
 	float f = Clamp(DotProduct(mat->up, CVector(0.0f, 1.0f, 0.0f)), -1.0f, 1.0f);
-	*yaw = Acos(f);
-	if (mat->up.x > 0.0f) *yaw = -*yaw;
+	*angles.yaw = Acos(f);
+	if (mat->up.x > 0.0f) *angles.yaw = -*angles.yaw;
 
 	f = Clamp(DotProduct(mat->right, CVector(0.0f, 0.0f, 1.0f)), -1.0f, 1.0f);
-	*pitch = Acos(f);
-	if (mat->up.z > 0.0f) *pitch = -*pitch;
+	*angles.pitch = Acos(f);
+	if (mat->up.z > 0.0f) *angles.pitch = -*angles.pitch;
 }
 
 void
