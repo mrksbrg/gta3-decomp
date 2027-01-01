@@ -393,6 +393,162 @@ SetCarSplashSound(cAudioManager *audio, uint8 &WaveIndex, tVehicleOneShot &shot)
 	shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
 }
 
+static bool
+ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
+{
+	switch (shot.event) {
+	case SOUND_CAR_WINDSHIELD_CRACK:
+		shot.maxDist = SQR(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
+		audio->m_sQueueSample.m_nSampleIndex = SFX_GLASS_CRACK;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nCounter = 68;
+		shot.volume = audio->m_anRandomTable[1] % 30 + VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_VOLUME;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_GLASS_CRACK);
+		audio->m_sQueueSample.m_nPriority = 5;
+		audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+		audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST;
+		break;
+	case SOUND_CAR_DOOR_OPEN_BONNET:
+	case SOUND_CAR_DOOR_OPEN_BUMPER:
+	case SOUND_CAR_DOOR_OPEN_FRONT_LEFT:
+	case SOUND_CAR_DOOR_OPEN_FRONT_RIGHT:
+	case SOUND_CAR_DOOR_OPEN_BACK_LEFT:
+	case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
+		SetDoorOpenSound(audio, params, shot);
+		audio->ReflectVehicleSound();
+		break;
+	case SOUND_CAR_DOOR_CLOSE_BONNET:
+	case SOUND_CAR_DOOR_CLOSE_BUMPER:
+	case SOUND_CAR_DOOR_CLOSE_FRONT_LEFT:
+	case SOUND_CAR_DOOR_CLOSE_FRONT_RIGHT:
+	case SOUND_CAR_DOOR_CLOSE_BACK_LEFT:
+	case SOUND_CAR_DOOR_CLOSE_BACK_RIGHT:
+		shot.maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
+		shot.volume = audio->m_anRandomTable[2] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME) + VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME;
+		audio->m_sQueueSample.m_nSampleIndex = FindDoorCloseSample(aVehicleSettings[params.m_nIndex].m_bDoorType);
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		SetDoorCloseCounter(audio, shot);
+		SetDoorFrequencyAndRange(audio);
+		audio->ReflectVehicleSound();
+		break;
+	case SOUND_CAR_ENGINE_START: 
+		SetEngineStartSound(audio, shot.volume, shot.maxDist);
+		audio->ReflectVehicleSound();
+		break;
+	case SOUND_WEAPON_HIT_VEHICLE:
+		SetVehicleHitSound(audio, shot.volume, shot.maxDist);
+		break;
+	case SOUND_BOMB_TIMED_ACTIVATED:
+	case SOUND_55:
+	case SOUND_BOMB_ONIGNITION_ACTIVATED:
+	case SOUND_BOMB_TICK:
+		SetBombArmedSound(audio, shot);
+		break;
+	case SOUND_CAR_LIGHT_BREAK:
+		SetLightBreakSound(audio, shot.volume, shot.maxDist);
+		break;
+	case SOUND_PLANE_ON_GROUND: 
+		SetPlaneLandingSound(audio, shot.volume, shot.maxDist);
+		break;
+	case SOUND_CAR_JERK: 
+		audio->m_sQueueSample.m_nSampleIndex = SFX_SHAG_SUSPENSION;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nCounter = 87;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SHAG_SUSPENSION);
+		shot.maxDist = SetHydraulicsSample(audio);
+		shot.volume = audio->m_anRandomTable[1] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
+		break;
+	case SOUND_CAR_HYDRAULIC_1:
+	case SOUND_CAR_HYDRAULIC_2:
+		SetFastHydraulicsSound(audio, shot.event, shot.volume, shot.maxDist);
+		break;
+	case SOUND_CAR_HYDRAULIC_3:
+		SetSlowHydraulicsSound(audio, shot.loop, shot.maxDist);
+		shot.volume = audio->m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
+		break;
+	case SOUND_WATER_FALL:
+		SetWaterFallSound(audio, shot.maxDist);
+		audio->ReflectVehicleSound();
+		shot.volume = audio->m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_WATER_FALL_VOLUME;
+		break;
+	case SOUND_CAR_BOMB_TICK:
+		SetBombTickSample(audio);
+		shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
+		audio->ReflectVehicleSound();
+		shot.volume = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_VOLUME;
+		break;
+	case SOUND_CAR_SPLASH:
+		shot.eventVolume = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index];
+		if (shot.eventVolume <= 300)
+			return true;
+		SetCarSplashSound(audio, *counters.wave, shot);
+		break;
+	case SOUND_BOAT_SLOWDOWN:
+		SetBoatSlowdownSound(audio, shot.index, shot.volume, shot.maxDist);
+		break;
+	case SOUND_CAR_JUMP:
+	{
+		static uint8 iWheelIndex = 82;
+		shot.volume = Max(VEHICLE_ONE_SHOT_CAR_JUMP_VOLUME, 2 * (100 * audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index]));
+		shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
+		SetCarJumpSound(audio, params, iWheelIndex, shot.volume);
+		break;
+	}
+	case SOUND_WEAPON_SHOT_FIRED:
+		shot.volume = audio->m_anRandomTable[2];
+		shot.maxDist = SQR(VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
+		audio->m_sQueueSample.m_nSampleIndex = SFX_UZI_LEFT;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nCounter = TakeCounterAndAdvance(*counters.gun, 53, 58);
+		shot.volume = shot.volume % 15 + VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_VOLUME;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_UZI_LEFT);
+		audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 4);
+		SetPriorityAndRange(audio, 3, 0.0f, VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
+		break;
+	case SOUND_TRAIN_DOOR_CLOSE:
+	case SOUND_TRAIN_DOOR_OPEN:
+		SetTrainDoorSound(audio, shot.volume, shot.maxDist);
+		break;
+	case SOUND_SPLATTER:
+	{
+		static uint8 CrunchOffset = 0;
+		audio->m_sQueueSample.m_nSampleIndex = CrunchOffset + SFX_PED_CRUNCH_1;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nCounter = 48;
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(600) + SampleManager.GetSampleBaseFrequency(SFX_PED_CRUNCH_1);
+		audio->m_sQueueSample.m_nPriority = 1;
+		audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+		audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST;
+		CrunchOffset++;
+		shot.maxDist = SQR(VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST);
+		shot.volume = audio->m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_SPLATTER_VOLUME;
+		CrunchOffset %= 2;
+		audio->ReflectVehicleSound();
+		break;
+	}
+	case SOUND_CAR_PED_COLLISION:
+		shot.eventVolume = Min(20.0f, audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index]);
+		shot.volume = (shot.eventVolume / 20 * MAX_VOLUME);
+		if (shot.volume == 0)
+			return true;
+
+		SetPedCollisionSound(audio, shot.maxDist);
+		break;
+	case SOUND_PED_HELI_PLAYER_FOUND:
+		SetupPedCommentsAboutVehicle(audio, params, SOUND_PED_HELI_PLAYER_FOUND);
+		return true;
+	case SOUND_PED_BODYCAST_HIT:
+		SetupPedCommentsAboutVehicle(audio, params, SOUND_PED_BODYCAST_HIT);
+		return true;
+	case SOUND_CAR_TANK_TURRET_ROTATE:
+		SetTurretRotationSound(audio, shot);
+		break;
+	default:
+		return true;
+	}
+	return false;
+}
+
 void
 cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVehicleSoundCounters &counters)
 {
@@ -402,156 +558,8 @@ cAudioManager::ProcessVehicleOneShot(cVehicleParams& params, uint16 i, const tVe
 	shot.loop = FALSE;
 	SET_SOUND_REFLECTION(FALSE);
 	shot.event = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index];
-	switch (shot.event) {
-	case SOUND_CAR_WINDSHIELD_CRACK:
-		shot.maxDist = SQR(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
-		m_sQueueSample.m_nSampleIndex = SFX_GLASS_CRACK;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_nCounter = 68;
-		shot.volume = m_anRandomTable[1] % 30 + VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_GLASS_CRACK);
-		m_sQueueSample.m_nPriority = 5;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST;
-		break;
-	case SOUND_CAR_DOOR_OPEN_BONNET:
-	case SOUND_CAR_DOOR_OPEN_BUMPER:
-	case SOUND_CAR_DOOR_OPEN_FRONT_LEFT:
-	case SOUND_CAR_DOOR_OPEN_FRONT_RIGHT:
-	case SOUND_CAR_DOOR_OPEN_BACK_LEFT:
-	case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
-		SetDoorOpenSound(this, params, shot);
-		ReflectVehicleSound();
-		break;
-	case SOUND_CAR_DOOR_CLOSE_BONNET:
-	case SOUND_CAR_DOOR_CLOSE_BUMPER:
-	case SOUND_CAR_DOOR_CLOSE_FRONT_LEFT:
-	case SOUND_CAR_DOOR_CLOSE_FRONT_RIGHT:
-	case SOUND_CAR_DOOR_CLOSE_BACK_LEFT:
-	case SOUND_CAR_DOOR_CLOSE_BACK_RIGHT:
-		shot.maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
-		shot.volume = m_anRandomTable[2] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME) + VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME;
-		m_sQueueSample.m_nSampleIndex = FindDoorCloseSample(aVehicleSettings[params.m_nIndex].m_bDoorType);
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		SetDoorCloseCounter(this, shot);
-		SetDoorFrequencyAndRange(this);
-		ReflectVehicleSound();
-		break;
-	case SOUND_CAR_ENGINE_START: 
-		SetEngineStartSound(this, shot.volume, shot.maxDist);
-		ReflectVehicleSound();
-		break;
-	case SOUND_WEAPON_HIT_VEHICLE:
-		SetVehicleHitSound(this, shot.volume, shot.maxDist);
-		break;
-	case SOUND_BOMB_TIMED_ACTIVATED:
-	case SOUND_55:
-	case SOUND_BOMB_ONIGNITION_ACTIVATED:
-	case SOUND_BOMB_TICK:
-		SetBombArmedSound(this, shot);
-		break;
-	case SOUND_CAR_LIGHT_BREAK:
-		SetLightBreakSound(this, shot.volume, shot.maxDist);
-		break;
-	case SOUND_PLANE_ON_GROUND: 
-		SetPlaneLandingSound(this, shot.volume, shot.maxDist);
-		break;
-	case SOUND_CAR_JERK: 
-		m_sQueueSample.m_nSampleIndex = SFX_SHAG_SUSPENSION;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_nCounter = 87;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SHAG_SUSPENSION);
-		shot.maxDist = SetHydraulicsSample(this);
-		shot.volume = m_anRandomTable[1] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
-		break;
-	case SOUND_CAR_HYDRAULIC_1:
-	case SOUND_CAR_HYDRAULIC_2:
-		SetFastHydraulicsSound(this, shot.event, shot.volume, shot.maxDist);
-		break;
-	case SOUND_CAR_HYDRAULIC_3:
-		SetSlowHydraulicsSound(this, shot.loop, shot.maxDist);
-		shot.volume = m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
-		break;
-	case SOUND_WATER_FALL:
-		SetWaterFallSound(this, shot.maxDist);
-		ReflectVehicleSound();
-		shot.volume = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_WATER_FALL_VOLUME;
-		break;
-	case SOUND_CAR_BOMB_TICK:
-		SetBombTickSample(this);
-		shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
-		ReflectVehicleSound();
-		shot.volume = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_VOLUME;
-		break;
-	case SOUND_CAR_SPLASH:
-		shot.eventVolume = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index];
-		if (shot.eventVolume <= 300)
-			return;
-		SetCarSplashSound(this, *counters.wave, shot);
-		break;
-	case SOUND_BOAT_SLOWDOWN:
-		SetBoatSlowdownSound(this, shot.index, shot.volume, shot.maxDist);
-		break;
-	case SOUND_CAR_JUMP:
-	{
-		static uint8 iWheelIndex = 82;
-		shot.volume = Max(VEHICLE_ONE_SHOT_CAR_JUMP_VOLUME, 2 * (100 * m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index]));
-		shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
-		SetCarJumpSound(this, params, iWheelIndex, shot.volume);
-		break;
-	}
-	case SOUND_WEAPON_SHOT_FIRED:
-		shot.volume = m_anRandomTable[2];
-		shot.maxDist = SQR(VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
-		m_sQueueSample.m_nSampleIndex = SFX_UZI_LEFT;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_nCounter = TakeCounterAndAdvance(*counters.gun, 53, 58);
-		shot.volume = shot.volume % 15 + VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_UZI_LEFT);
-		m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
-		SetPriorityAndRange(this, 3, 0.0f, VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
-		break;
-	case SOUND_TRAIN_DOOR_CLOSE:
-	case SOUND_TRAIN_DOOR_OPEN:
-		SetTrainDoorSound(this, shot.volume, shot.maxDist);
-		break;
-	case SOUND_SPLATTER:
-	{
-		static uint8 CrunchOffset = 0;
-		m_sQueueSample.m_nSampleIndex = CrunchOffset + SFX_PED_CRUNCH_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_nCounter = 48;
-		m_sQueueSample.m_nFrequency = RandomDisplacement(600) + SampleManager.GetSampleBaseFrequency(SFX_PED_CRUNCH_1);
-		m_sQueueSample.m_nPriority = 1;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST;
-		CrunchOffset++;
-		shot.maxDist = SQR(VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST);
-		shot.volume = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_SPLATTER_VOLUME;
-		CrunchOffset %= 2;
-		ReflectVehicleSound();
-		break;
-	}
-	case SOUND_CAR_PED_COLLISION:
-		shot.eventVolume = Min(20.0f, m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index]);
-		shot.volume = (shot.eventVolume / 20 * MAX_VOLUME);
-		if (shot.volume == 0)
-			return;
-
-		SetPedCollisionSound(this, shot.maxDist);
-		break;
-	case SOUND_PED_HELI_PLAYER_FOUND:
-		SetupPedCommentsAboutVehicle(this, params, SOUND_PED_HELI_PLAYER_FOUND);
+	if (ChooseVehicleOneShot(this, params, counters, shot))
 		return;
-	case SOUND_PED_BODYCAST_HIT:
-		SetupPedCommentsAboutVehicle(this, params, SOUND_PED_BODYCAST_HIT);
-		return;
-	case SOUND_CAR_TANK_TURRET_ROTATE:
-		SetTurretRotationSound(this, shot);
-		break;
-	default:
-		return;
-	}
 	PlayVehicleOneShot(params, shot.volume, shot.maxDist, shot.loop);
 }
 
