@@ -69,17 +69,6 @@ struct CClearViewChecks
 	bool dummies;
 };
 
-// Where a camera stands, and where and how it looks
-struct ViewOfCam
-{
-	const CVector *source;
-	const CVector *target;
-	const CVector *up;
-	const float *alpha;
-	const float *beta;
-	const float *fov;
-};
-
 class CCam
 {
 public:
@@ -243,7 +232,7 @@ public:
 	void LookLeft(void);
 	void LookRight(void);
 	void ClipIfPedInFrontOfPlayer(void);
-	void KeepTrackOfTheSpeed(const ViewOfCam &now);
+	void KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const float &alpha, const float &beta, const float &fov);
 	bool Using3rdPersonMouseCam(void);
 	bool GetWeaponFirstPersonOn(void);
 	bool IsTargetInWater(const CVector &CamCoors);

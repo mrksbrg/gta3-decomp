@@ -54,36 +54,36 @@ WellBufferMe(float Target, float *CurrentValue, float *CurrentSpeed, float MaxSp
 }
 
 void
-CCam::KeepTrackOfTheSpeed(const ViewOfCam &now)
+CCam::KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const float &alpha, const float &beta, const float &fov)
 {
-	static CVector PreviousSource = *now.source;
-	static CVector PreviousTarget = *now.target;
-	static CVector PreviousUp = *now.up;
-	static float PreviousBeta = *now.beta;
-	static float PreviousAlpha = *now.alpha;
-	static float PreviousFov = *now.fov;
+	static CVector PreviousSource = source;
+	static CVector PreviousTarget = target;
+	static CVector PreviousUp = up;
+	static float PreviousBeta = beta;
+	static float PreviousAlpha = alpha;
+	static float PreviousFov = fov;
 
 	if(TheCamera.m_bJust_Switched){
-		PreviousSource = *now.source;
-		PreviousTarget = *now.target;
-		PreviousUp = *now.up;
+		PreviousSource = source;
+		PreviousTarget = target;
+		PreviousUp = up;
 	}
 
-	m_cvecSourceSpeedOverOneFrame = *now.source - PreviousSource;
-	m_cvecTargetSpeedOverOneFrame = *now.target - PreviousTarget;
-	m_cvecUpOverOneFrame = *now.up - PreviousUp;
-	m_fFovSpeedOverOneFrame = *now.fov - PreviousFov;
-	m_fBetaSpeedOverOneFrame = *now.beta - PreviousBeta;
+	m_cvecSourceSpeedOverOneFrame = source - PreviousSource;
+	m_cvecTargetSpeedOverOneFrame = target - PreviousTarget;
+	m_cvecUpOverOneFrame = up - PreviousUp;
+	m_fFovSpeedOverOneFrame = fov - PreviousFov;
+	m_fBetaSpeedOverOneFrame = beta - PreviousBeta;
 	MakeAngleLessThan180(m_fBetaSpeedOverOneFrame);
-	m_fAlphaSpeedOverOneFrame = *now.alpha - PreviousAlpha;
+	m_fAlphaSpeedOverOneFrame = alpha - PreviousAlpha;
 	MakeAngleLessThan180(m_fAlphaSpeedOverOneFrame);
 
-	PreviousSource = *now.source;
-	PreviousTarget = *now.target;
-	PreviousUp = *now.up;
-	PreviousBeta = *now.beta;
-	PreviousAlpha = *now.alpha;
-	PreviousFov = *now.fov;
+	PreviousSource = source;
+	PreviousTarget = target;
+	PreviousUp = up;
+	PreviousBeta = beta;
+	PreviousAlpha = alpha;
+	PreviousFov = fov;
 }
 
 static void
