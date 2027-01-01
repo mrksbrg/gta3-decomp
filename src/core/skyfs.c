@@ -488,6 +488,33 @@ skyFwrite(const void *addr, size_t size, size_t count, void *fptr)
 }
 
 static int
+SeekOnDisc(skyFile *fp, long offset, int origin, RwInt32 bufStart)
+{
+	switch (origin) {
+	case SEEK_CUR:
+		fp->POS += offset;
+		break;
+	case SEEK_END:
+		fp->POS = fp->SOF + offset;
+		break;
+	case SEEK_SET:
+		fp->POS = offset;
+		break;
+	default:
+		return (-1);
+	}
+
+	if(fp->POS < 0 || fp->SOF < fp->POS)
+		fp->POS = -1;
+	if(fp->POS < bufStart || fp->POS >= bufStart+READBUFFERSIZE)
+		fp->bufferPos = READBUFFERSIZE;
+	else
+		fp->bufferPos = fp->POS-bufStart;
+
+	return (0);
+}
+
+static int
 skyFseek(void *fptr, long offset, int origin)
 {
 	skyFile            *fp = (skyFile *) fptr;
@@ -541,26 +568,7 @@ skyFseek(void *fptr, long offset, int origin)
 	} else
 #endif
 	{
-		switch (origin) {
-		case SEEK_CUR:
-			fp->POS += offset;
-			break;
-		case SEEK_END:
-			fp->POS = fp->SOF + offset;
-			break;
-		case SEEK_SET:
-			fp->POS = offset;
-			break;
-		default:
-			return (-1);
-		}
-
-		if(fp->POS < 0 || fp->SOF < fp->POS)
-			fp->POS = -1;
-		if(fp->POS < bufStart || fp->POS >= bufStart+READBUFFERSIZE)
-			fp->bufferPos = READBUFFERSIZE;
-		else
-			fp->bufferPos = fp->POS-bufStart;
+		return SeekOnDisc(fp, offset, origin, bufStart);
 	}
 
 	return (0);
