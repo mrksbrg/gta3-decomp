@@ -27,15 +27,32 @@ DeleteRwObjectsNotInFrustumInSector(CSector *sect, size_t mem)
 	       CStreaming::DeleteRwObjectsNotInFrustumInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem);
 }
 
-static bool
-DeleteRowByRow(const SectorBlock &block, size_t mem, bool (*deleteInSector)(CSector*, size_t))
+// The sectors in front of or behind a camera that looks along one axis of the map
+struct SectorStrip
 {
-	int x, y;
+	int from, to, inc;	// along the axis
+	int min, max;	// across it
+	bool alongX;
+};
+
+// Where the camera is and looks, along one axis of the map
+struct ViewAlongAxis
+{
+	int along, across;
+	int numAlong, numAcross;
+	float forward;
+	bool alongX;
+};
+
+static bool
+DeleteLineByLine(const SectorStrip &strip, size_t mem, bool (*deleteInSector)(CSector*, size_t))
+{
+	int along, across;
 	CSector *sect;
 
-	for(y = block.ymin; y <= block.ymax; y++){
-		for(x = block.xmin; x != block.xmax; x += block.inc){
-			sect = CWorld::GetSector(x, y);
+	for(across = strip.min; across <= strip.max; across++){
+		for(along = strip.from; along != strip.to; along += strip.inc){
+			sect = strip.alongX ? CWorld::GetSector(along, across) : CWorld::GetSector(across, along);
 			if(deleteInSector(sect, mem))
 				return true;
 		}
@@ -43,174 +60,52 @@ DeleteRowByRow(const SectorBlock &block, size_t mem, bool (*deleteInSector)(CSec
 	return false;
 }
 
-static bool
-DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
-{
-	return DeleteRowByRow(block, mem, DeleteRwObjectsBehindCameraInSector);
-}
-
-static bool
-DeleteNotInFrustumRowByRow(const SectorBlock &block, size_t mem)
-{
-	return DeleteRowByRow(block, mem, DeleteRwObjectsNotInFrustumInSector);
-}
-
 static void
-DeleteFromFarthestColumn(const SectorBlock &block, size_t mem)
+DeleteRwObjectsAlongAxis(const ViewAlongAxis &view, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(y = block.ymin; y <= block.ymax; y++){
-		for(x = block.xmax; x != block.xmin; x -= block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return;
-		}
-	}
-}
-
-static void
-DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
-{
-	int xmin, xmax, ymin, ymax;
+	int min, max;
+	int from, to;
 	int inc;
 
-	// looking west/east
-
-	ymin = Max(iy - 10, 0);
-	ymax = Min(iy + 10, NUMSECTORS_Y - 1);
-	assert(ymin <= ymax);
+	min = Max(view.across - 10, 0);
+	max = Min(view.across + 10, view.numAcross - 1);
+	assert(min <= max);
 
 	// Delete a block of sectors that we know is behind the camera
-	if(TheCamera.GetForward().x > 0.0f){
-		// looking east
-		xmax = Max(ix - 2, 0);
-		xmin = Max(ix - 10, 0);
+	if(view.forward > 0.0f){
+		// looking east/north
+		to = Max(view.along - 2, 0);
+		from = Max(view.along - 10, 0);
 		inc = 1;
 	}else{
-		// looking west
-		xmax = Min(ix + 2, NUMSECTORS_X - 1);
-		xmin = Min(ix + 10, NUMSECTORS_X - 1);
+		// looking west/south
+		to = Min(view.along + 2, view.numAlong - 1);
+		from = Min(view.along + 10, view.numAlong - 1);
 		inc = -1;
 	}
-	if(DeleteBehindCameraRowByRow({ xmin, xmax, ymin, ymax, inc }, mem))
-		return;
-
-
-	// Now a block that intersects with the camera's frustum
-	if(TheCamera.GetForward().x > 0.0f){
-		// looking east
-		xmax = Max(ix + 10, 0);
-		xmin = Max(ix - 2, 0);
-		inc = 1;
-	}else{
-		// looking west
-		xmax = Min(ix - 10, NUMSECTORS_X - 1);
-		xmin = Min(ix + 2, NUMSECTORS_X - 1);
-		inc = -1;
-	}
-	if(DeleteNotInFrustumRowByRow({ xmin, xmax, ymin, ymax, inc }, mem))
-		return;
-
-
-	if(CStreaming::RemoveReferencedTxds(mem))
-		return;
-
-	// As last resort, delete objects from the last step more aggressively
-	DeleteFromFarthestColumn({ xmin, xmax, ymin, ymax, inc }, mem);
-}
-
-static bool
-DeleteColumnByColumn(const SectorBlock &block, size_t mem, bool (*deleteInSector)(CSector*, size_t))
-{
-	int x, y;
-	CSector *sect;
-
-	for(x = block.xmin; x <= block.xmax; x++){
-		for(y = block.ymin; y != block.ymax; y += block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(deleteInSector(sect, mem))
-				return true;
-		}
-	}
-	return false;
-}
-
-static bool
-DeleteBehindCameraColumnByColumn(const SectorBlock &block, size_t mem)
-{
-	return DeleteColumnByColumn(block, mem, DeleteRwObjectsBehindCameraInSector);
-}
-
-static bool
-DeleteNotInFrustumColumnByColumn(const SectorBlock &block, size_t mem)
-{
-	return DeleteColumnByColumn(block, mem, DeleteRwObjectsNotInFrustumInSector);
-}
-
-static void
-DeleteFromFarthestRow(const SectorBlock &block, size_t mem)
-{
-	int x, y;
-	CSector *sect;
-
-	for(x = block.xmin; x <= block.xmax; x++){
-		for(y = block.ymax; y != block.ymin; y -= block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return;
-		}
-	}
-}
-
-static void
-DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
-{
-	int xmin, xmax, ymin, ymax;
-	int inc;
-
-	// looking north/south
-
-	xmin = Max(ix - 10, 0);
-	xmax = Min(ix + 10, NUMSECTORS_X - 1);
-	assert(xmin <= xmax);
-
-	// Delete a block of sectors that we know is behind the camera
-	if(TheCamera.GetForward().y > 0.0f){
-		// looking north
-		ymax = Max(iy - 2, 0);
-		ymin = Max(iy - 10, 0);
-		inc = 1;
-	}else{
-		// looking south
-		ymax = Min(iy + 2, NUMSECTORS_Y - 1);
-		ymin = Min(iy + 10, NUMSECTORS_Y - 1);
-		inc = -1;
-	}
-	if(DeleteBehindCameraColumnByColumn({ xmin, xmax, ymin, ymax, inc }, mem))
+	if(DeleteLineByLine({ from, to, inc, min, max, view.alongX }, mem, DeleteRwObjectsBehindCameraInSector))
 		return;
 
 	// Now a block that intersects with the camera's frustum
-	if(TheCamera.GetForward().y > 0.0f){
-		// looking north
-		ymax = Max(iy + 10, 0);
-		ymin = Max(iy - 2, 0);
+	if(view.forward > 0.0f){
+		// looking east/north
+		to = Max(view.along + 10, 0);
+		from = Max(view.along - 2, 0);
 		inc = 1;
 	}else{
-		// looking south
-		ymax = Min(iy - 10, NUMSECTORS_Y - 1);
-		ymin = Min(iy + 2, NUMSECTORS_Y - 1);
+		// looking west/south
+		to = Min(view.along - 10, view.numAlong - 1);
+		from = Min(view.along + 2, view.numAlong - 1);
 		inc = -1;
 	}
-	if(DeleteNotInFrustumColumnByColumn({ xmin, xmax, ymin, ymax, inc }, mem))
+	if(DeleteLineByLine({ from, to, inc, min, max, view.alongX }, mem, DeleteRwObjectsNotInFrustumInSector))
 		return;
 
 	if(CStreaming::RemoveReferencedTxds(mem))
 		return;
 
 	// As last resort, delete objects from the last step more aggressively
-	DeleteFromFarthestRow({ xmin, xmax, ymin, ymax, inc }, mem);
+	DeleteLineByLine({ to, from, -inc, min, max, view.alongX }, mem, DeleteRwObjectsBehindCameraInSector);
 }
 
 static bool
@@ -231,9 +126,9 @@ CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 	iy = CWorld::GetSectorIndexY(TheCamera.GetPosition().y);
 
 	if(IsLookingWestOrEast()){
-		DeleteRwObjectsWestOrEast(ix, iy, mem);
+		DeleteRwObjectsAlongAxis({ ix, iy, NUMSECTORS_X, NUMSECTORS_Y, TheCamera.GetForward().x, true }, mem);
 	}else{
-		DeleteRwObjectsNorthOrSouth(ix, iy, mem);
+		DeleteRwObjectsAlongAxis({ iy, ix, NUMSECTORS_Y, NUMSECTORS_X, TheCamera.GetForward().y, false }, mem);
 	}
 }
 
