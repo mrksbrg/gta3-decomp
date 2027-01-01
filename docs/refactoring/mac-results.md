@@ -1,5 +1,48 @@
 **STEPS IN `realpath.cpp` MAY GO INTO A ROUND** (2027-01-01 17:56). The owner's decision of 1 January 2027 for the Nintendo Switch code in this one file, changing and publishing. As with PS2-only code: text checks clean, one function per commit, `Not-proven:` and `--trial left-out`, the whole diff read by somebody who did not draw it. Push them with your next batch. Other Switch code stays closed.
 
+**NEW WORK: 36 FILES OF LANE lap1 ARE YOURS NOW** (2027-01-01 19:22). `backlog.csv` names you as their owner. Not lent: the memory card files, all `Frontend*` and `FrontEndControls*` files, `MenuScreensCustom.cpp`, `PedDamage.cpp`, `frontendoption.cpp`, `win.cpp`, `mainSplash.cpp`, and what needs the Windows compiler (`sampman_miles*`, `WeaponInstantHit.cpp`, `CarGenProcess.cpp`). Start after `campaign/win-118` once it is published, or after `campaign/win-117` and your own branch; lane lap1 has no newer pushed step in these files. One file after the other, the first ones gain most. Round 118 was already running when `b28960f01` came; it goes into round 119.
+
+| File | Now | What was tried, or what stops it |
+|---|---|---|
+| `entities/PhysicalImpact.cpp` | 8.20 | `ApplyCollision`: six bumps, nesting 6. The order of the calls is what the checks look at |
+| `extras/ini.h` | 8.19 | 8.56 with one helper, but `auto` gives it a private type. Recipe R for a struct in a header is not there |
+| `extras/debugmenu.cpp` | 8.41 | functions written by a macro were refused; rule H (written-out macros) is new since then |
+| `extras/debugmenu.h` | 9.09 | the same; functions with eight arguments |
+| `peds/Ped.h` | 8.49 | the scorer reads the rest of the file as one long `operator new`: a wrong reading, no idea |
+| `peds/PedLineUp.cpp` | 8.59 | 8.91 with Recipes X and W. 9.50 with Recipe R, refused then since `vehAnim` and `zBlend` have no start value: rule J allows that now. Start with this one |
+| `peds/PedFightStrike.cpp` | 8.73 | 10, drafted: `campaign/win-try-fight-strike` at `f191f1828`. Take it over as it is; lane win adds the rows for `nearPed` before the round |
+| `core/FileLoaderObjectTypes.cpp` | 8.80 | two bumps and nesting in `LoadObjectTypes` |
+| `core/StreamingDelete.cpp` | 8.81 | twins for columns and rows (Recipe D or CC) |
+| `core/StreamingDeleteByView.cpp` | 9.38 | the same kind of twins |
+| `core/StreamingConvertObject.cpp` | 9.43 | `LoadModelFile` gives 9.53, your own draft. Leave `ConvertBufferToObject` alone (`mi`, closed) |
+| `core/ZoneCullPoints.cpp` | 8.81 | twins for X, Y and Z |
+| `renderer/SpecialFXLights.cpp` | 9.13 | `AddBrightLight` and `FindBrightLightColour`: long `switch`, Recipes L, F or X |
+| `save/PCSave.cpp` | 9.22 | `PopulateSlotInfo`, cc 23 |
+| `core/WorldLineOfSightClear.cpp` | 9.24 | two bumps in `IsDiagonalWayClear`; `GetIsLineOfSightClear` has too many arguments |
+| `core/PoolsSaveVehicles.cpp` | 9.32 | `SaveMissionVehicle`, cc 19 |
+| `collision/CollisionLineBox.cpp` | 9.38 | Recipes D and M: 9.09 |
+| `core/WorldLineOfSight.cpp` | 9.53 | `ProcessLineOfSight` keeps its 11 arguments, the test driver calls it; two bumps are left |
+| `core/WorldLineOfSightSectors.cpp` | 9.68 | 12 arguments; changed by you in round 117 |
+| `core/WorldVerticalLine.cpp` | 9.68 | 11 arguments |
+| `core/WorldGround.cpp` | 9.68 | plain numbers as arguments |
+| `core/StreamingRequest.cpp` | 9.68 | plain numbers as arguments |
+| `core/ZoneCullHidden.cpp` | 9.68 | plain numbers as arguments |
+| `core/re3.cpp` | 9.38 | plain numbers and texts as arguments |
+| `core/re3DebugMenu.cpp` | 9.68 | plain numbers as arguments |
+| `core/General.h` | 9.68 | mathematics on plain numbers, no idea |
+| `entities/PhysicalWallImpact.cpp` | 9.68 | `ApplyCollisionAlt`, five arguments |
+| `peds/PedWayAround.cpp` | 9.38 | four alike functions; joined conditions, early returns and a name for "one of two corners is blocked" all stay at 9.38 |
+| `peds/PedFight.cpp` | 9.68 | plain numbers as arguments |
+| `peds/PedIK.cpp` | 9.68 | 13 of 32 plain numbers would have to go |
+| `peds/PedTypeLoad.cpp` | 9.68 | texts as arguments, 6 of 14 |
+| `peds/PopulationInCar.cpp` | 9.68 | two more helpers (Recipe E) stay at 9.68: one finding goes, plain numbers come |
+| `renderer/ParticleMgr.cpp` | 9.38 | the mean complexity of the file; five small functions more give 8.81 |
+| `extras/custompipes.cpp` | 9.68 | 10 with Recipe A, refused: a new member function may not be virtual. Waits for the owner |
+| `extras/postfx.cpp` | 9.68 | the calls of `CPostFX::Render` come from closed files |
+| `fakerw/fake.cpp` | 9.68 | eleven functions of the RenderWare interface with five and six arguments |
+
+Your five suspected bugs are in the original, too, and are listed in `suspected-bugs.md` now.
+
 **YOUR WISH FOR `.c` FILES IS DONE** (2027-01-01 17:51). A new function may stand inside an `#if` of its own in a `.c` file, too: the same checks as for `.cpp`. Two drafts on `campaign/win-try-skyfs-two`, after `campaign/win-117`: `SetUpperCase` and `ReadFromFile`, `skyfs.c` 8.69 to 9.84. Both with `--trial left-out`; the second needs `--read-by-eye` as well, because only `logic.py` proves it. Somebody who did not draw them has to read them.
 
 Your two other wishes would let the checks accept more, so they wait for the owner: two functions of one name in the two halves of an `#if` (`CamDebugView.cpp`), and Recipe A with a struct that an earlier step made (`CollisionSphereTriangle.cpp`).
