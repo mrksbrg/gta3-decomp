@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1765 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1769 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -1043,6 +1043,7 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 27: `CWorld::CallOffChaseForArea`, `CWorld::CallOffChaseForAreaSectorListVehicles` in `WorldCallOffChase.cpp`, fc02f73db0, compared only by eye
 - risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `WorldExplosion.cpp`, c328cb3127, compared only by eye
 - risk 26: `NoteObstacleInPath`, `CRunningScript::RotateObject`, `CWorld::FindObjectsIntersectingAngledCollisionBox` in `WorldFindInCube.cpp`, 61b477b15a
+- risk 26: `CWorld::TestSphereAgainstWorld` in `WorldTestSphere.cpp`, 6931a8cd8f, compared only by eye
 - risk 24: `CWorld::TestSphereAgainstWorld`, `CWorld::TestSphereAgainstSectorList` in `WorldTestSphere.cpp`, f721f45e96
 - risk 21: `CCollision::ProcessSphereTriangle`, `FindClosestEdge` in `CollisionSphereTriangle.cpp`, 383a2b1d7c, compared only by eye
 - risk 20: `CCollision::IsStoredPolyStillValidVerticalLine` in `CollisionVerticalTriangle.cpp`, 032d89fc5f, compared only by eye
@@ -1051,6 +1052,8 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 19: `CCollision::ProcessVerticalLineTriangle`, `IsProjectedOutside` in `CollisionVerticalTriangle.cpp`, a1afd636ae, compared only by eye
 - risk 16: `CCollision::ProcessLineTriangle`, `IsOutsideFlatTriangle` in `CollisionLine.cpp`, deba9d809c, compared only by eye
 - risk 16: `CCollision::ProcessVerticalLineTriangle`, `IsOutsideEdges` in `CollisionVerticalTriangle.cpp`, 11c02d062a, compared only by eye
+- risk 16: `CWorld::TestSphereAgainstWorld`, `FindsBuildingVehicleOrPed` in `WorldTestSphere.cpp`, a44a615e14, compared only by eye
+- risk 16: `CWorld::TestSphereAgainstWorld`, `FindsInTwoLists` in `WorldTestSphere.cpp`, a81c69f713, compared only by eye
 - risk 15: `CCollision::DrawColModel_Coloured`, `StoreBox` in `CollisionDrawColoured.cpp`, 1b25c45104, compared only by eye
 - risk 14: `CWorld::GetIsLineOfSightClear`, `IsDiagonalWayClear` in `WorldLineOfSightClear.cpp`, 404eddc7ac
 - risk 11: `CPathFind::DoPathSearch`, `CPathFind::FindNodeClosestToCoors`, `CRestart::FindClosestHospitalRestartPoint`, `SetPoliceRestartPoint` in `WorldProcess.cpp`, ce37c50586
@@ -1058,6 +1061,7 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 3bab1b57c7
 - risk 10: `CCollision::ProcessVerticalLine`, `IsSurfaceIgnored` in `CollisionVertical.cpp`, 49a853dd2e
 - risk 6: `CCollision::ProcessSphereTriangle`, `FindClosestCorner` in `CollisionSphereTriangle.cpp`, 0269f66073
+- risk 6: `CWorld::TestSphereAgainstWorld`, `FindsInSector` in `WorldTestSphere.cpp`, 623f4441d1
 - risk 4: `CCollision::ProcessSphereTriangle`, `FindClosestPoint` in `CollisionSphereTriangle.cpp`, 89a9bea180
 - risk 4: `CrossesSideOfBox`, `CrossesBoxYZ` in `CollisionTestLine.cpp`, fbbd234d4d
 - risk 4: `BurnEntity`, `BurnVehicle` in `Fire.cpp`, ef332243e0

@@ -332,7 +332,7 @@ G103a,src/core/CamFree.cpp,mac,3,1.08,1218,0.55
 G103b,src/core/CamCar.cpp,mac,3,1.08,905,0.55
 G103c,src/core/CamPed.cpp,mac,3,1.08,1054,0.55
 G103e,src/core/CamScene.cpp,mac,3,1.08,908,0.55
-G103i,src/core/CamHeight.cpp,mac,3,1.08,323,0.55
+G103i,src/core/CamHeight.cpp,lap1,3,1.08,323,0.55
 G105c,src/weapons/WeaponInstantHit.cpp,mac,3,1.28,492,0.39
 G105e,src/weapons/WeaponImpact.cpp,mac,3,1.28,509,0.39
 G105f,src/weapons/WeaponSpread.cpp,mac,3,1.28,488,0.39
