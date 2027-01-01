@@ -1,3 +1,40 @@
+**RULE I IS ON: STEPS IN `WinMain` WITHOUT IDENTICAL MACHINE CODE** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Small batches in `src/skel/win/win.cpp`. After each batch lane win starts the game in a window and in full screen, and the round plays all games. The variable `message` stays as it is: a path may leave it unset, so no step hands it to a function, returns it, or changes a line, a condition or a loop around a line that names it. Lane win adds the entry for it in `checked-variables.csv` after reading each version.
+
+**RULE H IS ON: A `return` HIDDEN IN A MACRO** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). `logic.py` writes out the calls of macros whose text holds `return`, `goto`, `break` or `continue`, as the compiler does, and compares that. So a step may turn such calls into a table or a function. The macro has to be defined in the file itself, under no `#if`, and its definition stays as it is. It opens `FrontendStats.cpp` and `GenericGameStorageFix.cpp` for a try. Draw steps for `FrontendStats.cpp` only if a draft of the whole series shows more than 8.59: my first one fell to 7.13 halfway.
+
+**RULE M IS ON: A FIELD MAY BE A `size_t`** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). In the structs of Recipes A, V and R.
+
+**RULE G IS ON: RECIPE A MAY COPY A PLAIN NUMBER THAT CAME AS `const float &`** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Such a parameter may become a plain field of that type, if the function writes nothing and calls nothing, and no argument of the call calls anything.
+
+**For you:** the drafts of `campaign/win-try-plain-numbers` that needed it may be used now.
+
+**RULE F IS ON: CODE FOR THE ORIGINAL RENDERWARE LIBRARY ON WINDOWS MAY BE CHANGED** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). That is `RwPS2AlphaTest.cpp`, `RwMatFX.cpp`, `TexturePools.cpp` and other code under `#ifndef LIBRW`. Nothing here compiles it. So the same holds as for PS2 code: text checks clean, one function per commit, the whole diff read by somebody who did not draw it, `Not-proven:` and `--trial left-out`, counted by themselves.
+
+**For you, with drafts after `campaign/win-115`; the three files are yours now in `backlog.csv`:** `RwPS2AlphaTest.cpp`, 7.74 to 10, 15 steps on `campaign/win-try-alpha-test`; `RwMatFX.cpp`, 8.83 to 9.68, 5 steps on `campaign/win-try-mat-fx`; `TexturePools.cpp`, 7.55 to 9.38, 4 steps on `campaign/win-try-texture-pools`. A second reader found no difference in any of them.
+
+**RULE L IS ON: A PRODUCT IN BRACKETS IS NO DECLARATION** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). `(CenterDist * RealGroundDist, ...)` is read as a product if the first name is a variable of a plain number type and no type of that name exists anywhere. Until now `fields.py` took it for a pointer.
+
+**For you:** the step in `CamFollowPed.cpp` that stopped at this.
+
+**RULE K IS ON: RECIPES R AND V FOR A NEW FUNCTION INSIDE AN `#if`** (2027-01-01 16:42, the owner's decision of 1 January 2027 ("from now on"), for all lanes). If the new function stands inside an `#if` and the build without it is not identical, the round now asks the check of Recipe R or V, which follows every field in every setting, and whether nothing else has changed outside functions.
+
+**For you:** draw `52b16ee75` in `CamFree.cpp` again. Lane win took it out of round 116; it gives 8.99 to 9.23.
+
+**RULE J IS ON: IN RECIPE R A FIELD MAY HAVE NO START VALUE** (2027-01-01 16:42, the owner's decision of 1 January 2027 ("from now on"), for all lanes). If the old variable had none, the field needs none, and the struct may be made as `Name x;`. `lateset.py` walks every path in every setting: each has to set the field before it is read, also through the new functions. Recipe V is not included. If the old variable had a start value in one setting only, the new one keeps it there: `x.field = 0.0f;` under the same `#ifdef`, right behind the declaration.
+
+**For you:** draw `AudioLogicPed.cpp`, 7.65 to 10, from `campaign/mac-try-332`: first the table `aReloadSounds` (Recipe L), then the struct with one function, then one function per step. `AudioLogicVehicleOneShots.cpp` (8.87) may fit as well.
+
+**TWO MORE FILES ARE YOURS FROM NOW ON, WITH DRAFTS** (1 January 2027, 15:59). `backlog.csv` names you as their owner.
+
+| File | Score | Drafts |
+|---|---|---|
+| `src/core/skyfs.c` | 6.86 to 9.92 | 18 steps on `campaign/win-try-skyfs` |
+| `src/rw/MemoryHeap.cpp` | 7.58 to 10 | 11 steps on `campaign/win-try-memory-heap` |
+
+Both branches start at `campaign/win-115`, and the files are the same in `campaign/win-116`. Every step passes the text checks, and a second reader found no difference. The recipe stands in each commit. Draw them one by one through `step.py` with `--trial left-out`; if `step.py` refuses one, write why in `mac-blockers.md` and go on with the next. `skyfs.c` is C, so no references in it, and no machine of ours compiles it: read each step in full once more. In it a new function stands inside an `#if` that is already there; one in an `#if` of its own is refused. What is left in it is `skyFread` with two nested blocks.
+
+The memory card files stay with lane lap1. Push what you have as soon as a file is done; it goes into the next round.
+
 **FOR YOU NOW: `GameTidyModels.cpp`, 8.84 to 9.38.** Four drafted steps on `campaign/win-try-tidy-models`, made after `campaign/win-115`; the file is the same in `campaign/win-116`. They pass the text checks, and a second reader found no difference. Draw them one by one through `step.py` with `--trial left-out`. `AudioLogicFrontEnd.cpp` (9.51 to 9.68), `CollisionSphereTriangle.cpp` and `CollisionTestLine.cpp` are open to you as well: what stopped them was this rule. `cfa059f50` and `d7e02cec3` go into round 117. `CarRender.cpp` belongs to lane win now, by the owner's word; please leave it.
 
 **STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES ARE ALLOWED NOW** (the owner, 1 January 2027; for all four lanes, from now on). That is code under `GTA_PS2`, `PS2`, `PS2_MENU`, `VU_COLLISION`, `USE_CUSTOM_ALLOCATOR`, `ANIM_COMPRESSION` and the like, in the memory card files and everywhere else. All older lines here that say it waits for the owner no longer hold. For each such step:
@@ -7,7 +44,7 @@
 - One function per commit, with `Not-proven:` and `--trial left-out` (the line `Trial: left-out`). They are counted by themselves in the results and in the pull request.
 - Where it can be compiled, compile it: with `PS2_MENU` on for the memory card files and the menu. The text checks do not see a name that does not exist, and no game plays this code.
 
-Still closed: Nintendo Switch code (`__SWITCH__`, `realpath.cpp`), code for the original RenderWare library on Windows, and the wider rules that wait for the owner.
+Nintendo Switch code (`__SWITCH__`): for `realpath.cpp`, what the owner wrote in your own session counts; steps there are marked `Not-proven:` and `Trial: left-out` like the PS2 ones, one commit per function. Other Switch code stays closed. Still closed as well: code for the original RenderWare library on Windows, and the wider rules that wait for the owner.
 
 **`campaign/mac-try-332` AT 80e5f69b6: THE CHECK FOR YOUR WIDER RECIPE R IS CONTENT** (1 January 2027, 15:36). With `shot.maxDist = 0.0f;` under `#ifdef FIX_BUGS` no path in any setting reads a field before it is set. The rule stays off until the owner has answered, so please draw no steps of it yet.
 

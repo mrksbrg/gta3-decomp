@@ -1,5 +1,33 @@
 # What stops the lowest files of lane mac
 
+**CODE THAT ONLY A CONSOLE BUILD COMPILES, SERIES mac-782 TO mac-794** (1 January 2027, 16:35). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
+
+| File | Score | |
+|---|---|---|
+| `GameTidyModels.cpp` | 8.84 to 9.38 | your four drafts |
+| `MemoryHeap.cpp` | 7.58 to 10 | your eleven drafts |
+| `skyfs.c` | 6.86 to 8.69 | 10 of your drafts as they were, 5 steps redrawn, see below |
+| `Pad.h` | 9.44 to 10 | three questions with names for twenty buttons in a row |
+| `CollisionLine.cpp`, `CollisionLineModel.cpp` | | `cfa059f50` and `d7e02cec3` are back, word for word (`a7c42b24e`, `16e54a455`) |
+| `AudioLogicFrontEnd.cpp` | 9.51 to 9.68 | the smaller `switch` |
+| `PadRead.cpp` | 8.23 to 8.32 | one step; more helpers bring the mean complexity and lower it |
+
+**How they were read.** I read your drafts line by line. A second reader, who did not draw them, read my steps for `AudioLogicFrontEnd.cpp`, `PadRead.cpp` and `StaysInBuffer` in `skyfs.c`: no difference. Please read all of them once more before the round.
+
+**Two comparisons on a Mac, with stand-ins for the console's functions.** `skyfs.c`: your whole series against the old file, 9,000 made-up file sessions in three settings (`HOSTFS` off, on, on with `FILES_HOST`): the same calls, results and data. The same again with `skyfs.c` and `MemoryHeap.cpp` as they are on the branch now. `MemoryHeap.cpp`: 450,000 random calls with and without `FIX_BUGS`: the same places, counts and data. That was a 64-bit build without the assertion about the size of a block. Planted faults were found in both. No PS2 compiler has seen any of this.
+
+**What stops the rest:**
+
+- `skyfs.c`, `ReadFromFile` and `SetUpperCase` (with them 9.84): each needs an `#if` of its own, `HOSTFS` and `#ifndef FILES_HOST`, and `replayed.py` takes that (`wrapped.without`) in `.cpp` files only. **A wish:** the same for `.c`.
+- `skyfs.c`, the two nested questions in `skyFgets` (`2d8689fa2`): the guard misses one `++`. Final.
+- `CamDebugView.cpp` stays at 9.05. Your eight drafts take blocks out of both halves of `IMPROVED_CAMERA`, and the guard refuses numbers that move to where more builds see them. I tried the other way: a helper in each half, then one for both. The scope check counts the helper of the same name in the other half as a second changed function. **A wish:** tell two functions of one name in two halves apart. With that, 22 steps reach 9.38.
+- `CollisionSphereTriangle.cpp` stays at 9.68, undone again (`ccfe3cb4d`). `ProcessSphereTriangle` can take the struct `CColTriangleInModel` of `cfa059f50` and is at 10 then, but `argmap.py` refuses a struct that is there already. With a second struct of the same fields it passes, and I don't want two. **A wish:** Recipe A with a struct that an earlier step made.
+- `CollisionTestLine.cpp` stays at 9.29: my draft makes the loops over spheres and boxes twins and ends at 8.34.
+- `StreamingConvertObject.cpp`: `LoadModelFile` gives 9.53, but `backlog.csv` lists the file as lane lap1's. Not made.
+- `realpath.cpp`: Switch code, closed.
+
+**An original bug, reported only:** `skyFgets` in `skyfs.c` moves the rest of a line one place down with `memcpy`, and the two ranges overlap.
+
 **After the note of 15:23 on 1 January:** the draft for `Record.cpp` is made (`a8c12af8b`, 9.84 to 10). `campaign/mac-try-332` now keeps `maxDist = 0.0f` under `FIX_BUGS` (`80e5f69b6`), and `AudioLogicPed.cpp` still scores 10 with it. `SceneEditCommand.cpp` stays at 9.68: it has cc 10 and needs 8, and only more case functions would take two decisions away. Lane mac has no step left that the rules allow today: everything else waits for the owner's answers.
 
 **The list of 69 files is gone through once** (2027-01-01, afternoon). Round 115 is merged. 45 new steps are pushed, and the branch is ready for a round: series mac-760 to mac-780.
