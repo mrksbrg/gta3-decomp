@@ -38,10 +38,18 @@
 #include "Weather.h"
 #include "Zones.h"
 
+static void
+CollectFloat(uint32 *pIp, int16 i)
+{
+	float tmp;
+
+	tmp = CTheScripts::ReadFloatFromScript(pIp);
+	ScriptParams[i] = *(int32*)&tmp;
+}
+
 void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 {
 	for (int16 i = 0; i < total; i++){
-		float tmp;
 		uint16 varIndex;
 		switch (CTheScripts::Read1ByteFromScript(pIp))
 		{
@@ -65,8 +73,7 @@ void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 			ScriptParams[i] = CTheScripts::Read2BytesFromScript(pIp);
 			break;
 		case ARGUMENT_FLOAT:
-			tmp = CTheScripts::ReadFloatFromScript(pIp);
-			ScriptParams[i] = *(int32*)&tmp;
+			CollectFloat(pIp, i);
 			break;
 		default:
 			script_assert(0);
