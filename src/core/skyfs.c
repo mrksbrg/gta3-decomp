@@ -368,6 +368,22 @@ ReadDirectly(skyFile *fp, void *addr, int bytesRead2)
 	return bytesRead2;
 }
 
+static void
+ReadThroughBuffer(skyFile *fp, void *addr, int cdpos, int bytesRead2)
+{
+	int rd;
+
+	// do the actual read
+	SyncDCache(fp->readBuffer, fp->readBuffer + READBUFFERSIZE);
+	rd = CdStreamRead(4, fp->readBuffer, fp->cdoffset + cdpos, NUM_SECTORS);
+	while(CdStreamSync(4) != 0 || rd == 0) {
+		WaitVBlank();
+		rd = CdStreamRead(4, fp->readBuffer, fp->cdoffset + cdpos, NUM_SECTORS);
+	}
+	memcpy(addr, &fp->readBuffer[fp->bufferPos], bytesRead2);
+	fp->bufferPos += bytesRead2;
+}
+
 static size_t
 skyFread(void *addr, size_t size, size_t count, void *fptr)
 {
@@ -421,7 +437,7 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 #endif
 	{
 		while (numBytesToRead - bytesRead > 0) {
-			int rd, cdpos;
+			int cdpos;
 
 			bytesRead2 = numBytesToRead - bytesRead;
 			if(bytesRead2 >= READBUFFERSIZE && ((uint)addr&0x3F)==0 && (fp->POS % 2048)==0) {
@@ -434,15 +450,7 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 				// have to adjust the amount we can read
 				if(fp->bufferPos + bytesRead2 > READBUFFERSIZE)
 					bytesRead2 = READBUFFERSIZE - fp->bufferPos;
-				// do the actual read
-				SyncDCache(fp->readBuffer, fp->readBuffer + READBUFFERSIZE);
-				rd = CdStreamRead(4, fp->readBuffer, fp->cdoffset + cdpos, NUM_SECTORS);
-				while(CdStreamSync(4) != 0 || rd == 0) {
-					WaitVBlank();
-					rd = CdStreamRead(4, fp->readBuffer, fp->cdoffset + cdpos, NUM_SECTORS);
-				}
-				memcpy(addr, &fp->readBuffer[fp->bufferPos], bytesRead2);
-				fp->bufferPos += bytesRead2;
+				ReadThroughBuffer(fp, addr, cdpos, bytesRead2);
 			}
 
 			addr = (void *) ((RwUInt8 *) addr + bytesRead2);
