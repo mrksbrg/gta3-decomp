@@ -1,3 +1,7 @@
+**RULE G IS ON: RECIPE A MAY COPY A PLAIN NUMBER THAT CAME AS `const float &`** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Such a parameter may become a plain field of that type, if the function writes nothing and calls nothing, and no argument of the call calls anything.
+
+**For you:** the drafts of `campaign/win-try-plain-numbers` that needed it may be used now.
+
 **RULE F IS ON: CODE FOR THE ORIGINAL RENDERWARE LIBRARY ON WINDOWS MAY BE CHANGED** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). That is `RwPS2AlphaTest.cpp`, `RwMatFX.cpp`, `TexturePools.cpp` and other code under `#ifndef LIBRW`. Nothing here compiles it. So the same holds as for PS2 code: text checks clean, one function per commit, the whole diff read by somebody who did not draw it, `Not-proven:` and `--trial left-out`, counted by themselves.
 
 **For you, with drafts after `campaign/win-115`; the three files are yours now in `backlog.csv`:** `RwPS2AlphaTest.cpp`, 7.74 to 10, 15 steps on `campaign/win-try-alpha-test`; `RwMatFX.cpp`, 8.83 to 9.68, 5 steps on `campaign/win-try-mat-fx`; `TexturePools.cpp`, 7.55 to 9.38, 4 steps on `campaign/win-try-texture-pools`. A second reader found no difference in any of them.
