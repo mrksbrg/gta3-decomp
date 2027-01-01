@@ -142,80 +142,95 @@ LookLeftFromCar(CCam *cam)
 	cam->Front.Normalise();
 }
 
+static void
+KeepSideViewClear(CCam *cam, const CVector &TargetCoors)
+{
+	CColPoint colPoint;
+	CEntity *entity;
+
+	cam->Source.z -= 1.0f;
+	if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, colPoint, entity, true, false, false, true, false, true, true)){
+		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+		cam->Source = colPoint.point;
+	}
+	cam->Source.z += 1.0f;
+	cam->Front = cam->CamTargetEntity->GetPosition() - cam->Source;
+	cam->Front.z += 1.1f;
+	if(cam->Mode == CCam::MODE_BEHINDBOAT)
+		cam->Front.z += 1.2f;
+	cam->GetVectorsReadyForRW();
+}
+
+static void
+FindSideView(CCam *cam, float &Dist, float &TargetOrientation, CVector &TargetCoors)
+{
+	CVector TargetFwd;
+
+	TargetCoors = cam->CamTargetEntity->GetPosition();
+	cam->Front = cam->CamTargetEntity->GetPosition() - cam->Source;
+	Dist = cam->Mode == CCam::MODE_CAM_ON_A_STRING ? cam->CA_MAX_DISTANCE : 9.0f;
+	TargetFwd = cam->CamTargetEntity->GetForward();
+	TargetFwd.Normalise();
+	TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
+}
+
+static void
+PlaceCamAtSide(CCam *cam, const CVector &TargetCoors, float Dist, float angle)
+{
+	cam->Source.x = Dist*Cos(angle) + TargetCoors.x;
+	cam->Source.y = Dist*Sin(angle) + TargetCoors.y;
+}
+
+static void
+LookLeftInCar(CCam *cam)
+{
+	if(cam->Mode == CCam::MODE_1STPERSON && cam->CamTargetEntity->IsVehicle()){
+		LookLeftFromCar(cam);
+#ifdef FIX_BUGS
+		// not sure if this is a bug...
+		cam->GetVectorsReadyForRW();
+#endif
+	}
+}
+
 void
 CCam::LookLeft(void)
 {
 	float Dist, TargetOrientation;
-	CVector TargetCoors, TargetFwd;
-	CColPoint colPoint;
-	CEntity *entity;
+	CVector TargetCoors;
 
 	if(IsStringOrBoatCam(this)){
 		LookingLeft = true;
-		TargetCoors = CamTargetEntity->GetPosition();
-		Front = CamTargetEntity->GetPosition() - Source;
-		Dist = Mode == MODE_CAM_ON_A_STRING ? CA_MAX_DISTANCE : 9.0f;
-		TargetFwd = CamTargetEntity->GetForward();
-		TargetFwd.Normalise();
-		TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
-		Source.x = Dist*Cos(TargetOrientation - HALFPI) + TargetCoors.x;
-		Source.y = Dist*Sin(TargetOrientation - HALFPI) + TargetCoors.y;
-		Source.z -= 1.0f;
-		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, false, false, true, false, true, true)){
-			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-			Source = colPoint.point;
-		}
-		Source.z += 1.0f;
-		Front = CamTargetEntity->GetPosition() - Source;
-		Front.z += 1.1f;
-		if(Mode == MODE_BEHINDBOAT)
-			Front.z += 1.2f;
-		GetVectorsReadyForRW();
+		FindSideView(this, Dist, TargetOrientation, TargetCoors);
+		PlaceCamAtSide(this, TargetCoors, Dist, TargetOrientation - HALFPI);
+		KeepSideViewClear(this, TargetCoors);
 	}
-	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
-		LookLeftFromCar(this);
-#ifdef FIX_BUGS
-		// not sure if this is a bug...
-		GetVectorsReadyForRW();
-#endif
-	}
+	LookLeftInCar(this);
+}
+
+static void
+LookRightFromCar(CCam *cam)
+{
+	cam->LookingRight = true;
+	LookAheadFromCar(cam);
+	cam->Front = CrossProduct(cam->Front, cam->Up);
+	cam->Front.Normalise();
 }
 
 void
 CCam::LookRight(void)
 {
 	float Dist, TargetOrientation;
-	CVector TargetCoors, TargetFwd;
-	CColPoint colPoint;
-	CEntity *entity;
+	CVector TargetCoors;
 
 	if(IsStringOrBoatCam(this)){
 		LookingRight = true;
-		TargetCoors = CamTargetEntity->GetPosition();
-		Front = CamTargetEntity->GetPosition() - Source;
-		Dist = Mode == MODE_CAM_ON_A_STRING ? CA_MAX_DISTANCE : 9.0f;
-		TargetFwd = CamTargetEntity->GetForward();
-		TargetFwd.Normalise();
-		TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
-		Source.x = Dist*Cos(TargetOrientation + HALFPI) + TargetCoors.x;
-		Source.y = Dist*Sin(TargetOrientation + HALFPI) + TargetCoors.y;
-		Source.z -= 1.0f;
-		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, false, false, true, false, true, true)){
-			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-			Source = colPoint.point;
-		}
-		Source.z += 1.0f;
-		Front = CamTargetEntity->GetPosition() - Source;
-		Front.z += 1.1f;
-		if(Mode == MODE_BEHINDBOAT)
-			Front.z += 1.2f;
-		GetVectorsReadyForRW();
+		FindSideView(this, Dist, TargetOrientation, TargetCoors);
+		PlaceCamAtSide(this, TargetCoors, Dist, TargetOrientation + HALFPI);
+		KeepSideViewClear(this, TargetCoors);
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
-		LookingRight = true;
-		LookAheadFromCar(this);
-		Front = CrossProduct(Front, Up);
-		Front.Normalise();
+		LookRightFromCar(this);
 #ifdef FIX_BUGS
 		// not sure if this is a bug...
 		GetVectorsReadyForRW();

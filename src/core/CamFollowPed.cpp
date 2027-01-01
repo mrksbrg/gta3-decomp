@@ -541,6 +541,41 @@ UpdatePedCamHeight(CCam *cam, const CVector &CameraTarget, bool &StartedCounting
 	}
 }
 
+// Where the camera turns to get out of a collision, and why
+struct CPedCamAvoiding
+{
+	float AngleToGoTo;
+	bool Shooting;
+	bool PickedASide;
+};
+
+static void
+SetFixedTarget(CCam *cam, const CPedCamAvoiding &avoiding, float &FixedTargetOrientation)
+{
+	if(CPad::GetPad(0)->ForceCameraBehindPlayer() || avoiding.Shooting){
+		if(!avoiding.PickedASide)
+			FixedTargetOrientation = cam->Beta + avoiding.AngleToGoTo;	// can this even happen?
+	}else
+		FixedTargetOrientation = cam->Beta + avoiding.AngleToGoTo;
+}
+
+// From where the player is seen if the camera does not rotate
+struct CPedCamDirect
+{
+	float RotDistance;
+	float TargetOrientation;
+	bool StandingInTrain;
+};
+
+static void
+PlaceCamDirectly(CCam *cam, const CVector &TargetCoors, const CPedCamDirect &direct)
+{
+	SetSourceForDirectView(cam, direct.RotDistance, TargetCoors, direct.TargetOrientation);
+	if(direct.StandingInTrain){
+		PlaceCamInTrain(cam, TargetCoors, direct.TargetOrientation, direct.RotDistance);
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -662,11 +697,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	if(AngleToGoTo != 0.0f){
 		Obscured = true;
 		Rotating = true;
-		if(CPad::GetPad(0)->ForceCameraBehindPlayer() || Shooting){
-			if(!PickedASide)
-				FixedTargetOrientation = Beta + AngleToGoTo;	// can this even happen?
-		}else
-			FixedTargetOrientation = Beta + AngleToGoTo;
+		SetFixedTarget(this, { AngleToGoTo, Shooting, PickedASide }, FixedTargetOrientation);
 
 		// This calculation is only really used to figure out how fast to rotate out of collision
 
@@ -705,10 +736,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 
 	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
-		SetSourceForDirectView(this, RotDistance, TargetCoors, TargetOrientation);
-		if(StandingInTrain){
-			PlaceCamInTrain(this, TargetCoors, TargetOrientation, RotDistance);
-		}
+		PlaceCamDirectly(this, TargetCoors, { RotDistance, TargetOrientation, StandingInTrain });
 		// Beta and Source already set in the rotation code
 	}else{
 		Source = IdealSource;

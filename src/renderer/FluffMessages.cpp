@@ -87,12 +87,19 @@ PickRandomTrafficMessage(const char *&message)
 	}
 }
 
-static void
-PickTrafficMessage(const char *previousMessage, const char *&message)
+// The message that was shown, and where the next one goes
+struct tMessageChange
 {
-	while (previousMessage == message)
+	const char *previousMessage;
+	const char **message;
+};
+
+static void
+PickTrafficMessage(const tMessageChange &change)
+{
+	while (change.previousMessage == *change.message)
 	{
-		PickRandomTrafficMessage(message);
+		PickRandomTrafficMessage(*change.message);
 	}
 }
 
@@ -139,11 +146,11 @@ PickRandomEntertainmentMessage(const char *&message)
 }
 
 static void
-PickEntertainmentMessage(const char *previousMessage, const char *&message)
+PickEntertainmentMessage(const tMessageChange &change)
 {
-	while (previousMessage == message)
+	while (change.previousMessage == *change.message)
 	{
-		PickRandomEntertainmentMessage(message);
+		PickRandomEntertainmentMessage(*change.message);
 	}
 }
 
@@ -168,32 +175,32 @@ PickRandomAirportDoorsMessage(const char *&message)
 }
 
 static void
-PickAirportDoorsMessage(const char *previousMessage, const char *&message)
+PickAirportDoorsMessage(const tMessageChange &change)
 {
-	while (previousMessage == message)
+	while (change.previousMessage == *change.message)
 	{
-		PickRandomAirportDoorsMessage(message);
+		PickRandomAirportDoorsMessage(*change.message);
 	}
 }
 
 static void
-PickAirportFrontMessage(const char *previousMessage, const char *&message)
+PickAirportFrontMessage(const tMessageChange &change)
 {
-	while (previousMessage == message)
+	while (change.previousMessage == *change.message)
 	{
 		switch (CGeneral::GetRandomNumber() % 4)
 		{
 		case 0:
-			message = "WELCOME TO FRANCIS INTERNATIONAL AIRPORT . . .  ";
+			*change.message = "WELCOME TO FRANCIS INTERNATIONAL AIRPORT . . .  ";
 			break;
 		case 1:
-			message = "PLEASE DO NOT LEAVE LUGGAGE UNATTENDED . . .  ";
+			*change.message = "PLEASE DO NOT LEAVE LUGGAGE UNATTENDED . . .  ";
 			break;
 		case 2:
-			message = "FOLLOW 1 FOR LONG AND SHORT TERM PARKING  ";
+			*change.message = "FOLLOW 1 FOR LONG AND SHORT TERM PARKING  ";
 			break;
 		case 3:
-			message = FindTimeMessage();
+			*change.message = FindTimeMessage();
 			break;
 		}
 	}
@@ -238,11 +245,11 @@ PickRandomBusinessMessage(const char *&message)
 }
 
 static void
-PickBusinessMessage(const char *previousMessage, const char *&message)
+PickBusinessMessage(const tMessageChange &change)
 {
-	while (previousMessage == message)
+	while (change.previousMessage == *change.message)
 	{
-		PickRandomBusinessMessage(message);
+		PickRandomBusinessMessage(*change.message);
 	}
 }
 
@@ -252,19 +259,19 @@ void CScrollBar::LoadNextMessage()
 	switch (m_Type)
 	{
 	case SCROLL_BUSINESS:
-		PickBusinessMessage(previousMessage, m_pMessage);
+		PickBusinessMessage({ previousMessage, &m_pMessage });
 		break;
 	case SCROLL_TRAFFIC:
-		PickTrafficMessage(previousMessage, m_pMessage);
+		PickTrafficMessage({ previousMessage, &m_pMessage });
 		break;
 	case SCROLL_ENTERTAINMENT:
-		PickEntertainmentMessage(previousMessage, m_pMessage);
+		PickEntertainmentMessage({ previousMessage, &m_pMessage });
 		break;
 	case SCROLL_AIRPORT_DOORS:
-		PickAirportDoorsMessage(previousMessage, m_pMessage);
+		PickAirportDoorsMessage({ previousMessage, &m_pMessage });
 		break;
 	case SCROLL_AIRPORT_FRONT:
-		PickAirportFrontMessage(previousMessage, m_pMessage);
+		PickAirportFrontMessage({ previousMessage, &m_pMessage });
 		break;
 	case SCROLL_STORE:
 		PickStoreMessage(previousMessage, m_pMessage);

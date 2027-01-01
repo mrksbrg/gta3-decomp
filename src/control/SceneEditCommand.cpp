@@ -84,79 +84,64 @@ SelectAndMoveVehicle(void)
 	PlaceMovedVehicle();
 }
 
+static void
+LetActorGetOutOfCar(void)
+{
+	CSceneEdit::SelectActor();
+	ProcessGetOutCommand();
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
+	typedef void (*ProcessCommandOfMovie)(void);
+	// A command that needs one function only
+	struct tCommandOfMovie
+	{
+		int16 command;
+		ProcessCommandOfMovie process;
+	};
+	static const tCommandOfMovie aCommands[] = {
+		{ MOVIE_NEW_ACTOR, AddActorToMovie },
+		{ MOVIE_MOVE_ACTOR, ProcessMoveActorCommand },
+		{ MOVIE_SELECT_ACTOR, SelectActor },
+		{ MOVIE_DELETE_ACTOR, ProcessDeleteActorCommand },
+		{ MOVIE_NEW_VEHICLE, AddVehicleToMovie },
+		{ MOVIE_MOVE_VEHICLE, SelectAndMoveVehicle },
+		{ MOVIE_SELECT_VEHICLE, SelectVehicle },
+		{ MOVIE_DELETE_VEHICLE, ProcessDeleteVehicleCommand },
+		{ MOVIE_GIVE_WEAPON, ProcessGiveWeaponCommand },
+		{ MOVIE_GOTO, ChooseWhoGoesWhere },
+		{ MOVIE_GOTO_WAIT, ChooseWhoGoesWhere },
+		{ MOVIE_GET_IN_CAR, ProcessGetInCommand },
+		{ MOVIE_GET_OUT_CAR, LetActorGetOutOfCar },
+		{ MOVIE_KILL, ProcessKillCommand },
+		{ MOVIE_WAIT, ProcessWaitCommand },
+		{ MOVIE_POSITION_CAMERA, ProcessPositionCameraCommand },
+		{ MOVIE_SET_CAMERA_TARGET, ProcessCameraTargetCommand },
+		{ MOVIE_SAVE_MOVIE, SaveMovie },
+		{ MOVIE_LOAD_MOVIE, LoadMovie },
+	};
 	if (!m_bCommandActive) {
 		ClearForNewCommand();
 		ChooseCommand();
 		return;
 	}
+	for (const tCommandOfMovie &row : aCommands) {
+		if (row.command == m_nCurrentCommand) {
+			row.process();
+			return;
+		}
+	}
 	switch (m_nCurrentCommand) {
 	case MOVIE_DO_NOTHING:
 		m_bCommandActive = false;
-		break;
-	case MOVIE_NEW_ACTOR:
-		AddActorToMovie();
-		break;
-	case MOVIE_MOVE_ACTOR:
-		ProcessMoveActorCommand();
-		break;
-	case MOVIE_SELECT_ACTOR:
-		SelectActor();
-		break;
-	case MOVIE_DELETE_ACTOR:
-		ProcessDeleteActorCommand();
-		break;
-	case MOVIE_NEW_VEHICLE:
-		AddVehicleToMovie();
-		break;
-	case MOVIE_MOVE_VEHICLE:
-		SelectAndMoveVehicle();
-		break;
-	case MOVIE_SELECT_VEHICLE:
-		SelectVehicle();
-		break;
-	case MOVIE_DELETE_VEHICLE:
-		ProcessDeleteVehicleCommand();
-		break;
-	case MOVIE_GIVE_WEAPON:
-		ProcessGiveWeaponCommand();
-		break;
-	case MOVIE_GOTO:
-	case MOVIE_GOTO_WAIT:
-		ChooseWhoGoesWhere();
-		break;
-	case MOVIE_GET_IN_CAR:
-		ProcessGetInCommand();
-		break;
-	case MOVIE_GET_OUT_CAR:
-		SelectActor();
-		ProcessGetOutCommand();
-		break;
-	case MOVIE_KILL:
-		ProcessKillCommand();
 		break;
 	case MOVIE_FLEE:
 		ChooseWhoFlees();
 		CancelFleeOnCircle();
 		break;
-	case MOVIE_WAIT:
-		ProcessWaitCommand();
-		break;
-	case MOVIE_POSITION_CAMERA:
-		ProcessPositionCameraCommand();
-		break;
-	case MOVIE_SET_CAMERA_TARGET:
-		ProcessCameraTargetCommand();
-		break;
 	case MOVIE_SELECT_CAMERA_MODE:
 		m_bCommandActive = false;
-		break;
-	case MOVIE_SAVE_MOVIE:
-		SaveMovie();
-		break;
-	case MOVIE_LOAD_MOVIE:
-		LoadMovie();
 		break;
 	case MOVIE_PLAY_MOVIE:
 		InitPlayback();
