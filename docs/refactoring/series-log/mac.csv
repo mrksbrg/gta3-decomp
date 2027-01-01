@@ -827,4 +827,4 @@ mac-825,src/skel/realpath.cpp,smell Primitive Obsession,2027-01-01 22:20,58d03b0
 mac-826,src/entities/PhysicalMovable.cpp,smell Excess Number of Function Arguments,2027-01-01 22:25,33bf3218d4,9.68,1,2027-01-01 22:27,5283576c27,10.0,kept,9.9
 mac-827,src/entities/PhysicalWallImpact.cpp,smell Excess Number of Function Arguments,2027-01-01 22:27,95ea012190,9.68,1,2027-01-01 22:29,5526aacf69,10.0,kept,9.9
 mac-828,src/collision/CollisionVertical.cpp,smell Excess Number of Function Arguments,2027-01-01 22:29,afbb8a6d1c,9.38,2,2027-01-01 22:32,c76ee75700,9.68,undone,9.9
-mac-829,src/collision/CollisionVertical.cpp,smell Excess Number of Function Arguments,2027-01-01 22:36,02bda6cadb,9.38,,,,,open,
+mac-829,src/collision/CollisionVertical.cpp,smell Excess Number of Function Arguments,2027-01-01 22:36,02bda6cadb,9.38,2,2027-01-01 22:38,0938f91360,9.68,kept,
