@@ -140,6 +140,24 @@ DrawWithoutAlphaTest(RxD3D8InstanceData *instancedData)
 	}
 }
 
+static void
+SetVertexAlpha(RxD3D8InstanceData *instancedData, RwBool &vertexAlphaBlend)
+{
+	if (instancedData->vertexAlpha || (0xFF != instancedData->material->color.alpha)) {
+		if (!vertexAlphaBlend) {
+			vertexAlphaBlend = TRUE;
+
+			_rwD3D8RenderStateVertexAlphaEnable(TRUE);
+		}
+	} else {
+		if (vertexAlphaBlend) {
+			vertexAlphaBlend = FALSE;
+
+			_rwD3D8RenderStateVertexAlphaEnable(FALSE);
+		}
+	}
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -222,19 +240,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 			}
 		}
 
-		if (instancedData->vertexAlpha || (0xFF != instancedData->material->color.alpha)) {
-			if (!vertexAlphaBlend) {
-				vertexAlphaBlend = TRUE;
-
-				_rwD3D8RenderStateVertexAlphaEnable(TRUE);
-			}
-		} else {
-			if (vertexAlphaBlend) {
-				vertexAlphaBlend = FALSE;
-
-				_rwD3D8RenderStateVertexAlphaEnable(FALSE);
-			}
-		}
+		SetVertexAlpha(instancedData, vertexAlphaBlend);
 
 		if (lighting) {
 			if (instancedData->vertexAlpha) {
