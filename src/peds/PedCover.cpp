@@ -110,7 +110,7 @@ static bool
 CanTakeCoverAt(CPed *ped, CVector &duckPos)
 {
 	return CWorld::TestSphereAgainstWorld(duckPos, 0.5f, nil, { true, true, true, false, false, false })
-		&& CWorld::GetIsLineOfSightClear(ped->GetPosition(), duckPos, 1, 0, 0, 1, 0, 0, 0);
+		&& CWorld::GetIsLineOfSightClear(ped->GetPosition(), duckPos, { 1, 0, 0, 1, 0, 0, 0 });
 }
 
 static bool

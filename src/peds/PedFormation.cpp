@@ -113,7 +113,7 @@ static bool
 CanAppearAt(CPed *ped, const CVector &appropriatePos, const CVector &warpToPos)
 {
 	return !TheCamera.IsSphereVisible(appropriatePos, 0.6f)
-		&& CWorld::GetIsLineOfSightClear(appropriatePos, warpToPos, true, true, false, true, false, false, false)
+		&& CWorld::GetIsLineOfSightClear(appropriatePos, warpToPos, { true, true, false, true, false, false, false })
 		&& !CWorld::TestSphereAgainstWorld(appropriatePos, 0.6f, ped, { true, true, false, true, false, false });
 }
 

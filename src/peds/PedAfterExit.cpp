@@ -13,7 +13,7 @@
 static bool
 IsFreePlaceNearVehicle(CPed *ped, CVector &vehPos, CVector &potentialPos, CVector &adjustedPotentialPos)
 {
-	return CWorld::GetIsLineOfSightClear(vehPos, adjustedPotentialPos, true, false, false, true, false, false, false)
+	return CWorld::GetIsLineOfSightClear(vehPos, adjustedPotentialPos, { true, false, false, true, false, false, false })
 		&& !CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, ped, { true, false, false, true, false, false });
 }
 

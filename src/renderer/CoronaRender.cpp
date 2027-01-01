@@ -103,7 +103,7 @@ UpdateSightAndStreak(CRegisteredCorona *corona, const CVector &spriteCoors)
 		corona->lastLOScheck = CTimer::GetTimeInMilliseconds();
 		corona->sightClear = CWorld::GetIsLineOfSightClear(
 			corona->coors, TheCamera.Cams[TheCamera.ActiveCam].Source,
-			true, true, false, false, false, true, false);
+			{ true, true, false, false, false, true, false });
 	}
 
 	// add new streak point

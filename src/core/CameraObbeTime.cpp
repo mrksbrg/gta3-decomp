@@ -47,7 +47,7 @@ HasLostPlayer(CCamera *camera, float maxDist)
 {
 	CVector fwd;
 
-	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camera->m_vecFixedModeSource, true, false, false, false, false, false, false))
+	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camera->m_vecFixedModeSource, { true, false, false, false, false, false, false }))
 		return true;
 
 	fwd = FindWayToPlayer(camera);
@@ -73,7 +73,7 @@ IsOutOfReach(const CVector &fwd, float maxDist)
 static bool
 IsTargetHidden(CCamera *camera)
 {
-	return !CWorld::GetIsLineOfSightClear(camera->pTargetEntity->GetPosition(), camera->Cams[camera->ActiveCam].Source, true, false, false, false, false, false, false);
+	return !CWorld::GetIsLineOfSightClear(camera->pTargetEntity->GetPosition(), camera->Cams[camera->ActiveCam].Source, { true, false, false, false, false, false, false });
 }
 
 static bool
@@ -99,7 +99,7 @@ IsFixedViewBlocked(CCamera *camera)
 {
 	if(IsPlayerInBoat())
 		return true;
-	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camera->m_vecFixedModeSource, true, false, false, false, false, false, false))
+	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camera->m_vecFixedModeSource, { true, false, false, false, false, false, false }))
 		return true;
 	return false;
 }

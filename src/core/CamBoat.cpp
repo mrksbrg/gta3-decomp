@@ -39,7 +39,7 @@ IsBoatViewClear(const CVector &TargetCoors, const tBoatView &view)
 		(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-view.c, -view.s, 0.0f) +
 		TargetCoors;
 	TestPoint.z = view.WaterLevel + TheCamera.CarZoomValueSmooth;
-	return CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
+	return CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, { true, false, false, true, false, true, true });
 }
 
 static float

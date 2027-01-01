@@ -116,14 +116,14 @@ TestBothSidesOfAim(CCam *cam, bool &FailedTestTwelveFramesAgo)
 {
 	CVector TestPoint;
 	FindAimTestPoint(cam, TestPoint);
-	if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
+	if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, { true, true, false, true, false, true, true })){
 		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
 		FailedTestTwelveFramesAgo = true;
 	}else{
 		TestPoint.x = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Cos(cam->Beta - DEGTORAD(35.0f)) + cam->Source.x;
 		TestPoint.y = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Sin(cam->Beta - DEGTORAD(35.0f)) + cam->Source.y;
 		TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
-		if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
+		if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, { true, true, false, true, false, true, true })){
 			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
 			FailedTestTwelveFramesAgo = true;
 		}else
@@ -135,7 +135,7 @@ static void
 TestAimForWalls(CCam *cam, const CVector &TargetCoors, bool &FailedTestTwelveFramesAgo)
 {
 	if(cam->m_bCollisionChecksOn){
-		if(!CWorld::GetIsLineOfSightClear(TargetCoors, cam->Source, true, true, false, true, false, true, true)){
+		if(!CWorld::GetIsLineOfSightClear(TargetCoors, cam->Source, { true, true, false, true, false, true, true })){
 			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
 			FailedTestTwelveFramesAgo = true;
 		}else{

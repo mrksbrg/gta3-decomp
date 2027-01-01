@@ -418,7 +418,7 @@ static bool
 IsCloseEnoughToHover(CHeli *heli, float fTargetDist, float targetHeight)
 {
 	return fTargetDist < 1.0f ||
-	       fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false, false);
+	       fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), { true, false, false, false, false, false, false });
 }
 
 static bool
@@ -530,7 +530,7 @@ CheckLineOfSight(CHeli *heli, int shootTimeout)
 {
 	// Check if line of sight is clear
 	if (IsReadyToShootSinceNow(heli, shootTimeout)) {
-		if (CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false, false)) {
+		if (CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), { true, false, false, false, false, false, false })) {
 			if (heli->m_heliStatus == HELI_STATUS_HOVER2)
 				heli->m_heliStatus = HELI_STATUS_HOVER;
 		}

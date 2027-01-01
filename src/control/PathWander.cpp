@@ -156,7 +156,7 @@ CanSeeNode(CPathFind *paths, int next, const CVector &coors)
 	pedCoors.z += 1.0f;
 	CVector nodeCoors = paths->m_pathNodes[next].GetPosition();
 	nodeCoors.z += 1.0f;
-	return CWorld::GetIsLineOfSightClear(pedCoors, nodeCoors, true, false, false, false, false, false, false);
+	return CWorld::GetIsLineOfSightClear(pedCoors, nodeCoors, { true, false, false, false, false, false, false });
 }
 
 static void

@@ -120,7 +120,7 @@ CPed::FindBestCoordsFromNodes(CVector unused, CVector *bestCoords)
 	CVector seekObjPos = m_vecSeekPos;
 	seekObjPos.z += 1.0f;
 
-	if (CWorld::GetIsLineOfSightClear(ourPos, seekObjPos, true, false, false, true, false, false, false))
+	if (CWorld::GetIsLineOfSightClear(ourPos, seekObjPos, { true, false, false, true, false, false, false }))
 		return false;
 
 	m_pNextPathNode = nil;

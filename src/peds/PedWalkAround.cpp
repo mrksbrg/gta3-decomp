@@ -545,7 +545,7 @@ IsStuckAtCorner(CPed *ped, bool currentRouteIsClear, const CVector &posToHead, c
 	return !currentRouteIsClear ||
 		((posToHead - ped->GetPosition()).Magnitude2D() < 0.8f &&
 			!CWorld::GetIsLineOfSightClear(ped->GetPosition() + ped->GetForward(), nextPosToHead,
-			true, true, true, true, true, true, false));
+			{ true, true, true, true, true, true, false }));
 }
 
 static void
@@ -555,14 +555,14 @@ HeadForNextCorner(CPed *ped, const CMatrix &objMat, const WayAroundObject &way, 
 	FindNextWayAround(ped, nextWalkAround);
 
 	CVector nextPosToHead = objMat * LocalPosForWalkAround(way, nextWalkAround);
-	bool nextRouteIsClear = CWorld::GetIsLineOfSightClear(ped->GetPosition(), nextPosToHead, true, true, true, true, true, true, false);
+	bool nextRouteIsClear = CWorld::GetIsLineOfSightClear(ped->GetPosition(), nextPosToHead, { true, true, true, true, true, true, false });
 
 	if(nextRouteIsClear)
 		ped->m_walkAroundType = nextWalkAround;
 	else {
 		CVector posToHead = objMat * LocalPosForWalkAround(way, ped->m_walkAroundType);
 		bool currentRouteIsClear = CWorld::GetIsLineOfSightClear(ped->GetPosition(), posToHead,
-			true, true, true, true, true, true, false);
+			{ true, true, true, true, true, true, false });
 
 		/* Either;
 		 *	- Some obstacle came in and it's impossible to reach current destination

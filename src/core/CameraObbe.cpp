@@ -134,7 +134,7 @@ FindCamPosAheadOfWalker(CVector &camPos, float ahead, float up)
 static bool
 WatchPlayerIfInSight(CCamera *camera, const CVector &camPos)
 {
-	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
+	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, { true, false, false, false, false, false, false }))
 		return false;
 
 	WatchPlayerFrom(camera, camPos);
@@ -180,7 +180,7 @@ WatchFromWheelOfPoliceCar(CCamera *camera, CVehicle *veh)
 
 	target = Multiply3x3(veh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
 	target += veh->GetPosition();
-	if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
+	if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, { true, false, false, false, false, false, false }))
 		return false;
 	camera->TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
 	return true;
@@ -210,7 +210,7 @@ WatchPlayerPassing(CCamera *camera, CVector &camPos, float height, float maxDist
 	CVector fwd;
 
 	PutCamAboveGround(camPos, height);
-	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
+	if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, { true, false, false, false, false, false, false }))
 		return false;
 
 	fwd = FindPlayerCoors() - camPos;
@@ -253,7 +253,7 @@ WatchFromWheel(CCamera *camera)
 		return false;
 	target = Multiply3x3(FindPlayerVehicle()->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
 	target += FindPlayerVehicle()->GetPosition();
-	if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
+	if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, { true, false, false, false, false, false, false }))
 		return false;
 	camera->TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
 	return true;

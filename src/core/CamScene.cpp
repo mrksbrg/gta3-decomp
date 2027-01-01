@@ -380,19 +380,19 @@ TurnAroundDeadPed(CCam *cam)
 			CVector(4.0f * Cos(cam->Alpha) * Cos(cam->Beta),
 			        4.0f * Cos(cam->Alpha) * Sin(cam->Beta),
 			        4.0f * Sin(cam->Alpha));
-		bool Safe1 = CWorld::GetIsLineOfSightClear(TestPoint, cam->CamTargetEntity->GetPosition(), true, false, false, true, false, true, true);
+		bool Safe1 = CWorld::GetIsLineOfSightClear(TestPoint, cam->CamTargetEntity->GetPosition(), { true, false, false, true, false, true, true });
 
 		TestPoint = cam->CamTargetEntity->GetPosition() +
 			CVector(4.0f * Cos(cam->Alpha) * Cos(cam->Beta + DEGTORAD(120.0f)),
 			        4.0f * Cos(cam->Alpha) * Sin(cam->Beta + DEGTORAD(120.0f)),
 			        4.0f * Sin(cam->Alpha));
-		bool Safe2 = CWorld::GetIsLineOfSightClear(TestPoint, cam->CamTargetEntity->GetPosition(), true, false, false, true, false, true, true);
+		bool Safe2 = CWorld::GetIsLineOfSightClear(TestPoint, cam->CamTargetEntity->GetPosition(), { true, false, false, true, false, true, true });
 
 		TestPoint = cam->CamTargetEntity->GetPosition() +
 			CVector(4.0f * Cos(cam->Alpha) * Cos(cam->Beta - DEGTORAD(120.0f)),
 			        4.0f * Cos(cam->Alpha) * Sin(cam->Beta - DEGTORAD(120.0f)),
 			        4.0f * Sin(cam->Alpha));
-		bool Safe3 = CWorld::GetIsLineOfSightClear(TestPoint, cam->CamTargetEntity->GetPosition(), true, false, false, true, false, true, true);
+		bool Safe3 = CWorld::GetIsLineOfSightClear(TestPoint, cam->CamTargetEntity->GetPosition(), { true, false, false, true, false, true, true });
 
 		SafeToRotate = Safe1 && Safe2 && Safe3;
 
@@ -463,7 +463,7 @@ CCam::ProcessArrestCamOne(void)
 	if(HasNoGroundOrRoof(Source, found, Ground))
 		return false;
 	Source.z = Ground + 0.25f;
-	if(!CWorld::GetIsLineOfSightClear(Source, CopCoors, true, true, false, true, false, true, true)){
+	if(!CWorld::GetIsLineOfSightClear(Source, CopCoors, { true, true, false, true, false, true, true })){
 		Beta += DEGTORAD(115.0f);
 		Source = PlayerCoors + 9.5f*CVector(Cos(Beta), Sin(Beta), 0.0f);
 		Source.z += 6.0f;
@@ -477,7 +477,7 @@ CCam::ProcessArrestCamOne(void)
 
 		CopCoors.z += 0.35f;
 		Front = CopCoors - Source;
-		if(!CWorld::GetIsLineOfSightClear(Source, CopCoors, true, true, false, true, false, true, true))
+		if(!CWorld::GetIsLineOfSightClear(Source, CopCoors, { true, true, false, true, false, true, true }))
 			return false;
 	}
 	CopCoors.z += 0.35f;
@@ -520,7 +520,7 @@ CCam::ProcessArrestCamTwo(void)
 		ToCamera.Normalise();
 		TargetCoors.x += 0.4f*ToCamera.x;
 		TargetCoors.y += 0.4f*ToCamera.y;
-		if(CWorld::GetIsLineOfSightClear(Source, TargetCoors, true, true, false, true, false, true, true)){
+		if(CWorld::GetIsLineOfSightClear(Source, TargetCoors, { true, true, false, true, false, true, true })){
 			Source.z += 5.5f;
 			TargetCoors += CVector(-0.8f*ToCamera.x, -0.8f*ToCamera.y, 2.2f);
 			m_cvecTargetCoorsForFudgeInter = TargetCoors;

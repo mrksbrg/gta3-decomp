@@ -487,7 +487,7 @@ CPed::CreateDeadPedWeaponPickups(void)
 		pickupPos2 += distance * pedToPickup;
 
 		// pickup must be on ground and line to its edge must be clear
-		if (!found || CWorld::GetIsLineOfSightClear(pickupPos2, pedPos, true, false, false, false, false, false, false)) {
+		if (!found || CWorld::GetIsLineOfSightClear(pickupPos2, pedPos, { true, false, false, false, false, false, false })) {
 			// otherwise try another position (but disregard second check apparently)
 			angleToPed += 3.14f;
 			pickupPos = GetPosition();

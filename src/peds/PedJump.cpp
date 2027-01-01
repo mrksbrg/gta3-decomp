@@ -64,7 +64,7 @@ CPed::CanPedJumpThis(CEntity *unused, CVector *damageNormal)
 	}
 
 	CVector forwardPos = pos + forwardOffset;
-	return CWorld::GetIsLineOfSightClear(pos, forwardPos, true, false, false, true, false, false, false);
+	return CWorld::GetIsLineOfSightClear(pos, forwardPos, { true, false, false, true, false, false, false });
 }
 #else
 bool
@@ -77,7 +77,7 @@ CPed::CanPedJumpThis(CEntity *unused)
 		forward.y + pos.y,
 		pos.z);
 
-	return CWorld::GetIsLineOfSightClear(pos, forwardPos, true, false, false, true, false, false, false);
+	return CWorld::GetIsLineOfSightClear(pos, forwardPos, { true, false, false, true, false, false, false });
 }
 #endif
 

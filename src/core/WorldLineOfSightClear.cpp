@@ -170,9 +170,7 @@ IsDiagonalWayClear(const CSectorWay &way, const CVector &point1, const CVector &
 }
 
 bool
-CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool checkBuildings, bool checkVehicles,
-                              bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough,
-                              bool ignoreSomeObjects)
+CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, const CSightChecks &checks)
 {
 	int xstart, xend;
 	int ystart, yend;
@@ -190,17 +188,17 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 
 	if(xstart == xend && ystart == yend) {
 		// Only one sector
-		return GetIsLineOfSightSectorClear(*GetSector(xstart, ystart), CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+		return GetIsLineOfSightSectorClear(*GetSector(xstart, ystart), CColLine(point1, point2), { checks.checkBuildings, checks.checkVehicles, checks.checkPeds, checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects });
 	} else if(xstart == xend) {
 		// Only step in y
-		if(!IsColumnClear({ xstart, ystart, yend }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
+		if(!IsColumnClear({ xstart, ystart, yend }, CColLine(point1, point2), { checks.checkBuildings, checks.checkVehicles, checks.checkPeds, checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects }))
 			return false;
 	} else if(ystart == yend) {
 		// Only step in x
-		if(!IsRowClear({ ystart, xstart, xend }, point1, point2, { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
+		if(!IsRowClear({ ystart, xstart, xend }, point1, point2, { checks.checkBuildings, checks.checkVehicles, checks.checkPeds, checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects }))
 			return false;
 	} else {
-		if(!IsDiagonalWayClear({ xstart, xend, ystart, yend }, point1, point2, { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
+		if(!IsDiagonalWayClear({ xstart, xend, ystart, yend }, point1, point2, { checks.checkBuildings, checks.checkVehicles, checks.checkPeds, checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects }))
 			return false;
 	}
 

@@ -100,7 +100,7 @@ static bool
 HasProjectileHit(CVector &pos, int i)
 {
 	return CProjectileInfo::ms_apProjectile[i]->bHasCollided
-		|| !CWorld::GetIsLineOfSightClear(gaProjectileInfo[i].m_vecPos, pos, true, true, true, true, false, false, false)
+		|| !CWorld::GetIsLineOfSightClear(gaProjectileInfo[i].m_vecPos, pos, { true, true, true, true, false, false, false })
 		|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (HitsAircraft(pos));
 }
 

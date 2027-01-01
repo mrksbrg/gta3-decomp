@@ -153,7 +153,7 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 		source = *fireSource - DotProduct(source, shooter->GetForward()) * shooter->GetForward();
 	}
 
-	if (CWorld::GetIsLineOfSightClear(source, target, true, true, false, true, false, false, false)) {
+	if (CWorld::GetIsLineOfSightClear(source, target, { true, true, false, true, false, false, false })) {
 		CProjectileInfo::AddProjectile(shooter, m_eWeaponType, *fireSource, power);
 		return true;
 	}

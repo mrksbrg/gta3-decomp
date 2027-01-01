@@ -26,7 +26,7 @@ FindPedCommentVolume(cAudioManager *audio, uint16 sound)
 		Vol = PED_COMMENT_VOLUME;
 		break;
 	default:
-		if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), audio->m_sQueueSample.m_vecPos, true, false, false, false, false, false, false))
+		if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), audio->m_sQueueSample.m_vecPos, { true, false, false, false, false, false, false }))
 			Vol = PED_COMMENT_VOLUME;
 		else
 			Vol = PED_COMMENT_VOLUME_BEHIND_WALL;
