@@ -757,3 +757,4 @@ mac-755,src/audio/AudioLogic.cpp,smell Complex Method,2027-01-01 10:25,c30fd2d30
 mac-756,src/vehicles/CarRender.cpp,smell Complex Method,2027-01-01 10:29,bf2f7856fa,9.68,0,2027-01-01 10:29,bf7ed49b36,9.68,undone
 mac-757,src/vehicles/CarBodywork.cpp,smell Complex Method,2027-01-01 10:29,ba033f9fdd,9.1,7,2027-01-01 10:34,dbab354df7,10.0,kept
 mac-758,src/entities/PhysicalWallImpact.cpp,smell Complex Method,2027-01-01 10:35,a653c5fce1,9.53,2,2027-01-01 10:36,fcb62b8519,9.68,kept
+mac-759,src/core/ControllerSettingsFile.cpp,smell Complex Method,2027-01-01 10:37,7357482bb1,9.53,,,,,open
