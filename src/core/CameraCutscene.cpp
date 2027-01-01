@@ -53,47 +53,65 @@ ClearPathSplines(CCamera *camera)
 			camera->m_arrPathArray[i].m_arr_PathData[j] = 0.0f;
 }
 
+// Which value comes next, and the part of its text that was read
+struct PathValueReader
+{
+	int i;
+	int j;
+	int n;
+	char token[32];
+
+	void StartToken(void) { memset(token, 0, 32); n = 0; }
+};
+
+static bool
+IsPartOfNumber(char c)
+{
+	return IsOneOf(c, '+', '-', '.',
+	                  '0', '1', '2', '3', '4',
+	                  '5', '6', '7', '8', '9',
+	                  'e', 'E');
+}
+
+// false at the end of the text
+static bool
+TakePathCharacter(CCamera *cam, PathValueReader &reader, char c)
+{
+	if(IsPartOfNumber(c)){
+		reader.token[reader.n++] = c;
+		return true;
+	}
+	if(c == ',' || c == ';'){
+		StorePathValue(cam, reader.i, reader.j, reader.token);
+		if(c == ','){
+			reader.j++;
+		}else{
+			reader.i++;
+			reader.j = 0;
+		}
+		reader.StartToken();
+	}
+	return c != '\0';
+}
+
 void
 CCamera::LoadPathSplines(int file)
 {
 	bool reading = true;
-	char c, token[32] = { 0 };
-	int i, j, n;
+	char c;
+	PathValueReader reader;
 
-	n = 0;
+	reader.i = 0;
+	reader.j = 0;
+	reader.StartToken();
 
 	ClearPathSplines(this);
 
 	m_bStartingSpline = false;
 
-	i = 0;
-	j = 0;
 	while(reading){
 		CFileMgr::Read(file, &c, 1);
-		if(IsOneOf(c, '+', '-', '.',
-		              '0', '1', '2', '3', '4',
-		              '5', '6', '7', '8', '9',
-		              'e', 'E')){
-			token[n++] = c;
-		}else switch(c){
-		case '\0':
-			reading = false;
-			break;
-
-		case ',':
-			StorePathValue(this, i, j, token);
-			j++;
-			memset(token, 0, 32);
-			n = 0;
-			break;
-
-		case ';':
-			StorePathValue(this, i, j, token);
-			i++;
-			j = 0;
-			memset(token, 0, 32);
-			n = 0;
-		}
+		reading = TakePathCharacter(this, reader, c);
 	}
 }
 
