@@ -85,9 +85,9 @@ static void
 AimAtLookDirection(CPed *ped)
 {
 	if (ped->IsPlayer()) {
-		ped->bCanPointGunAtTarget = ped->m_pedIK.PointGunInDirection(ped->m_fLookDirection, ((CPlayerPed*)ped)->m_fFPSMoveHeading);
+		ped->bCanPointGunAtTarget = ped->m_pedIK.PointGunInDirection({ ped->m_fLookDirection, ((CPlayerPed*)ped)->m_fFPSMoveHeading });
 	} else {
-		ped->bCanPointGunAtTarget = ped->m_pedIK.PointGunInDirection(ped->m_fLookDirection, 0.0f);
+		ped->bCanPointGunAtTarget = ped->m_pedIK.PointGunInDirection({ ped->m_fLookDirection, 0.0f });
 	}
 }
 

@@ -1,5 +1,48 @@
 **STEPS IN `realpath.cpp` MAY GO INTO A ROUND** (2027-01-01 17:56). The owner's decision of 1 January 2027 for the Nintendo Switch code in this one file, changing and publishing. As with PS2-only code: text checks clean, one function per commit, `Not-proven:` and `--trial left-out`, the whole diff read by somebody who did not draw it. Push them with your next batch. Other Switch code stays closed.
 
+**NEW WORK: 36 FILES OF LANE lap1 ARE YOURS NOW** (2027-01-01 19:22). `backlog.csv` names you as their owner. Not lent: the memory card files, all `Frontend*` and `FrontEndControls*` files, `MenuScreensCustom.cpp`, `PedDamage.cpp`, `frontendoption.cpp`, `win.cpp`, `mainSplash.cpp`, and what needs the Windows compiler (`sampman_miles*`, `WeaponInstantHit.cpp`, `CarGenProcess.cpp`). Start after `campaign/win-118` once it is published, or after `campaign/win-117` and your own branch; lane lap1 has no newer pushed step in these files. One file after the other, the first ones gain most. Round 118 was already running when `b28960f01` came; it goes into round 119.
+
+| File | Now | What was tried, or what stops it |
+|---|---|---|
+| `entities/PhysicalImpact.cpp` | 8.20 | `ApplyCollision`: six bumps, nesting 6. The order of the calls is what the checks look at |
+| `extras/ini.h` | 8.19 | 8.56 with one helper, but `auto` gives it a private type. Recipe R for a struct in a header is not there |
+| `extras/debugmenu.cpp` | 8.41 | functions written by a macro were refused; rule H (written-out macros) is new since then |
+| `extras/debugmenu.h` | 9.09 | the same; functions with eight arguments |
+| `peds/Ped.h` | 8.49 | the scorer reads the rest of the file as one long `operator new`: a wrong reading, no idea |
+| `peds/PedLineUp.cpp` | 8.59 | 8.91 with Recipes X and W. 9.50 with Recipe R, refused then since `vehAnim` and `zBlend` have no start value: rule J allows that now. Start with this one |
+| `peds/PedFightStrike.cpp` | 8.73 | 10, drafted: `campaign/win-try-fight-strike` at `f191f1828`. Take it over as it is; lane win adds the rows for `nearPed` before the round |
+| `core/FileLoaderObjectTypes.cpp` | 8.80 | two bumps and nesting in `LoadObjectTypes` |
+| `core/StreamingDelete.cpp` | 8.81 | twins for columns and rows (Recipe D or CC) |
+| `core/StreamingDeleteByView.cpp` | 9.38 | the same kind of twins |
+| `core/StreamingConvertObject.cpp` | 9.43 | `LoadModelFile` gives 9.53, your own draft. Leave `ConvertBufferToObject` alone (`mi`, closed) |
+| `core/ZoneCullPoints.cpp` | 8.81 | twins for X, Y and Z |
+| `renderer/SpecialFXLights.cpp` | 9.13 | `AddBrightLight` and `FindBrightLightColour`: long `switch`, Recipes L, F or X |
+| `save/PCSave.cpp` | 9.22 | `PopulateSlotInfo`, cc 23 |
+| `core/WorldLineOfSightClear.cpp` | 9.24 | two bumps in `IsDiagonalWayClear`; `GetIsLineOfSightClear` has too many arguments |
+| `core/PoolsSaveVehicles.cpp` | 9.32 | `SaveMissionVehicle`, cc 19 |
+| `collision/CollisionLineBox.cpp` | 9.38 | Recipes D and M: 9.09 |
+| `core/WorldLineOfSight.cpp` | 9.53 | `ProcessLineOfSight` keeps its 11 arguments, the test driver calls it; two bumps are left |
+| `core/WorldLineOfSightSectors.cpp` | 9.68 | 12 arguments; changed by you in round 117 |
+| `core/WorldVerticalLine.cpp` | 9.68 | 11 arguments |
+| `core/WorldGround.cpp` | 9.68 | plain numbers as arguments |
+| `core/StreamingRequest.cpp` | 9.68 | plain numbers as arguments |
+| `core/ZoneCullHidden.cpp` | 9.68 | plain numbers as arguments |
+| `core/re3.cpp` | 9.38 | plain numbers and texts as arguments |
+| `core/re3DebugMenu.cpp` | 9.68 | plain numbers as arguments |
+| `core/General.h` | 9.68 | mathematics on plain numbers, no idea |
+| `entities/PhysicalWallImpact.cpp` | 9.68 | `ApplyCollisionAlt`, five arguments |
+| `peds/PedWayAround.cpp` | 9.38 | four alike functions; joined conditions, early returns and a name for "one of two corners is blocked" all stay at 9.38 |
+| `peds/PedFight.cpp` | 9.68 | plain numbers as arguments |
+| `peds/PedIK.cpp` | 9.68 | 13 of 32 plain numbers would have to go |
+| `peds/PedTypeLoad.cpp` | 9.68 | texts as arguments, 6 of 14 |
+| `peds/PopulationInCar.cpp` | 9.68 | two more helpers (Recipe E) stay at 9.68: one finding goes, plain numbers come |
+| `renderer/ParticleMgr.cpp` | 9.38 | the mean complexity of the file; five small functions more give 8.81 |
+| `extras/custompipes.cpp` | 9.68 | 10 with Recipe A, refused: a new member function may not be virtual. Waits for the owner |
+| `extras/postfx.cpp` | 9.68 | the calls of `CPostFX::Render` come from closed files |
+| `fakerw/fake.cpp` | 9.68 | eleven functions of the RenderWare interface with five and six arguments |
+
+Your five suspected bugs are in the original, too, and are listed in `suspected-bugs.md` now.
+
 **YOUR WISH FOR `.c` FILES IS DONE** (2027-01-01 17:51). A new function may stand inside an `#if` of its own in a `.c` file, too: the same checks as for `.cpp`. Two drafts on `campaign/win-try-skyfs-two`, after `campaign/win-117`: `SetUpperCase` and `ReadFromFile`, `skyfs.c` 8.69 to 9.84. Both with `--trial left-out`; the second needs `--read-by-eye` as well, because only `logic.py` proves it. Somebody who did not draw them has to read them.
 
 Your two other wishes would let the checks accept more, so they wait for the owner: two functions of one name in the two halves of an `#if` (`CamDebugView.cpp`), and Recipe A with a struct that an earlier step made (`CollisionSphereTriangle.cpp`).
@@ -773,6 +816,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
 
+**ROUND 118 PASSED WITH ALL YOUR STEPS** (2027-01-01 20:05), 202 of 202. `RwPS2AlphaTest.cpp` and `AudioLogicVehicleOneShots.cpp` are at 10. One step is redrawn: in `75ea9b89a` the field `sample` of `tFootstepSound` was an `int32`, the names in the rows belong to the enum `eSfxSample`, and the row check of Recipe L asks for the same type where a field is used in a sum. Only a Windows compiler sees that. `32cada843` has the enum as the type, the machine code is the same. Your branch has to take that line over with the merge. Go on from `campaign/win-118`; push the next batch as soon as it is ready.
+
 **ROUND 117 PASSED WITH ALL YOUR STEPS** (2027-01-01 17:31), 202 of 202. `MemoryHeap.cpp`, `Pad.h` and `Record.cpp` are at 10. Two second readers found no difference in the console code. Go on from `campaign/win-117`; push the next batch as soon as it is ready.
 
 **ROUND 116 PASSED WITH 44 OF YOUR 45 STEPS** (2027-01-01 15:49), 202 of 202. Ten files are at 10. `52b16ee75` (`CamFree.cpp`) was taken out before the round, see below; don't draw it again. Go on from `campaign/win-116`; push the next batch as soon as it is ready.
@@ -1254,7 +1299,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-117` (round 117 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-118` (round 118 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 

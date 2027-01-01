@@ -122,10 +122,149 @@ MustSpillBlood(CPed *ped, CPed *nearPed)
 		&& nearPed->GetIsOnScreen();
 }
 
+static void
+SpillBloodOfDying(CPed *ped, CPed *nearPed, const CVector &bloodPos, CVector &attackDistance)
+{
+	if (MustSpillBlood(ped, nearPed)) {
+
+		SpillBlood(bloodPos, attackDistance);
+	}
+}
+
+static void
+TurnDirectionIfKicked(CPed *ped, int &direction)
+{
+	// Change direction if we used kick.
+	if (ped->m_curFightMove == FIGHTMOVE_KICK) {
+		TurnDirection(direction);
+	}
+}
+
+static void
+RememberStrike(CPed *ped, const CVector &touchedNodePos)
+{
+	if (ped->m_fightState == FIGHTSTATE_NO_MOVE)
+		ped->m_fightState = FIGHTSTATE_1;
+
+	ped->m_vecHitLastPos = touchedNodePos;
+}
+
+static void
+HurtIfAlive(CPed *ped, CPed *nearPed, int damageMult, const tHitPart &hit)
+{
+	if (!nearPed->DyingOrDead()) {
+		nearPed->InflictDamage(ped, WEAPONTYPE_UNARMED, damageMult * 3.0f, hit);
+	}
+}
+
+static CColModel *
+FindColModelToHit(CPed *ped, CPed *nearPed)
+{
+#ifdef PED_SKIN
+	// Have to animate a skinned clump because the initial col model is useless
+	if(IsClumpSkinned(ped->GetClump()))
+		return ((CPedModelInfo *)CModelInfo::GetModelInfo(ped->GetModelIndex()))->AnimatePedColModelSkinned(ped->GetClump());
+	else
+#endif
+	if (nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f)) {
+		return &CTempColModels::ms_colModelPedGroundHit;
+	} else {
+#ifdef ANIMATE_PED_COL_MODEL
+		return CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(ped->GetModelIndex()))->GetHitColModel(),
+		                                           RpClumpGetFrame(ped->GetClump()));
+#else
+		return ((CPedModelInfo*)CModelInfo::GetModelInfo(ped->m_modelIndex))->GetHitColModel();
+#endif
+	}
+}
+
+struct tStrikeAtPed
+{
+	CPed *ped;
+	CPed *nearPed;
+	CColModel *ourCol;
+	const CVector *touchedNodePos;
+};
+
+static void
+FindPieceToHit(const tStrikeAtPed &strike, CVector &attackDistance, bool &pedFound, ePedPieceTypes &closestPedPiece)
+{
+	for (int j = 0; j < strike.ourCol->numSpheres; j++) {
+		attackDistance = strike.nearPed->GetPosition() + strike.ourCol->spheres[j].center;
+		attackDistance -= *strike.touchedNodePos;
+		CColSphere *ourPieces = strike.ourCol->spheres;
+		float maxDistanceToBeat = ourPieces[j].radius + tFightMoves[strike.ped->m_curFightMove].strikeRadius;
+
+		// We can beat him too
+		if (sq(maxDistanceToBeat) > attackDistance.MagnitudeSqr()) {
+			pedFound = true;
+			closestPedPiece = (ePedPieceTypes) ourPieces[j].piece;
+			break;
+		}
+	}
+}
+
+struct tPedInReach
+{
+	CPed *ped;
+	CPed *nearPed;
+	float maxDistanceToBeBeaten;
+	const CVector *touchedNodePos;
+};
+
+static void
+FindPieceOfPed(const tPedInReach &reach, CVector &attackDistance, bool &pedFound, ePedPieceTypes &closestPedPiece)
+{
+	if (reach.nearPed->bUsesCollision || reach.nearPed->m_nPedState == PED_DEAD) {
+		CVector nearPedCentre = reach.nearPed->GetBoundCentre();
+		CVector potentialAttackDistance = nearPedCentre - *reach.touchedNodePos;
+
+		// He can beat us
+		if (sq(reach.maxDistanceToBeBeaten) > potentialAttackDistance.MagnitudeSqr()) {
+
+			CColModel *ourCol = FindColModelToHit(reach.ped, reach.nearPed);
+
+			FindPieceToHit({ reach.ped, reach.nearPed, ourCol, &*reach.touchedNodePos }, attackDistance, pedFound, closestPedPiece);
+		}
+	}
+}
+
+struct tLandedStrike
+{
+	CPed *ped;
+	CPed *nearPed;
+	ePedPieceTypes closestPedPiece;
+	const CVector *touchedNodePos;
+};
+
+static void
+LandStrike(const tLandedStrike &strike, CVector &attackDistance)
+{
+	float oldVictimHealth = strike.nearPed->m_fHealth;
+	CVector bloodPos = 0.5f * attackDistance + *strike.touchedNodePos;
+	int damageMult = tFightMoves[strike.ped->m_curFightMove].damage * ((CGeneral::GetRandomNumber() & 1) + 2) + 1;
+
+	CVector2D diff (strike.ped->GetPosition() - strike.nearPed->GetPosition());
+	int direction = strike.nearPed->GetLocalDirection(diff);
+	StrengthenHit(strike.ped, damageMult);
+
+	TurnDirectionIfKicked(strike.ped, direction);
+	strike.nearPed->ReactToAttack(strike.ped);
+
+	DefendAgainstHit(strike.ped, strike.nearPed, direction, damageMult);
+	strike.ped->PlayHitSound(strike.nearPed);
+	strike.ped->m_fightState = FIGHTSTATE_JUST_ATTACKED;
+	RpAnimBlendClumpGetAssociation(strike.ped->GetClump(), tFightMoves[strike.ped->m_curFightMove].animId)->speed = 0.6f;
+	HurtIfAlive(strike.ped, strike.nearPed, damageMult, { strike.closestPedPiece, (uint8)direction });
+
+	SpillBloodOfDying(strike.ped, strike.nearPed, bloodPos, attackDistance);
+	KnockDownWeakPed(strike.ped, oldVictimHealth, direction, strike.nearPed);
+	EndHit(strike.ped, strike.nearPed, damageMult, attackDistance);
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
-	CColModel *ourCol;
 	CVector attackDistance;
 	ePedPieceTypes closestPedPiece = PEDPIECE_TORSO;
 	float maxDistanceToBeBeaten;
@@ -144,86 +283,19 @@ CPed::FightStrike(CVector &touchedNodePos)
 		nearPed = m_nearPeds[i];
 		maxDistanceToBeBeaten = FindReach(this, nearPed);
 
-		if (nearPed->bUsesCollision || nearPed->m_nPedState == PED_DEAD) {
-			CVector nearPedCentre = nearPed->GetBoundCentre();
-			CVector potentialAttackDistance = nearPedCentre - touchedNodePos;
-
-			// He can beat us
-			if (sq(maxDistanceToBeBeaten) > potentialAttackDistance.MagnitudeSqr()) {
-
-#ifdef PED_SKIN
-				// Have to animate a skinned clump because the initial col model is useless
-				if(IsClumpSkinned(GetClump()))
-					ourCol = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->AnimatePedColModelSkinned(GetClump());
-				else
-#endif
-				if (nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f)) {
-					ourCol = &CTempColModels::ms_colModelPedGroundHit;
-				} else {
-#ifdef ANIMATE_PED_COL_MODEL
-					ourCol = CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetHitColModel(),
-					                                           RpClumpGetFrame(GetClump()));
-#else
-					ourCol = ((CPedModelInfo*)CModelInfo::GetModelInfo(m_modelIndex))->GetHitColModel();
-#endif
-				}
-
-				for (int j = 0; j < ourCol->numSpheres; j++) {
-					attackDistance = nearPed->GetPosition() + ourCol->spheres[j].center;
-					attackDistance -= touchedNodePos;
-					CColSphere *ourPieces = ourCol->spheres;
-					float maxDistanceToBeat = ourPieces[j].radius + tFightMoves[m_curFightMove].strikeRadius;
-
-					// We can beat him too
-					if (sq(maxDistanceToBeat) > attackDistance.MagnitudeSqr()) {
-						pedFound = true;
-						closestPedPiece = (ePedPieceTypes) ourPieces[j].piece;
-						break;
-					}
-				}
-			}
-		}
+		FindPieceOfPed({ this, nearPed, maxDistanceToBeBeaten, &touchedNodePos }, attackDistance, pedFound, closestPedPiece);
 		if (pedFound)
 			break;
 	}
 
-	if (pedFound) {
-		if (nearPed->IsPlayer() && nearPed->m_nPedState == PED_GETUP)
-			return false;
-
-		float oldVictimHealth = nearPed->m_fHealth;
-		CVector bloodPos = 0.5f * attackDistance + touchedNodePos;
-		int damageMult = tFightMoves[m_curFightMove].damage * ((CGeneral::GetRandomNumber() & 1) + 2) + 1;
-
-		CVector2D diff (GetPosition() - nearPed->GetPosition());
-		int direction = nearPed->GetLocalDirection(diff);
-		StrengthenHit(this, damageMult);
-
-		// Change direction if we used kick.
-		if (m_curFightMove == FIGHTMOVE_KICK) {
-			TurnDirection(direction);
-		}
-		nearPed->ReactToAttack(this);
-
-		DefendAgainstHit(this, nearPed, direction, damageMult);
-		PlayHitSound(nearPed);
-		m_fightState = FIGHTSTATE_JUST_ATTACKED;
-		RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId)->speed = 0.6f;
-		if (!nearPed->DyingOrDead()) {
-			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, damageMult * 3.0f, { closestPedPiece, (uint8)direction });
-		}
-
-		if (MustSpillBlood(this, nearPed)) {
-
-			SpillBlood(bloodPos, attackDistance);
-		}
-		KnockDownWeakPed(this, oldVictimHealth, direction, nearPed);
-		EndHit(this, nearPed, damageMult, attackDistance);
+	if (!pedFound) {
+		RememberStrike(this, touchedNodePos);
+		return false;
 	}
+	if (nearPed->IsPlayer() && nearPed->m_nPedState == PED_GETUP)
+		return false;
 
-	if (m_fightState == FIGHTSTATE_NO_MOVE)
-		m_fightState = FIGHTSTATE_1;
-
-	m_vecHitLastPos = touchedNodePos;
+	LandStrike({ this, nearPed, closestPedPiece, &touchedNodePos }, attackDistance);
+	RememberStrike(this, touchedNodePos);
 	return false;
 }

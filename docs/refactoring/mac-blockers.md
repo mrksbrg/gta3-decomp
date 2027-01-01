@@ -1,11 +1,37 @@
 # What stops the lowest files of lane mac
 
-**SERIES mac-800 TO mac-814: CODE FOR THE ORIGINAL RENDERWARE LIBRARY, SWITCH CODE, SOUNDS** (1 January 2027). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
+**State on 1 January 2027, 20:50:** the 36 files that lane lap1 lent are all looked at. This lane has no open step left that the rules allow. What could still go on: your row for `PCSave.cpp` (below), the round with this batch, new drafts or rules, and the owner's answers about three values for Recipe X (`AudioLogicPed.cpp`) and about the macros in `PadReconcile.cpp`.
+
+**SERIES mac-816 TO mac-823: THE FILES LENT BY LANE lap1** (1 January 2027)
+
+| File | Score | |
+|---|---|---|
+| `PedFightStrike.cpp` | 8.73 to 10 | twelve steps |
+| `ZoneCullPoints.cpp` | 8.81 to 9.68 | eight steps; 25 of 38 plain numbers stay |
+| `PhysicalImpact.cpp` | 8.20 to 8.90 | twelve steps; a second reader found no difference |
+| `StreamingConvertObject.cpp` | 9.43 to 9.53 | `LoadModelFile`, with `Trial: left-out` |
+| `PedIK.cpp` | 9.68 to 10 | six steps; `MoveLimb` keeps its two angles, because packing them would fix the order of two calls |
+| `WorldLineOfSightSectors.cpp` | 9.68 to 10 | two structs with pointers (rule A); `LOSARGS` in `WorldLineOfSight.cpp` has no use any more, its definition stays because of `guard.py` |
+
+**A ROW THAT YOU COULD ADD: `PCSave.cpp`, 9.22 to 10, five steps are drawn** (E, D, E, E, X). `step.py` refuses them only because `header` of `C_PcSave::PopulateSlotInfo` may be read before it is set. Why it is always set: behind the `continue` of the loop it is read only if `Slots[i + 1] == SLOT_OK`. `ClearSlotInfo` sets `SLOT_EMPTY` first, and only the branch that has read `header` sets `SLOT_OK`.
+
+**What stops the rest of the lent files:**
+
+- `PhysicalImpact.cpp`, the block for a ped at a static body (`HitStaticBodyByPed`, would give 8.95): it gives back four values, three are allowed. One of them is `colpoint`, which counts only because `TouchObject`, `BounceOff` and `BreakOrMove` take it as `CColPoint &` without writing it. **A wish:** a step that adds `const` to such a parameter.
+- `PhysicalWallImpact.cpp` (9.68, would be 10): `ApplyCollisionAlt` with the two speeds as pointers in a struct. Its only callers are in `PhysicalSectorList.cpp`, which stays with lane lap1.
+- `PedLineUp.cpp` (8.59), `FileLoaderObjectTypes.cpp` (8.80): Recipe R would need a field that is set only together with a flag and read only under that flag. **A wish**, if it can be checked.
+- `SpecialFXLights.cpp` (9.13): `r`, `g`, `b` in `AddBrightLight`, as in your note of 31 December 14:23. I tried a table too; the same refusal.
+- `StreamingDelete.cpp` (8.81), `StreamingDeleteByView.cpp`, `PedWayAround.cpp`, `WorldLineOfSightClear.cpp`, `WorldLineOfSight.cpp`, `CollisionLineBox.cpp`, `ParticleMgr.cpp`: the halves are twins that differ in three values or in an axis; cut up, they score the same or lower.
+- `debugmenu.cpp` (8.41): the smells stand in the two macros that write `processInput`. `ini.h` (8.19): a helper for the writing loop gives nothing, the rest needs a struct in a header. `Ped.h` (8.49): the only finding is `operator new` with 288 lines, a misreading of the class. `debugmenu.h`, `General.h`: called from everywhere. `re3.cpp`: 59 of 82 plain numbers, and texts.
+- `PoolsSaveVehicles.cpp` (9.32): cc 19 counts all `#if` branches together; 9 stay at best.
+- `StreamingRequest.cpp`, `WorldGround.cpp`, `ZoneCullHidden.cpp`, `PedFight.cpp`, `re3DebugMenu.cpp`: too many plain numbers, also after packing what belongs together. `PedTypeLoad.cpp`: texts. `PopulationInCar.cpp`: `pedType` and `preferredModel` may be unset. `WorldVerticalLine.cpp`: `ProcessVerticalLine` has 58 calls in the files of all lanes. `postfx.cpp`: `Render` sets its own parameters. `fake.cpp`: the names and arguments of the library. `custompipes.cpp` waits for the owner.
+
+**SERIES mac-800 TO mac-815: CODE FOR THE ORIGINAL RENDERWARE LIBRARY, SWITCH CODE, SOUNDS** (1 January 2027). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
 
 | File | Score | |
 |---|---|---|
 | `RwPS2AlphaTest.cpp` | 7.74 to 10 | your fifteen drafts |
-| `RwMatFX.cpp` | 8.83 to 9.68 | your five drafts |
+| `RwMatFX.cpp` | 8.83 to 10 | your five drafts, and the two textures of `_rpMatFXD3D8AtomicMatFXEnvRender_ps2` in a struct |
 | `TexturePools.cpp` | 7.55 to 9.38 | your four drafts |
 | `realpath.cpp` | 8.68 to 9.24 | seven steps of mine |
 | `skyfs.c` | 8.69 to 9.84 | your two drafts |
@@ -14,7 +40,7 @@
 | `AudioLogicVehicleOneShots.cpp` | 8.87 to 10 | |
 | `AudioLogicPed.cpp` | 7.65 to 9.15 | |
 
-**How they were read.** I read your 26 drafts line by line: no difference. A second reader, who did not draw them, read `realpath.cpp`, my steps in `skyfs.c` and `Pad.h`, and `CamFree.cpp`: no difference. In `CamFree.cpp` reading can't settle one thing, how other compilers round floats.
+**How they were read.** I read your 26 drafts line by line: no difference. A second reader, who did not draw them, read `realpath.cpp`, my step in `RwMatFX.cpp`, my steps in `skyfs.c` and `Pad.h`, and `CamFree.cpp`: no difference. In `CamFree.cpp` reading can't settle one thing, how other compilers round floats.
 
 **Comparisons on a Mac with stand-ins.** `realpath.cpp`: six million made-up paths, with and without `PATH_MAX`, with failing memory and folders: the same results, buffers and calls. `skyfs.c`: 1,500 file sessions in each of three settings: the same. A planted fault was found in both.
 
@@ -22,10 +48,12 @@
 
 - `realpath.cpp`: a block with `return NULL` stays, because the rule for blocks with a return is not for code that the played build leaves out. Then there are two bumps in `ResolveComponents`, the plain numbers and the strings.
 - `AudioLogicPed.cpp`: for 10 its big `switch` has to go to several functions, and those give back three or four values. X allows two. **A question for the owner:** three for X, as for E and D? I did not hide a value behind a pointer to get past the check.
+- `TexturePools.cpp`: the library itself calls `CreateTexture`, so its five arguments stay. A name for its long condition changes nothing (9.38, other finding).
+- `skyfs.c`: the bump in `skyFgets` is a block with a `return`, in code that the played build leaves out.
 - `GenericGameStorageFix.cpp`: its macros stand in an `#ifdef`, so rule H does not open it. At most 9.46 to 9.60. Left.
 - `Script5CollectiveLocateCar.cpp`, `Script5CollectiveLocatePlayer.cpp`: your drafts with rule G pass every check, but both files are at 10 already, so the series undid them.
 
-**Original bugs, reported only:** in `realpath.cpp` `memcpy` gives back the start of the copy, so each component of a path overwrites the one before ("/a/b" gives "/"). In `skyfs.c`, `trySkyFopen` and `skyFputs` can end without a return value, `strncpy` in the file name may leave out the closing zero, and `SeekOnDisc` gives back 0 after a place outside the file.
+**Original bugs, reported only:** `CreateTexture` in `TexturePools.cpp` takes a texture from a pool whose size is different (`width != GetSize()`), which looks like the wrong comparison. In `realpath.cpp` `memcpy` gives back the start of the copy, so each component of a path overwrites the one before ("/a/b" gives "/"). In `skyfs.c`, `trySkyFopen` and `skyFputs` can end without a return value, `strncpy` in the file name may leave out the closing zero, and `SeekOnDisc` gives back 0 after a place outside the file.
 
 The two comments in `CollisionLine.cpp` and `CollisionVerticalTriangle.cpp` have their old words back.
 

@@ -184,6 +184,29 @@ ReportIfSlow(int32 streamId, uint32 startTime)
 	}
 }
 
+static bool
+LoadModelFile(RwStream *stream, int32 streamId, CBaseModelInfo *mi)
+{
+	bool success;
+
+	if(mi->IsSimple()){
+		success = CFileLoader::LoadAtomicFile(stream, streamId);
+#ifdef USE_CUSTOM_ALLOCATOR
+		RegisterAtomicMemPtrsCB(((CSimpleModelInfo*)mi)->m_atomics[0], nil);
+#endif
+	} else if (mi->GetModelType() == MITYPE_VEHICLE) {
+		// load vehicles in two parts
+		success = StartLoadOfVehicle(stream, streamId);
+	}else{
+		success = CFileLoader::LoadClumpFile(stream, streamId);
+#ifdef USE_CUSTOM_ALLOCATOR
+		if(success)
+			RpClumpForAllAtomics((RpClump*)mi->GetRwObject(), RegisterAtomicMemPtrsCB, nil);
+#endif
+	}
+	return success;
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -217,21 +240,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 
 		PUSH_MEMID(MEMID_STREAM_MODELS);
 		CTxdStore::SetCurrentTxd(mi->GetTxdSlot());
-		if(mi->IsSimple()){
-			success = CFileLoader::LoadAtomicFile(stream, streamId);
-#ifdef USE_CUSTOM_ALLOCATOR
-			RegisterAtomicMemPtrsCB(((CSimpleModelInfo*)mi)->m_atomics[0], nil);
-#endif
-		} else if (mi->GetModelType() == MITYPE_VEHICLE) {
-			// load vehicles in two parts
-			success = StartLoadOfVehicle(stream, streamId);
-		}else{
-			success = CFileLoader::LoadClumpFile(stream, streamId);
-#ifdef USE_CUSTOM_ALLOCATOR
-			if(success)
-				RpClumpForAllAtomics((RpClump*)mi->GetRwObject(), RegisterAtomicMemPtrsCB, nil);
-#endif
-		}
+		success = LoadModelFile(stream, streamId, mi);
 		FinishModel(mi, streamId);
 
 		if(!success){

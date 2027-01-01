@@ -813,3 +813,12 @@ mac-811,src/audio/AudioLogicVehicleOneShots.cpp,smell Complex Method,2027-01-01 
 mac-812,src/core/skyfs.c,smell Complex Method,2027-01-01 18:23,216f68cdb6,8.69,2,2027-01-01 18:24,640a426503,9.84,kept,
 mac-813,src/audio/AudioLogicPed.cpp,smell Complex Method,2027-01-01 18:25,3d6b45f8d8,7.65,19,2027-01-01 18:48,ef58e73394,9.15,kept,9.0
 mac-814,src/audio/AudioLogicVehicleOneShots.cpp,smell Complex Method,2027-01-01 18:49,9a922565cd,8.87,15,2027-01-01 19:02,319053d3c1,10.0,kept,9.0
+mac-815,src/rw/RwMatFX.cpp,smell Excess Number of Function Arguments,2027-01-01 19:12,2d0ef25f22,9.68,1,2027-01-01 19:13,b28960f010,10.0,kept,
+mac-816,src/peds/PedFightStrike.cpp,smell Complex Method,2027-01-01 19:28,a79e79762e,8.73,12,2027-01-01 19:40,02bec9dfc9,10.0,kept,
+mac-817,src/core/ZoneCullPoints.cpp,smell Code Duplication,2027-01-01 19:40,f023d12f79,8.81,8,2027-01-01 19:49,c66b016ef8,9.68,kept,
+mac-818,src/save/PCSave.cpp,smell Complex Method,2027-01-01 19:51,d6bc8caeaf,9.22,0,2027-01-01 19:52,03637e584e,9.22,undone,
+mac-819,src/renderer/SpecialFXLights.cpp,smell Complex Method,2027-01-01 19:54,314c2ebfee,9.13,0,2027-01-01 19:55,42e9376876,9.13,undone,
+mac-820,src/core/StreamingConvertObject.cpp,smell Complex Method,2027-01-01 19:57,6665f3adb7,9.43,1,2027-01-01 19:58,ee246dd202,9.53,kept,
+mac-821,src/entities/PhysicalImpact.cpp,smell Complex Method,2027-01-01 19:59,fe34621fcf,8.2,12,2027-01-01 20:11,943d6ba80e,8.9,kept,8.9
+mac-822,src/peds/PedIK.cpp,smell Primitive Obsession,2027-01-01 20:12,7dc538530f,9.68,6,2027-01-01 20:19,1437bd286f,10.0,kept,
+mac-823,src/core/WorldLineOfSightSectors.cpp,smell Excess Number of Function Arguments,2027-01-01 20:19,692bf72dec,9.68,2,2027-01-01 20:22,444966195a,10.0,kept,
