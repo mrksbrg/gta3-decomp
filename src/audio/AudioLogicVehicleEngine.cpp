@@ -782,6 +782,20 @@ CruiseOrStop(cAudioManager *manager, cVehicleParams &params, uint32 &nCruising, 
 	}
 }
 
+static bool
+MustCruiseFromNow(cVehicleParams &params, bool8 processedAccelSampleStopped, uint8 &CurrentPretendGear, uint32 &nCruising)
+{
+	if (!processedAccelSampleStopped) {
+		if (CurrentPretendGear < params.m_pTransmission->nNumberOfGears - 1)
+			CurrentPretendGear++;
+		else {
+			nCruising = 1;
+			return true;
+		}
+	}
+	return false;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -855,14 +869,8 @@ PlayCruising:
 				RestartAccelSample(currentGear, CurrentPretendGear, processedAccelSampleStopped, bAccelSampleStopped);
 
 				if (!channelUsed) {
-					if (!processedAccelSampleStopped) {
-						if (CurrentPretendGear < params.m_pTransmission->nNumberOfGears - 1)
-							CurrentPretendGear++;
-						else {
-							nCruising = 1;
-							goto PlayCruising;
-						}
-					}
+					if (MustCruiseFromNow(params, processedAccelSampleStopped, CurrentPretendGear, nCruising))
+						goto PlayCruising;
 
 					if (!PrepareAccelChannel(CHANNEL_PLAYER_VEHICLE_ENGINE, soundOffset))
 						return;
