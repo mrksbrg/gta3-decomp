@@ -140,6 +140,15 @@ TurnDirectionIfKicked(CPed *ped, int &direction)
 	}
 }
 
+static void
+RememberStrike(CPed *ped, const CVector &touchedNodePos)
+{
+	if (ped->m_fightState == FIGHTSTATE_NO_MOVE)
+		ped->m_fightState = FIGHTSTATE_1;
+
+	ped->m_vecHitLastPos = touchedNodePos;
+}
+
 static CColModel *
 FindColModelToHit(CPed *ped, CPed *nearPed)
 {
@@ -266,9 +275,6 @@ CPed::FightStrike(CVector &touchedNodePos)
 		EndHit(this, nearPed, damageMult, attackDistance);
 	}
 
-	if (m_fightState == FIGHTSTATE_NO_MOVE)
-		m_fightState = FIGHTSTATE_1;
-
-	m_vecHitLastPos = touchedNodePos;
+	RememberStrike(this, touchedNodePos);
 	return false;
 }
