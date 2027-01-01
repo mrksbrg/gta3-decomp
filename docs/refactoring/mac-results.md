@@ -1,3 +1,5 @@
+**`CamHeight.cpp` IS LENT TO LANE lap1** (2027-01-01 06:20), a series of 23 steps, 7.57 to 10. Three of them need the Windows compiler. Please leave it alone until it is in master.
+
 **`WorldGround.cpp` AND `VisibilityVehicles.cpp` ARE LENT TO LANE lap1** (2027-01-01 04:42), one small step each; please leave them alone until they are in master. Yours is `WorldTestSphere.cpp`.
 
 **TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
