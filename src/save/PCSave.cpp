@@ -111,6 +111,21 @@ WriteSaveDate(char *date, const SYSTEMTIME &st, const char *month)
 }
 
 static void
+FindMonthOfSecondHalf(const SYSTEMTIME &st, const char *&month)
+{
+	switch (st.wMonth)
+	{
+	case 7: month = "JUL"; break;
+	case 8: month = "AUG"; break;
+	case 9: month = "SEP"; break;
+	case 10: month = "OCT"; break;
+	case 11: month = "NOV"; break;
+	case 12: month = "DEC"; break;
+	default: assert(0);
+	}
+}
+
+static void
 SetSlotSaveDate(int i, const SYSTEMTIME &saveDateTime)
 {
 	SYSTEMTIME st;
@@ -124,13 +139,7 @@ SetSlotSaveDate(int i, const SYSTEMTIME &saveDateTime)
 	case 4: month = "APR"; break;
 	case 5: month = "MAY"; break;
 	case 6: month = "JUN"; break;
-	case 7: month = "JUL"; break;
-	case 8: month = "AUG"; break;
-	case 9: month = "SEP"; break;
-	case 10: month = "OCT"; break;
-	case 11: month = "NOV"; break;
-	case 12: month = "DEC"; break;
-	default: assert(0);
+	default: FindMonthOfSecondHalf(st, month); break;
 	}
 	char date[70];
 	WriteSaveDate(date, st, month);
