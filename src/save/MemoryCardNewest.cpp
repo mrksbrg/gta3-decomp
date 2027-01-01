@@ -219,12 +219,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 				RememberIfNewest(Cards[CARD_ONE].table[entry], date1, date2, filename);
 		}
 		
-		if ( IsDateSet(date2) )
-		{
-			return true;
-		}
-		
-		return false;
+		return IsDateSet(date2);
 	}
 	
 	if ( result == sceMcResNoFormat )
@@ -286,12 +281,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 				RememberIfNewest(Cards[CARD_ONE].table[entry], date1, date2, filename);
 		}
 		
-		if ( IsDateSet(date2) )
-		{
-			return true;
-		}
-		
-		return false;
+		return IsDateSet(date2);
 	}
 	
 	//todo errors
