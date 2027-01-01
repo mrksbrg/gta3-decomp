@@ -181,6 +181,46 @@ TurnIfOutOfGarage(CCam *cam)
 	}
 }
 
+// How the camera is turned around the car, by the stick or by the mouse
+struct CarCamMovement
+{
+	float x;
+	float y;
+	float targetAlpha;
+	bool byMouse;
+};
+
+#ifdef GTA_PC_CONTROLS
+static void
+TurnWithMouse(CCam *cam, CPad *pad, float &stepsLeftToChangeBetaByMouse, CarCamMovement &movement)
+{
+	float mouseY = pad->GetMouseY() * 2.0f;
+	float mouseX = pad->GetMouseX() * -2.0f;
+
+	// If you want an ability to toggle free cam while steering with mouse, you can add an OR after DisableMouseSteering.
+	// There was a pad->NewState.m_bVehicleMouseLook in SA, which doesn't exists in III.
+
+	if (IsMouseTurningCarCam(mouseX, mouseY)) {
+		movement.y = mouseY * cam->FOV / 80.0f * TheCamera.m_fMouseAccelHorzntl; // Same as SA, horizontal sensitivity.
+		cam->BetaSpeed = 0.0;
+		cam->AlphaSpeed = 0.0;
+		movement.x = mouseX * cam->FOV / 80.0f * TheCamera.m_fMouseAccelHorzntl;
+		movement.targetAlpha = cam->Alpha;
+		stepsLeftToChangeBetaByMouse = 1.0f * 50.0f;
+		movement.byMouse = true;
+	} else if (stepsLeftToChangeBetaByMouse > 0.0f) {
+		// Finish rotation by decreasing speed when we stopped moving mouse
+		cam->BetaSpeed = 0.0;
+		cam->AlphaSpeed = 0.0;
+		movement.y = 0.0;
+		movement.x = 0.0;
+		movement.targetAlpha = cam->Alpha;
+		stepsLeftToChangeBetaByMouse = Max(0.0f, stepsLeftToChangeBetaByMouse - CTimer::GetTimeStep());
+		movement.byMouse = true;
+	}
+}
+#endif
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -324,43 +364,20 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	SlowDownUpwardMovement(yMovement);
 
-	bool mouseChangesBeta = false;
+	CarCamMovement movement = { xMovement, yMovement, targetAlpha, false };
 
 #ifdef GTA_PC_CONTROLS
 	// FIX: Disable mouse movement in drive-by, it's buggy. Original SA bug.
 	if (IsMouseControllingCarCam(pad, nextDirectionIsForward)) {
-		float mouseY = pad->GetMouseY() * 2.0f;
-		float mouseX = pad->GetMouseX() * -2.0f;
-
-		// If you want an ability to toggle free cam while steering with mouse, you can add an OR after DisableMouseSteering.
-		// There was a pad->NewState.m_bVehicleMouseLook in SA, which doesn't exists in III.
-
-		if (IsMouseTurningCarCam(mouseX, mouseY)) {
-			yMovement = mouseY * FOV / 80.0f * TheCamera.m_fMouseAccelHorzntl; // Same as SA, horizontal sensitivity.
-			BetaSpeed = 0.0;
-			AlphaSpeed = 0.0;
-			xMovement = mouseX * FOV / 80.0f * TheCamera.m_fMouseAccelHorzntl;
-			targetAlpha = Alpha;
-			stepsLeftToChangeBetaByMouse = 1.0f * 50.0f;
-			mouseChangesBeta = true;
-		} else if (stepsLeftToChangeBetaByMouse > 0.0f) {
-			// Finish rotation by decreasing speed when we stopped moving mouse
-			BetaSpeed = 0.0;
-			AlphaSpeed = 0.0;
-			yMovement = 0.0;
-			xMovement = 0.0;
-			targetAlpha = Alpha;
-			stepsLeftToChangeBetaByMouse = Max(0.0f, stepsLeftToChangeBetaByMouse - CTimer::GetTimeStep());
-			mouseChangesBeta = true;
-		}
+		TurnWithMouse(this, pad, stepsLeftToChangeBetaByMouse, movement);
 	}
 #endif
 
 	if (correctAlpha) {
-		CorrectCarCamAlpha(this, zoomModeAlphaOffset, alphaCorrected, yMovement);
+		CorrectCarCamAlpha(this, zoomModeAlphaOffset, alphaCorrected, movement.y);
 	}
-	float alphaSpeedFromStickY = yMovement * CARCAM_SET[camSetArrPos][12];
-	float betaSpeedFromStickX = xMovement * CARCAM_SET[camSetArrPos][12];
+	float alphaSpeedFromStickY = movement.y * CARCAM_SET[camSetArrPos][12];
+	float betaSpeedFromStickX = movement.x * CARCAM_SET[camSetArrPos][12];
 
 	float newAngleSpeedMaxBlendAmount = CARCAM_SET[camSetArrPos][9];
 	float angleChangeStep = Pow(CARCAM_SET[camSetArrPos][8], CTimer::GetTimeStep());
@@ -368,25 +385,25 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	UpdateCarBetaSpeed(this, targetBetaWithStickBlendAmount, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
-	ChangeBetaByStep(this, betaSpeedFromStickX, mouseChangesBeta);
+	ChangeBetaByStep(this, betaSpeedFromStickX, movement.byMouse);
 
 	TurnIfOutOfGarage(this);
 
 	Beta = WrapToPositiveAngle(Beta);
 
-	if (ShouldLowerCarCam(camSetArrPos, { targetAlpha, Alpha }, carPosChange, newDistance) &&
+	if (ShouldLowerCarCam(camSetArrPos, { movement.targetAlpha, Alpha }, carPosChange, newDistance) &&
 	    IsCarOnWheels(car, isCar))
 		// || isBike && GetMysteriousWheelRelatedThingBike(car) > 1)
-		alphaSpeedFromStickY += (targetAlpha - Alpha) * 0.075f;
+		alphaSpeedFromStickY += (movement.targetAlpha - Alpha) * 0.075f;
 
 	UpdateCarAlphaSpeed(this, alphaSpeedFromStickY, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
 		float alphaWithSpeedAccounted;
-		if (mouseChangesBeta) {
-			alphaWithSpeedAccounted = alphaSpeedFromStickY + targetAlpha;
+		if (movement.byMouse) {
+			alphaWithSpeedAccounted = alphaSpeedFromStickY + movement.targetAlpha;
 				Alpha += alphaSpeedFromStickY;
 		} else {
-			alphaWithSpeedAccounted = CTimer::GetTimeStep() * AlphaSpeed + targetAlpha;
+			alphaWithSpeedAccounted = CTimer::GetTimeStep() * AlphaSpeed + movement.targetAlpha;
 			Alpha += targetAlphaBlendAmount;
 		}
 
