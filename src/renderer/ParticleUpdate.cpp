@@ -131,6 +131,32 @@ BumpOnGround(CParticle *particle, tParticleSystemData *psystem, CRGBA &color, bo
 	return false;
 }
 
+struct FallOfParticle
+{
+	CVector *moveStep;
+	CRGBA *color;
+};
+
+static bool
+StopsAtGround(CParticle *particle, tParticleSystemData *psystem, const FallOfParticle &fall, bool &bRemoveParticle)
+{
+	if ( psystem->Flags & ZCHECK_FIRST )
+	{
+		if ( EndsOnGround(particle, psystem, bRemoveParticle) )
+			return true;
+	}
+	else if ( psystem->Flags & ZCHECK_STEP )
+	{
+		KeepParticleAboveGround(particle, psystem, *fall.moveStep);
+	}
+	else if ( psystem->Flags & ZCHECK_BUMP )
+	{
+		if ( BumpOnGround(particle, psystem, *fall.color, bRemoveParticle) )
+			return true;
+	}
+	return false;
+}
+
 // How much slower things get in this frame, and the color of what a shell leaves behind
 struct FrameOfParticles
 {
@@ -155,20 +181,8 @@ UpdateParticle(CParticle *particle, tParticleSystemData *psystem, const FrameOfP
 	{
 		PullParticleDown(particle, psystem);
 
-		if ( psystem->Flags & ZCHECK_FIRST )
-		{
-			if ( EndsOnGround(particle, psystem, bRemoveParticle) )
-				return;
-		}
-		else if ( psystem->Flags & ZCHECK_STEP )
-		{
-			KeepParticleAboveGround(particle, psystem, moveStep);
-		}
-		else if ( psystem->Flags & ZCHECK_BUMP )
-		{
-			if ( BumpOnGround(particle, psystem, *frame.color, bRemoveParticle) )
-				return;
-		}
+		if ( StopsAtGround(particle, psystem, { &moveStep, frame.color }, bRemoveParticle) )
+			return;
 	}
 	else
 	{
