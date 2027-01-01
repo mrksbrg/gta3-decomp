@@ -229,29 +229,37 @@ FindPieceOfPed(const tPedInReach &reach, CVector &attackDistance, bool &pedFound
 	}
 }
 
-static void
-LandStrike(CPed *ped, CPed *nearPed, ePedPieceTypes closestPedPiece, const CVector &touchedNodePos, CVector &attackDistance)
+struct tLandedStrike
 {
-	float oldVictimHealth = nearPed->m_fHealth;
-	CVector bloodPos = 0.5f * attackDistance + touchedNodePos;
-	int damageMult = tFightMoves[ped->m_curFightMove].damage * ((CGeneral::GetRandomNumber() & 1) + 2) + 1;
+	CPed *ped;
+	CPed *nearPed;
+	ePedPieceTypes closestPedPiece;
+	const CVector *touchedNodePos;
+};
 
-	CVector2D diff (ped->GetPosition() - nearPed->GetPosition());
-	int direction = nearPed->GetLocalDirection(diff);
-	StrengthenHit(ped, damageMult);
+static void
+LandStrike(const tLandedStrike &strike, CVector &attackDistance)
+{
+	float oldVictimHealth = strike.nearPed->m_fHealth;
+	CVector bloodPos = 0.5f * attackDistance + *strike.touchedNodePos;
+	int damageMult = tFightMoves[strike.ped->m_curFightMove].damage * ((CGeneral::GetRandomNumber() & 1) + 2) + 1;
 
-	TurnDirectionIfKicked(ped, direction);
-	nearPed->ReactToAttack(ped);
+	CVector2D diff (strike.ped->GetPosition() - strike.nearPed->GetPosition());
+	int direction = strike.nearPed->GetLocalDirection(diff);
+	StrengthenHit(strike.ped, damageMult);
 
-	DefendAgainstHit(ped, nearPed, direction, damageMult);
-	ped->PlayHitSound(nearPed);
-	ped->m_fightState = FIGHTSTATE_JUST_ATTACKED;
-	RpAnimBlendClumpGetAssociation(ped->GetClump(), tFightMoves[ped->m_curFightMove].animId)->speed = 0.6f;
-	HurtIfAlive(ped, nearPed, damageMult, { closestPedPiece, (uint8)direction });
+	TurnDirectionIfKicked(strike.ped, direction);
+	strike.nearPed->ReactToAttack(strike.ped);
 
-	SpillBloodOfDying(ped, nearPed, bloodPos, attackDistance);
-	KnockDownWeakPed(ped, oldVictimHealth, direction, nearPed);
-	EndHit(ped, nearPed, damageMult, attackDistance);
+	DefendAgainstHit(strike.ped, strike.nearPed, direction, damageMult);
+	strike.ped->PlayHitSound(strike.nearPed);
+	strike.ped->m_fightState = FIGHTSTATE_JUST_ATTACKED;
+	RpAnimBlendClumpGetAssociation(strike.ped->GetClump(), tFightMoves[strike.ped->m_curFightMove].animId)->speed = 0.6f;
+	HurtIfAlive(strike.ped, strike.nearPed, damageMult, { strike.closestPedPiece, (uint8)direction });
+
+	SpillBloodOfDying(strike.ped, strike.nearPed, bloodPos, attackDistance);
+	KnockDownWeakPed(strike.ped, oldVictimHealth, direction, strike.nearPed);
+	EndHit(strike.ped, strike.nearPed, damageMult, attackDistance);
 }
 
 bool
@@ -284,7 +292,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		if (nearPed->IsPlayer() && nearPed->m_nPedState == PED_GETUP)
 			return false;
 
-		LandStrike(this, nearPed, closestPedPiece, touchedNodePos, attackDistance);
+		LandStrike({ this, nearPed, closestPedPiece, &touchedNodePos }, attackDistance);
 	}
 
 	RememberStrike(this, touchedNodePos);
