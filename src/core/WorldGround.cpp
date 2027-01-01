@@ -43,11 +43,11 @@ CWorld::FindGroundZFor3DCoord(const CVector &pos, bool *found)
 }
 
 static void
-ReportNoMapBelow(bool *found, float x, float y, float z)
+ReportNoMapBelow(bool *found, const CVector &pos)
 {
 	if(found == nil)
-		printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", x, y,
-		       z);
+		printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", pos.x, pos.y,
+		       pos.z);
 	SetFound(found, false);
 }
 
@@ -60,7 +60,7 @@ CWorld::FindRoofZFor3DCoord(const CVector &pos, bool *found)
 		SetFound(found, true);
 		return point.point.z;
 	} else {
-		ReportNoMapBelow(found, pos.x, pos.y, pos.z);
+		ReportNoMapBelow(found, pos);
 		return 20.0f;
 	}
 }
