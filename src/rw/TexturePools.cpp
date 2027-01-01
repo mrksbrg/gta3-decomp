@@ -148,6 +148,12 @@ CreateTexture(int width, int height, int levels, D3DFORMAT Format, IDirect3DText
 		return _RwD3DDevice->CreateTexture(width, height, levels, 0, Format, D3DPOOL_MANAGED, texture);
 }
 
+static bool
+IsPoolForTexture(CTexturePool &pool, const D3DSURFACE_DESC &SURFACE_DESC, int levels)
+{
+	return SURFACE_DESC.Width == pool.GetSize() && SURFACE_DESC.Format == pool.Format && levels == pool.levels;
+}
+
 void
 ReleaseTexture(IDirect3DTexture8 *texture)
 {
@@ -161,7 +167,7 @@ ReleaseTexture(IDirect3DTexture8 *texture)
 
 	if (SURFACE_DESC.Width == SURFACE_DESC.Height) {
 		for (int i = 0; i < numTexturePools; i++) {
-			if (SURFACE_DESC.Width == aTexturePools[i].GetSize() && SURFACE_DESC.Format == aTexturePools[i].Format && levels == aTexturePools[i].levels) {
+			if (IsPoolForTexture(aTexturePools[i], SURFACE_DESC, levels)) {
 				if (!aTexturePools[i].AddTexture(texture)) {
 					if (aTexturePools[i].texturesUsed > 3 * aTexturePools[i].texturesMax / 2) {
 						aTexturePools[i].Resize(2 * aTexturePools[i].texturesMax);
