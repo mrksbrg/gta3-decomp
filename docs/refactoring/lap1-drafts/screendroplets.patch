@@ -1,0 +1,211 @@
+diff --git a/src/extras/screendroplets.cpp b/src/extras/screendroplets.cpp
+index 757e6cf..0450f4d 100644
+--- a/src/extras/screendroplets.cpp
++++ b/src/extras/screendroplets.cpp
+@@ -61,10 +61,18 @@ static void *screenDroplet_PS;
+ static rw::gl3::Shader *screenDroplet;
+ #endif
+ 
++struct MeshUV2
++{
++	Im2DVertexUV2 *vertices;
++	RwInt32 numVertices;
++	RwImVertexIndex *indices;
++	RwInt32 numIndices;
++};
++
+ // platform specific
+ static void openim2d_uv2(void);
+ static void closeim2d_uv2(void);
+-static void RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, RwInt32 numVertices, RwImVertexIndex *indices, RwInt32 numIndices);
++static void RenderIndexedPrimitive_UV2(RwPrimitiveType primType, const MeshUV2 &mesh);
+ 
+ static Im2DVertexUV2 VertexBuffer[TEMPBUFFERVERTSIZE];
+ 
+@@ -172,8 +180,8 @@ FlushBuffer(void)
+ {
+ 	if(TempBufferIndicesStored){
+ 		RenderIndexedPrimitive_UV2(rwPRIMTYPETRILIST,
+-			VertexBuffer, TempBufferVerticesStored,
+-			TempBufferRenderIndexList, TempBufferIndicesStored);
++			{ VertexBuffer, TempBufferVerticesStored,
++			TempBufferRenderIndexList, TempBufferIndicesStored });
+ 		TempBufferVerticesStored = 0;
+ 		TempBufferIndicesStored = 0;
+ 	}
+@@ -305,7 +313,7 @@ ScreenDroplets::Clear(void)
+ }
+ 
+ ScreenDroplets::ScreenDrop*
+-ScreenDroplets::NewDrop(float x, float y, float size, float lifetime, bool fades, int r, int g, int b)
++ScreenDroplets::NewDrop(const NewScreenDrop &newDrop, int r, int g, int b)
+ {
+ 	ScreenDrop *drop;
+ 	int i;
+@@ -316,18 +324,18 @@ ScreenDroplets::NewDrop(float x, float y, float size, float lifetime, bool fades
+ 	return nil;
+ found:
+ 	ms_numDrops++;
+-	drop->x = x;
+-	drop->y = y;
+-	drop->size = size;
+-	drop->magnification = (MAXSIZE - size + 1.0f) / (MAXSIZE - MINSIZE + 1.0f);
+-	drop->fades = fades;
++	drop->x = newDrop.x;
++	drop->y = newDrop.y;
++	drop->size = newDrop.size;
++	drop->magnification = (MAXSIZE - newDrop.size + 1.0f) / (MAXSIZE - MINSIZE + 1.0f);
++	drop->fades = newDrop.fades;
+ 	drop->active = true;
+ 	drop->color.r = r;
+ 	drop->color.g = g;
+ 	drop->color.b = b;
+ 	drop->color.a = 255;
+ 	drop->time = 0.0f;
+-	drop->lifetime = lifetime;
++	drop->lifetime = newDrop.lifetime;
+ 	return drop;
+ }
+ 
+@@ -360,7 +368,7 @@ ScreenDroplets::FillScreen(int n)
+ 			x = CGeneral::GetRandomNumber() % (int)SCREEN_WIDTH;
+ 			y = CGeneral::GetRandomNumber() % (int)SCREEN_HEIGHT;
+ 			size = CGeneral::GetRandomNumberInRange(MINSIZE, MAXSIZE);
+-			NewDrop(x, y, size, 2000.0f, true);
++			NewDrop({ x, y, size, 2000.0f, true });
+ 		}
+ 	}
+ }
+@@ -379,9 +387,9 @@ ScreenDroplets::FillScreenMoving(float amount, bool isBlood)
+ 			size = CGeneral::GetRandomNumberInRange(MINSIZE, MAXSIZE);
+ 			drop = nil;
+ 			if(isBlood)
+-				drop = NewDrop(x, y, size, 2000.0f, true, 255, 0, 0);
++				drop = NewDrop({ x, y, size, 2000.0f, true }, 255, 0, 0);
+ 			else
+-				drop = NewDrop(x, y, size, 2000.0f, true);
++				drop = NewDrop({ x, y, size, 2000.0f, true });
+ 			if(drop)
+ 				SetMoving(drop);
+ 		}
+@@ -477,7 +485,7 @@ SplashDrops(int *ndrops)
+ 				float x = CGeneral::GetRandomNumber() % (int)SCREEN_WIDTH;
+ 				float y = CGeneral::GetRandomNumber() % (int)SCREEN_HEIGHT;
+ 				float size = CGeneral::GetRandomNumberInRange(MINSIZE, MAXSIZE);
+-				ScreenDroplets::NewDrop(x, y, size, 10000.0f, false);
++				ScreenDroplets::NewDrop({ x, y, size, 10000.0f, false });
+ 			}
+ 	}
+ }
+@@ -510,7 +518,7 @@ ScreenDroplets::NewTrace(ScreenDroplets::ScreenDropMoving *moving)
+ {
+ 	if(ms_numDrops < MAXDROPS){
+ 		moving->dist = 0.0f;
+-		NewDrop(moving->drop->x, moving->drop->y, MINSIZE, 500.0f, true,
++		NewDrop({ moving->drop->x, moving->drop->y, MINSIZE, 500.0f, true },
+ 			moving->drop->color.r, moving->drop->color.g, moving->drop->color.b);
+ 	}
+ }
+@@ -731,22 +739,22 @@ CountPrimitives(RwPrimitiveType primType, RwInt32 numIndices)
+ }
+ 
+ void
+-RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, RwInt32 numVertices, RwImVertexIndex *indices, RwInt32 numIndices)
++RenderIndexedPrimitive_UV2(RwPrimitiveType primType, const MeshUV2 &mesh)
+ {
+ 	using namespace rw;
+ 	using namespace d3d;
+ 
+-	if(numVertices > NUMVERTICES ||
+-	   numIndices > NUMINDICES){
++	if(mesh.numVertices > NUMVERTICES ||
++	   mesh.numIndices > NUMINDICES){
+ 		// TODO: error
+ 		return;
+ 	}
+-	rw::uint16 *lockedindices = lockIndices(im2dindbuf_uv2, 0, numIndices*sizeof(rw::uint16), D3DLOCK_DISCARD);
+-	memcpy(lockedindices, indices, numIndices*sizeof(rw::uint16));
++	rw::uint16 *lockedindices = lockIndices(im2dindbuf_uv2, 0, mesh.numIndices*sizeof(rw::uint16), D3DLOCK_DISCARD);
++	memcpy(lockedindices, mesh.indices, mesh.numIndices*sizeof(rw::uint16));
+ 	unlockIndices(im2dindbuf_uv2);
+ 
+-	rw::uint8 *lockedvertices = lockVertices(im2dvertbuf_uv2, 0, numVertices*sizeof(Im2DVertexUV2), D3DLOCK_DISCARD);
+-	memcpy(lockedvertices, vertices, numVertices*sizeof(Im2DVertexUV2));
++	rw::uint8 *lockedvertices = lockVertices(im2dvertbuf_uv2, 0, mesh.numVertices*sizeof(Im2DVertexUV2), D3DLOCK_DISCARD);
++	memcpy(lockedvertices, mesh.vertices, mesh.numVertices*sizeof(Im2DVertexUV2));
+ 	unlockVertices(im2dvertbuf_uv2);
+ 
+ 	setStreamSource(0, im2dvertbuf_uv2, 0, sizeof(Im2DVertexUV2));
+@@ -762,9 +770,9 @@ RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, Rw
+ 
+ 	d3d::flushCache();
+ 
+-	rw::uint32 primCount = CountPrimitives(primType, numIndices);
++	rw::uint32 primCount = CountPrimitives(primType, mesh.numIndices);
+ 	d3ddevice->DrawIndexedPrimitive((D3DPRIMITIVETYPE)primTypeMap[primType], 0,
+-	                                0, numVertices,
++	                                0, mesh.numVertices,
+ 	                                0, primCount);
+ }
+ #endif
+@@ -833,7 +841,7 @@ closeim2d_uv2(void)
+ }
+ 
+ void
+-RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, RwInt32 numVertices, RwImVertexIndex *indices, RwInt32 numIndices)
++RenderIndexedPrimitive_UV2(RwPrimitiveType primType, const MeshUV2 &mesh)
+ {
+ 	using namespace rw;
+ 	using namespace gl3;
+@@ -848,11 +856,11 @@ RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, Rw
+ 
+ 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, im2D_UV2_Ibo);
+ 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, NUMINDICES*2, nil, GL_STREAM_DRAW);
+-	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, numIndices*2, indices);
++	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, mesh.numIndices*2, mesh.indices);
+ 
+ 	glBindBuffer(GL_ARRAY_BUFFER, im2D_UV2_Vbo);
+ 	glBufferData(GL_ARRAY_BUFFER, NUMVERTICES*sizeof(Im2DVertexUV2), nil, GL_STREAM_DRAW);
+-	glBufferSubData(GL_ARRAY_BUFFER, 0, numVertices*sizeof(Im2DVertexUV2), vertices);
++	glBufferSubData(GL_ARRAY_BUFFER, 0, mesh.numVertices*sizeof(Im2DVertexUV2), mesh.vertices);
+ 
+ 	xform[0] = 2.0f/cam->frameBuffer->width;
+ 	xform[1] = -2.0f/cam->frameBuffer->height;
+@@ -870,7 +878,7 @@ RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, Rw
+ 	setUniform(u_xform, xform);
+ 
+ 	flushCache();
+-	glDrawElements(primTypeMap[primType], numIndices,
++	glDrawElements(primTypeMap[primType], mesh.numIndices,
+ 	               GL_UNSIGNED_SHORT, nil);
+ #ifndef RW_GL_USE_VAOS
+ 	disableAttribPointers(im2d_UV2_attribDesc, 4);
+diff --git a/src/extras/screendroplets.h b/src/extras/screendroplets.h
+index c47e2f0..d3bd36d 100644
+--- a/src/extras/screendroplets.h
++++ b/src/extras/screendroplets.h
+@@ -5,6 +5,15 @@
+ 
+ class CParticleObject;
+ 
++struct NewScreenDrop
++{
++	float x;
++	float y;
++	float size;
++	float lifetime;
++	bool fades;
++};
++
+ class ScreenDroplets
+ {
+ public:
+@@ -62,7 +71,7 @@ public:
+ 	static void AddToRenderList(ScreenDrop *drop);
+ 
+ 	static void Clear(void);
+-	static ScreenDrop *NewDrop(float x, float y, float size, float lifetime, bool fades, int r = 255, int g = 255, int b = 255);
++	static ScreenDrop *NewDrop(const NewScreenDrop &newDrop, int r = 255, int g = 255, int b = 255);
+ 	static void SetMoving(ScreenDroplets::ScreenDrop *drop);
+ 	static void FillScreen(int n);
+ 	static void FillScreenMoving(float amount, bool isBlood = false);
