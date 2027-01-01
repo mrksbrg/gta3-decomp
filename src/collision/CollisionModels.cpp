@@ -112,9 +112,9 @@ CollideSphereWithVolumes(int i, CColModel &modelB, const VolumesNearSpheres &vol
 	for(j = 0; j < volumes.numTrianglesB; j++)
 		hasCollided |= CCollision::ProcessSphereTriangle(
 			volumes.aSpheresA[volumes.aSphereIndicesA[i]],
-			modelB.vertices,
-			modelB.triangles[volumes.aTriangleIndicesB[j]],
-			modelB.trianglePlanes[volumes.aTriangleIndicesB[j]],
+			{ modelB.vertices,
+			  &modelB.triangles[volumes.aTriangleIndicesB[j]],
+			  &modelB.trianglePlanes[volumes.aTriangleIndicesB[j]] },
 			volumes.spherepoints[volumes.numCollisions], coldist);
 
 	return hasCollided;
