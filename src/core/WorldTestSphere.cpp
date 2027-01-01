@@ -184,10 +184,9 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, const CSphereToTest &sphere)
 		if(e->m_scanCode != GetCurrentScanCode()) {
 			e->m_scanCode = GetCurrentScanCode();
 
-			if(CanSphereHit(e, sphere.entityToIgnore, sphere.ignoreSomeObjects)) {
-				if(IsHitBySphere(e, sphereMat, OurColModel, sphere))
-					return e;
-			}
+			if(CanSphereHit(e, sphere.entityToIgnore, sphere.ignoreSomeObjects) &&
+			   IsHitBySphere(e, sphereMat, OurColModel, sphere))
+				return e;
 		}
 	}
 
