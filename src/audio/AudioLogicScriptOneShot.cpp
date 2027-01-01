@@ -17,19 +17,19 @@
 static bool
 LacksShellSampleForGround(cAudioManager *audio, CPlayerPed *playerPed)
 {
-	if (playerPed) {
-		if (IsOneOf(playerPed->m_nSurfaceTouched, SURFACE_GRASS, SURFACE_GRAVEL, SURFACE_MUD_DRY, SURFACE_TRANSPARENT_CLOTH,
-		            SURFACE_PED, SURFACE_SAND, SURFACE_RUBBER, SURFACE_HEDGE)) {
-			SetShellOnSoftGroundSample(audio);
-		} else switch (playerPed->m_nSurfaceTouched) {
-		case SURFACE_WATER:
-			return true;
-		default:
-			SetShellOnHardGroundSample(audio);
-			break;
-		}
-	} else {
+	if (playerPed == nil) {
 		SetShellOnHardGroundSample(audio);
+		return false;
+	}
+	if (IsOneOf(playerPed->m_nSurfaceTouched, SURFACE_GRASS, SURFACE_GRAVEL, SURFACE_MUD_DRY, SURFACE_TRANSPARENT_CLOTH,
+	            SURFACE_PED, SURFACE_SAND, SURFACE_RUBBER, SURFACE_HEDGE)) {
+		SetShellOnSoftGroundSample(audio);
+	} else switch (playerPed->m_nSurfaceTouched) {
+	case SURFACE_WATER:
+		return true;
+	default:
+		SetShellOnHardGroundSample(audio);
+		break;
 	}
 
 	return false;
