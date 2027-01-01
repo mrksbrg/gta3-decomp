@@ -290,3 +290,12 @@ freeroam,texts
 # s145: the cameras for aiming, turned and zoomed with the mouse, its wheel, the buttons, the sticks and the cross.
 freeroam,sights
 # leave out: s145_seed2 s145_seed3
+# s146: commands of scripts and functions that no other game comes across: a chase called off, a boat on its anchor, a drug run.
+freeroam,strays
+# leave out: s146_seed2 s146_seed3
+# s147: the commands of s123 with the lines around the places that a script asks about.
+freeroam,opcodes,outlines
+# leave out: s147_seed2 s147_seed3
+# s148: the player's own music, silent files that the driver makes, also missing and broken ones.
+freeroam,songs
+# leave out: s148_seed2 s148_seed3
