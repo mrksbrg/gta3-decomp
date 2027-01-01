@@ -377,8 +377,8 @@ CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 	if(numCollisions <= 0)
 		return false;
 
-	CVector moveSpeed = CVector(0.0f, 0.0f, 0.0f);
-	CVector turnSpeed = CVector(0.0f, 0.0f, 0.0f);
+	CVector moveSpeed(0.0f, 0.0f, 0.0f);
+	CVector turnSpeed(0.0f, 0.0f, 0.0f);
 	int numResponses = 0;
 	if(A->bHasContacted){
 		for(int i = 0; i < numCollisions; i++){
