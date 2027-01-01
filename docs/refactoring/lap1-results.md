@@ -1,3 +1,15 @@
+**FIVE FILES FOR YOU WITH THE NEW RULES: `PedCollisions.cpp`, `ObjectDamage.cpp`, `PlayerProcessStates.cpp` and `PedSetEntityObjective.cpp` to 10, `WorldLineOfSight.cpp` to 9.53** (2027-01-01 07:52). Branch `campaign/win-try-rules-lap1` on top of `campaign/win-111`, one commit for each step, for you only. Draw them again with `step.py` in the order of the branch; the branch itself is not merged.
+
+| File | Commits | Recipe |
+|---|---|---|
+| `PedCollisions.cpp` 9.84 to 10 | `6808a3d80`, `6df8e8f92`, `7f02869d6`, `e62b2fc7c`, `649b6f7a9`, `6ae3286f7`, `1738a9029` | D, D, E, E, D, D, D; all with `--trial left-out` |
+| `WorldLineOfSight.cpp` 9.38 to 9.53 | `59f2138d1`, `90b8657eb` | E, then A with pointers for the references |
+| `ObjectDamage.cpp` 9.68 to 10 | `0504d50b3` | A, your own draft |
+| `PlayerProcessStates.cpp` 9.39 to 10 | `e63ccea87`, `c70a9f18a` | AA, one function each |
+| `PedSetEntityObjective.cpp` 9.60 to 10 | `3fd69ae7e`, `783837818` | G, then AA |
+
+`PedCollisions.cpp` goes from the smallest twin to the largest: the two large copies are only word for word the same once they call the same helpers. In `PedSetEntityObjective.cpp` the two `return E;` have to come first; the group by itself lowers the score. The text checks take all 14 steps. The compiled code was compared only for the first ten.
+
 **RULE E IS ON FOR ALL LANES: An `#ifdef` may go with the copy that was all it held** (2027-01-01 07:31; 10 planted mistakes refused; 1,244 tool tests). When two copies of a helper become one (Recipe D) and an `#ifdef` held nothing but the copy, the `#ifdef` may go, too. The copy has to be equal word for word to the one that stays (`everybranch.py`). Please copy `tools/` from `campaign/win-01`.
 
 **RULE D IS ON FOR ALL LANES: A `goto` may go when `logic.py` finds the same logic** (2027-01-01 07:31; 12 planted mistakes refused; 1,244 tool tests). `step.py` takes the step when `logic.py` finds the same logic with every way to choose the `#if` lines. Read where the jump went and write it in a `Read-by-eye:` line. Please copy `tools/` from `campaign/win-01`.
