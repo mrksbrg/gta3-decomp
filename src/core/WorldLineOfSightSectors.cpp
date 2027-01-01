@@ -24,55 +24,53 @@
 #include "World.h"
 
 bool
-CWorld::ProcessLineOfSightSector(CSector &sector, const CColLine &line, CColPoint &point, float &dist, CEntity *&entity,
-                                 bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects,
-                                 bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
+CWorld::ProcessLineOfSightSector(CSector &sector, const CColLine &line, const CLineSearch &search, bool ignoreSomeObjects)
 {
-	float mindist = dist;
+	float mindist = *search.dist;
 	bool deadPeds = !!bIncludeDeadPeds;
 	bIncludeDeadPeds = false;
 
-	if(checkBuildings) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough);
+	if(search.checkBuildings) {
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough);
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough);
 	}
 
-	if(checkVehicles) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough);
+	if(search.checkVehicles) {
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough);
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough);
 	}
 
-	if(checkPeds) {
+	if(search.checkPeds) {
 		if(deadPeds) bIncludeDeadPeds = true;
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough);
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough);
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough);
 		bIncludeDeadPeds = false;
 	}
 
-	if(checkObjects) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough, ignoreSomeObjects);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough, ignoreSomeObjects);
+	if(search.checkObjects) {
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough, ignoreSomeObjects);
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough, ignoreSomeObjects);
 	}
 
-	if(checkDummies) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], { &line, &point, &mindist, &entity },
-		                             ignoreSeeThrough);
+	if(search.checkDummies) {
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough);
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], { &line, &*search.point, &mindist, &*search.entity },
+		                             search.ignoreSeeThrough);
 	}
 
 	bIncludeDeadPeds = deadPeds;
 
-	if(mindist < dist) {
-		dist = mindist;
+	if(mindist < *search.dist) {
+		*search.dist = mindist;
 		return true;
 	} else
 		return false;
