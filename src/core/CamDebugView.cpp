@@ -219,6 +219,13 @@ UpdateSpeed(float &Speed)
 	LimitSpeed(Speed);
 }
 
+static void
+TurnWithLeftStick(CCam *cam)
+{
+	cam->Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
+	cam->Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
+}
+
 void
 CCam::Process_Debug(const CVector&, float, float, float)
 {
@@ -227,8 +234,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 
 	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 	FOV = DefaultFOV;
-	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
+	TurnWithLeftStick(this);
 
 	TargetCoors.x = Source.x + Cos(Alpha) * Sin(Beta) * 7.0f;
 	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
