@@ -144,9 +144,9 @@ FindNodesOfType(CPathFind *paths, uint8 type, int &firstNode, int &lastNode)
 }
 
 static bool
-IsAboveOrBelow(const CVector &pos, float z1, float z2)
+IsAboveOrBelow(const CVector &pos, const tRangeOfPlaces &heights)
 {
-	return pos.z < z1 || pos.z > z2;
+	return pos.z < heights.min || pos.z > heights.max;
 }
 
 static void
@@ -181,7 +181,7 @@ CPathFind::SwitchRoadsInAngledArea(AngledArea area, uint8 type, uint8 mode)
 	bool disable = mode == SWITCH_OFF;
 	for(i = firstNode; i < lastNode; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsAboveOrBelow(pos, area.z1, area.z2))
+		if(IsAboveOrBelow(pos, { area.z1, area.z2 }))
 			continue;
 		CVector2D d(pos.x - area.x1, pos.y - area.y1);
 		float dot = DotProduct2D(d, v12);
