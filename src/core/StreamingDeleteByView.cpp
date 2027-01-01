@@ -12,19 +12,23 @@ struct SectorBlock
 };
 
 static bool
+DeleteFromListsOfSector(CSector *sect, size_t mem, bool (*deleteFrom)(CPtrList&, size_t))
+{
+	return deleteFrom(sect->m_lists[ENTITYLIST_BUILDINGS], mem) ||
+	       deleteFrom(sect->m_lists[ENTITYLIST_DUMMIES], mem) ||
+	       deleteFrom(sect->m_lists[ENTITYLIST_OBJECTS], mem);
+}
+
+static bool
 DeleteRwObjectsBehindCameraInSector(CSector *sect, size_t mem)
 {
-	return CStreaming::DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], mem) ||
-	       CStreaming::DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_DUMMIES], mem) ||
-	       CStreaming::DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem);
+	return DeleteFromListsOfSector(sect, mem, CStreaming::DeleteRwObjectsBehindCameraInSectorList);
 }
 
 static bool
 DeleteRwObjectsNotInFrustumInSector(CSector *sect, size_t mem)
 {
-	return CStreaming::DeleteRwObjectsNotInFrustumInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], mem) ||
-	       CStreaming::DeleteRwObjectsNotInFrustumInSectorList(sect->m_lists[ENTITYLIST_DUMMIES], mem) ||
-	       CStreaming::DeleteRwObjectsNotInFrustumInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem);
+	return DeleteFromListsOfSector(sect, mem, CStreaming::DeleteRwObjectsNotInFrustumInSectorList);
 }
 
 static bool
