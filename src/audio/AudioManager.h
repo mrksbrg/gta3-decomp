@@ -209,6 +209,8 @@ enum LOADING_STATUS { LOADING_STATUS_NOT_LOADED = 0, LOADING_STATUS_LOADED, LOAD
 
 struct CPlayerCarSound;
 
+struct tPedOneShot;
+
 class cAudioManager
 {
 public:
@@ -398,6 +400,18 @@ public:
 	void ProcessPed(CPhysical *ped); // inlined on PS2
 	void ProcessPedHeadphones(cPedParams &params);
 	void ProcessPedOneShots(cPedParams &params);
+	bool ChooseOtherPedOneShot(cPedParams &params, int16 sound, uint8 &iSound, tPedOneShot &shot);
+	bool ChooseWeaponOneShot(cPedParams &params, int16 sound, uint8 &iSound, tPedOneShot &shot);
+	bool ChoosePedOneShot(cPedParams &params, int16 sound, uint8 &iSound, tPedOneShot &shot);
+	void SetVolume(uint8 volume);
+	float SetRange(uint8 priority, int32 maxDistance);
+	void SetFlamethrowerLoop(void);
+	bool SetSoundOfFight(int16 sound, uint8 &iSound, tPedOneShot &shot);
+	void SetSoundOfFall(CPed *ped, int16 sound, tPedOneShot &shot);
+	void SetSoundOfStep(CPed *ped, int16 sound, tPedOneShot &shot);
+	void SetSoundOfFire(uint8 &iSound, tPedOneShot &shot);
+	void SetSoundOfReload(uint8 &iSound, tPedOneShot &shot);
+	void PlayPedOneShot(cPedParams &params, uint32 i, uint8 &iSound, tPedOneShot &shot);
 
 	// ped comments
 	void SetupPedComments(cPedParams &params, uint16 sound);
