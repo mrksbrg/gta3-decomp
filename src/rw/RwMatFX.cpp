@@ -134,6 +134,15 @@ ApplyEnvMapTextureMatrix(RwTexture *tex, int n, RwFrame *frame)
 		RwD3D8SetTransform(D3DTS_TEXTURE0+n, &scalenormal);
 }
 
+static void
+DrawMesh(RxD3D8InstanceData *inst)
+{
+	if(inst->indexBuffer)
+		RwD3D8DrawIndexedPrimitive(inst->primType, 0, inst->numVertices, 0, inst->numIndices);
+	else
+		RwD3D8DrawPrimitive(inst->primType, inst->baseIndex, inst->numVertices);
+}
+
 void
 _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int sel, RwTexture *texture, RwTexture *envMap)
 {
@@ -157,10 +166,7 @@ _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int se
 	RwD3D8SetVertexShader(inst->vertexShader);
 	RwD3D8SetStreamSource(0, inst->vertexBuffer, inst->stride);
 	RwD3D8SetIndices(inst->indexBuffer, inst->baseIndex);
-	if(inst->indexBuffer)
-		RwD3D8DrawIndexedPrimitive(inst->primType, 0, inst->numVertices, 0, inst->numIndices);
-	else
-		RwD3D8DrawPrimitive(inst->primType, inst->baseIndex, inst->numVertices);
+	DrawMesh(inst);
 
 	// Effect pass
 	
@@ -196,10 +202,7 @@ _rpMatFXD3D8AtomicMatFXEnvRender_ps2(RxD3D8InstanceData *inst, int flags, int se
 	//RwD3D8SetTextureStageState(1, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
 	//RwD3D8SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
 
-	if(inst->indexBuffer)
-		RwD3D8DrawIndexedPrimitive(inst->primType, 0, inst->numVertices, 0, inst->numIndices);
-	else
-		RwD3D8DrawPrimitive(inst->primType, inst->baseIndex, inst->numVertices);
+	DrawMesh(inst);
 
 	// Reset states
 
