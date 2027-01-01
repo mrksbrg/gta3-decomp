@@ -66,6 +66,13 @@ LimitSpeed(float &speed)
 	if(speed < -70.0f) speed = -70.0f;
 }
 
+static void
+StayAboveBottom(CCam *cam)
+{
+	if(cam->Source.z < -450.0f)
+		cam->Source.z = -450.0f;
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -121,13 +128,6 @@ UpdateSpeed(float &Speed)
 	else
 		Speed = 0.0f;
 	LimitSpeed(Speed);
-}
-
-static void
-StayAboveBottom(CCam *cam)
-{
-	if(cam->Source.z < -450.0f)
-		cam->Source.z = -450.0f;
 }
 
 void
@@ -211,13 +211,6 @@ UpdateSpeed(float &Speed)
 	else
 		Speed = 0.0f;
 	LimitSpeed(Speed);
-}
-
-static void
-StayAboveBottom(CCam *cam)
-{
-	if(cam->Source.z < -450.0f)
-		cam->Source.z = -450.0f;
 }
 
 void
