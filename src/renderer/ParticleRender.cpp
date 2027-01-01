@@ -231,10 +231,10 @@ RenderParticle2D(CParticle *particle)
 	else
 	{
 		CSprite::RenderBufferedOneXLUSprite2D(
-				{ particle->m_vecPosition.x,
+				particle->m_vecPosition.x,
 				particle->m_vecPosition.y,
 				particle->m_fSize * 63.0f,
-				particle->m_fSize * 63.0f },
+				particle->m_fSize * 63.0f,
 				particle->m_Color,
 				particle->m_nColorIntensity,
 				particle->m_nAlpha);
