@@ -398,7 +398,6 @@ public:
 	void ProcessPed(CPhysical *ped); // inlined on PS2
 	void ProcessPedHeadphones(cPedParams &params);
 	void ProcessPedOneShots(cPedParams &params);
-	void SetPedSoundRange(uint8 priority, int32 maxDistance, float &maxDist);
 
 	// ped comments
 	void SetupPedComments(cPedParams &params, uint16 sound);
