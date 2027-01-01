@@ -127,6 +127,42 @@ SetPedSoundFrequency(cAudioManager *audio, uint32 sample, uint8 shift)
 	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> shift);
 }
 
+static uint32
+FindFootstepSample(cAudioManager *audio, uint8 surface)
+{
+	switch (surface) {
+	case SURFACE_GRASS:
+		return audio->m_anRandomTable[1] % 5 + SFX_FOOTSTEP_GRASS_1;
+	case SURFACE_GRAVEL:
+	case SURFACE_MUD_DRY:
+		return audio->m_anRandomTable[4] % 5 + SFX_FOOTSTEP_GRAVEL_1;
+	case SURFACE_CAR:
+	case SURFACE_GARAGE_DOOR:
+	case SURFACE_CAR_PANEL:
+	case SURFACE_THICK_METAL_PLATE:
+	case SURFACE_SCAFFOLD_POLE:
+	case SURFACE_LAMP_POST:
+	case SURFACE_FIRE_HYDRANT:
+	case SURFACE_GIRDER:
+	case SURFACE_METAL_CHAIN_FENCE:
+	case SURFACE_CONTAINER:
+	case SURFACE_NEWS_VENDOR:
+		return audio->m_anRandomTable[0] % 5 + SFX_FOOTSTEP_METAL_1;
+	case SURFACE_SAND:
+		return (audio->m_anRandomTable[4] & 3) + SFX_FOOTSTEP_SAND_1;
+	case SURFACE_WATER:
+		return (audio->m_anRandomTable[3] & 3) + SFX_FOOTSTEP_WATER_1;
+	case SURFACE_WOOD_CRATES:
+	case SURFACE_WOOD_BENCH:
+	case SURFACE_WOOD_SOLID:
+		return audio->m_anRandomTable[2] % 5 + SFX_FOOTSTEP_WOOD_1;
+	case SURFACE_HEDGE:
+		return audio->m_anRandomTable[2] % 5 + SFX_COL_VEG_1;
+	default:
+		return audio->m_anRandomTable[2] % 5 + SFX_FOOTSTEP_CONCRETE_1;
+	}
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -182,45 +218,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			Vol = m_anRandomTable[3] % 15 + PED_ONE_SHOT_STEP_VOLUME;
 			HalveVolumeUnlessPlayer(this, Vol);
 			maxDist = SQR(PED_ONE_SHOT_STEP_MAX_DIST);
-			switch (params.m_pPed->m_nSurfaceTouched) {
-			case SURFACE_GRASS:
-				sampleIndex = m_anRandomTable[1] % 5 + SFX_FOOTSTEP_GRASS_1;
-				break;
-			case SURFACE_GRAVEL:
-			case SURFACE_MUD_DRY:
-				sampleIndex = m_anRandomTable[4] % 5 + SFX_FOOTSTEP_GRAVEL_1;
-				break;
-			case SURFACE_CAR:
-			case SURFACE_GARAGE_DOOR:
-			case SURFACE_CAR_PANEL:
-			case SURFACE_THICK_METAL_PLATE:
-			case SURFACE_SCAFFOLD_POLE:
-			case SURFACE_LAMP_POST:
-			case SURFACE_FIRE_HYDRANT:
-			case SURFACE_GIRDER:
-			case SURFACE_METAL_CHAIN_FENCE:
-			case SURFACE_CONTAINER:
-			case SURFACE_NEWS_VENDOR:
-				sampleIndex = m_anRandomTable[0] % 5 + SFX_FOOTSTEP_METAL_1;
-				break;
-			case SURFACE_SAND:
-				sampleIndex = (m_anRandomTable[4] & 3) + SFX_FOOTSTEP_SAND_1;
-				break;
-			case SURFACE_WATER:
-				sampleIndex = (m_anRandomTable[3] & 3) + SFX_FOOTSTEP_WATER_1;
-				break;
-			case SURFACE_WOOD_CRATES:
-			case SURFACE_WOOD_BENCH:
-			case SURFACE_WOOD_SOLID:
-				sampleIndex = m_anRandomTable[2] % 5 + SFX_FOOTSTEP_WOOD_1;
-				break;
-			case SURFACE_HEDGE:
-				sampleIndex = m_anRandomTable[2] % 5 + SFX_COL_VEG_1;
-				break;
-			default:
-				sampleIndex = m_anRandomTable[2] % 5 + SFX_FOOTSTEP_CONCRETE_1;
-				break;
-			}
+			sampleIndex = FindFootstepSample(this, params.m_pPed->m_nSurfaceTouched);
 			m_sQueueSample.m_nSampleIndex = sampleIndex;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] - SOUND_STEP_START + 1;
