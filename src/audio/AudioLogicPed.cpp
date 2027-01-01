@@ -120,13 +120,6 @@ StartPedSound(cAudioManager *audio, uint32 sample, uint8 &iSound, bool8 &narrowS
 	narrowSoundRange = TRUE;
 }
 
-static void
-SetPedSoundFrequency(cAudioManager *audio, uint32 sample, uint8 shift)
-{
-	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(sample);
-	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> shift);
-}
-
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -241,7 +234,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 		case SOUND_WEAPON_UZI_BULLET_ECHO:
 		case SOUND_WEAPON_M16_BULLET_ECHO:
 			StartPedSound(this, SFX_UZI_END_LEFT, iSound, narrowSoundRange);
-			SetPedSoundFrequency(this, SFX_UZI_END_LEFT, 4);
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_UZI_END_LEFT);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
 			SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_BULLET_ECHO_MAX_DIST, maxDist);
 			Vol = m_anRandomTable[4] % 10 + PED_ONE_SHOT_WEAPON_BULLET_ECHO_VOLUME;
 			SET_EMITTING_VOLUME(Vol);
@@ -253,7 +247,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nSampleIndex = SFX_FLAMETHROWER_START_LEFT;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = iSound++;
-			SetPedSoundFrequency(this, SFX_FLAMETHROWER_START_LEFT, 4);
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_FLAMETHROWER_START_LEFT);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_MAX_DIST;
@@ -270,7 +265,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			switch (weapon->m_eWeaponType) {
 			case WEAPONTYPE_COLT45:
 				StartPedSound(this, SFX_COLT45_LEFT, iSound, narrowSoundRange);
-				SetPedSoundFrequency(this, SFX_COLT45_LEFT, 5);
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_COLT45_LEFT);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
 				SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_COLT45_MAX_DIST, maxDist);
 				Vol = m_anRandomTable[1] % 10 + PED_ONE_SHOT_WEAPON_COLT45_VOLUME;
 				SET_EMITTING_VOLUME(Vol);
@@ -280,7 +276,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				break;
 			case WEAPONTYPE_ROCKETLAUNCHER:
 				StartPedSound(this, SFX_ROCKET_LEFT, iSound, narrowSoundRange);
-				SetPedSoundFrequency(this, SFX_ROCKET_LEFT, 5);
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_ROCKET_LEFT);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
 				SetPedSoundRange(1, PED_ONE_SHOT_WEAPON_ROCKETLAUNCHER_MAX_DIST, maxDist);
 				Vol = m_anRandomTable[0] % 20 + PED_ONE_SHOT_WEAPON_ROCKETLAUNCHER_VOLUME;
 				SET_EMITTING_VOLUME(Vol);
@@ -300,7 +297,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				break;
 			case WEAPONTYPE_AK47:
 				StartPedSound(this, SFX_AK47_LEFT, iSound, narrowSoundRange);
-				SetPedSoundFrequency(this, SFX_AK47_LEFT, 5);
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_AK47_LEFT);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
 				SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_AK47_MAX_DIST, maxDist);
 				Vol = m_anRandomTable[1] % 15 + PED_ONE_SHOT_WEAPON_AK47_VOLUME;
 				SET_EMITTING_VOLUME(Vol);
@@ -309,7 +307,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				break;
 			case WEAPONTYPE_UZI:
 				StartPedSound(this, SFX_UZI_LEFT, iSound, narrowSoundRange);
-				SetPedSoundFrequency(this, SFX_UZI_LEFT, 5);
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_UZI_LEFT);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
 				SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_UZI_MAX_DIST, maxDist);
 				Vol = m_anRandomTable[3] % 15 + PED_ONE_SHOT_WEAPON_UZI_VOLUME;
 				SET_EMITTING_VOLUME(Vol);
@@ -318,7 +317,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				break;
 			case WEAPONTYPE_SNIPERRIFLE:
 				StartPedSound(this, SFX_SNIPER_LEFT, iSound, narrowSoundRange);
-				SetPedSoundFrequency(this, SFX_SNIPER_LEFT, 5);
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SNIPER_LEFT);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
 				SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_SNIPERRIFLE_MAX_DIST, maxDist);
 				Vol = m_anRandomTable[4] % 10 + PED_ONE_SHOT_WEAPON_SNIPERRIFLE_VOLUME;
 				SET_EMITTING_VOLUME(Vol);
@@ -328,7 +328,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				break;
 			case WEAPONTYPE_SHOTGUN:
 				StartPedSound(this, SFX_SHOTGUN_LEFT, iSound, narrowSoundRange);
-				SetPedSoundFrequency(this, SFX_SHOTGUN_LEFT, 5);
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SHOTGUN_LEFT);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
 				SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_SHOTGUN_MAX_DIST, maxDist);
 				Vol = m_anRandomTable[2] % 10 + PED_ONE_SHOT_WEAPON_SHOTGUN_VOLUME;
 				SET_EMITTING_VOLUME(Vol);
@@ -338,7 +339,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				break;
 			case WEAPONTYPE_M16:
 				StartPedSound(this, SFX_M16_LEFT, iSound, narrowSoundRange);
-				SetPedSoundFrequency(this, SFX_M16_LEFT, 5);
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_M16_LEFT);
+				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
 				SetPedSoundRange(3, PED_ONE_SHOT_WEAPON_M16_MAX_DIST, maxDist);
 				Vol = m_anRandomTable[4] % 15 + PED_ONE_SHOT_WEAPON_M16_VOLUME;
 				SET_EMITTING_VOLUME(Vol);
@@ -397,7 +399,8 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			break;
 		case SOUND_WEAPON_HIT_PED:
 			StartPedSound(this, SFX_BULLET_PED, iSound, narrowSoundRange);
-			SetPedSoundFrequency(this, SFX_BULLET_PED, 3);
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_BULLET_PED);
+			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 3);
 			SetPedSoundRange(7, PED_ONE_SHOT_WEAPON_HIT_PED_MAX_DIST, maxDist);
 			Vol = m_anRandomTable[0] % 20 + PED_ONE_SHOT_WEAPON_HIT_PED_VOLUME;
 			SET_EMITTING_VOLUME(Vol);
