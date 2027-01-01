@@ -162,12 +162,13 @@ def opposite(condition):
 
 def from_both_halves(k, removed, a, b):
     """Did this token stand in both halves of an #if, as often in the one as in the other, and does it stand in front of the #if now at least as often
-    more? Then every build saw it and still does: two equal helpers in the two halves have become one (the owner's rule of 1 January 2027)."""
+    more? Then every build saw it and still does: two equal helpers in the two halves have become one (the owner's rule of 1 January 2027). What
+    counts is how many went in each half: one of them may use the token in another place too, and keeps it there."""
     ctx, kind, tok = k
     if not ctx:
         return False
     other, outer = (ctx[:-1] + (opposite(ctx[-1]),), kind, tok), (ctx[:-1], kind, tok)
-    return removed[other] == removed[k] and not b[other] and b[outer] - a[outer] >= removed[k]
+    return removed[other] == removed[k] and b[outer] - a[outer] >= removed[k]
 
 
 def compare(before, after, dedup=False):
