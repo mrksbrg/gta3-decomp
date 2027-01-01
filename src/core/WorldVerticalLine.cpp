@@ -40,37 +40,37 @@ CWorld::ProcessVerticalLineSector(CSector &sector, const CColLine &line, const C
 	float mindist = 1.0f;
 
 	if(search.checkBuildings) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_BUILDINGS], line, *search.point, mindist, *search.entity,
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_BUILDINGS], { &line, &*search.point, &mindist, &*search.entity },
 		                              search.ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line, *search.point, mindist,
-		                              *search.entity, search.ignoreSeeThrough, poly);
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { &line, &*search.point, &mindist,
+		                              &*search.entity }, search.ignoreSeeThrough, poly);
 	}
 
 	if(search.checkVehicles) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_VEHICLES], line, *search.point, mindist, *search.entity,
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_VEHICLES], { &line, &*search.point, &mindist, &*search.entity },
 		                              search.ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line, *search.point, mindist, *search.entity,
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], { &line, &*search.point, &mindist, &*search.entity },
 		                              search.ignoreSeeThrough, poly);
 	}
 
 	if(search.checkPeds) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_PEDS], line, *search.point, mindist, *search.entity,
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_PEDS], { &line, &*search.point, &mindist, &*search.entity },
 		                              search.ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, *search.point, mindist, *search.entity,
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], { &line, &*search.point, &mindist, &*search.entity },
 		                              search.ignoreSeeThrough, poly);
 	}
 
 	if(search.checkObjects) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_OBJECTS], line, *search.point, mindist, *search.entity,
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_OBJECTS], { &line, &*search.point, &mindist, &*search.entity },
 		                              search.ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, *search.point, mindist, *search.entity,
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], { &line, &*search.point, &mindist, &*search.entity },
 		                              search.ignoreSeeThrough, poly);
 	}
 
 	if(search.checkDummies) {
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_DUMMIES], line, *search.point, mindist, *search.entity,
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_DUMMIES], { &line, &*search.point, &mindist, &*search.entity },
 		                              search.ignoreSeeThrough, poly);
-		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, *search.point, mindist, *search.entity,
+		ProcessVerticalLineSectorList(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], { &line, &*search.point, &mindist, &*search.entity },
 		                              search.ignoreSeeThrough, poly);
 	}
 
@@ -78,10 +78,9 @@ CWorld::ProcessVerticalLineSector(CSector &sector, const CColLine &line, const C
 }
 
 bool
-CWorld::ProcessVerticalLineSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist,
-                                      CEntity *&entity, bool ignoreSeeThrough, CStoredCollPoly *poly)
+CWorld::ProcessVerticalLineSectorList(CPtrList &list, const CLineHit &hit, bool ignoreSeeThrough, CStoredCollPoly *poly)
 {
-	float mindist = dist;
+	float mindist = *hit.dist;
 	CPtrNode *node;
 	CEntity *e;
 	CColModel *colmodel;
@@ -92,14 +91,14 @@ CWorld::ProcessVerticalLineSectorList(CPtrList &list, const CColLine &line, CCol
 			e->m_scanCode = GetCurrentScanCode();
 
 			colmodel = CModelInfo::GetColModel(e->GetModelIndex());
-			if(CCollision::ProcessVerticalLine(line, e->GetMatrix(), *colmodel, point, mindist,
+			if(CCollision::ProcessVerticalLine(*hit.line, e->GetMatrix(), *colmodel, *hit.point, mindist,
 			                                   ignoreSeeThrough, poly))
-				entity = e;
+				*hit.entity = e;
 		}
 	}
 
-	if(mindist < dist) {
-		dist = mindist;
+	if(mindist < *hit.dist) {
+		*hit.dist = mindist;
 		return true;
 	} else
 		return false;

@@ -259,7 +259,7 @@ public:
 	static bool ProcessLineOfSightSectorList(CPtrList &list, const CLineHit &hit, bool ignoreSeeThrough, bool ignoreSomeObjects = false);
 	static bool ProcessVerticalLine(const CVector &point1, float z2, const CSightSearch &search, CStoredCollPoly *poly);
 	static bool ProcessVerticalLineSector(CSector &sector, const CColLine &line, const CSightSearch &search, CStoredCollPoly *poly);
-	static bool ProcessVerticalLineSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist, CEntity *&entity, bool ignoreSeeThrough, CStoredCollPoly *poly);
+	static bool ProcessVerticalLineSectorList(CPtrList &list, const CLineHit &hit, bool ignoreSeeThrough, CStoredCollPoly *poly);
 	static bool GetIsLineOfSightClear(const CVector &point1, const CVector &point2, const CSightChecks &checks);
 	static bool GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, const CSightChecks &checks);
 	static bool GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool ignoreSeeThrough, bool ignoreSomeObjects = false);
