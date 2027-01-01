@@ -682,24 +682,17 @@ public:
 
 	float LimitAngleOnCircle(float angle) { return angle < 0.0f ? angle + 360.0f : angle; }
 
+	static bool IsGangType(uint32 pedtype) { return pedtype >= PEDTYPE_GANG1 && pedtype <= PEDTYPE_GANG9; }
+
 	bool ThisIsAValidRandomPed(uint32 pedtype) {
 		switch (pedtype) {
 		case PEDTYPE_CIVMALE:
 		case PEDTYPE_CIVFEMALE:
-		case PEDTYPE_GANG1:
-		case PEDTYPE_GANG2:
-		case PEDTYPE_GANG3:
-		case PEDTYPE_GANG4:
-		case PEDTYPE_GANG5:
-		case PEDTYPE_GANG6:
-		case PEDTYPE_GANG7:
-		case PEDTYPE_GANG8:
-		case PEDTYPE_GANG9:
 		case PEDTYPE_CRIMINAL:
 		case PEDTYPE_PROSTITUTE:
 			return true;
 		default:
-			return false;
+			return IsGangType(pedtype);
 		}
 	}
 };
