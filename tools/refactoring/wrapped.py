@@ -153,7 +153,7 @@ def needs_the_rule(files, texts_of=None):
     left-out code: step.py --trial left-out."""
     import guard
     for f in files:
-        if f.endswith(".cpp"):
+        if f.endswith((".cpp", ".c")):
             texts = [(t or "").replace("\r\n", "\n") for t in (texts_of or guard.before_after)(f)]
             try:
                 if all(texts) and any(f.startswith("src/skel/glfw/") or under_zero(texts[1], line) for line, _, _ in found(*texts)):
@@ -171,7 +171,7 @@ def in_files(files):
     import machine
     there = False
     for f in files:
-        texts = [(t or "").replace("\r\n", "\n") for t in guard.before_after(f)] if f.endswith(".cpp") else [""]
+        texts = [(t or "").replace("\r\n", "\n") for t in guard.before_after(f)] if f.endswith((".cpp", ".c")) else [""]
         try:
             if not all(texts) or not found(*texts):
                 continue
@@ -222,12 +222,12 @@ def in_commit(cc, commit):
     """The same for a commit: gate.py asks it for each, whatever its proof."""
     import guard
     import identical
-    if not re.search(r"(?m)^\+[ \t]*#[ \t]*if", guard.git("show", "--format=", "-U0", commit, "--", "src/*.cpp") or ""):
+    if not re.search(r"(?m)^\+[ \t]*#[ \t]*if", guard.git("show", "--format=", "-U0", commit, "--", "src/*.cpp", "src/*.c") or ""):
         return ""
     cc.learn([], commit)
     for f in guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split():
         texts = [(guard.git("show", "%s:%s" % (c, f)) or "").replace("\r\n", "\n") for c in (commit + "^", commit)]
-        if f.endswith(".cpp") and all(texts):
+        if f.endswith((".cpp", ".c")) and all(texts):
             try:
                 there = found(*texts)
             except Refused:

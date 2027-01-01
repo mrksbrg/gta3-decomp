@@ -649,7 +649,7 @@ def outside(texts):
     names = {g.name.split("::")[-1] for f in texts for g in splits.functions(texts[f][1] or "")} - {g.name.split("::")[-1] for f in texts for g in splits.functions(texts[f][0] or "")}
     for f, both in texts.items():
         rest = []
-        if f.endswith(".cpp") and all(both):  # an #if of its own with nothing but new functions in it
+        if f.endswith((".cpp", ".c")) and all(both):  # an #if of its own with nothing but new functions in it
             both = tuple(t.replace("\r\n", "\n") for t in both)
             try:
                 both = both[0], wrapped.without(*both)
