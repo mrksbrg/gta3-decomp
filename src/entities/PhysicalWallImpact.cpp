@@ -75,7 +75,7 @@ PushOffWall(CPhysical *physical, CEntity *B, const CVector &vImpulse, CVector &m
 }
 
 bool
-CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
+CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, const SpeedsAfterHit &speeds)
 {
 	float normalSpeed;
 	float e;
@@ -94,12 +94,12 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 
 			// ApplyMoveForce
 			vImpulse = colpoint.normal*impulse;
-			PushOffWall(this, B, vImpulse, moveSpeed);
+			PushOffWall(this, B, vImpulse, *speeds.moveSpeed);
 
 			// ApplyTurnForce
 			CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
 			CVector turnimpulse = CrossProduct(pointpos-com, vImpulse);
-			turnSpeed += turnimpulse*(1.0f/m_fTurnMass);
+			*speeds.turnSpeed += turnimpulse*(1.0f/m_fTurnMass);
 
 			return true;
 		}

@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1918 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1930 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -625,6 +625,7 @@ Knock over lamp posts, bins, boxes, hydrants and fences, push cars, throw grenad
 - risk 20: `CPhysical::ApplyFriction`, `ApplyFrictionToPed` in `PhysicalForces.cpp`, 824df9c7f1, compared only by eye
 - risk 16: `CPhysical::ApplyFriction`, `ApplyFrictionBetweenObjects` in `PhysicalForces.cpp`, 436a4cd8bd, compared only by eye
 - risk 16: `CPhysical::ApplyFriction`, `ApplyFrictionOfPedOnObject` in `PhysicalForces.cpp`, 8751b8d429, compared only by eye
+- risk 15: `CPhysical::ApplyCollision`, `LetGo` in `PhysicalImpact.cpp`, 970372d60f
 - risk 13: `BreakOrLoosen`, `BreakOrMove`, `CGlass::WindowRespondsToCollision`, `CrackGlass` in `PhysicalPush.cpp`, 069a13f7fd
 - risk 13: `CPhysical::ProcessShiftSectorList`, `ShiftApart` in `PhysicalShift.cpp`, 83fd48a0da
 - risk 9: `CPhysical::ProcessCollisionSectorList_SimpleCar`, `CollideAndRub` in `PhysicalSimpleCar.cpp`, d9bbe9eca6
@@ -632,6 +633,9 @@ Knock over lamp posts, bins, boxes, hydrants and fences, push cars, throw grenad
 - risk 4: `CPhysical::ProcessCollisionSectorList`, `RubAtEveryPoint` in `PhysicalSectorList.cpp`, c6c5df507b
 - risk 4: `CPhysical::Add`, `FindOverlapListOfSector` in `PhysicalSectorsAdd.cpp`, 0c79a5c34d
 - risk 4: `CPhysical::Add`, `FindListOfSector` in `PhysicalSectorsAdd.cpp`, b7b3bf83a4
+- risk 1: `HitMovingBody`, `HitBodyByPed` in `PhysicalImpact.cpp`, 162ea6999b
+- risk 1: `HitMovingBody`, `HitPedByPed` in `PhysicalImpact.cpp`, 341a2dcbbf
+- risk 1: `HitMovingBody`, `HitBodyByBody` in `PhysicalImpact.cpp`, a2a954acf6
 - risk 1: `CPhysical::ApplyCollisionAlt`, `StopAtWall` in `PhysicalWallImpact.cpp`, 9f59bcb853
 - risk 0: `CObject::ObjectDamage`, `SmashIntoPieces` in `ObjectDamage.cpp`, 1cd7ad9784
 
@@ -1108,6 +1112,9 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClear.cpp`, 3bab1b57c7
 - risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 3bab1b57c7
 - risk 10: `CCollision::ProcessVerticalLine`, `IsSurfaceIgnored` in `CollisionVertical.cpp`, 49a853dd2e
+- risk 10: `ScanColumnUpwards`, `ScanColumnDownwards`, `ScanRowRightwards`, `ScanRowLeftwards` in `WorldLineOfSight.cpp`, 444966195a
+- risk 10: `ScanColumnUpwards`, `ScanColumnDownwards`, `ScanRowRightwards`, `ScanRowLeftwards` in `WorldLineOfSightSectors.cpp`, 444966195a
+- risk 10: `CWorld::ProcessLineOfSightSector`, `CWorld::ProcessLineOfSightSectorList` in `WorldLineOfSightSectors.cpp`, e6e0e3c888
 - risk 6: `CCollision::ProcessSphereTriangle`, `FindClosestCorner` in `CollisionSphereTriangle.cpp`, 0269f66073
 - risk 6: `CWorld::TestSphereAgainstWorld`, `FindsInSector` in `WorldTestSphere.cpp`, 623f4441d1
 - risk 4: `CCollision::ProcessSphereTriangle`, `FindClosestPoint` in `CollisionSphereTriangle.cpp`, 89a9bea180
@@ -1119,7 +1126,93 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 2: `CCollision::ProcessVerticalLine`, `HitSpheres` in `CollisionVertical.cpp`, cbdcb1cd41
 - risk 1: `CCollision::ProcessLineOfSight`, `HitSpheres` in `CollisionLineModel.cpp`, d1169fa1e9
 
-## 12. Traffic and police cars
+## 12. People in the street
+
+Walk through a crowd in each part of the city, push people, shoot in the air, drive on the pavement, look at people who chat, phone and look at a fire. Take a follower or an escort along in a mission.
+
+- risk 45: `CrushPlayer`, `BurnPlayer`, `BurnOtherPed`, `AffectPedByExplosion` in `PedCollisions.cpp`, 36206dfd02, compared only by eye
+- risk 45: `CrushPlayer`, `BurnPlayer`, `BurnOtherPed`, `AffectPedByExplosion` in `PedPhysics.cpp`, 36206dfd02, compared only by eye
+- risk 38: `CPed::ProcessControl`, `CPed::CollideWithObject` in `PedProcess.cpp`, cecc6f07e6, compared only by eye
+- risk 35: `CPed::ProcessControl`, `ProcessInTheAir` in `PedProcess.cpp`, f641bae087, compared only by eye
+- risk 33: `CPathFind::FindNextNodeWandering`, `FleeAlongOtherPath`, `FindFleeNode`, `CPed::SetWanderPath` in `PedCollisions.cpp`, ee3c4d8a5b, compared only by eye
+- risk 33: `CPathFind::FindNextNodeWandering`, `FleeAlongOtherPath`, `FindFleeNode`, `CPed::SetWanderPath` in `PedFlee.cpp`, ee3c4d8a5b, compared only by eye
+- risk 33: `CPathFind::FindNextNodeWandering`, `FleeAlongOtherPath`, `FindFleeNode`, `CPed::SetWanderPath` in `PedWander.cpp`, ee3c4d8a5b, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedCollide.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedFormation.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedJump.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedPlacement.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedProcess.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedSeek.cpp`, a0999a0953, compared only by eye
+- risk 32: `TurnUpperLegs`, `CPed::CalculateNewVelocity`, `FoldAngle` in `PedMove.cpp`, 89102e830e, compared only by eye
+- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `PedObjectiveHelpers.cpp`, b019f0c630
+- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `PedPlacement.cpp`, b019f0c630
+- risk 26: `CPed::SetWaitState`, `StandStillWithAnim` in `PedWaitState.cpp`, 597ec0412d, compared only by eye
+- risk 23: `CPed::LookForInterestingNodes`, `FindAttractorOfEntity` in `PedInterests.cpp`, ff18068cdc
+- risk 23: `ProcessInTheAir`, `TurnToPad` in `PedProcess.cpp`, c3f08b304e
+- risk 20: `CPed::ProcessBuoyancy`, `SplashIntoWater` in `PedPhysics.cpp`, 630879dd2d
+- risk 20: `ProcessInTheAir`, `BounceOffBuilding` in `PedProcess.cpp`, 7c7801e5ba
+- risk 20: `CPed::WanderPath`, `TryDirection` in `PedWander.cpp`, 5e75b7008c
+- risk 19: `CPed::CollideWithPed`, `BumpWhileWalking` in `PedCollide.cpp`, c69e86ee4e, compared only by eye
+- risk 19: `CPed::FinishLaunchCB`, `LeaveBloodyFootprints` in `PedJump.cpp`, 45b9ff1ddf, compared only by eye
+- risk 19: `IsObjectiveRepeated` in `PedSetEntityObjective.cpp`, 1fff3820a3, compared only by eye
+- risk 18: `LookInDirectionSkinned`, `CPedIK::LookInDirection` in `PedIK.cpp`, fcdde096aa
+- risk 17: `CPed::UpdatePosition`, `MoveWithBoat` in `PedMove.cpp`, 4d961887d1
+- risk 17: `CPed::SetObjective`, `GoesThereAlready` in `PedSetObjective.cpp`, f54e871cec, compared only by eye
+- risk 16: `CPedIK::RotateTorso`, `LookInDirectionSkinned`, `CPedIK::LookInDirection`, `MeasureUpperArm` in `PedIK.cpp`, 1437bd286f
+- risk 15: `CPed::CollideWithPed`, `GiveWayOrGoAround` in `PedCollide.cpp`, c0814d79ee, compared only by eye
+- risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedInjury.cpp`, cae5f65224
+- risk 15: `FleeAlongNodes`, `FindFleeNode` in `PedFlee.cpp`, e5574d5368, compared only by eye
+- risk 15: `CPed::BuildPedLists`, `CheckIfPedIsFar` in `PedNearby.cpp`, 9b1a512544, compared only by eye
+- risk 14: `ReactToFarExplosion`, `InvestigateDeadPed`, `InvestigateAttractor`, `CPed::SetInvestigateEvent` in `CivilianAI.cpp`, 3f22bc25e7
+- risk 14: `ReactToFarExplosion`, `InvestigateDeadPed`, `InvestigateAttractor`, `CPed::SetInvestigateEvent` in `PedInterests.cpp`, 3f22bc25e7
+- risk 14: `ReactToFarExplosion`, `InvestigateDeadPed`, `InvestigateAttractor`, `CPed::SetInvestigateEvent` in `PedInvestigate.cpp`, 3f22bc25e7
+- risk 14: `CPedIK::PointGunInDirection`, `CPedIK::PointGunInDirectionUsingArm` in `PedIK.cpp`, 9fc92c896a
+- risk 14: `CPed::SetWaitState`, `CPed::Wait`, `TakeAnimIfNone` in `PedWaitState.cpp`, 21d334c813
+- risk 12: `AimAtLookDirection`, `CPedIK::PointGunInDirection`, `CPedIK::PointGunAtPosition` in `PedIK.cpp`, 653d2fb49e
+- risk 11: `CPathFind::DoPathSearch`, `CPathFind::FindNodeClosestToCoors`, `CRestart::FindClosestHospitalRestartPoint`, `SetPoliceRestartPoint` in `PedAI.cpp`, ce37c50586
+- risk 11: `CPathFind::DoPathSearch`, `CPathFind::FindNodeClosestToCoors`, `CRestart::FindClosestHospitalRestartPoint`, `SetPoliceRestartPoint` in `PedCollisions.cpp`, ce37c50586
+- risk 11: `CPathFind::DoPathSearch`, `CPathFind::FindNodeClosestToCoors`, `CRestart::FindClosestHospitalRestartPoint`, `SetPoliceRestartPoint` in `PedObjectiveHelpers.cpp`, ce37c50586
+- risk 11: `SelectClosestNodeForSeek`, `CPed::FindBestCoordsFromNodes` in `PedAI.cpp`, 74626b53d2
+- risk 10: `ReactToLookTarget`, `FleeFromLookTarget` in `PedWaitState.cpp`, f344097fe2
+- risk 8: `CPed::ProcessBuoyancy`, `MakeWaterCircles` in `PedPhysics.cpp`, 404ed8e9c9
+- risk 8: `CPed::ProcessBuoyancy`, `StepOntoDryLand` in `PedPhysics.cpp`, cc34db0eb5
+- risk 6: `CPed::PreRender`, `SprayBlood` in `PedRender.cpp`, 44d3aa55ad
+- risk 4: `ArriveAtSeekPosition`, `IsGoingToArea` in `CivilianPed.cpp`, 11b9f13444
+- risk 4: `CPed::LookForInterestingNodes`, `FindAttractorNearby` in `PedInterests.cpp`, da60977627
+- risk 4: `CPed::SetMoveAnim`, `BlendToIdle` in `PedWait.cpp`, 7dcb3b982d
+- risk 3: `ChatWithNearPed` in `PedInterests.cpp`, d843d1b1d4
+- risk 3: `ChooseWayFromLeft`, `ChooseWayFromFront`, `ChooseWayFromBack`, `IsGoingToLeftDoor` in `PedWayAround.cpp`, aa883531b8
+- risk 2: `TakesCoverFromTarget`, `HidesFromGunOfTarget` in `PedKillTactics.cpp`, 47df9e4434
+- risk 2: `HeadPastFront`, `IsRightDoorReachable` in `PedWayAround.cpp`, ba65f02013
+- risk 1: `KeepsSilent` in `PedChat.cpp`, 86c2cddebe
+- risk 1: `CPed::ScanForInterestingStuff`, `IsWorthStealing` in `PedInterests.cpp`, ea07e9f47c
+- risk 1: `CPed::UpdatePosition`, `IsOnSteepCliff` in `PedMove.cpp`, 05d10ba300
+- risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
+- risk 1: `CPed::SetMoveAnim`, `KeepsFightAnim` in `PedWait.cpp`, dcbb434c92
+- risk 0: `ActByPedState`, `UsePhone`, `MeetOtherPeds` in `CivilianPed.cpp`, 005fc6f52b
+- risk 0: `ActByPedState`, `SeekOrMeetOthers` in `CivilianPed.cpp`, f159cbd586
+- risk 0: `CEmergencyPed::MedicAI`, `TreatPatient` in `EmergencyPedMedic.cpp`, a9eb102d16
+- risk 0: `ChoosePlayerSound`, `ChooseSoundOfHitPlayer` in `PedChat.cpp`, aee92c0faa
+- risk 0: `ShakeFistIfUnarmed` in `PedCollisions.cpp`, 1a05ff3cac
+- risk 0: `GoOnAfterCollision` in `PedCollisions.cpp`, 1b5b9ea108
+- risk 0: `HitPlayerWithCar`, `GetSpeedTowardsPed` in `PedCollisions.cpp`, 707228b9d1
+- risk 0: `CPed::ForceStoredObjective` in `PedForceStoredObjective.cpp`, f0f6967593
+- risk 0: `CheckFormation` in `PedFormation.cpp`, 9ff00d29ab
+- risk 0: `ChooseFormationOffset` in `PedFormation.cpp`, dae61594ef
+- risk 0: `WatchEvent`, `WatchStall` in `PedInvestigateEvent.cpp`, b6dadb2adc
+- risk 0: `FollowObjectiveOfLeader`, `CopyObjectiveOfLeader`, `FollowLeaderToTarget` in `PedLeader.cpp`, 8948eeab8d
+- risk 0: `PursueObjective` in `PedObjective.cpp`, 697489c88b
+- risk 0: `ActInState`, `SufferHarm`, `TravelInVehicle`, `GetAwayOrFight` in `PedProcess.cpp`, 38c2735961
+- risk 0: `FindValue`, `CPed::GetPedRadioCategory` in `PedRadioCategory.cpp`, 18d963c71e
+- risk 0: `CPed::SetStoredObjective` in `PedRestoreObjective.cpp`, a5d232e07c
+- risk 0: `IsObjectiveRepeated` in `PedSetEntityObjective.cpp`, 2c5daca4df
+- risk 0: `IsObjectiveRepeated`, `IsCarObjectiveRepeated` in `PedSetEntityObjective.cpp`, 9378287547
+- risk 0: `TakeUpObjective` in `PedSetObjective.cpp`, 1ade0b11cd
+- risk 0: `CPedType::FindPedType` in `PedType.cpp`, 2d0a3bd85e
+- risk 0: `CPedType::FindPedFlag` in `PedTypeFlags.cpp`, 7136ec48fc
+- risk 0: `StartWaiting`, `StartWaitingWithAnim`, `StartWaitingStill`, `StartWaitingInPlace` in `PedWaitState.cpp`, 84a37986da
+
+## 13. Traffic and police cars
 
 Watch traffic at lights and on bridges, block a street, drive against the traffic. Get two to six stars in a car, with road blocks, the FBI and tanks. Wait at the lift bridge to Shoreside Vale.
 
@@ -1179,88 +1272,6 @@ Watch traffic at lights and on bridges, block a street, drive against the traffi
 - risk 0: `SetChaosForLevel` in `Wanted.cpp`, b03db05350
 - risk 0: `AddChaosOfCrime` in `WantedReport.cpp`, 48f00280d0
 - risk 0: `CWanted::ReportCrimeNow`, `AddChaosOfCrime` in `WantedReport.cpp`, 51aa905bdc
-
-## 13. People in the street
-
-Walk through a crowd in each part of the city, push people, shoot in the air, drive on the pavement, look at people who chat, phone and look at a fire. Take a follower or an escort along in a mission.
-
-- risk 45: `CrushPlayer`, `BurnPlayer`, `BurnOtherPed`, `AffectPedByExplosion` in `PedCollisions.cpp`, 36206dfd02, compared only by eye
-- risk 45: `CrushPlayer`, `BurnPlayer`, `BurnOtherPed`, `AffectPedByExplosion` in `PedPhysics.cpp`, 36206dfd02, compared only by eye
-- risk 38: `CPed::ProcessControl`, `CPed::CollideWithObject` in `PedProcess.cpp`, cecc6f07e6, compared only by eye
-- risk 35: `CPed::ProcessControl`, `ProcessInTheAir` in `PedProcess.cpp`, f641bae087, compared only by eye
-- risk 33: `CPathFind::FindNextNodeWandering`, `FleeAlongOtherPath`, `FindFleeNode`, `CPed::SetWanderPath` in `PedCollisions.cpp`, ee3c4d8a5b, compared only by eye
-- risk 33: `CPathFind::FindNextNodeWandering`, `FleeAlongOtherPath`, `FindFleeNode`, `CPed::SetWanderPath` in `PedFlee.cpp`, ee3c4d8a5b, compared only by eye
-- risk 33: `CPathFind::FindNextNodeWandering`, `FleeAlongOtherPath`, `FindFleeNode`, `CPed::SetWanderPath` in `PedWander.cpp`, ee3c4d8a5b, compared only by eye
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedCollide.cpp`, a0999a0953, compared only by eye
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedFormation.cpp`, a0999a0953, compared only by eye
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedJump.cpp`, a0999a0953, compared only by eye
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedPlacement.cpp`, a0999a0953, compared only by eye
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedProcess.cpp`, a0999a0953, compared only by eye
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedSeek.cpp`, a0999a0953, compared only by eye
-- risk 32: `TurnUpperLegs`, `CPed::CalculateNewVelocity`, `FoldAngle` in `PedMove.cpp`, 89102e830e, compared only by eye
-- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `PedObjectiveHelpers.cpp`, b019f0c630
-- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `PedPlacement.cpp`, b019f0c630
-- risk 26: `CPed::SetWaitState`, `StandStillWithAnim` in `PedWaitState.cpp`, 597ec0412d, compared only by eye
-- risk 23: `CPed::LookForInterestingNodes`, `FindAttractorOfEntity` in `PedInterests.cpp`, ff18068cdc
-- risk 23: `ProcessInTheAir`, `TurnToPad` in `PedProcess.cpp`, c3f08b304e
-- risk 20: `CPed::ProcessBuoyancy`, `SplashIntoWater` in `PedPhysics.cpp`, 630879dd2d
-- risk 20: `ProcessInTheAir`, `BounceOffBuilding` in `PedProcess.cpp`, 7c7801e5ba
-- risk 20: `CPed::WanderPath`, `TryDirection` in `PedWander.cpp`, 5e75b7008c
-- risk 19: `CPed::CollideWithPed`, `BumpWhileWalking` in `PedCollide.cpp`, c69e86ee4e, compared only by eye
-- risk 19: `CPed::FinishLaunchCB`, `LeaveBloodyFootprints` in `PedJump.cpp`, 45b9ff1ddf, compared only by eye
-- risk 19: `IsObjectiveRepeated` in `PedSetEntityObjective.cpp`, 1fff3820a3, compared only by eye
-- risk 17: `CPed::UpdatePosition`, `MoveWithBoat` in `PedMove.cpp`, 4d961887d1
-- risk 17: `CPed::SetObjective`, `GoesThereAlready` in `PedSetObjective.cpp`, f54e871cec, compared only by eye
-- risk 15: `CPed::CollideWithPed`, `GiveWayOrGoAround` in `PedCollide.cpp`, c0814d79ee, compared only by eye
-- risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedInjury.cpp`, cae5f65224
-- risk 15: `FleeAlongNodes`, `FindFleeNode` in `PedFlee.cpp`, e5574d5368, compared only by eye
-- risk 15: `CPed::BuildPedLists`, `CheckIfPedIsFar` in `PedNearby.cpp`, 9b1a512544, compared only by eye
-- risk 14: `ReactToFarExplosion`, `InvestigateDeadPed`, `InvestigateAttractor`, `CPed::SetInvestigateEvent` in `CivilianAI.cpp`, 3f22bc25e7
-- risk 14: `ReactToFarExplosion`, `InvestigateDeadPed`, `InvestigateAttractor`, `CPed::SetInvestigateEvent` in `PedInterests.cpp`, 3f22bc25e7
-- risk 14: `ReactToFarExplosion`, `InvestigateDeadPed`, `InvestigateAttractor`, `CPed::SetInvestigateEvent` in `PedInvestigate.cpp`, 3f22bc25e7
-- risk 14: `CPed::SetWaitState`, `CPed::Wait`, `TakeAnimIfNone` in `PedWaitState.cpp`, 21d334c813
-- risk 11: `CPathFind::DoPathSearch`, `CPathFind::FindNodeClosestToCoors`, `CRestart::FindClosestHospitalRestartPoint`, `SetPoliceRestartPoint` in `PedAI.cpp`, ce37c50586
-- risk 11: `CPathFind::DoPathSearch`, `CPathFind::FindNodeClosestToCoors`, `CRestart::FindClosestHospitalRestartPoint`, `SetPoliceRestartPoint` in `PedCollisions.cpp`, ce37c50586
-- risk 11: `CPathFind::DoPathSearch`, `CPathFind::FindNodeClosestToCoors`, `CRestart::FindClosestHospitalRestartPoint`, `SetPoliceRestartPoint` in `PedObjectiveHelpers.cpp`, ce37c50586
-- risk 11: `SelectClosestNodeForSeek`, `CPed::FindBestCoordsFromNodes` in `PedAI.cpp`, 74626b53d2
-- risk 10: `ReactToLookTarget`, `FleeFromLookTarget` in `PedWaitState.cpp`, f344097fe2
-- risk 8: `CPed::ProcessBuoyancy`, `MakeWaterCircles` in `PedPhysics.cpp`, 404ed8e9c9
-- risk 8: `CPed::ProcessBuoyancy`, `StepOntoDryLand` in `PedPhysics.cpp`, cc34db0eb5
-- risk 6: `CPed::PreRender`, `SprayBlood` in `PedRender.cpp`, 44d3aa55ad
-- risk 4: `ArriveAtSeekPosition`, `IsGoingToArea` in `CivilianPed.cpp`, 11b9f13444
-- risk 4: `CPed::LookForInterestingNodes`, `FindAttractorNearby` in `PedInterests.cpp`, da60977627
-- risk 4: `CPed::SetMoveAnim`, `BlendToIdle` in `PedWait.cpp`, 7dcb3b982d
-- risk 3: `ChatWithNearPed` in `PedInterests.cpp`, d843d1b1d4
-- risk 3: `ChooseWayFromLeft`, `ChooseWayFromFront`, `ChooseWayFromBack`, `IsGoingToLeftDoor` in `PedWayAround.cpp`, aa883531b8
-- risk 2: `TakesCoverFromTarget`, `HidesFromGunOfTarget` in `PedKillTactics.cpp`, 47df9e4434
-- risk 2: `HeadPastFront`, `IsRightDoorReachable` in `PedWayAround.cpp`, ba65f02013
-- risk 1: `KeepsSilent` in `PedChat.cpp`, 86c2cddebe
-- risk 1: `CPed::ScanForInterestingStuff`, `IsWorthStealing` in `PedInterests.cpp`, ea07e9f47c
-- risk 1: `CPed::UpdatePosition`, `IsOnSteepCliff` in `PedMove.cpp`, 05d10ba300
-- risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
-- risk 1: `CPed::SetMoveAnim`, `KeepsFightAnim` in `PedWait.cpp`, dcbb434c92
-- risk 0: `ActByPedState`, `UsePhone`, `MeetOtherPeds` in `CivilianPed.cpp`, 005fc6f52b
-- risk 0: `ActByPedState`, `SeekOrMeetOthers` in `CivilianPed.cpp`, f159cbd586
-- risk 0: `CEmergencyPed::MedicAI`, `TreatPatient` in `EmergencyPedMedic.cpp`, a9eb102d16
-- risk 0: `ChoosePlayerSound`, `ChooseSoundOfHitPlayer` in `PedChat.cpp`, aee92c0faa
-- risk 0: `ShakeFistIfUnarmed` in `PedCollisions.cpp`, 1a05ff3cac
-- risk 0: `GoOnAfterCollision` in `PedCollisions.cpp`, 1b5b9ea108
-- risk 0: `HitPlayerWithCar`, `GetSpeedTowardsPed` in `PedCollisions.cpp`, 707228b9d1
-- risk 0: `CPed::ForceStoredObjective` in `PedForceStoredObjective.cpp`, f0f6967593
-- risk 0: `CheckFormation` in `PedFormation.cpp`, 9ff00d29ab
-- risk 0: `ChooseFormationOffset` in `PedFormation.cpp`, dae61594ef
-- risk 0: `WatchEvent`, `WatchStall` in `PedInvestigateEvent.cpp`, b6dadb2adc
-- risk 0: `FollowObjectiveOfLeader`, `CopyObjectiveOfLeader`, `FollowLeaderToTarget` in `PedLeader.cpp`, 8948eeab8d
-- risk 0: `PursueObjective` in `PedObjective.cpp`, 697489c88b
-- risk 0: `ActInState`, `SufferHarm`, `TravelInVehicle`, `GetAwayOrFight` in `PedProcess.cpp`, 38c2735961
-- risk 0: `FindValue`, `CPed::GetPedRadioCategory` in `PedRadioCategory.cpp`, 18d963c71e
-- risk 0: `CPed::SetStoredObjective` in `PedRestoreObjective.cpp`, a5d232e07c
-- risk 0: `IsObjectiveRepeated` in `PedSetEntityObjective.cpp`, 2c5daca4df
-- risk 0: `IsObjectiveRepeated`, `IsCarObjectiveRepeated` in `PedSetEntityObjective.cpp`, 9378287547
-- risk 0: `TakeUpObjective` in `PedSetObjective.cpp`, 1ade0b11cd
-- risk 0: `CPedType::FindPedType` in `PedType.cpp`, 2d0a3bd85e
-- risk 0: `CPedType::FindPedFlag` in `PedTypeFlags.cpp`, 7136ec48fc
-- risk 0: `StartWaiting`, `StartWaitingWithAnim`, `StartWaitingStill`, `StartWaitingInPlace` in `PedWaitState.cpp`, 84a37986da
 
 ## 14. Weapons
 
@@ -1436,6 +1447,8 @@ Hit, kick and shoot people with every weapon, also when they lie on the ground, 
 - risk 16: `CPed::InflictDamage`, `FindAnimOfHitOnFloor` in `PedDamage.cpp`, 3578f6b445
 - risk 16: `CPed::InflictDamage`, `InjureUnlessProof` in `PedDamage.cpp`, a6ba49c018
 - risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedDamage.cpp`, cae5f65224
+- risk 12: `AimAtLookDirection`, `CPedIK::PointGunInDirection`, `CPedIK::PointGunAtPosition` in `PedCarriedWeapons.cpp`, 653d2fb49e
+- risk 6: `CPed::FightStrike`, `FindColModelToHit` in `PedFightStrike.cpp`, 8e7e62d090
 - risk 0: `InjureUnlessProof`, `InjureByAccident`, `InjureByGun`, `InjureByExplosion` in `PedDamage.cpp`, 6377a2bc05
 - risk 0: `InjureBodyPart` in `PedDamage.cpp`, e3ff3f318a
 - risk 0: `FindTouchingNode` in `PedFightMoves.cpp`, 38118b96a2
@@ -2013,6 +2026,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/control/Script5CollectiveLocatePlayer.cpp`, f29f6750ee: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/core/Frontend_PS2.cpp`, 52b6844271: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/ZoneCullVisibility.cpp`, 56b92f92db: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/rw/RwMatFX.cpp`, b28960f010: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/audio/sampman_milesMP3List.cpp`, b2e14557fc: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/collision/CollisionModels.cpp`, 17497ca6dd: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionModels.cpp`, 6ec112d0b9: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2490,6 +2504,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/main.cpp`, 9218a9ee49: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/mainEvents.cpp`, 61d6611e41: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/entities/PhysicalImpact.cpp`, edc0d6773b: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
+- `src/peds/PedFightStrike.cpp`, 8e7e62d090: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/AudioLogicMissionUpdate.cpp`, fdeddaf850: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionModels.cpp`, 7b01534365: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5Collective.cpp`, ac05ecd384: the same in every #if branch, also in those that the played build leaves out (samewords.py)

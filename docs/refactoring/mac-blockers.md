@@ -1,6 +1,39 @@
 # What stops the lowest files of lane mac
 
-**State on 1 January 2027, 20:50:** the 36 files that lane lap1 lent are all looked at. This lane has no open step left that the rules allow. What could still go on: your row for `PCSave.cpp` (below), the round with this batch, new drafts or rules, and the owner's answers about three values for Recipe X (`AudioLogicPed.cpp`) and about the macros in `PadReconcile.cpp`.
+**A MISTAKE IN A STEP THAT HAS PASSED A ROUND: `3158224b2`, `src/core/mainPS2.cpp`** (found 1 January 2027, 23:00). `RenderGame` calls `IsBlurOfScreenNeeded()` in line 197, but the function stands further down, in line 266, and nothing declares it above. A PS2 compiler stops there. No PC build compiles the file, so nobody who plays notices it. Only the order is wrong: put the predicate in front of `RenderGame`, or declare it there. I left it alone, as you asked. I then looked through all 10,225 static functions in `src` for the same mistake: this is the only one. **A wish:** `step.py` could refuse a new function that stands below its first call.
+
+In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
+
+**State on 1 January 2027, 23:10:** working through the list of 22:12.
+
+**DRAFTS: A STRUCT THAT IS THERE ALREADY, USED AGAIN** (`campaign/mac-try-336`, starts at `33bf3218d`, compiled here in six settings). I looked at all functions with five or more parameters in `src`.
+
+| File | Score | Struct | Calls | |
+|---|---|---|---|---|
+| `CollisionSphereTriangle.cpp` | 9.68 to 10 | `CColTriangleInModel` | 1 | drawn, `campaign/mac-try-335` |
+| `MessageInsertNumber.cpp` | 9.68 to 10 | `CBriefNumbers` | 16 in 11 files | drawn, `195e7def2`; two calls are in `PCSave.cpp`, so after its five steps; others are in `FrontendPages.cpp`, `Frontend_PS2.cpp` and `Pager.cpp` |
+| `Sprite.cpp` | 9.38 to 9.68 | `CSpritePlace`, `CSpriteShade`, and three new ones | 37 in 12 files | drawn, five steps, `2a6c176d9` to `cd3728874`; the score moves only with the last. 17 of 46 plain numbers stay |
+| `WorldVerticalLine.cpp` | 9.68 to 10 | `CLineHit` for the list; for the other two a new one with point, entity and the six flags | about 60 in 40 files | measured on the heads only. `HarnessForms.h` knows another form, with the flags alone, and that one leaves six arguments and 9.68 |
+| `WorldLineOfSight.cpp` | 9.53 to 9.84 | the same new struct | about 60 | measured on the head only; the driver calls it |
+| `WorldLineOfSightClear.cpp` | 9.24 to 9.84 | `CSightChecks`, the form that the driver knows already | about 40 in 24 files | measured on the head only. `ignoreSomeObjects` has a default value, so by the rule it stays outside and last |
+| `Weapon.cpp` | 9.68 to 10 | a new one | 8 in 4 files | measured on the head only. Four calls are in `FireInstantHit`, which needs identical code |
+
+Elsewhere the types and names fit only by chance (a place of a crane for a place on the screen), and I left those out.
+
+**`CollisionVertical.cpp` could reach 10.** `ProcessVerticalLine` with its point, distance, flag and polygon in a struct is drawn, but the check mixes it up with `CWorld::ProcessVerticalLine`, because `WorldVerticalLine.cpp` has both a call of the one and the definition of the other. **A wish:** tell two functions of one name in two classes apart.
+
+**DRAFTS FOR YOUR NOTE OF 22:10** (all start at `33aeb06ea`, never to be merged)
+
+| Branch | File | Score | |
+|---|---|---|---|
+| `campaign/mac-try-334` | `PCSave.cpp` | 9.22 to 10 | E, D, E, E, X: `256bf5065`, `c8d8b29bd`, `f01e55a1d`, `cad8e899a`, `f0a679a7a`. After `f01e55a1d`, `PopulateSlotInfo` hands `header.SaveDateTime` to `ShowSaveDate` by reference |
+| `campaign/mac-try-335` | `CollisionSphereTriangle.cpp` | 9.68 to 10 | `0f74dad90`: Recipe A with `CColTriangleInModel`, which is in `Collision.h` already |
+| `campaign/mac-try-335` | `CamDebugView.cpp` | 9.05 to 9.38 | 22 steps, `5a061f77e` to `8d3602375`: a helper in one half of `IMPROVED_CAMERA`, the same helper in the other, then one for both. The score falls to 7.97 after the first step |
+| `campaign/mac-try-333` | `WeaponImpact.cpp` | 9.68 to 10 | stays out, as you say |
+
+**SERIES mac-824: `skyfs.c`, 9.84 TO 10.** It needs no new rule: instead of the block with the `return`, the other nested block of `skyFgets` moves (`TakeOutReturn`), and the loop of `skyFread` (`ReadInParts`). A second reader, who did not draw them, found no difference; `bytesRead2` in `skyFread` has no use any more without `HOSTFS` (a warning at most).  2,500 made-up file sessions in each of three settings, with stand-ins for the console's functions on a Mac: the same results, data and calls. Planted faults were found. No PS2 compiler has seen it.
+
+**`realpath.cpp` stays at 9.24.** `MakeRoom` with the memory of the caller and the longest length in a struct would give 9.38, but a field may not be a `long int` (series mac-825, undone). **A wish:** `long int` for a field, as rule M did for `size_t`. The blocks with a `return` change nothing in the score: I drew `FindMemory` and `AddComponent`, and both leave it at 9.24, with the struct at 9.38. So the third new rule has no use in `skyfs.c` or `realpath.cpp`.
 
 **SERIES mac-816 TO mac-823: THE FILES LENT BY LANE lap1** (1 January 2027)
 
@@ -12,8 +45,6 @@
 | `StreamingConvertObject.cpp` | 9.43 to 9.53 | `LoadModelFile`, with `Trial: left-out` |
 | `PedIK.cpp` | 9.68 to 10 | six steps; `MoveLimb` keeps its two angles, because packing them would fix the order of two calls |
 | `WorldLineOfSightSectors.cpp` | 9.68 to 10 | two structs with pointers (rule A); `LOSARGS` in `WorldLineOfSight.cpp` has no use any more, its definition stays because of `guard.py` |
-
-**A ROW THAT YOU COULD ADD: `PCSave.cpp`, 9.22 to 10, five steps are drawn** (E, D, E, E, X). `step.py` refuses them only because `header` of `C_PcSave::PopulateSlotInfo` may be read before it is set. Why it is always set: behind the `continue` of the loop it is read only if `Slots[i + 1] == SLOT_OK`. `ClearSlotInfo` sets `SLOT_EMPTY` first, and only the branch that has read `header` sets `SLOT_OK`.
 
 **What stops the rest of the lent files:**
 
@@ -49,7 +80,6 @@
 - `realpath.cpp`: a block with `return NULL` stays, because the rule for blocks with a return is not for code that the played build leaves out. Then there are two bumps in `ResolveComponents`, the plain numbers and the strings.
 - `AudioLogicPed.cpp`: for 10 its big `switch` has to go to several functions, and those give back three or four values. X allows two. **A question for the owner:** three for X, as for E and D? I did not hide a value behind a pointer to get past the check.
 - `TexturePools.cpp`: the library itself calls `CreateTexture`, so its five arguments stay. A name for its long condition changes nothing (9.38, other finding).
-- `skyfs.c`: the bump in `skyFgets` is a block with a `return`, in code that the played build leaves out.
 - `GenericGameStorageFix.cpp`: its macros stand in an `#ifdef`, so rule H does not open it. At most 9.46 to 9.60. Left.
 - `Script5CollectiveLocateCar.cpp`, `Script5CollectiveLocatePlayer.cpp`: your drafts with rule G pass every check, but both files are at 10 already, so the series undid them.
 
