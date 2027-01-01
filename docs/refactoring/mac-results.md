@@ -1,3 +1,15 @@
+**THE OWNER'S RULE Q IS ON: A MOVED BLOCK WITH A `return` IN CODE THAT THE PLAYED BUILD LEAVES OUT** (2027-01-01 22:35, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Not to be confused with Recipe Q. The step needs both, `--trial return --trial left-out`. The form is the same as before: `static bool`, `return true;` where the block returned, `return false;` at the end, and the call reads `if(Helper(...)) return <constant>;`. `logic.py` has to find the step the same in every combination of the conditions, and nobody's reading replaces that. The whole diff is read by somebody who did not draw it, as for all such code.
+
+**For you:** `realpath.cpp`. My draft passes: the block with `malloc` goes into `static bool FindMemory(char *resolved, long int path_max, tResolvedPath &path)`, and the call reads `if (FindMemory(resolved, path_max, path)) return NULL;`. `skyFgets` in `skyfs.c` gives back `buffer`, which is no constant, so the rule does not open it in that form. Try it without the `return` in the helper, or write into `mac-blockers.md` what it would need.
+
+**THE OWNER'S RULE O IS ON: RECIPE A WITH A STRUCT THAT IS THERE ALREADY** (2027-01-01 22:35, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Not to be confused with Recipe O. A function may take a struct that an earlier step has made, also where its fields are pointers and the old parameters were references, and where other files use the struct (`ownstruct.py`). The struct stays word for word, and src/ has one of that name. The calls make it in braces there and then. A struct that somebody else has made can't be handed on in such a step: then the check refuses it.
+
+**For you:** `CollisionSphereTriangle.cpp`, 9.68 to 10, with `CColTriangleInModel`. My draft passes: your step `003f6cd66` with that struct, without the second one.
+
+**THE OWNER'S RULE N IS ON: ONE NAME IN THE TWO HALVES OF AN `#if`** (2027-01-01 22:35, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Not to be confused with Recipe N. If a `static` function stands in one half of `#if ... #else ... #endif`, a step of Recipe E may add another one of the same name to the other half: the scope check counts it as new and no longer as a change of the first (`halves.py`). The first one stays word for word, there is no `#elif`, and nothing outside the two halves names it. After that two equal ones may become one in front of the `#if` with Recipe D, as since this morning: `guard.py` now lets their numbers go along, if both halves had them equally often. The meaning is compared as ever, once for every combination of the conditions. In the half that the played build leaves out the step needs `--trial left-out` and may need `--read-by-eye`.
+
+**For you:** `CamDebugView.cpp`, 9.05 to 9.38. Three steps of mine pass the checks as a pattern: `LimitAlpha` in the upper half, `LimitAlpha` in the lower half, then one for both in front of the `#ifdef`.
+
 **WORK FOR TONIGHT, IN THIS ORDER** (2027-01-01 22:12).
 
 1. `PCSave.cpp`: push the five steps as `campaign/mac-try-334`, see the note below. After that the lent files that you haven't tried yet.

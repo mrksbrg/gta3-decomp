@@ -8,7 +8,8 @@
   return        a block with a `return` in it may move into a function, word by word, although the compiled code may
                 differ: the helper returns true where the block returned and false at its end, the call reads
                 if(Helper(...)) return <constant>; or a bare return. logic.py has to find old and new the same, nobody's
-                reading replaces that, and the step is "not proven". Not in code that the played build leaves out.
+                reading replaces that, and the step is "not proven". In code that the played build leaves out it
+                needs `left-out` as well, and logic.py has to find the same in every combination of the #ifs.
   declaration   a split may add one line that declares a function of the original, and constant tables of several
                 lines may stand unchanged in both files. The compiled code still has to be the same.
   left-out      code that the played build leaves out may move, and a new helper may stand in an #if that no build
@@ -212,6 +213,7 @@ def declared(code, sure=False):
     return out
 
 
+AWAY = True  # a block with a `return` in code that the played build leaves out, if the step is left-out as well. The owner's decision of 1 January 2027
 OWN_VARIABLES = True  # may the block bring variables that only it needs? The owner's decision of 2026-12-30
 NUMBER = r"(?:(?:unsigned|signed) )?(?:float|double|bool|char|short|int|long|u?int(?:8|16|32|64)|bool8)"
 OWN = re.compile(r"(%s) (\w+(?: , \w+)*) ; " % NUMBER)
@@ -381,7 +383,10 @@ def returns_problem(files, base="HEAD", tip=None):
         return "; ".join(odd)
     away = leftout.of(files, base, tip) or [f for f in files if identical.other_home(f, tip)]
     if away:
-        return "the rule about blocks with a return is not for code that the played build leaves out: " + "; ".join(away[:3])
+        if not AWAY or not allows(LEFT_OUT, tip):
+            return "the rule about blocks with a return needs --trial left-out as well for code that the played build leaves out: " + "; ".join(away[:3])
+        odd = everybranch.by_logic({f: p for f, p in pairs.items() if f.endswith((".cpp", ".c", ".h"))}, base, tip)  # no compiler and no game sees it: each combination has to be found the same
+        return "logic.py does not find old and new the same: " + "; ".join(odd[:3]) if odd else ""
     odd = everybranch.by_logic_alone(files, base, tip, logic.check(files, base, tip))
     if not odd and samewords.has_settings(files, base, tip):
         odd = everybranch.by_logic({f: p for f, p in pairs.items() if f.endswith((".cpp", ".c", ".h"))}, base, tip)

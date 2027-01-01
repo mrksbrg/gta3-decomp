@@ -72,6 +72,7 @@ import drawn  # noqa: E402
 import everyswitch  # noqa: E402
 import fromwindows  # noqa: E402
 import guard  # noqa: E402
+import halves  # noqa: E402
 import handed  # noqa: E402
 import identical  # noqa: E402
 import leftout  # noqa: E402
@@ -156,7 +157,7 @@ def check_scope(recipe, function, files):
         before, after = guard.before_after(f)
         existing = {x.name for x in cppscan.functions(before.replace("\r\n", "\n"))}
         names, _ = cppscan.changed_functions(before, after)
-        touched |= {n for n in names if n in existing}
+        touched |= {n for n in names if n in existing} - halves.second(before, after)
     if touched != {function} and not (recipe == "J" and len(files) == 1 and function in touched and touched <= commandtable.tied(guard.before_after(files[0])[0], function)):
         return "recipe %s is for one function, --function %s, but these changed: %s" % (
             recipe, function, ", ".join(sorted(touched)) or "none")
