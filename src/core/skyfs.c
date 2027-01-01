@@ -680,6 +680,18 @@ IsNextNewLine(const RwChar *buffer, RwInt32 i, RwInt32 numBytesRead)
 	return (i < (numBytesRead - 1)) && (buffer[i + 1] == '\n');
 }
 
+static RwInt32
+TakeOutReturn(RwChar *buffer, RwInt32 *i, RwInt32 numBytesRead)
+{
+	if (IsNextNewLine(buffer, *i, numBytesRead)) {
+		memcpy(&buffer[*i], &buffer[*i + 1],
+		       (numBytesRead - *i - 1));
+		numBytesRead--;
+	} else
+		(*i)++;
+	return numBytesRead;
+}
+
 static RwChar      *
 skyFgets(RwChar * buffer, int maxLen, void *fptr)
 {
@@ -713,12 +725,7 @@ skyFgets(RwChar * buffer, int maxLen, void *fptr)
 
 			return (buffer);
 		} else if (buffer[i] == 0x0D) {
-			if (IsNextNewLine(buffer, i, numBytesRead)) {
-				memcpy(&buffer[i], &buffer[i + 1],
-				       (numBytesRead - i - 1));
-				numBytesRead--;
-			} else
-				i++;
+			numBytesRead = TakeOutReturn(buffer, &i, numBytesRead);
 		} else
 			i++;
 	}
