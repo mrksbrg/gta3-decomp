@@ -94,38 +94,38 @@ struct ParticleColumn
 	void (*set)(tParticleSystemData *entry, const char *value);
 };
 
-static const ParticleColumn aParticleColumns[] = {
-	{ CFG_PARAM_ANIMATION_SPEED, SetWholeNumber<uint16, &tParticleSystemData::m_nAnimationSpeed> },
-	{ CFG_PARAM_START_ANIMATION_FRAME, SetWholeNumber<uint16, &tParticleSystemData::m_nStartAnimationFrame> },
-	{ CFG_PARAM_FINAL_ANIMATION_FRAME, SetWholeNumber<uint16, &tParticleSystemData::m_nFinalAnimationFrame> },
-	{ CFG_PARAM_GRAVITATIONAL_ACCELERATION, SetFraction<float, &tParticleSystemData::m_fGravitationalAcceleration> },
-	{ CFG_PARAM_FRICTION_DECCELERATION, SetWholeNumber<int32, &tParticleSystemData::m_nFrictionDecceleration> },
-	{ CFG_PARAM_POSITION_RANDOM_ERROR, SetFraction<float, &tParticleSystemData::m_fPositionRandomError> },
-	{ CFG_PARAM_VELOCITY_RANDOM_ERROR, SetFraction<float, &tParticleSystemData::m_fVelocityRandomError> },
-	{ CFG_PARAM_TRAIL_LENGTH_MULTIPLIER, SetFraction<float, &tParticleSystemData::m_fTrailLengthMultiplier> },
-	{ CFG_PARAM_INITIAL_ANGLE, SetWholeNumber<uint16, &tParticleSystemData::m_nZRotationInitialAngle> },
-	{ CFG_PARAM_CHANGE_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nZRotationChangeTime> },
-	{ CFG_PARAM_ANGLE_CHANGE_AMOUNT, SetWholeNumber<int16, &tParticleSystemData::m_nZRotationAngleChangeAmount> },
-	{ CFG_PARAM_ROTATION_SPEED, SetWholeNumber<uint16, &tParticleSystemData::m_nRotationSpeed> },
-	{ CFG_PARAM_ROTATION_RATE_ERROR, SetWholeNumber<int32, &tParticleSystemData::m_nRotationRateError> },
-	{ CFG_PARAM_DEFAULT_INITIAL_RADIUS, SetFraction<float, &tParticleSystemData::m_fDefaultInitialRadius> },
-	{ CFG_PARAM_EXPANSION_RATE, SetFraction<float, &tParticleSystemData::m_fExpansionRate> },
-	{ CFG_PARAM_INITIAL_Z_RADIUS, SetFraction<float, &tParticleSystemData::m_fInitialZRadius> },
-	{ CFG_PARAM_Z_RADIUS_CHANGE_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nZRadiusChangeTime> },
-	{ CFG_PARAM_Z_RADIUS_CHANGE_AMOUNT, SetFraction<float, &tParticleSystemData::m_fZRadiusChangeAmount> },
-	{ CFG_PARAM_EXPANSION_RATE_ERROR, SetFraction<float, &tParticleSystemData::m_fExpansionRateError> },
-	{ CFG_PARAM_INITIAL_INTENSITY, SetWholeNumber<uint8, &tParticleSystemData::m_nFadeToBlackInitialIntensity> },
-	{ CFG_PARAM_FADE_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nFadeToBlackTime> },
-	{ CFG_PARAM_FADE_AMOUNT, SetWholeNumber<int16, &tParticleSystemData::m_nFadeToBlackAmount> },
-	{ CFG_PARAM_INITIAL_ALPHA_INTENSITY, SetWholeNumber<uint8, &tParticleSystemData::m_nFadeAlphaInitialIntensity> },
-	{ CFG_PARAM_FADE_ALPHA_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nFadeAlphaTime> },
-	{ CFG_PARAM_FADE_ALPHA_AMOUNT, SetWholeNumber<int16, &tParticleSystemData::m_nFadeAlphaAmount> },
-	{ CFG_PARAM_PARTICLE_CREATE_RANGE, SetCreateRange },
-};
-
-static void
-FillParticleColumn(int32 param, const char *value, tParticleSystemData *entry)
+void
+cParticleSystemMgr::FillParticleColumn(int32 param, char *value, tParticleSystemData *entry)
 {
+	static const ParticleColumn aParticleColumns[] = {
+		{ CFG_PARAM_ANIMATION_SPEED, SetWholeNumber<uint16, &tParticleSystemData::m_nAnimationSpeed> },
+		{ CFG_PARAM_START_ANIMATION_FRAME, SetWholeNumber<uint16, &tParticleSystemData::m_nStartAnimationFrame> },
+		{ CFG_PARAM_FINAL_ANIMATION_FRAME, SetWholeNumber<uint16, &tParticleSystemData::m_nFinalAnimationFrame> },
+		{ CFG_PARAM_GRAVITATIONAL_ACCELERATION, SetFraction<float, &tParticleSystemData::m_fGravitationalAcceleration> },
+		{ CFG_PARAM_FRICTION_DECCELERATION, SetWholeNumber<int32, &tParticleSystemData::m_nFrictionDecceleration> },
+		{ CFG_PARAM_POSITION_RANDOM_ERROR, SetFraction<float, &tParticleSystemData::m_fPositionRandomError> },
+		{ CFG_PARAM_VELOCITY_RANDOM_ERROR, SetFraction<float, &tParticleSystemData::m_fVelocityRandomError> },
+		{ CFG_PARAM_TRAIL_LENGTH_MULTIPLIER, SetFraction<float, &tParticleSystemData::m_fTrailLengthMultiplier> },
+		{ CFG_PARAM_INITIAL_ANGLE, SetWholeNumber<uint16, &tParticleSystemData::m_nZRotationInitialAngle> },
+		{ CFG_PARAM_CHANGE_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nZRotationChangeTime> },
+		{ CFG_PARAM_ANGLE_CHANGE_AMOUNT, SetWholeNumber<int16, &tParticleSystemData::m_nZRotationAngleChangeAmount> },
+		{ CFG_PARAM_ROTATION_SPEED, SetWholeNumber<uint16, &tParticleSystemData::m_nRotationSpeed> },
+		{ CFG_PARAM_ROTATION_RATE_ERROR, SetWholeNumber<int32, &tParticleSystemData::m_nRotationRateError> },
+		{ CFG_PARAM_DEFAULT_INITIAL_RADIUS, SetFraction<float, &tParticleSystemData::m_fDefaultInitialRadius> },
+		{ CFG_PARAM_EXPANSION_RATE, SetFraction<float, &tParticleSystemData::m_fExpansionRate> },
+		{ CFG_PARAM_INITIAL_Z_RADIUS, SetFraction<float, &tParticleSystemData::m_fInitialZRadius> },
+		{ CFG_PARAM_Z_RADIUS_CHANGE_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nZRadiusChangeTime> },
+		{ CFG_PARAM_Z_RADIUS_CHANGE_AMOUNT, SetFraction<float, &tParticleSystemData::m_fZRadiusChangeAmount> },
+		{ CFG_PARAM_EXPANSION_RATE_ERROR, SetFraction<float, &tParticleSystemData::m_fExpansionRateError> },
+		{ CFG_PARAM_INITIAL_INTENSITY, SetWholeNumber<uint8, &tParticleSystemData::m_nFadeToBlackInitialIntensity> },
+		{ CFG_PARAM_FADE_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nFadeToBlackTime> },
+		{ CFG_PARAM_FADE_AMOUNT, SetWholeNumber<int16, &tParticleSystemData::m_nFadeToBlackAmount> },
+		{ CFG_PARAM_INITIAL_ALPHA_INTENSITY, SetWholeNumber<uint8, &tParticleSystemData::m_nFadeAlphaInitialIntensity> },
+		{ CFG_PARAM_FADE_ALPHA_TIME, SetWholeNumber<uint16, &tParticleSystemData::m_nFadeAlphaTime> },
+		{ CFG_PARAM_FADE_ALPHA_AMOUNT, SetWholeNumber<int16, &tParticleSystemData::m_nFadeAlphaAmount> },
+		{ CFG_PARAM_PARTICLE_CREATE_RANGE, SetCreateRange },
+	};
+
 	for (const ParticleColumn &column : aParticleColumns)
 		if (column.param == param)
 			column.set(entry, value);

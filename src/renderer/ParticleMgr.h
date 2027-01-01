@@ -124,6 +124,7 @@ public:
 	void Initialise();
 	void LoadParticleData();
 	void LoadParticleLine(char *line, tParticleSystemData *&entry, int32 &type);
+	void FillParticleColumn(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticleFadeColour(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticleColour(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type);
