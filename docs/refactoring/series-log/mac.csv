@@ -790,3 +790,4 @@ mac-788,src/audio/AudioLogicFrontEnd.cpp,smell Complex Method,2027-01-01 16:17,9
 mac-789,src/collision/CollisionSphereTriangle.cpp,smell Excess Number of Function Arguments,2027-01-01 16:19,9e1a62a0e8,9.68,1,2027-01-01 16:20,003f6cd662,10.0,kept
 mac-790,src/core/PadRead.cpp,smell Complex Method,2027-01-01 16:21,d877bd86b7,8.23,1,2027-01-01 16:21,dbd78950f5,8.32,kept
 mac-791,src/core/StreamingConvertObject.cpp,smell Complex Method,2027-01-01 16:21,a7c33d91be,9.43,0,2027-01-01 16:22,310ce193cf,9.43,undone
+mac-792,src/core/skyfs.c,smell Complex Method,2027-01-01 16:24,2c05279b26,7.68,,,,,open
