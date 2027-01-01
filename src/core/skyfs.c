@@ -542,6 +542,15 @@ skyFwrite(const void *addr, size_t size, size_t count, void *fptr)
 	return (0);
 }
 
+static void
+KeepBufferIfInside(skyFile *fp, RwInt32 bufStart)
+{
+	if(fp->POS < bufStart || fp->POS >= bufStart+READBUFFERSIZE)
+		fp->bufferPos = READBUFFERSIZE;
+	else
+		fp->bufferPos = fp->POS-bufStart;
+}
+
 static int
 SeekOnDisc(skyFile *fp, long offset, int origin, RwInt32 bufStart)
 {
@@ -561,10 +570,7 @@ SeekOnDisc(skyFile *fp, long offset, int origin, RwInt32 bufStart)
 
 	if(fp->POS < 0 || fp->SOF < fp->POS)
 		fp->POS = -1;
-	if(fp->POS < bufStart || fp->POS >= bufStart+READBUFFERSIZE)
-		fp->bufferPos = READBUFFERSIZE;
-	else
-		fp->bufferPos = fp->POS-bufStart;
+	KeepBufferIfInside(fp, bufStart);
 
 	return (0);
 }
