@@ -132,6 +132,13 @@ cAudioManager::SetPedSoundVolume(uint8 volume)
 	m_sQueueSample.m_bStatic = TRUE;
 }
 
+void
+cAudioManager::SetReflectedPedVolume(uint8 volume)
+{
+	SetPedSoundVolume(volume);
+	SET_SOUND_REFLECTION(TRUE);
+}
+
 static void
 StartPedSound(cAudioManager *audio, uint32 sample, uint8 &iSound, bool8 &narrowSoundRange)
 {
@@ -387,8 +394,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nFrequency += RandomDisplacement(300);
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			SetPedSoundRange(5, PED_ONE_SHOT_WEAPON_RELOAD_MAX_DIST, maxDist);
-			SetPedSoundVolume(PED_ONE_SHOT_WEAPON_RELOAD_VOLUME);
-			SET_SOUND_REFLECTION(TRUE);
+			SetReflectedPedVolume(PED_ONE_SHOT_WEAPON_RELOAD_VOLUME);
 			break;
 		case SOUND_WEAPON_HIT_PED:
 			StartPedSound(this, SFX_BULLET_PED, iSound, narrowSoundRange);
@@ -459,16 +465,14 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			iSound++;
 			SetPedSoundRange(3, PED_ONE_SHOT_PUNCH_MAX_DIST, maxDist);
 			Vol = m_anRandomTable[3] % 26 + PED_ONE_SHOT_PUNCH_VOLUME;
-			SetPedSoundVolume(Vol);
-			SET_SOUND_REFLECTION(TRUE);
+			SetReflectedPedVolume(Vol);
 			break;
 		case SOUND_SPLASH:
 			StartPedSound(this, SFX_SPLASH_1, iSound, narrowSoundRange);
 			m_sQueueSample.m_nFrequency = RandomDisplacement(1400) + 20000;
 			SetPedSoundRange(1, PED_ONE_SHOT_SPLASH_MAX_DIST, maxDist);
 			Vol = m_anRandomTable[2] % 30 + PED_ONE_SHOT_SPLASH_PED_VOLUME;
-			SetPedSoundVolume(Vol);
-			SET_SOUND_REFLECTION(TRUE);
+			SetReflectedPedVolume(Vol);
 			break;
 		default:
 			SetupPedComments(params, sound);
