@@ -89,6 +89,17 @@ CanShiftUp(uint8 gear, float gasPedal)
 	return gear != 0 || gasPedal > 0.0f;
 }
 
+static bool
+ShiftUp(const GearInUse &inUse, float gasPedal)
+{
+	if(CanShiftUp(*inUse.gear, gasPedal)){
+		(*inUse.gear)++;
+		*inUse.time = 0.0f;
+		return true;
+	}
+	return false;
+}
+
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse &inUse, const float &velocity, bool cheat)
 {
@@ -112,11 +123,8 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, const GearInUse
 
 	pGearRatio = &Gears[*inUse.gear];
 	if(fVelocity > pGearRatio->fShiftUpVelocity){
-		if(CanShiftUp(*inUse.gear, gasPedal)){
-			(*inUse.gear)++;
-			*inUse.time = 0.0f;
+		if(ShiftUp(inUse, gasPedal))
 			return CalculateDriveAcceleration(gasPedal, { inUse.gear, inUse.time }, fVelocity, false);
-		}
 	}else if(fVelocity < pGearRatio->fShiftDownVelocity && *inUse.gear != 0){
 		if(*inUse.gear != 1 || gasPedal < 0.0f){
 			(*inUse.gear)--;
