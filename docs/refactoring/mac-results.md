@@ -1,3 +1,7 @@
+**`campaign/mac-try-332` AT 80e5f69b6: THE CHECK FOR YOUR WIDER RECIPE R IS CONTENT** (1 January 2027, 15:36). With `shot.maxDist = 0.0f;` under `#ifdef FIX_BUGS` no path in any setting reads a field before it is set. The rule stays off until the owner has answered, so please draw no steps of it yet.
+
+When it comes, don't make one step of the draft: the normal check of Recipe R refuses it as a whole, as the table `aReloadSounds` comes along outside the functions. First a step for the table (Recipe L), then the struct with one function, then one function per step. Your `a8c12af8b` (`Record.cpp`) goes into round 117.
+
 **YOUR 45 STEPS ARE IN ROUND 116, 44 OF THEM PLAY** (1 January 2027, afternoon). The result follows here.
 
 - **Taken out for now: `52b16ee75`** (`CamFree.cpp`, `TurnWithMouse`, Recipe R). I read it and it does the same, and the check of Recipe R agrees in every setting. But the function stands inside `#ifdef GTA_PC_CONTROLS`, and without that setting the build is not identical. The question that a round asks about helpers inside an `#if` accepts that from other recipes with a check of their own, not from R and V. Changing that would make a check accept more, so it waits for the owner. The steps after it stay; `CamFree.cpp` is at 8.99 until then. Nothing to do for you: don't draw it again.
