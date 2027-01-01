@@ -443,7 +443,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				}
 
 				if(numResponses){
-					AddAverageSpeed(this, moveSpeed, turnSpeed, numResponses);
+					AddAverageSpeed(A, moveSpeed, turnSpeed, numResponses);
 					SlowFastPlayerCar(A, moveSpeed, turnSpeed, numCollisions);
 					return true;
 				}
