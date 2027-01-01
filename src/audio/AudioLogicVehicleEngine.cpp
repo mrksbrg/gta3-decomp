@@ -760,6 +760,28 @@ PlayAccelSample(cAudioManager *manager, int32 gearFreq, uint8 engineSoundType, b
 	}
 }
 
+struct CruiseState
+{
+	CAutomobile *automobile;
+	int16 accelerateState;
+	uint8 currentGear;
+	bool8 lostTraction;
+	int freqModifier;
+	uint32 soundOffset;
+	uint8 engineSoundType;
+};
+
+static void
+CruiseOrStop(cAudioManager *manager, cVehicleParams &params, uint32 &nCruising, const CruiseState &cruise)
+{
+	if (MustStopCruising(params, cruise.automobile, { cruise.accelerateState, cruise.currentGear }, cruise.lostTraction)) {
+		nCruising = 0;
+	} else {
+		UpdateCruising(params, cruise.automobile, cruise.accelerateState, nCruising);
+		PlayCruisingEngine(manager, { nCruising, cruise.freqModifier, cruise.soundOffset, cruise.engineSoundType });
+	}
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -820,12 +842,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 		if (nCruising > 0) {
 PlayCruising:
 			bAccelSampleStopped = TRUE;
-			if (MustStopCruising(params, automobile, { accelerateState, currentGear }, lostTraction)) {
-				nCruising = 0;
-			} else {
-				UpdateCruising(params, automobile, accelerateState, nCruising);
-				PlayCruisingEngine(this, { nCruising, freqModifier, soundOffset, engineSoundType });
-			}
+			CruiseOrStop(this, params, nCruising, { automobile, accelerateState, currentGear, lostTraction, freqModifier, soundOffset, engineSoundType });
 		} else {
 			if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
 				justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
