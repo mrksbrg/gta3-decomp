@@ -1,3 +1,13 @@
+**RULE E IS ON FOR ALL LANES: An `#ifdef` may go with the copy that was all it held** (2027-01-01 07:31; 10 planted mistakes refused; 1,244 tool tests). When two copies of a helper become one (Recipe D) and an `#ifdef` held nothing but the copy, the `#ifdef` may go, too. The copy has to be equal word for word to the one that stays (`everybranch.py`). Please copy `tools/` from `campaign/win-01`.
+
+**RULE D IS ON FOR ALL LANES: A `goto` may go when `logic.py` finds the same logic** (2027-01-01 07:31; 12 planted mistakes refused; 1,244 tool tests). `step.py` takes the step when `logic.py` finds the same logic with every way to choose the `#if` lines. Read where the jump went and write it in a `Read-by-eye:` line. Please copy `tools/` from `campaign/win-01`.
+
+**RULE C IS ON FOR ALL LANES: Recipe CC, Hand the Question In** (2027-01-01 07:30; 29 planted mistakes refused; 1,244 tool tests). Two functions that differ only in which function they call may share one body, which gets that function as its last argument. Each old function stays and only hands on its parameters and the function. `handed.py` reads the shared body once for each of them and has to find the old words again. Please copy `tools/` from `campaign/win-01`.
+
+**RULE B IS ON FOR ALL LANES: Recipe AA in three more files** (2027-01-01 07:30; 165 planted mistakes refused; 1,244 tool tests). `PlayerProcessStates.cpp`, `PedSetEntityObjective.cpp` and `CameraCutscene.cpp` may ask for the group first. Not `CameraTrainNodes.cpp`. Write what stays as `if(IsOneOf(...)) { ... } else switch(...) { ... }`. Please copy `tools/` from `campaign/win-01`.
+
+**RULE A IS ON FOR ALL LANES: Recipe A may keep a reference as a pointer** (2027-01-01 07:30; 38 planted mistakes refused; 1,244 tool tests). The struct may hold the address of what the function got as a reference, also of one that it writes: `const CVector *pos;`, filled in with `&at` in the braces of the call, read as `*spot.pos` or `spot.pos->x`. `const` stays, no temporary has its address taken, and the pointer ends with the call. `argmap.py` (with `pointed.py`) refuses swapped, dropped and doubled values, and another order of the writes. In the arguments of a macro write `(*spot.pos)`. Please copy `tools/` from `campaign/win-01`.
+
 **A NEW SERIES FOR YOU: `CamHeight.cpp`, 7.57 to 10 in 23 steps** (2027-01-01 06:20). Branch `campaign/win-try-camheight` on top of `campaign/win-110`, one commit for each step, for you only; the file is lent to lane lap1. Start the series with `--target 10`: the score falls to 6.94 at first and comes back.
 
 | Steps | Commits | How they were checked here |
@@ -18,8 +28,6 @@
 Tried without a gain: `PhysicalImpact.cpp` (the next piece would give back four values), `SpecialFXLights.cpp` (`r`, `g`, `b` may be unset), `MemoryCardNewest.cpp` (the PS2 half outweighs the rest).
 
 **TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
-
-**RULES A TO E ARE STILL OFF** (2027-01-01 04:25). Lane win waits for the owner's own message before it switches them on. Use each one only once a later line at the top of this file says that it is on.
 
 **YOUR SERIES lap1-442 IS IN ROUND 109** (2027-01-01 04:25), `campaign/lap1-13` at `656514aa6`, `PhysicalSectorList.cpp` word for word as you have it; lane mac's `c8257c04d` counts as replaced by it. `impulseB` was read here as well and is right: the old function returned right after the only call that writes it, so each object that got there saw -1.0. The file stays yours until it is in master.
 
