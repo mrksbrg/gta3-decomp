@@ -175,6 +175,21 @@ SortFreeBlock(HeapBlockDesc *block, uint32 initialsize, uint32 blocksize)
 	}
 }
 
+static bool
+MallocFixedSize(CommonSize *lists, uint32 size, HeapBlockDesc *&block)
+{
+	for(int i = 0; i < NUM_FIXED_MEMBLOCKS; i++){
+		CommonSize *list = &lists[i];
+		if(list->m_size == size){
+			block = list->Malloc();
+			if(block)
+				return true;
+			break;
+		}
+	}
+	return false;
+}
+
 void*
 CMemoryHeap::Malloc(uint32 size)
 {
@@ -185,17 +200,11 @@ CMemoryHeap::Malloc(uint32 size)
 	recursion++;
 
 	// See if we can allocate from one of the fixed-size lists
-	for(int i = 0; i < NUM_FIXED_MEMBLOCKS; i++){
-		CommonSize *list = &m_fixedSize[i];
-		if(list->m_size == size){
-			HeapBlockDesc *block = list->Malloc();
-			if(block){
-				RegisterMalloc(block);
-				recursion--;
-				return block->GetDataPointer();
-			}
-			break;
-		}
+	HeapBlockDesc *fixed;
+	if(MallocFixedSize(m_fixedSize, size, fixed)){
+		RegisterMalloc(fixed);
+		recursion--;
+		return fixed->GetDataPointer();
 	}
 
 	// now try the normal free list
