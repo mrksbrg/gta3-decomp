@@ -143,6 +143,26 @@ StaysInBuffer(RwInt32 oldFPos, long offset, RwInt32 bufStart, RwBool noBuffer)
 	       (!noBuffer);
 }
 
+static RwBool
+FindSizeAndPosition(skyFile *fp, int mode)
+{
+	/* We seek to the end of the file to get size */
+	fp->SOF = fp->POS = sceLseek(fp->gdfs, 0, SCE_SEEK_END);
+	if (fp->SOF < 0) {
+		return (FALSE);
+	}
+	/* SCE_CREAT & !SCE_TRUNC mean seek to end of file */
+	if (!((mode & SCE_CREAT) && !(mode & SCE_TRUNC))) {
+		fp->POS = sceLseek(fp->gdfs, 0, SCE_SEEK_SET);
+
+		if (fp->POS < 0) {
+			return (FALSE);
+		}
+	}
+
+	return (TRUE);
+}
+
 static int
 skyTransMode(const RwChar *access)
 {
@@ -262,22 +282,10 @@ trySkyFopen(const RwChar * fname, const RwChar * access)
 		return (NULL);
 	}
 
-	/* We seek to the end of the file to get size */
-	fp->SOF = fp->POS = sceLseek(fp->gdfs, 0, SCE_SEEK_END);
-	if (fp->SOF < 0) {
+	if (!FindSizeAndPosition(fp, mode)) {
 		sceClose(fp->gdfs);
 		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
 		return (NULL);
-	}
-	/* SCE_CREAT & !SCE_TRUNC mean seek to end of file */
-	if (!((mode & SCE_CREAT) && !(mode & SCE_TRUNC))) {
-		fp->POS = sceLseek(fp->gdfs, 0, SCE_SEEK_SET);
-
-		if (fp->POS < 0) {
-			sceClose(fp->gdfs);
-			RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
-			return (NULL);
-		}
 	}
 
 	/* Initialise the buffer to show nothing buffered */
