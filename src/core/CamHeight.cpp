@@ -266,6 +266,13 @@ LooksAtPed(CCam *cam)
 	return cam->CamTargetEntity && cam->CamTargetEntity->IsPed();
 }
 
+static void
+KeepInReach(float &DistOnGround)
+{
+	if(DistOnGround > 10.0f)
+		DistOnGround = 10.0f;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -284,8 +291,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 	// CGeneral::GetATanOfXY(TheCamera.GetForward().x, TheCamera.GetForward().y);
 	Player = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
 
-	if(DistOnGround > 10.0f)
-		DistOnGround = 10.0f;
+	KeepInReach(DistOnGround);
 
 	if(LooksAtPed(this)){
 		if(IsPlayerOnBoat())
