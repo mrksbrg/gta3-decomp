@@ -28,6 +28,16 @@ SetEmissiveSource(RwUInt32 flags)
 }
 
 static void
+SetClippingState(RwBool inside)
+{
+	if (inside) {
+		RwD3D8SetRenderState(D3DRS_CLIPPING, FALSE);
+	} else {
+		RwD3D8SetRenderState(D3DRS_CLIPPING, TRUE);
+	}
+}
+
+static void
 SetClipping(void *object, RwUInt8 type)
 {
 	if (type == rpATOMIC) {
@@ -39,11 +49,7 @@ SetClipping(void *object, RwUInt8 type)
 		cam = RwCameraGetCurrentCamera();
 		// RWASSERT(cam);
 
-		if (RwD3D8CameraIsSphereFullyInsideFrustum(cam, RpAtomicGetWorldBoundingSphere(atomic))) {
-			RwD3D8SetRenderState(D3DRS_CLIPPING, FALSE);
-		} else {
-			RwD3D8SetRenderState(D3DRS_CLIPPING, TRUE);
-		}
+		SetClippingState(RwD3D8CameraIsSphereFullyInsideFrustum(cam, RpAtomicGetWorldBoundingSphere(atomic)));
 	} else {
 		RpWorldSector *worldSector;
 		RwCamera *cam;
@@ -53,11 +59,7 @@ SetClipping(void *object, RwUInt8 type)
 		cam = RwCameraGetCurrentCamera();
 		// RWASSERT(cam);
 
-		if (RwD3D8CameraIsBBoxFullyInsideFrustum(cam, RpWorldSectorGetTightBBox(worldSector))) {
-			RwD3D8SetRenderState(D3DRS_CLIPPING, FALSE);
-		} else {
-			RwD3D8SetRenderState(D3DRS_CLIPPING, TRUE);
-		}
+		SetClippingState(RwD3D8CameraIsBBoxFullyInsideFrustum(cam, RpWorldSectorGetTightBBox(worldSector)));
 	}
 }
 
