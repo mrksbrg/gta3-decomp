@@ -139,25 +139,39 @@ UpdatePlayersVehicleSound(cAudioManager *self, CPlayerPed *playerPed)
 	}
 }
 
+static void
+StartFrontEndMusic(void)
+{
+	MusicManager.ChangeMusicMode(MUSICMODE_FRONTEND);
+#ifdef GTA_PS2
+	if (SampleManager.IsSampleBankLoaded(SFX_BANK_FRONT_END_MENU) == LOADING_STATUS_NOT_LOADED)
+		SampleManager.LoadSampleBank(SFX_BANK_FRONT_END_MENU);
+#else
+	SampleManager.SetEffectsFadeVolume(MAX_VOLUME);
+	SampleManager.SetMusicFadeVolume(MAX_VOLUME);
+#endif
+}
+
+#ifdef GTA_PS2
+static void
+ReloadFrontEndBank(void)
+{
+	int8 isBankLoaded = SampleManager.IsSampleBankLoaded(SFX_BANK_FRONT_END_MENU);
+	if (isBankLoaded != -1 && isBankLoaded == LOADING_STATUS_NOT_LOADED) // what a useless -1 check
+		SampleManager.LoadSampleBank(SFX_BANK_FRONT_END_MENU);
+}
+#endif
+
 void
 cAudioManager::ProcessSpecial()
 {
 	if (m_bIsPaused) {
 		if (!m_bWasPaused) {
-			MusicManager.ChangeMusicMode(MUSICMODE_FRONTEND);
-#ifdef GTA_PS2
-			if (SampleManager.IsSampleBankLoaded(SFX_BANK_FRONT_END_MENU) == LOADING_STATUS_NOT_LOADED)
-				SampleManager.LoadSampleBank(SFX_BANK_FRONT_END_MENU);
-#else
-			SampleManager.SetEffectsFadeVolume(MAX_VOLUME);
-			SampleManager.SetMusicFadeVolume(MAX_VOLUME);
-#endif
+			StartFrontEndMusic();
 		}
 #ifdef GTA_PS2
 		else {
-			int8 isBankLoaded = SampleManager.IsSampleBankLoaded(SFX_BANK_FRONT_END_MENU);
-			if (isBankLoaded != -1 && isBankLoaded == LOADING_STATUS_NOT_LOADED) // what a useless -1 check
-				SampleManager.LoadSampleBank(SFX_BANK_FRONT_END_MENU);
+			ReloadFrontEndBank();
 		}
 #endif
 	} else {
