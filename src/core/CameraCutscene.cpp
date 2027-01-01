@@ -43,6 +43,16 @@ StorePathValue(CCamera *camera, int i, int j, const char *token)
 	camera->m_arrPathArray[i].m_arr_PathData[j] = atof(token);
 }
 
+static void
+ClearPathSplines(CCamera *camera)
+{
+	int i, j;
+
+	for(i = 0; i < MAX_NUM_OF_SPLINETYPES; i++)
+		for(j = 0; j < CCamPathSplines::MAXPATHLENGTH; j++)
+			camera->m_arrPathArray[i].m_arr_PathData[j] = 0.0f;
+}
+
 void
 CCamera::LoadPathSplines(int file)
 {
@@ -52,9 +62,7 @@ CCamera::LoadPathSplines(int file)
 
 	n = 0;
 
-	for(i = 0; i < MAX_NUM_OF_SPLINETYPES; i++)
-		for(j = 0; j < CCamPathSplines::MAXPATHLENGTH; j++)
-			m_arrPathArray[i].m_arr_PathData[j] = 0.0f;
+	ClearPathSplines(this);
 
 	m_bStartingSpline = false;
 
