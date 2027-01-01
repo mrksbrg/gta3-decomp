@@ -142,6 +142,20 @@ ReloadCollision(bool &removeCollision)
 	}
 }
 
+static void
+ReloadBigBuildings(bool &removeBigBuildings, bool &removeIslands)
+{
+	if (removeBigBuildings || removeIslands) {
+		CTimer::Stop();
+		if (!CGame::playingIntro)
+			CStreaming::RequestBigBuildings(CGame::currLevel);
+		CStreaming::LoadAllRequestedModels(true);
+		removeBigBuildings = false;
+		removeIslands = false;
+		CTimer::Update();
+	}
+}
+
 void*
 CMemoryHeap::Malloc(uint32 size)
 {
@@ -213,15 +227,7 @@ CMemoryHeap::Malloc(uint32 size)
 	}
 	void *mem = Malloc(size);
 	ReloadCollision(removeCollision);
-	if (removeBigBuildings || removeIslands) {
-		CTimer::Stop();
-		if (!CGame::playingIntro)
-			CStreaming::RequestBigBuildings(CGame::currLevel);
-		CStreaming::LoadAllRequestedModels(true);
-		removeBigBuildings = false;
-		removeIslands = false;
-		CTimer::Update();
-	}
+	ReloadBigBuildings(removeBigBuildings, removeIslands);
 	recursion--;
 	return mem;
 }
