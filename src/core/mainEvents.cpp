@@ -649,6 +649,38 @@ StartFrameWithSky(void)
 	return true;
 }
 
+static bool
+RenderGameOrClearScreen(void)
+{
+	if(IsGameVisible())
+	{
+#if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
+		// This is from SA, but it's nice for windowed mode
+		CentreMouse();
+#endif
+
+		PrepareFrame();
+
+		if(!StartFrameWithSky())
+			return false;
+
+		DefinedState();
+
+#ifndef FIX_BUGS
+		RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+		RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
+#endif
+
+		RenderGame();
+	}else{
+		ClearScreen();
+		if(!RsCameraBeginUpdate(Scene.camera))
+			return false;
+	}
+
+	return true;
+}
+
 void
 Idle(void *arg)
 {
@@ -684,31 +716,8 @@ Idle(void *arg)
 
 	PUSH_MEMID(MEMID_RENDER);
 
-	if(IsGameVisible())
-	{
-#if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
-		// This is from SA, but it's nice for windowed mode
-		CentreMouse();
-#endif
-
-		PrepareFrame();
-
-		if(!StartFrameWithSky())
-			goto popret;
-
-		DefinedState();
-
-#ifndef FIX_BUGS
-		RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
-		RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
-#endif
-
-		RenderGame();
-	}else{
-		ClearScreen();
-		if(!RsCameraBeginUpdate(Scene.camera))
-			goto popret;
-	}
+	if(!RenderGameOrClearScreen())
+		goto popret;
 
 	RenderMenusOverGame();
 
