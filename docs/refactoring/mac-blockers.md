@@ -1,6 +1,6 @@
 # What stops the lowest files of lane mac
 
-**Lane mac is idle** (2027-01-01, 04:10): round 108 is merged, `PhysicalSectorList.cpp` is left to lane lap1, and no draft is waiting here.
+**Lane mac has no draft waiting** (2027-01-01, 07:25): round 111 is merged, and the eleven steps for `AudioLogicVehicleEngine.cpp` (8.65 to 9.68) are pushed and wait for a round. The step to 10 is a draft of a new recipe on `campaign/mac-try-331`: the seven `static` variables in one `static` struct, so that the block that resets them gets a function of its own. `taken.py` refuses a `static` struct, and the owner has not decided about it, so nothing is to be done.
 
 **`PhysicalSectorList.cpp`, the eleven drafts of `campaign/win-try-coll2`** (2027-01-01, 03:35): one is in, the others need a computer with your compiler. Read line by line here, no mistake found.
 

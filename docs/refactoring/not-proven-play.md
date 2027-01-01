@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1769 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1770 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -997,6 +997,7 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 2: `CCamera::TryToStartNewCamMode`, `WatchChaseBehindPoliceCar` in `CameraObbe.cpp`, d2a9a2a6f2
 - risk 1: `CCam::WorkOutCamHeight`, `StayAboveGround` in `CamCarHeight.cpp`, 58fc10b8e0
 - risk 1: `CCam::WorkOutCamHeight`, `StayUnderRoof` in `CamCarHeight.cpp`, 96d789f787
+- risk 1: `CCam::ProcessSpecialHeightRoutines`, `KeepCamAboveRoad` in `CamHeight.cpp`, 6c1bbbf8d5
 - risk 1: `CCamera::CamControl`, `IsTargetInFrontOfPlayer` in `CameraControl.cpp`, 2d8bacd644
 - risk 1: `CCamera::CamControl`, `IsAimingInFirstPerson` in `CameraControl.cpp`, ad6fc489f4
 - risk 1: `CCamera::CamControl`, `MayFixCameraOnDeadTarget` in `CameraControl.cpp`, bb2a6b7564
