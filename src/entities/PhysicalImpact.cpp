@@ -129,6 +129,33 @@ HitPedByPed(const BodiesInContact &bodies, CColPoint &colpoint)
 }
 
 static bool
+HitBodyByPed(const BodiesInContact &bodies, CColPoint &colpoint)
+{
+	float eA, eB;
+	float speedA, speedB;
+	CVector pointposB = colpoint.point - bodies.B->GetPosition();
+	speedA = DotProduct(bodies.A->m_vecMoveSpeed, colpoint.normal);
+	speedB = DotProduct(bodies.B->GetSpeed(pointposB), colpoint.normal);
+
+	float mA = bodies.A->m_fMass*bodies.massFactorA;
+	float mB = bodies.B->GetMassTweak(pointposB, colpoint.normal, bodies.massFactorB);
+	float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
+	if(speedA < speedSum){
+		eA = GetSpeedAfterHit(bodies.A, bodies.B, speedA, speedSum);
+		eB = GetSpeedAfterHit(bodies.B, bodies.A, speedB, speedSum);
+		*bodies.impulseA = (eA - speedA) * mA;
+		*bodies.impulseB = -(eB - speedB) * mB;
+		CVector fA = colpoint.normal*(*bodies.impulseA/bodies.massFactorA);
+		CVector fB = colpoint.normal*(-*bodies.impulseB/bodies.massFactorB);
+		PushPed(bodies.A, fA, bodies.ispedcontactB);
+		PushHeavyBody(bodies.B, fB, pointposB, bodies.ispedcontactB);
+		return true;
+	}
+
+	return false;
+}
+
+static bool
 HitMovingBody(const BodiesInContact &bodies, CColPoint &colpoint)
 {
 	float eA, eB;
@@ -138,24 +165,8 @@ HitMovingBody(const BodiesInContact &bodies, CColPoint &colpoint)
 		if(HitPedByPed(bodies, colpoint))
 			return true;
 	}else if(bodies.A->bPedPhysics){
-		CVector pointposB = colpoint.point - bodies.B->GetPosition();
-		speedA = DotProduct(bodies.A->m_vecMoveSpeed, colpoint.normal);
-		speedB = DotProduct(bodies.B->GetSpeed(pointposB), colpoint.normal);
-
-		float mA = bodies.A->m_fMass*bodies.massFactorA;
-		float mB = bodies.B->GetMassTweak(pointposB, colpoint.normal, bodies.massFactorB);
-		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
-		if(speedA < speedSum){
-			eA = GetSpeedAfterHit(bodies.A, bodies.B, speedA, speedSum);
-			eB = GetSpeedAfterHit(bodies.B, bodies.A, speedB, speedSum);
-			*bodies.impulseA = (eA - speedA) * mA;
-			*bodies.impulseB = -(eB - speedB) * mB;
-			CVector fA = colpoint.normal*(*bodies.impulseA/bodies.massFactorA);
-			CVector fB = colpoint.normal*(-*bodies.impulseB/bodies.massFactorB);
-			PushPed(bodies.A, fA, bodies.ispedcontactB);
-			PushHeavyBody(bodies.B, fB, pointposB, bodies.ispedcontactB);
+		if(HitBodyByPed(bodies, colpoint))
 			return true;
-		}
 	}else if(bodies.B->bPedPhysics){
 		CVector pointposA = colpoint.point - bodies.A->GetPosition();
 		speedA = DotProduct(bodies.A->GetSpeed(pointposA), colpoint.normal);
