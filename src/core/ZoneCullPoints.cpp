@@ -344,14 +344,19 @@ GrowBoundsXY(int x, int y)
 }
 
 static void
+PickPointAtZ(int z)
+{
+	NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
+	NewPointY = (Point2 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
+	AddPointIfFree(NewPointX, NewPointY, z);
+}
+
+static void
 PickPointsAtZ(int z)
 {
 	for(Point1 = 0; Point1 < 2; Point1++)
-		for(Point2 = 0; Point2 < 2; Point2++){
-			NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
-			NewPointY = (Point2 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-			AddPointIfFree(NewPointX, NewPointY, z);
-		}
+		for(Point2 = 0; Point2 < 2; Point2++)
+			PickPointAtZ(z);
 }
 
 static void
