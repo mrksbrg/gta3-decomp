@@ -23,20 +23,27 @@ WarnIfTooLong(char const* path, size_t l, char* out, size_t rl)
     }
 }
 
-static void
-AppendRealName(char* out, size_t &rl, dirent* e, char* c)
+// A name of the old path, and the new path it is added to
+struct NameToAppend
 {
-    strcpy(out + rl, e->d_name);
+    char* out;
+    char* c;
+};
+
+static void
+AppendRealName(const NameToAppend &name, size_t &rl, dirent* e)
+{
+    strcpy(name.out + rl, e->d_name);
     int reportedLen = (int)strlen(e->d_name);
     rl += reportedLen;
-    assert(reportedLen == strlen(c) && "casepath: This is not good at all");
+    assert(reportedLen == strlen(name.c) && "casepath: This is not good at all");
 }
 
 static void
-AppendName(char* out, size_t &rl, char* c)
+AppendName(const NameToAppend &name, size_t &rl)
 {
-    strcpy(out + rl, c);
-    rl += strlen(c);
+    strcpy(name.out + rl, name.c);
+    rl += strlen(name.c);
 }
 
 static DIR*
@@ -74,7 +81,7 @@ AddName(char* c, char const* path, size_t &rl, PathSoFar &soFar)
 
     if (soFar.cantProceed)
     {
-        AppendName(soFar.out, rl, c);
+        AppendName({ soFar.out, c }, rl);
         return;
     }
 
@@ -84,7 +91,7 @@ AddName(char* c, char const* path, size_t &rl, PathSoFar &soFar)
         if (strcasecmp(c, e->d_name) != 0)
             continue;
 
-        AppendRealName(soFar.out, rl, e, c);
+        AppendRealName({ soFar.out, c }, rl, e);
 
         closedir(soFar.d);
         soFar.d = opendir(soFar.out);
@@ -101,7 +108,7 @@ AddName(char* c, char const* path, size_t &rl, PathSoFar &soFar)
     {
         printf("casepath couldn't find dir/file \"%s\", full path was %s\n", c, path);
         // No match, add original name and continue converting further slashes.
-        AppendName(soFar.out, rl, c);
+        AppendName({ soFar.out, c }, rl);
         soFar.cantProceed = true;
     }
 }
