@@ -860,6 +860,13 @@ PlayAcceleratingEngine(cAudioManager *manager, CVector &pos, int32 gearFreqAdj, 
 	PlayAccelSample(manager, gearFreqAdj + engine.freqModifier + 22050, engine.engineSoundType, engine.channelUsed);
 }
 
+static void
+RememberGrip(CAutomobile *automobile, bool8 lostTraction, bool8 &bHandbrakeOnLastFrame, bool8 &bLostTractionLastFrame)
+{
+	bHandbrakeOnLastFrame = !!automobile->bIsHandbrakeOn;
+	bLostTractionLastFrame = lostTraction;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -937,6 +944,5 @@ PlayCruising:
 	}
 	LastAccel = accelerateState;
 
-	bHandbrakeOnLastFrame = !!automobile->bIsHandbrakeOn;
-	bLostTractionLastFrame = lostTraction;
+	RememberGrip(automobile, lostTraction, bHandbrakeOnLastFrame, bLostTractionLastFrame);
 }
