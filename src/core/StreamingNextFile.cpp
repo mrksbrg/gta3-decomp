@@ -53,19 +53,33 @@ NoteFirstFile(int streamId, uint32 posn, int &streamIdFirst, uint32 &posnFirst)
 	}
 }
 
+// The first requested file on the disc, and the first one behind the last read position
+struct FilesToRead
+{
+	int streamIdFirst;
+	int streamIdNext;
+	uint32 posnFirst;
+	uint32 posnNext;
+};
+
+static void
+NoteFile(int streamId, uint32 posn, int32 lastPosn, FilesToRead &files)
+{
+	NoteFirstFile(streamId, posn, files.streamIdFirst, files.posnFirst);
+	if(IsNextOnDisc(lastPosn, posn, files.posnNext)){
+		// find first requested file after last read position
+		files.streamIdNext = streamId;
+		files.posnNext = posn;
+	}
+}
+
 int32
 CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 {
 	CStreamingInfo *si, *next;
 	int streamId;
 	uint32 posn, size;
-	int streamIdFirst, streamIdNext;
-	uint32 posnFirst, posnNext;
-
-	streamIdFirst = -1;
-	streamIdNext = -1;
-	posnFirst = UINT32_MAX;
-	posnNext = UINT32_MAX;
+	FilesToRead files = { -1, -1, UINT32_MAX, UINT32_MAX };
 
 	for(si = ms_startRequestedList.m_next; si != &ms_endRequestedList; si = next){
 		next = si->m_next;
@@ -80,12 +94,7 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 			continue;
 
 		if(ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size)){
-			NoteFirstFile(streamId, posn, streamIdFirst, posnFirst);
-			if(IsNextOnDisc(lastPosn, posn, posnNext)){
-				// find first requested file after last read position
-				streamIdNext = streamId;
-				posnNext = posn;
-			}
+			NoteFile(streamId, posn, lastPosn, files);
 		}else{
 			// empty file
 			DecrementRef(streamId);
@@ -94,7 +103,7 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 		}
 	}
 
-	WrapAround(streamIdNext, streamIdFirst, lastPosn);
+	WrapAround(files.streamIdNext, files.streamIdFirst, lastPosn);
 
-	return streamIdNext;
+	return files.streamIdNext;
 }
