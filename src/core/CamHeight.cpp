@@ -241,7 +241,15 @@ CCam::ProcessSpecialHeightRoutines(void)
 						RoofZ = colPoint.point.z;
 					}
 					if(FoundRoof){
-						KeepCamAboveRoad(this, TestPoint.z, RoofZ, MinHeightAboveRoad, PreviouslyFailedRoadHeightCheck);
+						if(TestPoint.z - RoofZ < MinHeightAboveRoad){
+							m_fRoadOffSet = RoofZ + MinHeightAboveRoad - TestPoint.z;
+							PreviouslyFailedRoadHeightCheck = true;
+						}else{
+							if(m_bCollisionChecksOn)
+								PreviouslyFailedRoadHeightCheck = false;
+							else
+								m_fRoadOffSet = 0.0f;
+						}
 					}
 				}
 			}
