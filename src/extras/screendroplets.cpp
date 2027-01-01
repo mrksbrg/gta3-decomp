@@ -61,10 +61,18 @@ static void *screenDroplet_PS;
 static rw::gl3::Shader *screenDroplet;
 #endif
 
+struct MeshUV2
+{
+	Im2DVertexUV2 *vertices;
+	RwInt32 numVertices;
+	RwImVertexIndex *indices;
+	RwInt32 numIndices;
+};
+
 // platform specific
 static void openim2d_uv2(void);
 static void closeim2d_uv2(void);
-static void RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, RwInt32 numVertices, RwImVertexIndex *indices, RwInt32 numIndices);
+static void RenderIndexedPrimitive_UV2(RwPrimitiveType primType, const MeshUV2 &mesh);
 
 static Im2DVertexUV2 VertexBuffer[TEMPBUFFERVERTSIZE];
 
@@ -172,8 +180,8 @@ FlushBuffer(void)
 {
 	if(TempBufferIndicesStored){
 		RenderIndexedPrimitive_UV2(rwPRIMTYPETRILIST,
-			VertexBuffer, TempBufferVerticesStored,
-			TempBufferRenderIndexList, TempBufferIndicesStored);
+			{ VertexBuffer, TempBufferVerticesStored,
+			TempBufferRenderIndexList, TempBufferIndicesStored });
 		TempBufferVerticesStored = 0;
 		TempBufferIndicesStored = 0;
 	}
@@ -731,22 +739,22 @@ CountPrimitives(RwPrimitiveType primType, RwInt32 numIndices)
 }
 
 void
-RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, RwInt32 numVertices, RwImVertexIndex *indices, RwInt32 numIndices)
+RenderIndexedPrimitive_UV2(RwPrimitiveType primType, const MeshUV2 &mesh)
 {
 	using namespace rw;
 	using namespace d3d;
 
-	if(numVertices > NUMVERTICES ||
-	   numIndices > NUMINDICES){
+	if(mesh.numVertices > NUMVERTICES ||
+	   mesh.numIndices > NUMINDICES){
 		// TODO: error
 		return;
 	}
-	rw::uint16 *lockedindices = lockIndices(im2dindbuf_uv2, 0, numIndices*sizeof(rw::uint16), D3DLOCK_DISCARD);
-	memcpy(lockedindices, indices, numIndices*sizeof(rw::uint16));
+	rw::uint16 *lockedindices = lockIndices(im2dindbuf_uv2, 0, mesh.numIndices*sizeof(rw::uint16), D3DLOCK_DISCARD);
+	memcpy(lockedindices, mesh.indices, mesh.numIndices*sizeof(rw::uint16));
 	unlockIndices(im2dindbuf_uv2);
 
-	rw::uint8 *lockedvertices = lockVertices(im2dvertbuf_uv2, 0, numVertices*sizeof(Im2DVertexUV2), D3DLOCK_DISCARD);
-	memcpy(lockedvertices, vertices, numVertices*sizeof(Im2DVertexUV2));
+	rw::uint8 *lockedvertices = lockVertices(im2dvertbuf_uv2, 0, mesh.numVertices*sizeof(Im2DVertexUV2), D3DLOCK_DISCARD);
+	memcpy(lockedvertices, mesh.vertices, mesh.numVertices*sizeof(Im2DVertexUV2));
 	unlockVertices(im2dvertbuf_uv2);
 
 	setStreamSource(0, im2dvertbuf_uv2, 0, sizeof(Im2DVertexUV2));
@@ -762,9 +770,9 @@ RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, Rw
 
 	d3d::flushCache();
 
-	rw::uint32 primCount = CountPrimitives(primType, numIndices);
+	rw::uint32 primCount = CountPrimitives(primType, mesh.numIndices);
 	d3ddevice->DrawIndexedPrimitive((D3DPRIMITIVETYPE)primTypeMap[primType], 0,
-	                                0, numVertices,
+	                                0, mesh.numVertices,
 	                                0, primCount);
 }
 #endif
@@ -833,7 +841,7 @@ closeim2d_uv2(void)
 }
 
 void
-RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, RwInt32 numVertices, RwImVertexIndex *indices, RwInt32 numIndices)
+RenderIndexedPrimitive_UV2(RwPrimitiveType primType, const MeshUV2 &mesh)
 {
 	using namespace rw;
 	using namespace gl3;
@@ -848,11 +856,11 @@ RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, Rw
 
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, im2D_UV2_Ibo);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, NUMINDICES*2, nil, GL_STREAM_DRAW);
-	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, numIndices*2, indices);
+	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, mesh.numIndices*2, mesh.indices);
 
 	glBindBuffer(GL_ARRAY_BUFFER, im2D_UV2_Vbo);
 	glBufferData(GL_ARRAY_BUFFER, NUMVERTICES*sizeof(Im2DVertexUV2), nil, GL_STREAM_DRAW);
-	glBufferSubData(GL_ARRAY_BUFFER, 0, numVertices*sizeof(Im2DVertexUV2), vertices);
+	glBufferSubData(GL_ARRAY_BUFFER, 0, mesh.numVertices*sizeof(Im2DVertexUV2), mesh.vertices);
 
 	xform[0] = 2.0f/cam->frameBuffer->width;
 	xform[1] = -2.0f/cam->frameBuffer->height;
@@ -870,7 +878,7 @@ RenderIndexedPrimitive_UV2(RwPrimitiveType primType, Im2DVertexUV2 *vertices, Rw
 	setUniform(u_xform, xform);
 
 	flushCache();
-	glDrawElements(primTypeMap[primType], numIndices,
+	glDrawElements(primTypeMap[primType], mesh.numIndices,
 	               GL_UNSIGNED_SHORT, nil);
 #ifndef RW_GL_USE_VAOS
 	disableAttribPointers(im2d_UV2_attribDesc, 4);
