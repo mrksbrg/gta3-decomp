@@ -56,16 +56,34 @@ ScanColumn(int x, int y1, int y2, const CVector &point1, const CVector &point2, 
 }
 
 static void
-ScanRow(int x1, int x2, int y, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
+ScanRowRightwards(int x1, int x2, int y, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
         CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
         bool ignoreSeeThrough, bool ignoreSomeObjects)
 {
 	int x;
 
+	for(x = x1; x <= x2; x++) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+}
+
+static void
+ScanRowLeftwards(int x1, int x2, int y, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
+        CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
+        bool ignoreSeeThrough, bool ignoreSomeObjects)
+{
+	int x;
+
+	for(x = x1; x >= x2; x--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+}
+
+static void
+ScanRow(int x1, int x2, int y, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
+        CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
+        bool ignoreSeeThrough, bool ignoreSomeObjects)
+{
 	if(x1 < x2)
-		for(x = x1; x <= x2; x++) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+		ScanRowRightwards(x1, x2, y, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
 	else
-		for(x = x1; x >= x2; x--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+		ScanRowLeftwards(x1, x2, y, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
 }
 
 bool
