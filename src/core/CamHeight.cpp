@@ -130,6 +130,20 @@ LimitRoadOffset(CCam *cam, const CColPoint &colPoint)
 	}
 }
 
+static void
+KeepCamAboveRoad(CCam *cam, float z, float RoadZ, float MinHeightAboveRoad, bool &PreviouslyFailedRoadHeightCheck)
+{
+	if(z - RoadZ < MinHeightAboveRoad){
+		cam->m_fRoadOffSet = RoadZ + MinHeightAboveRoad - z;
+		PreviouslyFailedRoadHeightCheck = true;
+	}else{
+		if(cam->m_bCollisionChecksOn)
+			PreviouslyFailedRoadHeightCheck = false;
+		else
+			cam->m_fRoadOffSet = 0.0f;
+	}
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -217,15 +231,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 				}
 				// Move up if too close to ground
 				if(FoundGround){
-					if(TestPoint.z - GroundZ < MinHeightAboveRoad){
-						m_fRoadOffSet = GroundZ + MinHeightAboveRoad - TestPoint.z;
-						PreviouslyFailedRoadHeightCheck = true;
-					}else{
-						if(m_bCollisionChecksOn)
-							PreviouslyFailedRoadHeightCheck = false;
-						else
-							m_fRoadOffSet = 0.0f;
-					}
+					KeepCamAboveRoad(this, TestPoint.z, GroundZ, MinHeightAboveRoad, PreviouslyFailedRoadHeightCheck);
 				}else{
 					if(CWorld::ProcessVerticalLine(TestPoint, 1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
 						FoundRoof = true;
