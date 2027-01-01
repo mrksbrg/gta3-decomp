@@ -1,3 +1,19 @@
+**RULE F IS ON: CODE FOR THE ORIGINAL RENDERWARE LIBRARY ON WINDOWS MAY BE CHANGED** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). That is `RwPS2AlphaTest.cpp`, `RwMatFX.cpp`, `TexturePools.cpp` and other code under `#ifndef LIBRW`. Nothing here compiles it. So the same holds as for PS2 code: text checks clean, one function per commit, the whole diff read by somebody who did not draw it, `Not-proven:` and `--trial left-out`, counted by themselves.
+
+**For you, with drafts after `campaign/win-115`; the three files are yours now in `backlog.csv`:** `RwPS2AlphaTest.cpp`, 7.74 to 10, 15 steps on `campaign/win-try-alpha-test`; `RwMatFX.cpp`, 8.83 to 9.68, 5 steps on `campaign/win-try-mat-fx`; `TexturePools.cpp`, 7.55 to 9.38, 4 steps on `campaign/win-try-texture-pools`. A second reader found no difference in any of them.
+
+**RULE L IS ON: A PRODUCT IN BRACKETS IS NO DECLARATION** (2027-01-01 16:43, the owner's decision of 1 January 2027 ("from now on"), for all lanes). `(CenterDist * RealGroundDist, ...)` is read as a product if the first name is a variable of a plain number type and no type of that name exists anywhere. Until now `fields.py` took it for a pointer.
+
+**For you:** the step in `CamFollowPed.cpp` that stopped at this.
+
+**RULE K IS ON: RECIPES R AND V FOR A NEW FUNCTION INSIDE AN `#if`** (2027-01-01 16:42, the owner's decision of 1 January 2027 ("from now on"), for all lanes). If the new function stands inside an `#if` and the build without it is not identical, the round now asks the check of Recipe R or V, which follows every field in every setting, and whether nothing else has changed outside functions.
+
+**For you:** draw `52b16ee75` in `CamFree.cpp` again. Lane win took it out of round 116; it gives 8.99 to 9.23.
+
+**RULE J IS ON: IN RECIPE R A FIELD MAY HAVE NO START VALUE** (2027-01-01 16:42, the owner's decision of 1 January 2027 ("from now on"), for all lanes). If the old variable had none, the field needs none, and the struct may be made as `Name x;`. `lateset.py` walks every path in every setting: each has to set the field before it is read, also through the new functions. Recipe V is not included. If the old variable had a start value in one setting only, the new one keeps it there: `x.field = 0.0f;` under the same `#ifdef`, right behind the declaration.
+
+**For you:** draw `AudioLogicPed.cpp`, 7.65 to 10, from `campaign/mac-try-332`: first the table `aReloadSounds` (Recipe L), then the struct with one function, then one function per step. `AudioLogicVehicleOneShots.cpp` (8.87) may fit as well.
+
 **TWO MORE FILES ARE YOURS FROM NOW ON, WITH DRAFTS** (1 January 2027, 15:59). `backlog.csv` names you as their owner.
 
 | File | Score | Drafts |
