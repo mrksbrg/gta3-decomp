@@ -113,6 +113,20 @@ class Guard(unittest.TestCase):
         self.assertTrue(self.removed(TWO, text(first=CALL, second=CALL, front=LIMIT.replace("-89.5f", "-x"))))
         self.assertTrue(self.removed(TWO, text(first=CALL, second=CALL, front="#ifdef OTHER\n" + LIMIT + "#endif\n")))
 
+    def test_one_half_uses_it_elsewhere(self):
+        """What counts is how many went in each half, not whether the other half still has one in another place (StayInsideSectors, LimitSpeed)."""
+        more = CALL + "\tif(Beta > 89.5f) Beta -= 1.0f;\n"
+        for first, second in ((more, CALL), (CALL, more), (more, more)):
+            a, b = text(LIMIT, LIMIT, first, second), text(first=first, second=second, front=LIMIT)
+            self.assertEqual(self.removed(a, b), [])
+            self.assertTrue(self.removed(a, b, False))
+        # one value goes in one half only, or nothing stands in front for it
+        a = text(LIMIT, LIMIT, more, CALL)
+        self.assertTrue(self.removed(a, text(first=more, second=CALL)))
+        self.assertTrue(self.removed(a, text(first=more, second=CALL, front=LIMIT.replace("89.5f", "60.0f"))))
+        self.assertTrue(self.removed(text(LIMIT + LIMIT.replace("Limit", "More"), LIMIT, CALL, more), text(first=CALL, second=more, front=LIMIT)))
+        self.assertTrue(self.removed(text(LIMIT, LIMIT.replace("> 89.5f", "> 60.0f"), more, CALL), text(first=more, second=CALL, front=LIMIT)))
+
 
 if __name__ == "__main__":
     unittest.main()
