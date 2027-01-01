@@ -34,6 +34,81 @@ RemoveRemainingEntities(int vehicle_min_index, int ped_min_index)
 		RemovePedInSlot(i);
 }
 
+void CReplay::PlayBackSurroundings(uint8 type, const PacketToPlay &packet)
+{
+	switch (type) {
+	case REPLAYPACKET_GENERAL:
+	{
+		tGeneralPacket* pg = (tGeneralPacket*)&packet.ptr[packet.offset];
+		PlayBackCamera(pg, packet.interpolation, packet.split);
+		packet.buffer->m_nOffset += sizeof(tGeneralPacket);
+		break;
+	}
+	case REPLAYPACKET_CLOCK:
+	{
+		tClockPacket* pc = (tClockPacket*)&packet.ptr[packet.offset];
+		PlayBackClock(pc, packet.buffer);
+		break;
+	}
+	case REPLAYPACKET_WEATHER:
+	{
+		tWeatherPacket* pw = (tWeatherPacket*)&packet.ptr[packet.offset];
+		PlayBackWeather(pw, packet.buffer);
+		break;
+	}
+	case REPLAYPACKET_ENDOFFRAME:
+	{
+		/* Not supposed to be here. */
+		assert(false);
+		packet.buffer->m_nOffset++;
+		break;
+	}
+	case REPLAYPACKET_TIMER:
+	{
+		tTimerPacket* pt = (tTimerPacket*)&packet.ptr[packet.offset];
+		PlayBackTimer(pt, packet.buffer, packet.pTimer);
+		break;
+	}
+	case REPLAYPACKET_BULLET_TRACES:
+	{
+		tBulletTracePacket* pb = (tBulletTracePacket*)&packet.ptr[packet.offset];
+		PlayBackBulletTrace(pb, packet.buffer);
+	}
+	default:
+		break;
+	}
+}
+
+void CReplay::PlayBackPacket(uint8 type, const PacketToPlay &packet, FirstPoolIndices &first)
+{
+	switch (type) {
+	case REPLAYPACKET_END:
+		// the buffer starts again
+		first.ped = 0;
+		first.vehicle = 0;
+		break;
+	case REPLAYPACKET_VEHICLE:
+	{
+		tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&packet.ptr[packet.offset];
+		PlayBackVehicle(vp, packet.interpolation, packet.buffer, first.vehicle);
+		packet.buffer->m_nOffset += sizeof(tVehicleUpdatePacket);
+		break;
+	}
+	case REPLAYPACKET_PED_HEADER:
+		PlayBackPedHeader(packet.ptr, packet.offset, packet.buffer);
+		break;
+	case REPLAYPACKET_PED_UPDATE:
+	{
+		tPedUpdatePacket* pu = (tPedUpdatePacket*)&packet.ptr[packet.offset];
+		PlayBackPed(pu, packet.interpolation, packet.buffer, first.ped);
+		break;
+	}
+	default:
+		PlayBackSurroundings(type, packet);
+		break;
+	}
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -48,82 +123,20 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 
 	CBulletTraces::Init();
 	float split = 1.0f - interpolation;
-	int ped_min_index = 0; /* Optimization due to peds and vehicles placed in buffer sequentially. */
-	int vehicle_min_index = 0; /* So next ped can't have pool index less than current. */
+	/* Optimization due to peds and vehicles placed in buffer sequentially. */
+	FirstPoolIndices first = { 0, 0 }; /* So next ped can't have pool index less than current. */
 	for(;;){
 		uint8* ptr = buffer->m_pBase;
 		uint32 offset = buffer->m_nOffset;
 		uint8 type = ptr[offset];
 		if (type == REPLAYPACKET_ENDOFFRAME)
 			break;
-		switch (type) {
-		case REPLAYPACKET_END:
-		{
-			if (PlayBackEndOfBuffer(buffer))
-				return true;
-			ped_min_index = 0;
-			vehicle_min_index = 0;
-			break;
-		}
-		case REPLAYPACKET_VEHICLE:
-		{
-			tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&ptr[offset];
-			PlayBackVehicle(vp, interpolation, buffer, vehicle_min_index);
-			buffer->m_nOffset += sizeof(tVehicleUpdatePacket);
-			break;
-		}
-		case REPLAYPACKET_PED_HEADER:
-			PlayBackPedHeader(ptr, offset, buffer);
-			break;
-		case REPLAYPACKET_PED_UPDATE:
-		{
-			tPedUpdatePacket* pu = (tPedUpdatePacket*)&ptr[offset];
-			PlayBackPed(pu, interpolation, buffer, ped_min_index);
-			break;
-		}
-		case REPLAYPACKET_GENERAL:
-		{
-			tGeneralPacket* pg = (tGeneralPacket*)&ptr[offset];
-			PlayBackCamera(pg, interpolation, split);
-			buffer->m_nOffset += sizeof(tGeneralPacket);
-			break;
-		}
-		case REPLAYPACKET_CLOCK:
-		{
-			tClockPacket* pc = (tClockPacket*)&ptr[offset];
-			PlayBackClock(pc, buffer);
-			break;
-		}
-		case REPLAYPACKET_WEATHER:
-		{
-			tWeatherPacket* pw = (tWeatherPacket*)&ptr[offset];
-			PlayBackWeather(pw, buffer);
-			break;
-		}
-		case REPLAYPACKET_ENDOFFRAME:
-		{
-			/* Not supposed to be here. */
-			assert(false);
-			buffer->m_nOffset++;
-			break;
-		}
-		case REPLAYPACKET_TIMER:
-		{
-			tTimerPacket* pt = (tTimerPacket*)&ptr[offset];
-			PlayBackTimer(pt, buffer, pTimer);
-			break;
-		}
-		case REPLAYPACKET_BULLET_TRACES:
-		{
-			tBulletTracePacket* pb = (tBulletTracePacket*)&ptr[offset];
-			PlayBackBulletTrace(pb, buffer);
-		}
-		default:
-			break;
-		}
+		if (type == REPLAYPACKET_END && PlayBackEndOfBuffer(buffer))
+			return true;
+		PlayBackPacket(type, { ptr, offset, buffer, interpolation, split, pTimer }, first);
 	}
 	buffer->m_nOffset += 4;
-	RemoveRemainingEntities(vehicle_min_index, ped_min_index);
+	RemoveRemainingEntities(first.vehicle, first.ped);
 	ProcessReplayCamera();
 	return false;
 }

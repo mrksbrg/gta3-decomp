@@ -77,6 +77,24 @@ struct ReplayCameraPlace
 	float cam_z;
 };
 
+// A packet in the buffer and how it is played
+struct PacketToPlay
+{
+	uint8 *ptr;
+	uint32 offset;
+	CAddressInReplayBuffer *buffer;
+	float interpolation;
+	float split;
+	uint32 *pTimer;
+};
+
+// The first index in the pool that the next ped or vehicle can have
+struct FirstPoolIndices
+{
+	int ped;
+	int vehicle;
+};
+
 class CReplay
 {
 	enum {
@@ -346,6 +364,8 @@ private:
 	static void CreateRecordedPed(tPedHeaderPacket *ph);
 	static void PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer);
 	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
+	static void PlayBackPacket(uint8 type, const PacketToPlay &packet, FirstPoolIndices &first);
+	static void PlayBackSurroundings(uint8 type, const PacketToPlay &packet);
 	static void PlayBackClock(tClockPacket *pc, CAddressInReplayBuffer *buffer);
 	static bool PlayBackEndOfBuffer(CAddressInReplayBuffer *buffer);
 	static void CreateRecordedVehicle(tVehicleUpdatePacket *vp);
