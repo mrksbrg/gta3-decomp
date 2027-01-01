@@ -56,13 +56,11 @@ ScanColumnUpwards(const SectorColumn &column, const LineSearch &search)
 }
 
 static void
-ScanColumnDownwards(int x, int y1, int y2, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
-           CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
-           bool ignoreSeeThrough, bool ignoreSomeObjects)
+ScanColumnDownwards(const SectorColumn &column, const LineSearch &search)
 {
 	int y;
 
-	for(y = y1; y >= y2; y--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+	for(y = column.y1; y >= column.y2; y--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(column.x, y), CColLine(*search.point1, *search.point2), *search.point, *search.dist, *search.entity, search.checkBuildings, search.checkVehicles, search.checkPeds, search.checkObjects, search.checkDummies, search.ignoreSeeThrough, search.ignoreSomeObjects);
 }
 
 static void
@@ -73,7 +71,7 @@ ScanColumn(int x, int y1, int y2, const CVector &point1, const CVector &point2, 
 	if(y1 < y2)
 		ScanColumnUpwards({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 	else
-		ScanColumnDownwards(x, y1, y2, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+		ScanColumnDownwards({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 }
 
 static void
