@@ -50,28 +50,37 @@ ChooseSideAlongX(bool *bUseCamStartX, bool *bUseCamEndX)
 		*bUseCamEndX = true;
 }
 
+// Where the area that is drawn starts or ends at the camera
+struct CSidesInView
+{
+	bool *bUseCamStartY;
+	bool *bUseCamEndY;
+	bool *bUseCamStartX;
+	bool *bUseCamEndX;
+};
+
 static void
-ChooseSidesInView(bool *bUseCamStartX, bool *bUseCamEndX, bool *bUseCamStartY, bool *bUseCamEndY)
+ChooseSidesInView(const CSidesInView &sides)
 {
 	if ( Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y) )
 	{
-		ChooseSideAlongX(bUseCamStartX, bUseCamEndX);
+		ChooseSideAlongX(sides.bUseCamStartX, sides.bUseCamEndX);
 	}
 	else
 	{
 		if ( TheCamera.GetForward().y > 0.0f )
-			*bUseCamStartY = true;
+			*sides.bUseCamStartY = true;
 		else
-			*bUseCamEndY = true;
+			*sides.bUseCamEndY = true;
 	}
 }
 
 inline void
-_GetCamBounds(bool *bUseCamStartY, bool *bUseCamEndY, bool *bUseCamStartX, bool *bUseCamEndX)
+_GetCamBounds(const CSidesInView &sides)
 {
 	if ( TheCamera.GetForward().z > -0.8f )
 	{
-		ChooseSidesInView(bUseCamStartX, bUseCamEndX, bUseCamStartY, bUseCamEndY);
+		ChooseSidesInView({ sides.bUseCamStartY, sides.bUseCamEndY, sides.bUseCamStartX, sides.bUseCamEndX });
 	}
 }
 
@@ -483,7 +492,7 @@ CWaterLevel::RenderWater()
 	float fWavySectorMaxRenderDist      = _GetWavyDrawDist();
 	float fWavySectorMaxRenderDistSqr   = SQR(fWavySectorMaxRenderDist);
 	
-	_GetCamBounds(&bUseCamStartY, &bUseCamEndY, &bUseCamStartX, &bUseCamEndX);
+	_GetCamBounds({ &bUseCamStartY, &bUseCamEndY, &bUseCamStartX, &bUseCamEndX });
 
 	float fHugeSectorMaxRenderDist    = _GetWaterDrawDist();
 	float fHugeSectorMaxRenderDistSqr = SQR(fHugeSectorMaxRenderDist);
