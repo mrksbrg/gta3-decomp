@@ -1210,6 +1210,43 @@ ProcessGameState(int cmdShow, WINDOWPLACEMENT &wp)
 	}
 }
 
+#ifndef PS2_MENU
+static void
+PrepareRestart(void)
+{
+	if ( FrontEndMenuManager.m_bWantToLoad )
+	{
+		LoadGameAgain();
+	}
+	else
+	{
+#ifndef MASTER
+		if ( gbModelViewer )
+			CAnimViewer::Shutdown();
+		else
+#endif
+		if ( gGameState == GS_PLAYING_GAME )
+			CGame::ShutDown();
+
+		CTimer::Stop();
+		
+		if ( FrontEndMenuManager.m_bFirstTime == true )
+		{
+			gGameState = GS_INIT_FRONTEND;
+			TRACE("gGameState = GS_INIT_FRONTEND;");
+		}
+		else
+		{
+			gGameState = GS_INIT_PLAYING_GAME;
+			TRACE("gGameState = GS_INIT_PLAYING_GAME;");
+		}
+	}
+	
+	FrontEndMenuManager.m_bFirstTime = false;
+	FrontEndMenuManager.m_bWantToRestart = false;
+}
+#endif
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1437,36 +1474,7 @@ WinMain(HINSTANCE instance,
 		
 		break;
 #else
-		if ( FrontEndMenuManager.m_bWantToLoad )
-		{
-			LoadGameAgain();
-		}
-		else
-		{
-#ifndef MASTER
-			if ( gbModelViewer )
-				CAnimViewer::Shutdown();
-			else
-#endif
-			if ( gGameState == GS_PLAYING_GAME )
-				CGame::ShutDown();
-
-			CTimer::Stop();
-			
-			if ( FrontEndMenuManager.m_bFirstTime == true )
-			{
-				gGameState = GS_INIT_FRONTEND;
-				TRACE("gGameState = GS_INIT_FRONTEND;");
-			}
-			else
-			{
-				gGameState = GS_INIT_PLAYING_GAME;
-				TRACE("gGameState = GS_INIT_PLAYING_GAME;");
-			}
-		}
-		
-		FrontEndMenuManager.m_bFirstTime = false;
-		FrontEndMenuManager.m_bWantToRestart = false;
+		PrepareRestart();
 #endif
 	}
 	
