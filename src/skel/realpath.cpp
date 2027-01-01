@@ -43,21 +43,6 @@ AddSeparatorIfMissing(char *&dest)
       *dest++ = '/';
 }
 
-static long int
-FindPathMax(const char *name)
-{
-   long int path_max;
-
-#ifdef PATH_MAX
-   path_max = PATH_MAX;
-#else
-   path_max = pathconf(name, _PC_PATH_MAX);
-   if (path_max <= 0)
-      path_max = 1024;
-#endif
-   return path_max;
-}
-
 char *realpath(const char *name, char *resolved)
 {
    char *rpath, *dest = NULL;
@@ -76,7 +61,13 @@ char *realpath(const char *name, char *resolved)
    if (name[0] == '\0')
       return NULL;
 
-   path_max = FindPathMax(name);
+#ifdef PATH_MAX
+   path_max = PATH_MAX;
+#else
+   path_max = pathconf(name, _PC_PATH_MAX);
+   if (path_max <= 0)
+      path_max = 1024;
+#endif
 
    if (!resolved)
    {
