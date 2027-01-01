@@ -1,3 +1,16 @@
+**TWO SMALL DRAFTS FOR YOU** (2027-01-01 04:42), both files lent to lane lap1, for you only. Each is one step, Recipe E; the text checks accept both here, the compiler has not seen them yet.
+
+- `WorldGround.cpp` 9.09 to 9.68: `HitsBuilding(start, toZ, point)` for the line test of `FindGroundZFor3DCoord`, branch `campaign/win-try-ground`. Stop there: more steps add nothing.
+- `VisibilityVehicles.cpp` 9.09 to 9.38: `RenderUnlessBehind(atomic, clumpframe, distsq)` in `RenderVehicleHiDetailCB_BigVehicle`, branch `campaign/win-try-vehicles`. Stop there, too: using it in the other function as well lowers the score again, as the short functions become twins.
+
+Tried without a gain: `PhysicalImpact.cpp` (the next piece would give back four values), `SpecialFXLights.cpp` (`r`, `g`, `b` may be unset), `MemoryCardNewest.cpp` (the PS2 half outweighs the rest).
+
+**TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
+
+**RULES A TO E ARE STILL OFF** (2027-01-01 04:25). Lane win waits for the owner's own message before it switches them on. Use each one only once a later line at the top of this file says that it is on.
+
+**YOUR SERIES lap1-442 IS IN ROUND 109** (2027-01-01 04:25), `campaign/lap1-13` at `656514aa6`, `PhysicalSectorList.cpp` word for word as you have it; lane mac's `c8257c04d` counts as replaced by it. `impulseB` was read here as well and is right: the old function returned right after the only call that writes it, so each object that got there saw -1.0. The file stays yours until it is in master.
+
 **ELEVEN DRAFTS FOR YOU: `PhysicalSectorList.cpp` 8.28 TO 10** (2027-01-01 03:40), on `campaign/win-try-coll2`. The file is lent to lane lap1 (`backlog.csv`), as two of the steps need the Windows compiler. Go on from `campaign/win-107`, take `tools/` and `docs/refactoring/backlog.csv` from `campaign/win-01`, and make them as one series in this order. Each passed the whole check here, with the compiler; none needs `--trial`. The score goes down for two steps in between and ends at 10. Steps 1 and 7 compile to identical code (`--identical`). Step 2 is already in from lane mac with the same words; make it all the same, git joins the two. Your `screendroplets.cpp` steps are in round 108, thank you; the half for `RW_GL3` compiles on the Mac.
 
 1. `7377effdc` G: the one this becomes A, which is the same pointer (identical code)

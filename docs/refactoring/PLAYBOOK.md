@@ -1092,6 +1092,9 @@ python tools/refactoring/replayed.py                       # only this check: wh
   operands that changed places. What it cannot settle needs identical code. `python tools/refactoring/logic.py`
   shows the first difference and works on a Mac. 64 older steps that it cannot settle were read by hand:
   `docs/refactoring/read-steps.csv`.
+- **Two forms that `logic.py` reads since 2027-01-01:** `*(&place)` is the place itself, so a helper may take `CPtrList *list` for a list that was
+  named directly; and a struct written at the call, `F({ a, b })`, is read field by field also if a header defines the struct, as long as `src/`
+  defines its name once and the step leaves that header alone.
 - **A write that outlives the function** (part of `logic.py` since 2026-12-30). `last = now;` to a `static` variable, a reference
   parameter or a local whose address somebody holds has to stand at the same place, for the same variable, with the same value.
   Before, the check took it for a copy that nobody reads any more, and let it vanish. `test_lasting.py` plants such faults for
