@@ -35,6 +35,16 @@
 #include "OneOf.h"
 
 static void
+ClearSplines(CCamPathSplines *splines)
+{
+	int i, j;
+
+	for(i = 0; i < MAX_NUM_OF_SPLINETYPES; i++)
+		for(j = 0; j < CCamPathSplines::MAXPATHLENGTH; j++)
+			splines[i].m_arr_PathData[j] = 0.0f;
+}
+
+static void
 StoreSplineValue(CCamPathSplines *splines, int i, int j, const char *token)
 {
 #ifdef FIX_BUGS
@@ -52,9 +62,7 @@ CCamera::LoadPathSplines(int file)
 
 	n = 0;
 
-	for(i = 0; i < MAX_NUM_OF_SPLINETYPES; i++)
-		for(j = 0; j < CCamPathSplines::MAXPATHLENGTH; j++)
-			m_arrPathArray[i].m_arr_PathData[j] = 0.0f;
+	ClearSplines(m_arrPathArray);
 
 	m_bStartingSpline = false;
 
