@@ -486,6 +486,73 @@ class Private(unittest.TestCase):
         self.assertEqual(taken.both_apart({F: (OLD + twin, NEW + twin)})[1], {})
         self.assertIn("motion__way", taken.both_apart({F: (OLD + twin, NEW + twin)})[0][F][1])
 
+    def test_a_struct_handed_on(self):
+        """`const S &` that a function hands on as it got it: nobody changes it if every call at the start writes it there and then"""
+        struct, inner = "struct Row\n{\n\tint i;\n\tbool on;\n};\n", "static void\nMove(int x, const Row &row)\n{\n\tShow(x, row.i);\n}\n"
+        middle = "static void\nWalk(int n, const Row &all)\n{\n\tfor(int k = 0; k < n; k++)\n\t\tMove(k, all);\n}\n"
+        user = "void\nGo(void)\n{\n\tWalk(3, { 1, true });\n\tMove(2, { 2, false });\n}\n"
+
+        def ask(more="", **new):
+            text = struct + new.get("inner", inner) + new.get("middle", middle) + new.get("user", user) + more
+            for f in (ownrefs.private, ownrefs.only_values):
+                f.cache_clear()
+                self.addCleanup(f.cache_clear)
+            with mock.patch.object(ownrefs, "texts", lambda name, tip: [text] if re.search(r"\b%s\b" % name, text) else []), \
+                    mock.patch.object(starts, "bodies", lambda name, tip=None, least=0: []):
+                return set(ownrefs.private("Move"))
+        self.assertEqual(ask(), {"row"})
+        self.assertEqual(ask(middle=middle.replace("const Row &all", "Row const &all")), {"row"})
+        for why, new in (("the caller gets a variable", dict(user=user.replace("{ 1, true }", "gRow"))), ("not const in the caller", dict(middle=middle.replace("const Row", "Row"))),
+                         ("a copy that the caller may change", dict(middle=middle.replace("Row &all", "Row all"))), ("another variable of the name", dict(middle=middle.replace("\tfor", "\tRow all = { 0 };\n\tfor"))),
+                         ("the address in the caller", dict(middle=middle.replace("\tfor", "\tKeep(&all);\n\tfor"))), ("a cast in the caller", dict(middle=middle.replace("\tfor", "\t((Row&)all).i = 2;\n\tfor"))),
+                         ("a second call with a variable", dict(more="void\nMore(void)\n{\n\tWalk(1, gRow);\n}\n")), ("a field of something", dict(middle=middle.replace("(k, all)", "(k, all.next)"))),
+                         ("nobody calls the caller", dict(user=user.replace("\tWalk(3, { 1, true });\n", ""))), ("they only call each other", dict(inner=inner.replace("\tShow", "\tWalk(x, row);\n\tShow"), user="")),
+                         ("the caller's address", dict(more="void *p = (void*)Walk;\n"))):
+            with self.subTest(why):
+                self.assertEqual(ask(**new), set())
+
+
+class OlderBeside(unittest.TestCase):
+    """The changed function also names an older struct that an untouched function returns: GenerateOneRandomCar() with its SpawnArea"""
+    AREA = "struct Area\n{\n\tfloat near;\n\tfloat far;\n\tbool test;\n};\n\nstatic Area\nChoose(void)\n{\n\tArea area;\n\tarea.near = 1.0f;\n\tarea.far = 2.0f;\n\tarea.test = true;\n\treturn area;\n}\n\n"
+    GO = "void\nGo(CEntity *e, float a, float b, int n)\n{\n\tArea area = Choose();\n\tif(a > area.far)\n\t\treturn;\n%s}\n"
+    DO = "\tShow(e, a, b);\n\tif(area.test)\n\t\tHide(e, n);\n"
+    PUT = "struct Put\n{\n\tfloat a;\n\tfloat b;\n\tbool test;\n\tint n;\n};\n\nstatic void\nSettle(CEntity *e, const Put &put)\n{\n\tShow(e, put.a, put.b);\n\tif(put.test)\n\t\tHide(e, put.n);\n}\n\n"
+    CALL = "\tSettle(e, { a, b, area.test, n });\n"
+
+    def test_the_step(self):
+        self.assertEqual(taken.problems("V", {F: (self.AREA + self.GO % self.DO, self.AREA + self.PUT + self.GO % self.CALL)}), [])
+
+    def test_a_new_struct_is_asked_as_before(self):
+        for why, changes in (("returned", (("static void\nSettle(CEntity *e, const Put &put)", "static Put\nSettle(CEntity *e, const Put &put)"),)), ("two fields", (("\tbool test;\n\tint n;\n};\n\nstatic void", "};\n\nstatic void"),)),
+                             ("written", (("const Put &put", "Put &put"),)), ("a pointer", (("const Put &put", "const Put *put"),)), ("another type", (("int n;\n};\n\nstatic", "uint32 n;\n};\n\nstatic"),)),
+                             ("too few values", (("{ a, b, area.test, n }", "{ a, b, area.test }"),)), ("a call as a value", (("{ a, b,", "{ Next(), b,"),))):
+            with self.subTest(why):
+                self.assertTrue(taken.problems("V", {F: (self.AREA + self.GO % self.DO, self.changed(changes))}))
+
+    def changed(self, changes):
+        new = self.AREA + self.PUT + self.GO % self.CALL
+        for a, b in changes:
+            assert a in new, a
+            new = new.replace(a, b, 1)
+        return new
+
+    def test_the_older_one_changed_too(self):
+        for a, b in (("float far;", "float far2;"), ("float near;\n\tfloat far;", "float far;\n\tfloat near;"), ("bool test;", "int test;")):
+            with self.subTest(b):
+                self.assertTrue(taken.problems("V", {F: (self.AREA + self.GO % self.DO, self.changed(((a, b),)))}))
+
+    def test_the_logic_still_sees_what_changed(self):
+        old = self.AREA + self.GO % self.DO
+        for a, b, same in (("", "", True), ("Show(e, put.a, put.b)", "Show(e, put.b, put.a)", False), ("if(put.test)", "if(!put.test)", False), ("{ a, b, area.test", "{ b, a, area.test", False), ("a > area.far)", "a > area.near)", False)):
+            with self.subTest(b):
+                self.assertEqual(verdict("V", old, self.changed(((a, b),))) == [], same)
+
+    def test_nothing_new(self):
+        old = self.AREA + self.GO % self.DO
+        self.assertTrue(taken.problems("V", {F: (old, old.replace("Show(e, a, b)", "Show(e, b, a)"))}))
+        self.assertTrue(taken.problems("R", {F: (old, self.changed(()))}))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -62,22 +62,22 @@ SetMessagesOfPhone(CPhoneInfo *phoneInfo, int phoneId, const tPhoneMessages &mes
 }
 
 void
-CPhoneInfo::SetPhoneMessage_JustOnce(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6)
+CPhoneInfo::SetPhoneMessage_JustOnce(int phoneId, const CPhoneMessages &messages)
 {
-	SetMessagesOfPhone(this, phoneId, { msg1, msg2, msg3, msg4, msg5, msg6 }, PHONE_STATE_ONETIME_MESSAGE_SET);
+	SetMessagesOfPhone(this, phoneId, { messages.msg1, messages.msg2, messages.msg3, messages.msg4, messages.msg5, messages.msg6 }, PHONE_STATE_ONETIME_MESSAGE_SET);
 }
 
 void
-CPhoneInfo::SetPhoneMessage_Repeatedly(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6)
+CPhoneInfo::SetPhoneMessage_Repeatedly(int phoneId, const CPhoneMessages &messages)
 {
 	// If there is at least one message, it should be msg1.
-	if (msg1) {
-		m_aPhones[phoneId].m_apMessages[0] = msg1;
-		m_aPhones[phoneId].m_apMessages[1] = msg2;
-		m_aPhones[phoneId].m_apMessages[2] = msg3;
-		m_aPhones[phoneId].m_apMessages[3] = msg4;
-		m_aPhones[phoneId].m_apMessages[4] = msg5;
-		m_aPhones[phoneId].m_apMessages[5] = msg6;
+	if (messages.msg1) {
+		m_aPhones[phoneId].m_apMessages[0] = messages.msg1;
+		m_aPhones[phoneId].m_apMessages[1] = messages.msg2;
+		m_aPhones[phoneId].m_apMessages[2] = messages.msg3;
+		m_aPhones[phoneId].m_apMessages[3] = messages.msg4;
+		m_aPhones[phoneId].m_apMessages[4] = messages.msg5;
+		m_aPhones[phoneId].m_apMessages[5] = messages.msg6;
 		m_aPhones[phoneId].m_nState = PHONE_STATE_REPEATED_MESSAGE_SET;
 	} else {
 		m_aPhones[phoneId].m_nState = PHONE_STATE_MESSAGE_REMOVED;

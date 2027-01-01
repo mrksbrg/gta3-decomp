@@ -632,6 +632,24 @@ MeasureTracksOnDisc(char *filepath, const char *rootpath, bool8 &bFileNotFound)
 }
 
 static void
+OpenFirstTrackOnDisc(FILE *&f, char *filepath, const char *rootpath)
+{
+#ifdef PS2_AUDIO_PATHS
+	strcpy(filepath, rootpath);
+	strcat(filepath, PS2StreamedNameTable[0]);
+	f = fopen(filepath, "rb");
+
+	if ( !f )
+#endif
+	{
+		strcpy(filepath, rootpath);
+		strcat(filepath, StreamedNameTable[0]);
+			
+		f = fopen(filepath, "rb");
+	}
+}
+
+static void
 LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
 {
 	int32 drive = 'C';
@@ -640,41 +658,29 @@ LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
 	{
 		MakeRootPath(rootpath, drive);
 				
-		if ( GetDriveType(rootpath) == DRIVE_CDROM )
+		if ( GetDriveType(rootpath) != DRIVE_CDROM )
+			continue;
+
+		FILE *f;
+		OpenFirstTrackOnDisc(f, filepath, rootpath);
+		if ( !f )
+			continue;
+
+		fclose(f);
+				
+		bool8 bFileNotFound = FALSE;
+
+		MeasureTracksOnDisc(filepath, rootpath, bFileNotFound);
+				
+		if ( !bFileNotFound )
 		{
-			FILE *f;
-#ifdef PS2_AUDIO_PATHS
-			strcpy(filepath, rootpath);
-			strcat(filepath, PS2StreamedNameTable[0]);
-			f = fopen(filepath, "rb");
-
-			if ( !f )
-#endif
-			{
-				strcpy(filepath, rootpath);
-				strcat(filepath, StreamedNameTable[0]);
-					
-				f = fopen(filepath, "rb");
-			}
-			if ( f )
-			{
-				fclose(f);
-						
-				bool8 bFileNotFound = FALSE;
-
-				MeasureTracksOnDisc(filepath, rootpath, bFileNotFound);
-						
-				if ( !bFileNotFound )
-				{
-					bInitialised = TRUE;
-					break;
-				}
-				else
-				{
-					bInitialised = FALSE;
-					continue;
-				}
-			}
+			bInitialised = TRUE;
+			break;
+		}
+		else
+		{
+			bInitialised = FALSE;
+			continue;
 		}
 				
 	} while ( ++drive <= 'Z' );
@@ -795,25 +801,9 @@ UseMusicOnDisk(char *cdRootPath, const char *rootpath, int32 *streamLength, bool
 }
 #endif
 
-bool8
-cSampleManager::Initialise(void)
+static void
+ForgetSounds(void)
 {
-	TRACE("start");
-	
-	if ( _bSampmanInitialised )
-		return TRUE;
-
-	{
-		ClearSamples(m_aSamples);
-		
-		m_nEffectsVolume     = MAX_VOLUME;
-		m_nMusicVolume       = MAX_VOLUME;
-		m_nEffectsFadeVolume = MAX_VOLUME;
-		m_nMusicFadeVolume   = MAX_VOLUME;
-		
-		m_nMonoMode = 0;
-	}
-
 #ifdef EXTERNAL_3D_SOUND
 	// miles 
 	TRACE("MILES");
@@ -839,71 +829,85 @@ cSampleManager::Initialise(void)
 	{
 		SilenceChannels();
 	}
-	
-	TRACE("mss");
+}
+
+static bool8
+PrepareSampleBanks(cSampleManager *manager)
+{
+	if ( !manager->InitialiseSampleBanks() )
 	{
-		if ( !OpenDigitalDriver() )
-		{
-			Terminate();
-			return FALSE;
-		}
-
-#ifdef EXTERNAL_3D_SOUND
-		add_providers();
-#endif
-		
-		if ( !InitialiseSampleBanks() )
-		{
-			Terminate();
-			return FALSE;
-		}
-		
-		nSampleBankMemoryStartAddress[SFX_BANK_0] = (int32)AIL_mem_alloc_lock(nSampleBankSize[SFX_BANK_0]);
-		if ( !nSampleBankMemoryStartAddress[SFX_BANK_0] )
-		{
-			Terminate();
-			return FALSE;
-		}
-
-		nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] = (int32)AIL_mem_alloc_lock(PED_BLOCKSIZE*MAX_PEDSFX);
-		
+		return FALSE;
 	}
 	
-#ifdef AUDIO_CACHE
-	TRACE("cache");
-	FILE *cacheFile = fopen("audio\\sound.cache", "rb");
-	if (cacheFile) {
-		fread(nStreamLength, sizeof(uint32), TOTAL_STREAMED_SOUNDS, cacheFile);
-		fclose(cacheFile);
-		m_bInitialised = TRUE;
-	}else {
+	nSampleBankMemoryStartAddress[SFX_BANK_0] = (int32)AIL_mem_alloc_lock(nSampleBankSize[SFX_BANK_0]);
+	if ( !nSampleBankMemoryStartAddress[SFX_BANK_0] )
+	{
+		return FALSE;
+	}
+
+	nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] = (int32)AIL_mem_alloc_lock(PED_BLOCKSIZE*MAX_PEDSFX);
+	
+	return TRUE;
+}
+
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+PreferMusicOnDisk(char *cdRootPath, char *filepath)
+{
+	int32 streamLength[TOTAL_STREAMED_SOUNDS];
+	
+	bool8 bFileNotFound = FALSE;
+	char rootpath[MAX_PATH];
+	
+	strcpy(_aHDDPath, cdRootPath);
+	rootpath[0] = '\0';
+	
+	LookForMusicOnDisk(filepath, rootpath, streamLength, bFileNotFound);
+	
+	UseMusicOnDisk(cdRootPath, rootpath, streamLength, bFileNotFound);
+}
 #endif
+
+static void
+ResetStreamsAndSamples(void)
+{
+	TRACE("stream");
+	{
+		ResetStreams();
+	}
+	
+	AllocateSamples2D();
+}
+
+static bool8
+FindMusic(cSampleManager *manager, char *cdRootPath, bool8 &bInitialised)
+{
 	TRACE("cdrom");
 	
 	S32 tatalms;
 	char filepath[MAX_PATH];
 
 	{
-		m_bInitialised = FALSE;
+		bInitialised = FALSE;
 		
 		while (TRUE)
 		{
-			LookForAudioDisc(m_szCDRomRootPath, filepath, m_bInitialised);
+			LookForAudioDisc(cdRootPath, filepath, bInitialised);
 					
-			if ( !m_bInitialised )
-			{
+			if ( bInitialised )
+				break;
+			
 #if GTA_VERSION < GTA3_PC_STEAM && !defined(NO_CDCHECK)
-				FrontEndMenuManager.WaitForUserCD();
-				if ( FrontEndMenuManager.m_bQuitGameNoCD )
-				{
-					Terminate();
-					return FALSE;
-				}
-				continue;
-#else
-				m_bInitialised = TRUE;
-#endif
+			FrontEndMenuManager.WaitForUserCD();
+			if ( FrontEndMenuManager.m_bQuitGameNoCD )
+			{
+				manager->Terminate();
+				return FALSE;
 			}
+			continue;
+#else
+			bInitialised = TRUE;
+#endif
 			
 			break;
 		}
@@ -919,19 +923,87 @@ cSampleManager::Initialise(void)
 	**/
 	TRACE("hddaudio 1.1 patch");
 	{
-		int32 streamLength[TOTAL_STREAMED_SOUNDS];
-		
-		bool8 bFileNotFound = FALSE;
-		char rootpath[MAX_PATH];
-		
-		strcpy(_aHDDPath, m_szCDRomRootPath);
-		rootpath[0] = '\0';
-		
-		LookForMusicOnDisk(filepath, rootpath, streamLength, bFileNotFound);
-		
-		UseMusicOnDisk(m_szCDRomRootPath, rootpath, streamLength, bFileNotFound);
+		PreferMusicOnDisk(cdRootPath, filepath);
 	}
 #endif
+	
+	return TRUE;
+}
+
+static bool8
+StartProvider(cSampleManager *manager, const uint8 &nNumberOfProviders)
+{
+	TRACE("providerset");
+	{
+		_bSampmanInitialised = TRUE;
+
+#ifdef EXTERNAL_3D_SOUND
+		U32 n;
+		StartFast2DProvider(n, nNumberOfProviders);
+		
+		if ( n == nNumberOfProviders )
+		{
+			manager->Terminate();
+			return FALSE;
+		}
+#endif
+	}
+	
+	return TRUE;
+}
+
+bool8
+cSampleManager::Initialise(void)
+{
+	TRACE("start");
+	
+	if ( _bSampmanInitialised )
+		return TRUE;
+
+	{
+		ClearSamples(m_aSamples);
+		
+		m_nEffectsVolume     = MAX_VOLUME;
+		m_nMusicVolume       = MAX_VOLUME;
+		m_nEffectsFadeVolume = MAX_VOLUME;
+		m_nMusicFadeVolume   = MAX_VOLUME;
+		
+		m_nMonoMode = 0;
+	}
+
+	ForgetSounds();
+	
+	TRACE("mss");
+	{
+		if ( !OpenDigitalDriver() )
+		{
+			Terminate();
+			return FALSE;
+		}
+
+#ifdef EXTERNAL_3D_SOUND
+		add_providers();
+#endif
+		
+		if ( !PrepareSampleBanks(this) )
+		{
+			Terminate();
+			return FALSE;
+		}
+		
+	}
+	
+#ifdef AUDIO_CACHE
+	TRACE("cache");
+	FILE *cacheFile = fopen("audio\\sound.cache", "rb");
+	if (cacheFile) {
+		fread(nStreamLength, sizeof(uint32), TOTAL_STREAMED_SOUNDS, cacheFile);
+		fclose(cacheFile);
+		m_bInitialised = TRUE;
+	}else {
+#endif
+	if ( !FindMusic(this, m_szCDRomRootPath, m_bInitialised) )
+		return FALSE;
 #ifdef AUDIO_CACHE
 	cacheFile = fopen("audio\\sound.cache", "wb");
 	fwrite(nStreamLength, sizeof(uint32), TOTAL_STREAMED_SOUNDS, cacheFile);
@@ -939,28 +1011,10 @@ cSampleManager::Initialise(void)
 	}
 #endif
 
-	TRACE("stream");
-	{
-		ResetStreams();
-	}
+	ResetStreamsAndSamples();
 	
-	AllocateSamples2D();
-	
-	TRACE("providerset");
-	{
-		_bSampmanInitialised = TRUE;
-
-#ifdef EXTERNAL_3D_SOUND
-		U32 n;
-		StartFast2DProvider(n, m_nNumberOfProviders);
-		
-		if ( n == m_nNumberOfProviders )
-		{
-			Terminate();
-			return FALSE;
-		}
-#endif
-	}
+	if ( !StartProvider(this, m_nNumberOfProviders) )
+		return FALSE;
 	
 	TRACE("bank");
 	

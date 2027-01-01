@@ -41,6 +41,8 @@ class Lines(unittest.TestCase):
     def test_unknown_counts_as_left_out(self):
         self.assertEqual([2], left("#ifdef NOBODY_KNOWS\na;\n#endif\n"))
         self.assertIn("not in the table", leftout.lines(FILE, "#ifdef NOBODY_KNOWS\na;\n#endif\n", KNOWN)[2])
+        for word in ("#else", "#elif 1"):  # nor does anybody know that this one is played
+            self.assertIn(4, leftout.lines(FILE, "#ifndef NOBODY_KNOWS\na;\n%s\nb;\n#endif\n" % word, KNOWN), word)
 
     def test_the_table_of_this_repository(self):
         """Some conditions whose answer is known, and no name of a file that has gone"""

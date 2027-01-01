@@ -31,14 +31,12 @@ AddFoundEntity(CEntity **entities, int16 *count, CEntity *entity)
 }
 
 void
-CWorld::FindObjectsKindaColliding(const CVector &position, float radius, bool bCheck2DOnly, int16 *nCollidingEntities,
-                                  int16 maxEntitiesToFind, CEntity **aEntities, bool bBuildings, bool bVehicles,
-                                  bool bPeds, bool bObjects, bool bDummies)
+CWorld::FindObjectsKindaColliding(const CVector &position, const CSearchInRange &search, const CThingsToFind &things)
 {
 	AdvanceCurrentScanCode();
-	*nCollidingEntities = 0;
-	const CVector2D vecSectorStartPos(position.x - radius, position.y - radius);
-	const CVector2D vecSectorEndPos(position.x + radius, position.y + radius);
+	*search.count = 0;
+	const CVector2D vecSectorStartPos(position.x - search.radius, position.y - search.radius);
+	const CVector2D vecSectorEndPos(position.x + search.radius, position.y + search.radius);
 	const int32 nStartX = Max(GetSectorIndexX(vecSectorStartPos.x), 0);
 	const int32 nStartY = Max(GetSectorIndexY(vecSectorStartPos.y), 0);
 	const int32 nEndX = Min(GetSectorIndexX(vecSectorEndPos.x), NUMSECTORS_X - 1);
@@ -46,45 +44,35 @@ CWorld::FindObjectsKindaColliding(const CVector &position, float radius, bool bC
 	for(int32 y = nStartY; y <= nEndY; y++) {
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
-			if(bBuildings) {
-				FindObjectsKindaCollidingSectorList(
-				    pSector->m_lists[ENTITYLIST_BUILDINGS], position, radius, bCheck2DOnly,
-				    nCollidingEntities, maxEntitiesToFind, aEntities);
-				FindObjectsKindaCollidingSectorList(
-				    pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], position, radius, bCheck2DOnly,
-				    nCollidingEntities, maxEntitiesToFind, aEntities);
+			if(things.buildings) {
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_BUILDINGS], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP],
+					position,
+					{ search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(bVehicles) {
-				FindObjectsKindaCollidingSectorList(
-				    pSector->m_lists[ENTITYLIST_VEHICLES], position, radius, bCheck2DOnly,
-				    nCollidingEntities, maxEntitiesToFind, aEntities);
-				FindObjectsKindaCollidingSectorList(
-				    pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], position, radius, bCheck2DOnly,
-				    nCollidingEntities, maxEntitiesToFind, aEntities);
+			if(things.vehicles) {
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP],
+					position,
+					{ search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(bPeds) {
-				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_PEDS], position,
-				                                            radius, bCheck2DOnly, nCollidingEntities,
-				                                            maxEntitiesToFind, aEntities);
-				FindObjectsKindaCollidingSectorList(
-				    pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], position, radius, bCheck2DOnly,
-				    nCollidingEntities, maxEntitiesToFind, aEntities);
+			if(things.peds) {
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_PEDS], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP],
+					position,
+					{ search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(bObjects) {
-				FindObjectsKindaCollidingSectorList(
-				    pSector->m_lists[ENTITYLIST_OBJECTS], position, radius, bCheck2DOnly,
-				    nCollidingEntities, maxEntitiesToFind, aEntities);
-				FindObjectsKindaCollidingSectorList(
-				    pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], position, radius, bCheck2DOnly,
-				    nCollidingEntities, maxEntitiesToFind, aEntities);
+			if(things.objects) {
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP],
+					position,
+					{ search.radius, search.only2D, search.count, search.max, search.entities });
 			}
-			if(bDummies) {
-				FindObjectsKindaCollidingSectorList(
-				    pSector->m_lists[ENTITYLIST_DUMMIES], position, radius, bCheck2DOnly,
-				    nCollidingEntities, maxEntitiesToFind, aEntities);
-				FindObjectsKindaCollidingSectorList(
-				    pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], position, radius, bCheck2DOnly,
-				    nCollidingEntities, maxEntitiesToFind, aEntities);
+			if(things.dummies) {
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_DUMMIES], position, { search.radius, search.only2D, search.count, search.max, search.entities });
+				FindObjectsKindaCollidingSectorList(pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP],
+					position,
+					{ search.radius, search.only2D, search.count, search.max, search.entities });
 			}
 		}
 	}
@@ -102,17 +90,16 @@ FindDistance(bool bCheck2DOnly, CEntity *pEntity, const CVector &position)
 }
 
 void
-CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &position, float radius, bool bCheck2DOnly,
-                                            int16 *nCollidingEntities, int16 maxEntitiesToFind, CEntity **aEntities)
+CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &position, const CSearchInRange &search)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CEntity *pEntity = (CEntity *)pNode->item;
 		if(pEntity->m_scanCode == GetCurrentScanCode())
 			continue;
 		pEntity->m_scanCode = GetCurrentScanCode();
-		float fMagnitude = FindDistance(bCheck2DOnly, pEntity, position);
-		if(pEntity->GetBoundRadius() + radius > fMagnitude && *nCollidingEntities < maxEntitiesToFind) {
-			AddFoundEntity(aEntities, nCollidingEntities, pEntity);
+		float fMagnitude = FindDistance(search.only2D, pEntity, position);
+		if(pEntity->GetBoundRadius() + search.radius > fMagnitude && *search.count < search.max) {
+			AddFoundEntity(search.entities, search.count, pEntity);
 		}
 	}
 }

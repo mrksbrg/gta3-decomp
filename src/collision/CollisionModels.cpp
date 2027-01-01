@@ -163,6 +163,69 @@ CollideLineWithVolumes(int i, CColModel &modelB, const VolumesNearLines &volumes
 			volumes.linepoints[volumes.aLineIndicesA[i]],
 			volumes.linedists[volumes.aLineIndicesA[i]]);
 }
+
+struct ModelsAndMatrix
+{
+	CColModel *modelA;
+	CColModel *modelB;
+	CMatrix *matBA;
+};
+
+static void
+FindSpheresNearBox(const ModelsAndMatrix &models, int *aSphereIndicesB, int &numSpheresB)
+{
+	CColSphere s;
+	int i;
+	for(i = 0; i < models.modelB->numSpheres; i++){
+		s.radius = models.modelB->spheres[i].radius;
+		s.center = *models.matBA * models.modelB->spheres[i].center;
+		if(CCollision::TestSphereBox(s, models.modelA->boundingBox))
+			aSphereIndicesB[numSpheresB++] = i;
+	}
+}
+
+struct SpheresInOtherSpace
+{
+	CColModel *modelA;
+	CColModel *modelB;
+	CColSphere *aSpheresA;
+};
+
+static void
+FindSpheresInBox(const SpheresInOtherSpace &spheres, int *aSphereIndicesA, int &numSpheresA)
+{
+	int i;
+	for(i = 0; i < spheres.modelA->numSpheres; i++)
+		if(CCollision::TestSphereBox(spheres.aSpheresA[i], spheres.modelB->boundingBox))
+			aSphereIndicesA[numSpheresA++] = i;
+}
+
+struct SpheresAndVolumes
+{
+	CColSphere *aSpheresA;
+	int *aSphereIndicesA;
+	int numSpheresA;
+	int *aSphereIndicesB;
+	int numSpheresB;
+	int *aBoxIndicesB;
+	int numBoxesB;
+	int *aTriangleIndicesB;
+	int numTrianglesB;
+};
+
+static int
+CollideSpheres(CColModel &modelB, const SpheresAndVolumes &vols, CColPoint *spherepoints)
+{
+	int i;
+	int numCollisions = 0;
+	for(i = 0; i < vols.numSpheresA; i++){
+		bool hasCollided = CollideSphereWithVolumes(i, modelB, { vols.aSpheresA, vols.aSphereIndicesA, vols.aSphereIndicesB, vols.numSpheresB, vols.aBoxIndicesB, vols.numBoxesB, vols.aTriangleIndicesB, vols.numTrianglesB, spherepoints, numCollisions });
+
+		if(hasCollided)
+			numCollisions++;
+	}
+	return numCollisions;
+}
 #endif
 
 static bool
@@ -189,6 +252,34 @@ MovePointsToWorld(const CMatrix &matrixB, CColPoint *spherepoints, int numCollis
 	}
 }
 
+#ifndef VU_COLLISION
+static void
+TakeAllLines(const CColModel &modelA, int *aLineIndicesA, int &numLinesA)
+{
+	int i;
+	for(i = 0; i < modelA.numLines; i++)
+		aLineIndicesA[numLinesA++] = i;
+}
+
+struct LinesOfModel
+{
+	int *aLineIndicesA;
+	int numLinesA;
+	bool *aCollided;
+};
+
+static void
+MoveLinePointsToWorld(const CMatrix &matrixB, const LinesOfModel &lines, CColPoint *linepoints)
+{
+	int i, j;
+	for(i = 0; i < lines.numLinesA; i++)
+		if(lines.aCollided[i]){
+			j = lines.aLineIndicesA[i];
+			MovePointToWorld(matrixB, linepoints[j]);
+		}
+}
+#endif
+
 #ifdef VU_COLLISION
 static CColTriangle*
 UnpackTriangle(CColModel &modelB, int i, VuTriangle &vutri)
@@ -211,15 +302,36 @@ struct TrianglesNearSphere
 	int numCollisions;
 };
 
+// Reads the result of the vector unit for this triangle
+static void
+CheckSphereResult(const TrianglesNearSphere &triangles, const CColTriangle *lasttri, bool &hasCollided)
+{
+	CVuVector point, normal;
+	float depth;
+	bool registeredCol;
+	if(GetVUresult(point, normal, depth)){
+		depth = triangles.sphA->radius - depth;
+		if(depth > triangles.spherepoints[triangles.numCollisions].depth){
+			triangles.spherepoints[triangles.numCollisions].point = point;
+			triangles.spherepoints[triangles.numCollisions].normal = normal;
+			triangles.spherepoints[triangles.numCollisions].Set(depth,
+				triangles.sphA->surface, triangles.sphA->piece, lasttri->surface, 0);
+			registeredCol = true;
+		}else
+			registeredCol = false;
+	}else
+		registeredCol = false;
+
+	if(registeredCol)
+		hasCollided = true;
+}
+
 static void
 CollideSphereWithVuTriangles(CColModel &modelB, const TrianglesNearSphere &triangles, bool &hasCollided)
 {
 	int j, k;
 
 	if(triangles.numTrianglesB){
-		CVuVector point, normal;
-		float depth;
-		bool registeredCol;
 		CColTriangle *lasttri;
 
 		VuTriangle vutri;
@@ -237,21 +349,7 @@ CollideSphereWithVuTriangles(CColModel &modelB, const TrianglesNearSphere &trian
 
 			// check previous result
 			// TODO: this looks inlined but triangles.spherepoints[triangles.numCollisions] does not...
-			if(GetVUresult(point, normal, depth)){
-				depth = triangles.sphA->radius - depth;
-				if(depth > triangles.spherepoints[triangles.numCollisions].depth){
-					triangles.spherepoints[triangles.numCollisions].point = point;
-					triangles.spherepoints[triangles.numCollisions].normal = normal;
-					triangles.spherepoints[triangles.numCollisions].Set(depth,
-						triangles.sphA->surface, triangles.sphA->piece, lasttri->surface, 0);
-					registeredCol = true;
-				}else
-					registeredCol = false;
-			}else
-				registeredCol = false;
-
-			if(registeredCol)
-				hasCollided = true;
+			CheckSphereResult(triangles, lasttri, hasCollided);
 
 			// kick off this one
 			SphereToTriangleCollisionCompressed(*triangles.vusphA, vutri);
@@ -260,21 +358,7 @@ CollideSphereWithVuTriangles(CColModel &modelB, const TrianglesNearSphere &trian
 
 		// check last result
 		// TODO: this looks inlined but triangles.spherepoints[triangles.numCollisions] does not...
-		if(GetVUresult(point, normal, depth)){
-			depth = triangles.sphA->radius - depth;
-			if(depth > triangles.spherepoints[triangles.numCollisions].depth){
-				triangles.spherepoints[triangles.numCollisions].point = point;
-				triangles.spherepoints[triangles.numCollisions].normal = normal;
-				triangles.spherepoints[triangles.numCollisions].Set(depth,
-					triangles.sphA->surface, triangles.sphA->piece, lasttri->surface, 0);
-				registeredCol = true;
-			}else
-				registeredCol = false;
-		}else
-			registeredCol = false;
-
-		if(registeredCol)
-			hasCollided = true;
+		CheckSphereResult(triangles, lasttri, hasCollided);
 	}
 }
 
@@ -291,6 +375,21 @@ struct VolumesNearSphere
 };
 
 static void
+CollideSphereWithBoxes(CColModel &modelB, const VolumesNearSphere &near, float &coldist, bool &hasCollided)
+{
+	int j;
+
+	for(j = 0; j < near.numBoxesB; j++)
+		if(CCollision::ProcessSphereBox(*(CColSphere*)near.vusphA, modelB.boxes[near.aBoxIndicesB[j]],
+				near.spherepoints[near.numCollisions], coldist)){
+			near.spherepoints[near.numCollisions].Set(
+				near.sphA->surface, near.sphA->piece,
+				modelB.boxes[near.aBoxIndicesB[j]].surface, modelB.boxes[near.aBoxIndicesB[j]].piece);
+			hasCollided = true;
+		}
+}
+
+static void
 CollideSphereWithSpheresAndBoxes(CColModel &modelB, const VolumesNearSphere &near, float &coldist, bool &hasCollided)
 {
 	int j;
@@ -304,14 +403,7 @@ CollideSphereWithSpheresAndBoxes(CColModel &modelB, const VolumesNearSphere &nea
 				modelB.spheres[near.aSphereIndicesB[j]].surface, modelB.spheres[near.aSphereIndicesB[j]].piece);
 			hasCollided = true;
 		}
-	for(j = 0; j < near.numBoxesB; j++)
-		if(CCollision::ProcessSphereBox(*(CColSphere*)near.vusphA, modelB.boxes[near.aBoxIndicesB[j]],
-				near.spherepoints[near.numCollisions], coldist)){
-			near.spherepoints[near.numCollisions].Set(
-				near.sphA->surface, near.sphA->piece,
-				modelB.boxes[near.aBoxIndicesB[j]].surface, modelB.boxes[near.aBoxIndicesB[j]].piece);
-			hasCollided = true;
-		}
+	CollideSphereWithBoxes(modelB, near, coldist, hasCollided);
 }
 
 struct TrianglesNearLine
@@ -325,15 +417,35 @@ struct TrianglesNearLine
 	int i;
 };
 
+// Reads the result of the vector unit for this triangle
+static void
+CheckLineResult(const TrianglesNearLine &triangles, const CColTriangle *lasttri)
+{
+	CVuVector point, normal;
+	float dist;
+	bool registeredCol;
+	if(GetVUresult(point, normal, dist)){
+		if(dist < triangles.linedists[triangles.i]){
+			triangles.linepoints[triangles.i].point = point;
+			triangles.linepoints[triangles.i].normal = normal;
+			triangles.linedists[triangles.i] = dist;
+			triangles.linepoints[triangles.i].Set(0, 0, lasttri->surface, 0);
+			registeredCol = true;
+		}else
+			registeredCol = false;
+	}else
+		registeredCol = false;
+
+	if(registeredCol)
+		triangles.aCollided[triangles.i] = true;
+}
+
 static void
 CollideLineWithVuTriangles(CColModel &modelB, const TrianglesNearLine &triangles)
 {
 	int j, k;
 
 	if(triangles.numTrianglesB){
-		CVuVector point, normal;
-		float dist;
-		bool registeredCol;
 		CColTriangle *lasttri;
 
 		VuTriangle vutri;
@@ -351,20 +463,7 @@ CollideLineWithVuTriangles(CColModel &modelB, const TrianglesNearLine &triangles
 
 			// check previous result
 			// TODO: this again somewhat looks inlined
-			if(GetVUresult(point, normal, dist)){
-				if(dist < triangles.linedists[triangles.i]){
-					triangles.linepoints[triangles.i].point = point;
-					triangles.linepoints[triangles.i].normal = normal;
-					triangles.linedists[triangles.i] = dist;
-					triangles.linepoints[triangles.i].Set(0, 0, lasttri->surface, 0);
-					registeredCol = true;
-				}else
-					registeredCol = false;
-			}else
-				registeredCol = false;
-
-			if(registeredCol)
-				triangles.aCollided[triangles.i] = true;
+			CheckLineResult(triangles, lasttri);
 
 			// kick of this one
 			LineToTriangleCollisionCompressed(triangles.lineA[0], triangles.lineA[1], vutri);
@@ -372,20 +471,7 @@ CollideLineWithVuTriangles(CColModel &modelB, const TrianglesNearLine &triangles
 		}
 
 		// check last result
-		if(GetVUresult(point, normal, dist)){
-			if(dist < triangles.linedists[triangles.i]){
-				triangles.linepoints[triangles.i].point = point;
-				triangles.linepoints[triangles.i].normal = normal;
-				triangles.linedists[triangles.i] = dist;
-				triangles.linepoints[triangles.i].Set(0, 0, lasttri->surface, 0);
-				registeredCol = true;
-			}else
-				registeredCol = false;
-		}else
-			registeredCol = false;
-
-		if(registeredCol)
-			triangles.aCollided[triangles.i] = true;
+		CheckLineResult(triangles, lasttri);
 	}
 }
 
@@ -450,6 +536,140 @@ SetRadiusOfSpheres(const CColModel &model, CVuVector *aSpheres)
 	for(i = 0; i < model.numSpheres; i++)
 		aSpheres[i].w = model.spheres[i].radius;
 }
+
+struct VolumesNearLine
+{
+	CVuVector *lineA;
+	int32 *aSphereIndicesB;
+	int numSpheresB;
+	int32 *aBoxIndicesB;
+	int numBoxesB;
+	CColPoint *linepoints;
+	float *linedists;
+	bool *aCollided;
+	int i;
+};
+
+static void
+CollideLineWithBoxes(CColModel &modelB, const VolumesNearLine &near)
+{
+	int j;
+
+	for(j = 0; j < near.numBoxesB; j++)
+		if(CCollision::ProcessLineBox(*(CColLine*)near.lineA, modelB.boxes[near.aBoxIndicesB[j]],
+				near.linepoints[near.i], near.linedists[near.i])){
+			near.linepoints[near.i].Set(0, 0,
+				modelB.boxes[near.aBoxIndicesB[j]].surface, modelB.boxes[near.aBoxIndicesB[j]].piece);
+			near.aCollided[near.i] = true;
+		}
+}
+
+static void
+CollideLineWithSpheresAndBoxes(CColModel &modelB, const VolumesNearLine &near)
+{
+	int j;
+
+	for(j = 0; j < near.numSpheresB; j++)
+		if(CCollision::ProcessLineSphere(*(CColLine*)near.lineA, modelB.spheres[near.aSphereIndicesB[j]],
+				near.linepoints[near.i], near.linedists[near.i])){
+			near.linepoints[near.i].Set(0, 0,
+#ifdef FIX_BUGS
+				modelB.spheres[near.aSphereIndicesB[j]].surface, modelB.spheres[near.aSphereIndicesB[j]].piece);
+#else
+				modelB.spheres[j].surface, modelB.spheres[j].piece);
+#endif
+			near.aCollided[near.i] = true;
+		}
+	CollideLineWithBoxes(modelB, near);
+}
+
+struct VuSpheresAndVolumes
+{
+	CColModel *modelA;
+	CVuVector *aSpheresA;
+	int32 *aSphereIndicesA;
+	int numSpheresA;
+	int32 *aSphereIndicesB;
+	int numSpheresB;
+	int32 *aBoxIndicesB;
+	int numBoxesB;
+	int32 *aTriangleIndicesB;
+	int numTrianglesB;
+};
+
+static int
+CollideVuSpheres(CColModel &modelB, const VuSpheresAndVolumes &vols, CColPoint *spherepoints)
+{
+	int i;
+	int numCollisions = 0;
+	spherepoints[numCollisions].depth = -1.0f;
+	for(i = 0; i < vols.numSpheresA; i++){
+		float coldist = 1.0e24f;
+		bool hasCollided = false;
+		CColSphere *sphA = &vols.modelA->spheres[vols.aSphereIndicesA[i]];
+		CVuVector *vusphA = &vols.aSpheresA[vols.aSphereIndicesA[i]];
+
+		CollideSphereWithSpheresAndBoxes(modelB, { sphA, vusphA, vols.aSphereIndicesB, vols.numSpheresB, vols.aBoxIndicesB, vols.numBoxesB, spherepoints, numCollisions }, coldist, hasCollided);
+		CollideSphereWithVuTriangles(modelB, { sphA, vusphA, vols.aTriangleIndicesB, vols.numTrianglesB, spherepoints, numCollisions }, hasCollided);
+
+		if(hasCollided){
+			numCollisions++;
+			if(numCollisions == MAX_COLLISION_POINTS)
+				break;
+			spherepoints[numCollisions].depth = -1.0f;
+		}
+	}
+	return numCollisions;
+}
+
+struct VuLinesAndVolumes
+{
+	CColModel *modelA;
+	CVuVector *aLinesA;
+	int32 *aSphereIndicesB;
+	int numSpheresB;
+	int32 *aBoxIndicesB;
+	int numBoxesB;
+	int32 *aTriangleIndicesB;
+	int numTrianglesB;
+	CColPoint *linepoints;
+	float *linedists;
+	bool *aCollided;
+};
+
+static void
+CollideVuLines(const CMatrix &matrixB, CColModel &modelB, const VuLinesAndVolumes &vols)
+{
+	int i;
+	for(i = 0; i < vols.modelA->numLines; i++){
+		vols.aCollided[i] = false;
+		CVuVector *lineA = &vols.aLinesA[i*2];
+
+		CollideLineWithSpheresAndBoxes(modelB, { lineA, vols.aSphereIndicesB, vols.numSpheresB, vols.aBoxIndicesB, vols.numBoxesB, vols.linepoints, vols.linedists, vols.aCollided, i });
+		CollideLineWithVuTriangles(modelB, { lineA, vols.aTriangleIndicesB, vols.numTrianglesB, vols.linepoints, vols.linedists, vols.aCollided, i });
+
+		if(vols.aCollided[i]){
+			// TODO: both VU0 macros
+			MovePointToWorld(matrixB, vols.linepoints[i]);
+		}
+	}
+}
+
+struct VuSpheresOfModels
+{
+	CColModel *modelA;
+	CColModel *modelB;
+	CVuVector *aSpheresB;
+};
+
+static void
+FindVuSpheresNearBox(const VuSpheresOfModels &spheres, int32 *aSphereIndicesB, int &numSpheresB)
+{
+	int i;
+	for(i = 0; i < spheres.modelB->numSpheres; i++)
+		if(CCollision::TestSphereBox(*(CColSphere*)&spheres.aSpheresB[i], spheres.modelA->boundingBox))
+			aSphereIndicesB[numSpheresB++] = i;
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -472,7 +692,6 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	bool *aCollided = (bool*)SPR(0x1FE0);
 	CMatrix &matAB = *(CMatrix*)SPR(0x1FF0);
 	CMatrix &matBA = *(CMatrix*)SPR(0x2040);
-	int i, j, k;
 
 #ifdef FIX_BUGS
 	// actually not needed on PS2 because *= doesn't update attachment
@@ -515,9 +734,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	int numSpheresB = 0;
 	int numBoxesB = 0;
 	int numTrianglesB = 0;
-	for(i = 0; i < modelB.numSpheres; i++)
-		if(TestSphereBox(*(CColSphere*)&aSpheresB[i], modelA.boundingBox))
-			aSphereIndicesB[numSpheresB++] = i;
+	FindVuSpheresNearBox({ &modelA, &modelB, aSpheresB }, aSphereIndicesB, numSpheresB);
 	FindBoxesInVuSphere(modelB, bsphereAB, aBoxIndicesB, numBoxesB);
 	CalculateTrianglePlanes(&modelB);
 	FindTrianglesInSphereWithVu(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
@@ -528,56 +745,11 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	// We now have the collision volumes in A and B that are worth processing.
 
 	// Process A's spheres against B's collision volumes
-	int numCollisions = 0;
-	spherepoints[numCollisions].depth = -1.0f;
-	for(i = 0; i < numSpheresA; i++){
-		float coldist = 1.0e24f;
-		bool hasCollided = false;
-		CColSphere *sphA = &modelA.spheres[aSphereIndicesA[i]];
-		CVuVector *vusphA = &aSpheresA[aSphereIndicesA[i]];
-
-		CollideSphereWithSpheresAndBoxes(modelB, { sphA, vusphA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, spherepoints, numCollisions }, coldist, hasCollided);
-		CollideSphereWithVuTriangles(modelB, { sphA, vusphA, aTriangleIndicesB, numTrianglesB, spherepoints, numCollisions }, hasCollided);
-
-		if(hasCollided){
-			numCollisions++;
-			if(numCollisions == MAX_COLLISION_POINTS)
-				break;
-			spherepoints[numCollisions].depth = -1.0f;
-		}
-	}
+	int numCollisions = CollideVuSpheres(modelB, { &modelA, aSpheresA, aSphereIndicesA, numSpheresA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB }, spherepoints);
 	MovePointsToWorld(matrixB, spherepoints, numCollisions);
 
 	// And the same thing for the lines in A
-	for(i = 0; i < modelA.numLines; i++){
-		aCollided[i] = false;
-		CVuVector *lineA = &aLinesA[i*2];
-
-		for(j = 0; j < numSpheresB; j++)
-			if(ProcessLineSphere(*(CColLine*)lineA, modelB.spheres[aSphereIndicesB[j]],
-					linepoints[i], linedists[i])){
-				linepoints[i].Set(0, 0,
-#ifdef FIX_BUGS
-					modelB.spheres[aSphereIndicesB[j]].surface, modelB.spheres[aSphereIndicesB[j]].piece);
-#else
-					modelB.spheres[j].surface, modelB.spheres[j].piece);
-#endif
-				aCollided[i] = true;
-			}
-		for(j = 0; j < numBoxesB; j++)
-			if(ProcessLineBox(*(CColLine*)lineA, modelB.boxes[aBoxIndicesB[j]],
-					linepoints[i], linedists[i])){
-				linepoints[i].Set(0, 0,
-					modelB.boxes[aBoxIndicesB[j]].surface, modelB.boxes[aBoxIndicesB[j]].piece);
-				aCollided[i] = true;
-			}
-		CollideLineWithVuTriangles(modelB, { lineA, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided, i });
-
-		if(aCollided[i]){
-			// TODO: both VU0 macros
-			MovePointToWorld(matrixB, linepoints[i]);
-		}
-	}
+	CollideVuLines(matrixB, modelB, { &modelA, aLinesA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided });
 
 	return numCollisions;	// sphere collisions
 #else
@@ -590,8 +762,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	static CColSphere aSpheresA[MAXNUMSPHERES];
 	static CColLine aLinesA[MAXNUMLINES];
 	static CMatrix matAB, matBA;
-	CColSphere s;
-	int i, j;
+	int i;
 
 	assert(modelA.numSpheres <= MAXNUMSPHERES);
 	assert(modelA.numLines <= MAXNUMLINES);
@@ -616,12 +787,9 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	// Test them against model B's bounding volumes
 	int numSpheresA = 0;
 	int numLinesA = 0;
-	for(i = 0; i < modelA.numSpheres; i++)
-		if(TestSphereBox(aSpheresA[i], modelB.boundingBox))
-			aSphereIndicesA[numSpheresA++] = i;
+	FindSpheresInBox({ &modelA, &modelB, aSpheresA }, aSphereIndicesA, numSpheresA);
 	// no actual check???
-	for(i = 0; i < modelA.numLines; i++)
-		aLineIndicesA[numLinesA++] = i;
+	TakeAllLines(modelA, aLineIndicesA, numLinesA);
 	// No collision
 	if(numSpheresA == 0 && numLinesA == 0)
 		return 0;
@@ -630,12 +798,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	int numSpheresB = 0;
 	int numBoxesB = 0;
 	int numTrianglesB = 0;
-	for(i = 0; i < modelB.numSpheres; i++){
-		s.radius = modelB.spheres[i].radius;
-		s.center = matBA * modelB.spheres[i].center;
-		if(TestSphereBox(s, modelA.boundingBox))
-			aSphereIndicesB[numSpheresB++] = i;
-	}
+	FindSpheresNearBox({ &modelA, &modelB, &matBA }, aSphereIndicesB, numSpheresB);
 	FindBoxesInSphere(modelB, bsphereAB, aBoxIndicesB, numBoxesB);
 	CalculateTrianglePlanes(&modelB);
 	FindTrianglesInSphere(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
@@ -649,24 +812,14 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	// We now have the collision volumes in A and B that are worth processing.
 
 	// Process A's spheres against B's collision volumes
-	int numCollisions = 0;
-	for(i = 0; i < numSpheresA; i++){
-		bool hasCollided = CollideSphereWithVolumes(i, modelB, { aSpheresA, aSphereIndicesA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB, spherepoints, numCollisions });
-
-		if(hasCollided)
-			numCollisions++;
-	}
+	int numCollisions = CollideSpheres(modelB, { aSpheresA, aSphereIndicesA, numSpheresA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB }, spherepoints);
 	MovePointsToWorld(matrixB, spherepoints, numCollisions);
 
 	// And the same thing for the lines in A
 	for(i = 0; i < numLinesA; i++){
 		CollideLineWithVolumes(i, modelB, { aLinesA, aLineIndicesA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided });
 	}
-	for(i = 0; i < numLinesA; i++)
-		if(aCollided[i]){
-			j = aLineIndicesA[i];
-			MovePointToWorld(matrixB, linepoints[j]);
-		}
+	MoveLinePointsToWorld(matrixB, { aLineIndicesA, numLinesA, aCollided }, linepoints);
 
 	return numCollisions;	// sphere collisions
 #endif

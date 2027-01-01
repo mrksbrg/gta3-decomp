@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -69,8 +70,9 @@ MakeVictims(CPlayerPed *player)
 static void
 StartRampage(const Rampage &rampage)
 {
-	CDarkel::StartFrenzy((eWeaponType)rampage.weapon, rampage.time, rampage.kills, rampage.model, TheText.Get(rampage.text),
-		rampage.model < 0 ? rampage.model : MI_GANG01, MI_GANG02, MI_P_MAN1, rampage.standard, rampage.headshot);
+	int32 second = rampage.model < 0 ? rampage.model : MI_GANG01;
+	StartFrenzy<CDarkel>(NewFrenzy{ (eWeaponType)rampage.weapon, rampage.time, (uint16)rampage.kills, { rampage.model, second, MI_GANG02, MI_P_MAN1 },
+		TheText.Get(rampage.text), rampage.standard, rampage.headshot }, 0);
 }
 
 static int32
@@ -103,7 +105,7 @@ ShakePad(int32 turn)
 	CMenuManager::m_PrefsUseVibration = turn % 8 != 7;
 	switch(turn % 3){
 	case 0: pad->StartShake(60 + turn % 5 * 20, turn % 4 * 50); break;
-	case 1: pad->StartShake_Distance(80, turn % 4 * 60, eye.x + away, eye.y, eye.z); break;
+	case 1: ShakeFrom<CPad>(FarShake{ pad, 80, (uint8)(turn % 4 * 60), CVector(eye.x + away, eye.y, eye.z) }, 0); break;
 	case 2:
 		pad->StartShake(turn % 2 ? 50 : 120, 90);
 		pad->StartShake_Train(eye.x, eye.y - away);

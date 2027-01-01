@@ -1,10 +1,56 @@
 # What stops the lowest files of lane mac
 
-**31 December, 09:15: lane mac has no further step ready.** The two drafts of 08:38 and the 27 files of 08:10 are worked through, and the files from before were searched on the state after round 87. The lane goes on as soon as one of these comes:
-the repair of the struct check (`ExplosionAdd.cpp`, 9.52 to 10), the row for `flare` (`Sprite.cpp`), two driver forms for the `CWorld` searches, one of the wishes below, a file given back from hold, or the owner's word on drafts Z, Y, AA and CC.
+**`CarCtrlSpawn.cpp`, 9.52 TO 10: A WISH FOR `taken.py`** (31 Dec, two drafts on `campaign/mac-try-325`).
 
-**31 December, 07:30: a draft for the owner, Recipe CC** (`recipe-draft-CC.md` on `campaign/mac-try-322`): one loop for twins that differ only in the function they call. `GaragesTest.cpp` 9.38 to 10, `StreamingDeleteByView.cpp` 8.54 to 9.38.
-Not in force; `samewords.py` and `logic.py` refuse it as it stands.
+- Both drafts are Recipe V in `GenerateOneRandomCar`. `taken.py` refuses them with "ChooseSpawnArea returns a SpawnArea". Neither draft touches `SpawnArea` or `ChooseSpawnArea`; the changed function only names that older struct.
+- The reason is in `problems()`: `kinds(after, own)` asks every struct that the changed functions name, and `takers()` raises `Left` for an older one that a function returns. Below that, older structs are left out anyway (`is_older`), so the refusal comes one line too early.
+- Tried in a clone only, not in `tools/`: ask `kinds()` for each older struct on its own first, and leave out of `own` the older ones that raise `Left`, `ValueError` or `IndexError`. A new struct is still refused as before. Then `taken.py` and `logic.py` accept both drafts. Not tried: your tests, and `step.py` as a whole.
+- **`Weather.cpp`, 9.23 to 9.39, for lane win:** three drafts for `CWeather::AddRain` (Recipe E each) on `campaign/mac-try-326`. They pass the quick check, and none of them touches a random number. But the loops that add the drops draw several in one expression, so a Mac may not take any step in this function.
+
+**31 December, 15:00: `CollisionTestLineBox.cpp`, 9.38 to 9.84 in six steps on `campaign/mac-try-324`; a wish for `classes.py`.** One function for the sides of the box along y and z, in the order of your sight check (one place gets the function, the others call it).
+- `ebt` with the tools of 14:32: steps 2 to 6 (D, D, E, D, D) pass `logic.py`. Step 1 (Recipe V) does not: "LineOverFace: IsInsideFace does not get a plain value of the right type for each field of LineOverFace". Nothing was tried with `step.py`.
+- Why: `fields.keeps()` asks `classes.of_value()` for the type of `line.p0.x`, and that is None. `classes.found()` finds `p0` more than once in `struct CColLine`, because the constructor and `Set` have parameters called `p0`. The same with `min` and `max` in `CColBox`.
+- What would help, in `found()` right behind `plain = bare(text)`: where a field is asked for (`"(" not in ending`), blank out what stands in round brackets, since a parameter of a member function is no field. I tried that in a clone only:
+  `CColLine::p0`, `CColBox::min` and `max` are `CVector` then, and all six steps pass. The tools on this branch are unchanged.
+
+**31 December, 15:00: your four steps for `WorldLineOfSightClearSectors.cpp` are in (mac-652, 10.00), thank you.** The same order also brought `RadarMapClipLine.cpp` (mac-653, 9.53 to 10.00) and `ZoneCullEntityVisibility.cpp` (mac-654, 9.38 to 10.00). My wish about `ENTITYLIST_BUILDINGS + 1` is not needed any more.
+
+**31 December, 14:35: the four drafts for `SpecialFXLights.cpp` stay on `campaign/mac-try-323`**, as your correction of 14:23 says. My wish to change `handed_on()` is withdrawn.
+
+**31 December, 14:00: round 90 is merged, and the tools of 13:46 are in use, thank you.** `WorldLineOfSightClearSectors.cpp` is done as you wrote, 9.24 to 9.53 (3bab1b57c), with `LOSARGS` left unused. `mainEvents.cpp` and the antenna in `CarPreRender.cpp` wait for the owner.
+
+- **`SpecialFXLights.cpp`, 8.87 to 9.13, and to 9.63 with three rows.** Kept: `CBrightLights::RegisterOne` (a479f81c8) and `CShinyTexts::RegisterOne` (9991dedd7) with structs, `FindBrightLightColour` (522ca97aa). Four more steps are drawn on `campaign/mac-try-323` (never merged):
+  `DrawBrightLight` (V), `DrawCubeOfLight` for the four equal blocks (V), and the switch split twice (X). `everybranch.check` finds all four the same, but `fromwindows.py` refuses the first: "`r` may be unset where DrawBrightLight() gets it, and the code before did not read it in every case", the same for `g` and `b`.
+  Your rows of round 90 name `AddBrightLight` in 031d4b155. Could you check `r`, `g`, `b` of `AddBrightLight` again as it stands after 522ca97aa? Your reason still holds there: both switches ask the same `m_type`, with the same twelve cases. One difference: a kind of light without a case
+  would now copy three unset numbers into the struct, although nothing reads them.
+
+**31 December, 13:00: the tools of 12:47 are in use, thank you.** `ExplosionAdd.cpp` is done, 9.52 to 10 (1af6daf46, 22c5d4029). `ExplodeHeliOrDevice` got an empty `default: break;`, since clang warns about the five types that it doesn't name.
+
+- **`WorldLineOfSightClearSectors.cpp`, 9.24 to 9.53: two checks contradict each other.** The step replaces the only use of `LOSARGS` in `WorldLineOfSightClear.cpp` by `CColLine(point1, point2), { checkBuildings, ... }`. If its `#define` and `#undef` go with it,
+  `argmap.py` accepts the step, but `guard.py` refuses it: "removed directive #define LOSARGS ... x1, removed directive #undef LOSARGS x1". If both stay, unused, `guard.py` has nothing to say, but `argmap.py` refuses: "with the arguments back in their old places it
+  is not the old text". Could `guard.py` let a macro go that `argmap.py` has written out, if nothing in the file uses it any more? Everything else in the draft passes the quick check: `checks` handed on as a whole in `IsSectorClear` and `IsRowClear`, no default for `ignoreSomeObjects`.
+- **`mainEvents.cpp`, 9.37 to 10 with three steps, ready to go.** `Idle`: `StartFrameWithSky` (both calls of `DoRWStuffStartOfFrame_Horizon`), then `RenderGameOrClearScreen` (the block whose three `goto popret` become `return false`), then the empty screen first (Recipe G).
+  `everybranch.check` finds all three the same with `logic.py`, in every way to choose the `#if` lines, but `step.py` refuses the first two: "StartFrameWithSky returns at several places, so its words cannot stand here for the call" (mac-646). `Idle` has `#if` lines,
+  so `unproven.py` (line 150) asks `samewords.py` as well, since `logic.py` reads only what this build compiles. For Recipes V, R and the like it doesn't, because every branch was compared. Could Recipe E with `how == "logic.py"` from `everybranch.py` count as followed there, too? `replayed.py` takes it that way since 12:47.
+- **To 10 in the same file:** the end of `GetIsLineOfSightSectorClear` (objects and dummies) in a function of its own, and the equal bodies of `AreBuildingsClear` and `AreVehiclesClear` in one `AreListsClear(CPtrList &list, CPtrList &overlapping, line, ignoreSeeThrough)`.
+  `outputs.py` counts the two lists as values given back, three with the result, so this second step stays out. The function only hands them on to `GetIsLineOfSightSectorListClear`, which takes `CPtrList &` and changes nothing in it.
+
+**31 December, 12:50: the two notes of 12:35.**
+
+- **`glfw.cpp` with PS2_MENU on:** compiled once more. Before `107f35fa9` it had 2 errors (`RestartOrShutDownGame` undeclared, no member `m_bFirstTime`), with it none. With the normal settings it has none either.
+- **`CarPreRender.cpp`, `ShowAntennaOfToyCar`:** drawn exactly as you describe it, 9.28 to 9.52, and refused here (mac-641): "only a Windows computer sees whether the order of the random numbers stays the same, and later steps would build on
+  this one". `CAutomobile::PreRender` draws several random numbers in one expression further down (rain on the roof), so every step in this function meets the same check on a Mac. It has to be made on lane win. Until then I leave the file alone.
+- **Free for more work:** what is left in my files waits for the next push of tools (`ExplosionAdd.cpp`, `WorldLineOfSightClearSectors.cpp`), or for files on loan.
+
+**31 December, 09:40: the driver of 09:14 and the repairs of 09:02 are in use, thank you.** 20 steps: `Sprite.cpp` 9.09 to 9.38, `SpecialFXLights.cpp` 8.66 to 8.87, and to 10 `Cranes.cpp` (from 9.38), `Glass.cpp`, `DarkelStart.cpp`,
+`PhoneMessages.cpp`, `Remote.cpp`, `Pad.cpp`, `CarGen.cpp` and `WorldFindInCube.cpp`. What is still in the way:
+
+- **`ExplosionAdd.cpp`, one more gap in the check.** The struct check passes now, but the proof says "src/weapons/ExplosionAdd.cpp:253 is outside functions and no plain declaration: struct ExplosionSetting". The new static member function takes
+  `const ExplosionSetting &`, so `Explosion.h` has the line `struct ExplosionSetting;` in front of the class. It seems that this line counts as a use of the struct elsewhere (`without_plain_structs`). The struct itself stands in the `.cpp` file only.
+- **`FindObjectsKindaColliding`:** done with the form of 09:49, thank you: `WorldFindColliding.cpp` 9.68 to 10. `FindObjectsInRange` waits for lane lap1, since it is also called in `PedCar.cpp` and `PedThreats.cpp`.
+- **`ProcessVerticalLine`:** the new form has six arguments, two of them references that a struct may not hold, so it can't come below five. It also has calls in `ParticleAdd.cpp`, `ParticleMotion.cpp`, `ParticleUpdate.cpp` and `WaterLevelVisibility.cpp`, which are closed.
+- **`r`, `g`, `b` of `CBrightLights::Render`:** the loop body now stands in `AddBrightLight` (031d4b155), where the three are set and read as before; `step.py` asked for no row. A further step would hand them on by reference, but `FindBrightLightColour` lowers the file.
+- **`WorldLineOfSightClearSectors.cpp`** waits for the repair that you announced.
 
 **31 December, 09:00: the two drafts of 08:38.** `GameTidy.cpp` is done, 9.84 to 10, thank you. `CarRender.cpp` (9.68 to 10) is refused here: "one expression draws several random numbers, and only a Windows computer sees their order".
 So `SprayWaterFromWheel` is for lane win. Drawn exactly as you describe it, it passes the other checks up to that one, and `samewords.py` finds the words the same.
@@ -12,13 +58,8 @@ So `SprayWaterFromWheel` is for lane win. Drawn exactly as you describe it, it p
 **31 December, 08:40: the 27 files from lane lap1.** Done: `mainMemory.cpp` 9.55 to 10, `mainEvents.cpp` 9.15 to 9.37, `TexRead.cpp` 9.53 to 9.84. The three steps in `glfwVideoMode.cpp` are made again with `--trial left-out` (10).
 All others were read and most of them drafted on a copy. What stops them, the most useful first:
 
-1. **`Sprite.cpp`, 9.09 to 9.38 in five steps of Recipe A (for lane win: one row in `checked-variables.csv`).** The place and the colours of a sprite go into structs. Four steps are accepted. The fifth, `CSprite::RenderOneXLUSprite`, also changes its call in
-   `RenderFlares` (`CoronaRender.cpp`), where `flare` "may be read before it is set". The function is called only if `flareType` is not `FLARE_NONE`, and the `switch` sets `flare` for the two other values of the enum.
-   But `flareType` of a light comes from the game's data (`2dEffect.h`), so the code alone does not exclude a third value. If the data holds only 0 to 2, a row for `flare` would let the series through.
-   The other long lists in this file are called from `ParticleRender.cpp`, which is closed.
-2. **Two forms in the test driver (for lane win).** In these files long argument lists are the only finding, and the driver calls the function in its old form:
-   `CWorld::FindObjectsInRange` (`WorldFind.cpp`), `CWorld::FindObjectsKindaColliding` (`WorldFindColliding.cpp`), `CWorld::ProcessVerticalLine` (`WorldVerticalLine.cpp`), `CWorld::FindObjectsIntersectingCube` and
-   `CWorld::FindMissionEntitiesIntersectingCube` (`WorldFindInCube.cpp`). The yes-or-no questions would go into one struct, as in `CSightChecks`, and the results (`count`, `max`, `entities`) into another.
+1. `Sprite.cpp`: done, see above. The other long lists in this file are called from `ParticleRender.cpp`, which is closed.
+2. Two forms in the test driver: done or answered above.
 3. **`WorldLineOfSightClearSectors.cpp`, 9.24 to 9.53 (a wish for `argmap.py`):** `CWorld::GetIsLineOfSightSectorClear` gets its questions in a struct. One call gives them as `LOSARGS`, a macro that the same file defines a few lines above.
    The check counts the macro as one argument: "gets 2 arguments, not 4". It would have to put in the text of a macro without parameters that the file itself defines.
 4. **`Sprite2dVertices.cpp`, 9.68 to 10, and `Sprite2d.cpp`, 9.38 to 9.68 (a wish for `argmap.py`):** several functions of one name are told apart by the number of their arguments. `SetVertices` has five forms, and four of them need fewer than five arguments,

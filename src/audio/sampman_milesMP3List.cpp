@@ -30,11 +30,43 @@ extern bool8 _bIsMp3Active;
 extern HDIGDRIVER DIG;
 
 static bool8
+ReadPathOfLink(IShellLink *psl, IPersistFile *ppf, char const *path, char *out)
+{
+	WIN32_FIND_DATA fd;
+	char filepath[MAX_PATH];
+	WCHAR wpath[MAX_PATH];
+	
+	MultiByteToWideChar(CP_ACP, 0, path, -1, wpath, MAX_PATH);
+	
+	if (SUCCEEDED(ppf->Load(wpath, STGM_READ)))
+	{
+		/* Resolve the link */
+		if (SUCCEEDED(psl->Resolve(NULL, SLR_ANY_MATCH|SLR_NO_UI|SLR_NOSEARCH)))
+		{
+			strcpy(filepath, path);
+			
+			if (SUCCEEDED(psl->GetPath(filepath, MAX_PATH, &fd, SLGP_UNCPRIORITY)))
+			{
+				OutputDebugString(fd.cFileName);
+				
+				strcpy(out, filepath);
+				// FIX: Release the objects. Taken from SA.
+#ifdef FIX_BUGS
+				ppf->Release();
+				psl->Release();
+#endif
+				return TRUE;
+			}
+		}
+	}
+	
+	return FALSE;
+}
+
+static bool8
 _ResolveLink(char const *path, char *out)
 {
 	IShellLink* psl;
-	WIN32_FIND_DATA fd;
-	char filepath[MAX_PATH];
 	
 	CoInitialize(NULL);
 									   
@@ -44,31 +76,8 @@ _ResolveLink(char const *path, char *out)
 
 		if (SUCCEEDED(psl->QueryInterface(IID_IPersistFile, (LPVOID*)&ppf)))
 		{
-			WCHAR wpath[MAX_PATH];
-			
-			MultiByteToWideChar(CP_ACP, 0, path, -1, wpath, MAX_PATH);
-			
-			if (SUCCEEDED(ppf->Load(wpath, STGM_READ)))
-			{
-				/* Resolve the link */
-				if (SUCCEEDED(psl->Resolve(NULL, SLR_ANY_MATCH|SLR_NO_UI|SLR_NOSEARCH)))
-				{
-					strcpy(filepath, path);
-					
-					if (SUCCEEDED(psl->GetPath(filepath, MAX_PATH, &fd, SLGP_UNCPRIORITY)))
-					{
-						OutputDebugString(fd.cFileName);
-						
-						strcpy(out, filepath);
-						// FIX: Release the objects. Taken from SA.
-#ifdef FIX_BUGS
-						ppf->Release();
-						psl->Release();
-#endif
-						return TRUE;
-					}
-				}
-			}
+			if (ReadPathOfLink(psl, ppf, path, out))
+				return TRUE;
 			
 			ppf->Release();
 		}
@@ -287,6 +296,67 @@ StartSearch(char *path, HANDLE &hFind, WIN32_FIND_DATA &fd)
 }
 
 static void
+StopSearch(HANDLE hFind, FILE *f)
+{
+	FindClose(hFind);
+	
+	if ( f )
+		fclose(f);
+}
+
+static int32
+MakeMP3Path(char *filepath, const WIN32_FIND_DATA &fd)
+{
+	strcpy(filepath, _mp3DirectoryPath);
+	strcat(filepath, fd.cFileName);
+	
+	return strlen(filepath);
+}
+
+static bool8
+StartMP3List(const WIN32_FIND_DATA &fd, const S32 &total_ms)
+{
+	OutputDebugString(fd.cFileName);
+	
+	_pMP3List = new tMP3Entry;
+	
+	if ( _pMP3List  == NULL)
+		return FALSE;
+	
+	BeginMP3List(fd, total_ms);
+	return TRUE;
+}
+
+static bool8
+MeasureMP3(char *filepath, FILE *f, S32 &total_ms)
+{
+	mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+	if ( !mp3Stream[0] )
+	{
+		ReportInvalidMP3(filepath, f);
+		return FALSE;
+	}
+
+	MeasureTrack(&total_ms);
+	return TRUE;
+}
+
+static bool8
+PrepareFirstMP3(char *filepath, const WIN32_FIND_DATA &fd, bool8 &bShortcut, FILE *f)
+{
+	int32 filepathlen = MakeMP3Path(filepath, fd);
+	
+	ReportName(f, fd);
+	
+	if ( filepathlen <= 0 )
+		return FALSE;
+
+	if ( !CheckShortcutOrLength(filepath, filepathlen, bShortcut, f) )
+		return FALSE;
+	return TRUE;
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -302,10 +372,7 @@ _FindMP3s(void)
 	if ( !StartSearch(path, hFind, fd) )
 		return;
 	
-	strcpy(filepath, _mp3DirectoryPath);
-	strcat(filepath, fd.cFileName);
-	
-	int32 filepathlen = strlen(filepath);
+	int32 filepathlen = MakeMP3Path(filepath, fd);
 	
 	if ( filepathlen <= 0)
 	{
@@ -320,26 +387,14 @@ _FindMP3s(void)
 
 	CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
 	
-	mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-	if ( mp3Stream[0] )
+	if ( MeasureMP3(filepath, f, total_ms) )
 	{
-		MeasureTrack(&total_ms);
-		
-		OutputDebugString(fd.cFileName);
-		
-		_pMP3List = new tMP3Entry;
-		
-		if ( _pMP3List == NULL )
+		if ( !StartMP3List(fd, total_ms) )
 		{
-			FindClose(hFind);
-			
-			if ( f )
-				fclose(f);
+			StopSearch(hFind, f);
 			
 			return;
 		}
-		
-		BeginMP3List(fd, total_ms);
 		
 		pList = _pMP3List;
 		
@@ -351,64 +406,34 @@ _FindMP3s(void)
 	}
 	else
 	{
-		ReportInvalidMP3(filepath, f);
-		
 		bInitFirstEntry = TRUE;
 	}
 	
-	while ( TRUE )
+	while ( FindNextFile(hFind, &fd) )
 	{
-		if ( !FindNextFile(hFind, &fd) )
-			break;
-		
 		if ( bInitFirstEntry )
 		{
-			strcpy(filepath, _mp3DirectoryPath);
-			strcat(filepath, fd.cFileName);
-			
-			int32 filepathlen = strlen(filepath);
-			
-			ReportName(f, fd);
-			
-			if ( filepathlen <= 0 )
-				continue;
-
-			if ( !CheckShortcutOrLength(filepath, filepathlen, bShortcut, f) )
+			if ( !PrepareFirstMP3(filepath, fd, bShortcut, f) )
 				continue;
 
 			
-			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-			if ( mp3Stream[0] )
-			{
-				MeasureTrack(&total_ms);
-				
-				OutputDebugString(fd.cFileName);
-				
-				_pMP3List = new tMP3Entry;
-				
-				if ( _pMP3List  == NULL)
-					break;
-				
-				BeginMP3List(fd, total_ms);
-				
-				KeepLinkOfFirstMP3(bShortcut, filepath);
-				
-				pList = _pMP3List;
-				
-				ReportValidMP3(f);
-				
-				bInitFirstEntry = FALSE;
+			if ( !MeasureMP3(filepath, f, total_ms) )
 				continue;
-			}
-
-			ReportInvalidMP3(filepath, f);
+			
+			if ( !StartMP3List(fd, total_ms) )
+				break;
+			
+			KeepLinkOfFirstMP3(bShortcut, filepath);
+			
+			pList = _pMP3List;
+			
+			ReportValidMP3(f);
+			
+			bInitFirstEntry = FALSE;
 		}
 		else
 		{
-			strcpy(filepath, _mp3DirectoryPath);
-			strcat(filepath, fd.cFileName);
-			
-			int32 filepathlen = strlen(filepath);
+			int32 filepathlen = MakeMP3Path(filepath, fd);
 			
 			if ( filepathlen <= 0 )
 				continue;
@@ -417,33 +442,27 @@ _FindMP3s(void)
 		
 			CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
 			
-			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-			if ( mp3Stream[0] )
-			{
-				MeasureTrack(&total_ms);
-				
-				pList->pNext = new tMP3Entry;
-				
-				tMP3Entry *e = pList->pNext;
-				
-				if ( e == NULL )
-					break;
-				
-				pList = pList->pNext;
-				
-				FillMP3(e, fd, total_ms);
-				
-				KeepLinkPath(e, bShortcut, filepath);
-				
-				nNumMP3s++;
-				
-				OutputDebugString(fd.cFileName);
-				
-				ReportValidMP3(f);
+			if ( !MeasureMP3(filepath, f, total_ms) )
 				continue;
-			}
-
-			ReportInvalidMP3(filepath, f);
+			
+			pList->pNext = new tMP3Entry;
+			
+			tMP3Entry *e = pList->pNext;
+			
+			if ( e == NULL )
+				break;
+			
+			pList = pList->pNext;
+			
+			FillMP3(e, fd, total_ms);
+			
+			KeepLinkPath(e, bShortcut, filepath);
+			
+			nNumMP3s++;
+			
+			OutputDebugString(fd.cFileName);
+			
+			ReportValidMP3(f);
 		}
 	}
 	

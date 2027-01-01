@@ -3,6 +3,7 @@
 
 #ifdef REPLAY_HARNESS
 
+#include "AnimBlendAssociation.h"
 #include "HarnessShared.h"
 
 bool CHarness::bActive;
@@ -86,9 +87,15 @@ operator new(size_t size)
 	return p;
 }
 
+// CPed::SetExitCar of the original writes to an animation that was deleted before. What had got its memory
+// since then went wrong or crashed, in one play of some fifty. So the memory of animations is not used again.
 void
 operator delete(void *p) noexcept
 {
+#ifdef _WIN32
+	if(p && _msize(p) == sizeof(CAnimBlendAssociation))
+		return;
+#endif
 	free(p);
 }
 

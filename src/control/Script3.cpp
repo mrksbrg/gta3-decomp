@@ -646,7 +646,7 @@ SetRepeatedPhoneMessage(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 1);
 	wchar* text = CTheScripts::GetTextByKeyFromScript(&script->m_nIp);
-	gPhoneInfo.SetPhoneMessage_Repeatedly(ScriptParams[0], text, nil, nil, nil, nil, nil);
+	gPhoneInfo.SetPhoneMessage_Repeatedly(ScriptParams[0], { text, nil, nil, nil, nil, nil });
 	return 0;
 }
 
@@ -655,7 +655,7 @@ SetPhoneMessage(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 1);
 	wchar* text = CTheScripts::GetTextByKeyFromScript(&script->m_nIp);
-	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], text, nil, nil, nil, nil, nil);
+	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], { text, nil, nil, nil, nil, nil });
 	return 0;
 }
 
@@ -671,7 +671,7 @@ static int8
 TurnPhoneOff(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 1);
-	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], nil, nil, nil, nil, nil, nil);
+	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], { nil, nil, nil, nil, nil, nil });
 	return 0;
 }
 

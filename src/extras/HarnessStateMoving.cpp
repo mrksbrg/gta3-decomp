@@ -67,7 +67,10 @@ PedFlags(CPed *p, int32 part)
 		B(bClearObjective) B(bTryingToReachDryLand) B(bCollidedWithMyVehicle) B(bRichFromMugging)
 	}else{
 		B(bChrisCriminal) B(bShakeFist) B(bNoCriticalHits) B(bVehExitWillBeInstant) B(bHasAlreadyBeenRecorded) B(bFallenDown)
-		B(bDontAcceptIKLookAts) B(m_ped_flagI80)
+#ifdef PED_SKIN
+		B(bDontAcceptIKLookAts)
+#endif
+		B(m_ped_flagI80)
 	}
 #undef B
 	return f;
@@ -168,7 +171,10 @@ StateOfPed(StateHasher &hs, CPed *p)
 	PUTP(p, m_fCollisionSpeed); PUTP(p, CharCreatedBy); PUTP(p, m_prevObjective); PUTREF(p, m_pedInObjective);
 	PUTREF(p, m_carInObjective); PUTP(p, m_nextRoutePointPos); PUTREF(p, m_leader); PUTP(p, m_pedFormation); PUTP(p, m_fearFlags);
 	PUTREF(p, m_threatEntity); PUTP(p, m_eventOrThreat); PUTP(p, m_eventType); PUTREF(p, m_pEventEntity); PUTP(p, m_fAngleToEvent);
-	hs.Add("m_pWeaponModel", p->m_pWeaponModel != nil); hs.Add("m_pVehicleAnim", p->m_pVehicleAnim != nil);
+#ifdef PED_SKIN
+	hs.Add("m_pWeaponModel", p->m_pWeaponModel != nil);
+#endif
+	hs.Add("m_pVehicleAnim", p->m_pVehicleAnim != nil);
 	PUTP(p, m_vecAnimMoveDelta); PUTP(p, m_vecOffsetSeek);
 	StateOfPedIK(hs, p);
 	StateOfPedPath(hs, p);

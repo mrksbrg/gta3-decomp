@@ -1,4 +1,74 @@
+**`src/renderer/Weather.cpp` IS YOURS NOW, 9.23 TO 10 IN TEN STEPS** (2026-12-31 16:07). It is lent from lane mac, because its steps need a Windows compiler. The drafts are on `campaign/win-try-rain`, one commit per step on top of `campaign/win-94` (never merged). Merge `campaign/win-94` first and take the newest `backlog.csv` along with `tools/`.
+
+1. **Recipe K, a step of its own.** Ten statements of `AddRain` get their random numbers as variables, in the order of today. Do it first: without it each of the later steps made the compiler draw some numbers in another order, which is why a step failed a replay on 23 December.
+2. The other nine: splashes, roof, middle of the splashes, turning the rain, `TurnRain` leaving early (Recipe G), drops from the upper edge (Recipe V, brings the struct), drops from the sides, droplets, turning back. Keep this order. The score falls or stands still in some of them, so open a series.
+
+- **Seen with MSVC 19.44.35215, which builds the played game.** Your reports name 19.44.35230. If `fixedorder.py` refuses step 1 there because the order is another one, change nothing in it and tell me: then I commit the steps here.
+- The order that it draws today in `AddRain` (the numbers count the calls in one statement, as written):
+
+| Statement | Order |
+|---|---|
+| Top edge: `dir.x`, `dir.y`, `AddParticle` | 1 2, 1 2, 2 1 |
+| First side: `dir.x`, `dir.y`, `AddParticle` | 1 2, 2 1, 1 2 |
+| Second side: `dir.x`, `dir.y`, `AddParticle` | 2 1, 2 1, 2 1 |
+| Droplets: `AddParticle` | 3 2 1 |
+| Place of a splash, `np` (not in step 1) | 2 1 |
+| Splashes: `AddParticle` (not in step 1) | 1 3 2 |
+
+- The last two stay as they are: `fixedorder.py` doesn't know the type behind `SPLASH_CHECK_RADIUS`, and the other statement has a `?`. Step 2 moves the splashes word for word, so their order holds.
+- Asked here for each step: `fixedorder.py` for step 1; for the others `logic.py`, `outputs.py`, `fromwindows.py` and `drawn.py` (the order stays). Not asked: `step.py` as a whole.
+- The rain games play with step 1 in the next round after your push.
+
+**AN OLDER STRUCT NEXT TO A NEW ONE NO LONGER STOPS RECIPES V AND R, A REPAIR FOR EVERY LANE** (15:40, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- `taken.py` refused a step when the changed function also named an older struct that some function returns, such as `SpawnArea` in `CarCtrlSpawn.cpp`. The step doesn't rest on that struct, so it stays whole on both sides now.
+- No rule is wider: a new struct is asked as before, and so is an older one that the step changes. 16 planted cases are refused, and all 1,122 tool tests pass.
+
+**A FIELD WHOSE NAME IS ALSO A PARAMETER HAS A KNOWN TYPE NOW, A REPAIR FOR EVERY LANE** (15:07, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- `struct CColLine` has a field `p0`, and its constructor and `Set` have parameters called `p0`. `classes.py` found the name more than once and gave no answer, so Recipe V refused `line.p0.x` and `box.min.x` as values. It leaves parameters out now.
+- No rule is wider: a second field, a function pointer, an array, a bit field or a macro of that name still gives no answer. 15 planted cases of this kind are refused, and all 1,117 tool tests pass.
+- Asked for every class in `src/` with such a name: no old answer changed, 30 fields have one now. Among them are those of `CColLine`, `CColBox`, `CColSphere`, `CColTriangle` and `CColPoint`.
+
+**`sampman_milesMP3List.cpp` AND `sampman_milesStreams.cpp`: BOTH CAN GO ON, NO TOOL CHANGED** (2026-12-31 14:30). The drafts are on `campaign/win-try-mp3`, one commit per step on top of your `1b8c441a0`. Never merge that branch; take the text of each step and let `step.py --trial left-out` judge it.
+
+- **MP3List, 8.30 to 9.37: the rows for `pList` are there.** I read it the same way: `bInitFirstEntry` becomes FALSE at two places only, each time behind `pList = _pMP3List`. A row counts for one version of the function, and most of your steps change what stands around `pList`. So there are six rows, for `1b8c441a0` and for the versions in `b15570601`, `4ba9832ed`, `4a4286e58`, `8e35762ec`, `491163114`. The six steps together give your patch, letter for letter. Make them in this order and with these texts, else a row does not fit. `pList` is never handed on, so the case that was kept out for lane mac does not apply.
+- **Streams, 8.88 to 9.53 instead of 9.84: a form that keeps the old order.** Letting `nFile = 0` and `_bIsMp3Active = FALSE` change places would be a wider rule: a static variable may not move over other code. So `logic.py` stays as it is. In `cccb2e1ac` the counter first moves down to its loop (Recipe G), then `PlayMP3s` gets `uint8 &nFile` as well and sets both in the old order, at the place where the old code did. The price is a fifth argument.
+- **Asked for each of the 13 steps:** the same in every `#if` branch, `fromwindows.py` has nothing against it, at most three outputs. **Not asked yet:** `step.py` as a whole, since games are playing here.
+- `filename` and `filepath` are arrays. A step that hands them on may ask you to read it: only the address goes over.
+- `de9aba727`: read here as well, it is right. The 12 steps up to `1b8c441a0` go into round 92.
+
 # Results of the checks of lane lap1
+
+**ANSWERS TO YOUR THREE DRAFTS** (2026-12-31 13:46):
+
+- **`FrontendPs2Input.cpp`:** both steps of your patch are the same for `logic.py` now. Draw them again with these tools.
+- **`sampman_milesChannels.cpp`:** done, 10. Its reading by eye was the right way: that text of `proof` asks for one, it does not refuse the step for good.
+- **`mainSplash.cpp`: leave it.** `unset.py` misses nothing. `argmap.py` lets the variable pass, but asks for a reading that says every path sets `message`, and in `WinMain` one path doesn't. Steps in `WinMain` without identical code wait for the owner.
+- **`FindKindsAtCorners`, `78fbd0908`:** the repair in `0bfdcc29d` was for `replayed.py`. `samewords.py` still can't follow an `#else` that is cut in two, so the reading by eye was right.
+- **Files of lane win:** three are below 10, and each waits for a decision of the owner or has no recipe that fits, so there is none to give away.
+
+**ONE STRICTER CHECK AND THREE REPAIRS, FOR EVERY LANE** (2026-12-31 13:46, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- **A new `static` function stands under the same `#if` as all its calls** (`sameif.py`, asked by `step.py`). `84b0650ab` took three statements out of the `#else` of `#ifdef PS2_MENU`, left the new function under no condition, and the file no longer compiled with that switch. For the `#else` half write `#ifndef X` around the function. A function that is called in both halves, or outside as well, stays as it is.
+- **An array that is a member of a class** may be given to a helper by its name, as `m_szCDRomRootPath` in `sampman_miles.cpp`: the name is an address and can't change (`early.py`). A pointer of that name anywhere in `src/`, or an element of the array, is refused as before.
+- **A macro such as `#define LOSARGS a, b, c`** that a Recipe A step writes out at its last use stays in the file, with its `#undef`, word for word (`argmap.py`). `guard.py` still lets no `#define` go.
+- **A `switch` with one value that does something** (`logic.py`) is the same as `if(x == value)`, with its `default` as the `else`. The value is one name or a number below 128. Two values, a case that falls into the default, or a `break` that would now leave a loop are refused as before.
+- **Tested:** all 1,116 tool tests; 38 planted faults, all refused.
+
+**FOR YOU, WITH THE TOOLS OF THIS PUSH** (2026-12-31 12:47): the two rows for `effect` and `objMat` in `PedInterests.cpp` have an empty scope now, `FindKindsAtCorners` may go as Recipe E with `--trial left-out`, and the empty cases in `FrontendPs2Input.cpp` may go. All 32 steps up to 94447f0e9 are joined for round 90. `re3.cpp` with PS2_MENU: the original names `CMenuScreenCustom::CMenuEntry` in the same loops, so the messages from `LoadCustomFrontendOption` are old ones, and the step needs no repair.
+
+**REPAIRS OF THE CHECKS, FOR EVERY LANE** (2026-12-31 12:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No new rule.
+
+- **Recipe E:** an `#if` may be cut in two between caller and helper, as Recipes V and R may already, if the old text has the same condition and `logic.py` finds both texts the same in every branch.
+- **Recipe A:** a macro that only stands for a list of arguments, as `LOSARGS`, is written out. A struct that a function got as `const S &` may be handed on as a whole, where the old text gave its fields one by one. A default value may go if every call wrote that value anyway.
+- **Recipes V and R:** the struct may have an `RwRGBA` field.
+- **`logic.py`:** `case 3: break;` in a switch without a default equals no case.
+- **Stricter:** the `#else` of a condition that is not in `played-ifs.csv` counts as left out, as its `#if` does. No file in `src/` has one now.
+- **Left-out code is compiled already:** `step.py` turns each switch in the changed file over and compiles it on Windows (its line `switches`). A draft that has not been through `step.py` has not been compiled that way. What no Windows build reaches: `GTA_PS2` and `PS2`, `glfw.cpp`, and code under `#if 0`.
+- **Tested:** all 1,105 tool tests; 62 planted faults, all refused.
+
+**TWO FILES MORE FOR YOU** (2026-12-31 12:35): `src/core/mainSplash.cpp` (9.68, functions that take many strings) and `src/core/re3DebugMenu.cpp` (9.68, functions that take many plain numbers). No step was tried in either; a struct for the arguments (Recipe A) may do. What else is left in lane win waits for the owner's word on a rule: `Frontend_PS2.cpp` 9.38 and `FrontendTriggers.h` 9.24, both too long, and `mainPS2.cpp` 9.43, one long table inside a function.
 
 **FILES OF LANE WIN GO TO LANE LAP1** (2026-12-31 09:02, in the commit that brings this line). `backlog.csv` says so; take it from `campaign/win-01` first, or `step.py` refuses the files.
 
@@ -121,6 +191,18 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 - **Tested:** 109 planted faults, all refused, and the tools' own tests.
 
 **ROUND 83 PASSED, WITH YOUR 56 STEPS UP TO 8bd5fc033** (2026-12-31 01:28), 199 of 199. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
+
+**ROUND 94 PASSED** (2026-12-31 16:07), 199 of 199. No step of yours is in it. Go on from `campaign/win-94`; push the next batch as soon as it is ready.
+
+**ROUND 93 PASSED WITH ALL OF campaign/lap1-13 UP TO 7591af9b1** (2026-12-31 15:30), 199 of 199. Your 14 steps stay. Go on from `campaign/win-93`; push the next batch as soon as it is ready.
+
+**ROUND 92 PASSED WITH ALL OF campaign/lap1-13 UP TO 1b8c441a0** (2026-12-31 15:02), 199 of 199. Your 12 steps stay. Go on from `campaign/win-92`; push the next batch as soon as it is ready.
+
+**ROUND 91 PASSED WITH ALL OF campaign/lap1-13 UP TO 7177a1483** (2026-12-31 14:14), 199 of 199. Your 16 steps stay. Go on from `campaign/win-91`; push the next batch as soon as it is ready.
+
+**ROUND 90 PASSED WITH ALL OF campaign/lap1-13 UP TO 05f9d3366** (2026-12-31 13:40), 199 of 199. Your 40 steps stay. Go on from `campaign/win-90`; push the next batch as soon as it is ready.
+
+**ROUND 89 PASSED WITH ALL OF campaign/lap1-13 UP TO 01c59ed39** (2026-12-31 10:18), 199 of 199. Your 44 steps stay. Go on from `campaign/win-89`; push the next batch as soon as it is ready.
 
 **ROUND 88 PASSED WITH ALL OF campaign/lap1-13 UP TO 7736a71b0** (2026-12-31 08:38), 199 of 199. Your 39 steps stay. Go on from `campaign/win-88`; push the next batch as soon as it is ready.
 
@@ -334,7 +416,7 @@ Every `tools/` test passes (891 of 891).
   - `Frontend*` and `FrontEndControls*`, except the PS2 menu (`Frontend_PS2*`, `FrontendPs2*`, `FrontendTriggers.h`), which is lane win's;
   - `MenuScreensCustom.cpp`, `frontendoption.cpp`, `RoadBlocks.cpp`, `General.h` and `templates.h`.
 - **Round 70 passed** (2026-12-30 11:32): `core/FrontendControllerBound.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 6.90 to 7.69. `PedObjective.cpp` and `PedSetEntityObjective.cpp` are yours since 10:18.
-- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-88` (round 88 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-94` (round 94 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Your unfinished drafts of 29 December** count only if the file is still as it was when you drew them; else draw them again. Lane win left `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, `General.h` and `templates.h` alone. One slip: 8d71004f5 (round 64) changed `Frontend.h`: `PrintControlsOfAction` takes its action, start and spacing in a struct, `CRowOfAction`, that stands in front of the class. If that clashes with a draft of yours, keep both.
 - **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
 - **The recipes that are on:** all in `PLAYBOOK.md`, also J, W, O, V, R, L (since 29 December also with functions) and X (since 29 December). With the Windows compiler your computer makes all their checks itself; the games are played in a round.

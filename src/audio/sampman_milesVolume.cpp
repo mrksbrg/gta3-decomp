@@ -26,6 +26,50 @@ extern H3DSAMPLE opened_samples[MAXCHANNELS];
 #endif
 extern HSAMPLE opened_2dsamples[MAX2DCHANNELS];
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+SetVolumeIfAudible3D(int32 nChannel, uint8 nFade, uint8 nVolume)
+{
+	if ( nChannelVolume[nChannel] )
+	{
+		AIL_set_3D_sample_volume(opened_samples[nChannel],
+				nFade * nChannelVolume[nChannel] * nVolume >> 14);
+	}
+}
+#endif
+
+static void
+SetVolumeIfAudible(int32 nChannel, uint8 nFade, uint8 nVolume)
+{
+	if ( nChannelVolume[nChannel] )
+	{
+		AIL_set_sample_volume(opened_2dsamples[nChannel],
+				nFade * nChannelVolume[nChannel] * nVolume >> 14);
+	}
+}
+
+#ifdef EXTERNAL_3D_SOUND
+static void
+UpdateVolume3D(cSampleManager *manager, int32 nChannel, const uint8 &nFade, const uint8 &nVolume)
+{
+	if ( !opened_samples[nChannel] )
+		return;
+	if ( !manager->GetChannelUsedFlag(nChannel) )
+		return;
+	SetVolumeIfAudible3D(nChannel, nFade, nVolume);
+}
+#endif
+
+static void
+UpdateVolume2D(cSampleManager *manager, int32 nChannel, const uint8 &nFade, const uint8 &nVolume)
+{
+	if ( !opened_2dsamples[nChannel] )
+		return;
+	if ( !manager->GetChannelUsedFlag(nChannel) )
+		return;
+	SetVolumeIfAudible(nChannel, nFade, nVolume);
+}
+
 void
 cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuffers ?
 {
@@ -37,28 +81,14 @@ cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuff
 #ifdef EXTERNAL_3D_SOUND
 		if ( i < MAXCHANNELS )
 		{
-			if ( !opened_samples[i] )
-				continue;
-			if ( !GetChannelUsedFlag(i) )
-				continue;
-			if ( nChannelVolume[i] )
-			{
-				AIL_set_3D_sample_volume(opened_samples[i],
-						m_nEffectsFadeVolume * nChannelVolume[i] * m_nEffectsVolume >> 14);
-			}
+			UpdateVolume3D(this, i, m_nEffectsFadeVolume, m_nEffectsVolume);
+
 		}
 		else
 #endif
 		{
-			if ( !opened_2dsamples[i - MAXCHANNELS] )
-				continue;
-			if ( !GetChannelUsedFlag(i - MAXCHANNELS) )
-				continue;
-			if ( nChannelVolume[i - MAXCHANNELS] )
-			{
-				AIL_set_sample_volume(opened_2dsamples[i - MAXCHANNELS],
-						m_nEffectsFadeVolume * nChannelVolume[i - MAXCHANNELS] * m_nEffectsVolume >> 14);
-			}
+			UpdateVolume2D(this, i - MAXCHANNELS, m_nEffectsFadeVolume, m_nEffectsVolume);
+
 		}
 	}
 }

@@ -104,10 +104,15 @@ static int8
 CreateCarGenerator(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 12);
-	ScriptParams[0] = CTheCarGenerators::CreateCarGenerator(
-		*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3],
-		ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7],
-		ScriptParams[8], ScriptParams[9], ScriptParams[10], ScriptParams[11]);
+	ScriptParams[0] = CTheCarGenerators::CreateCarGenerator({
+			*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2],
+			*(float*)&ScriptParams[3]
+		},
+		{
+			ScriptParams[4], (int16)ScriptParams[5], (int16)ScriptParams[6], (uint8)ScriptParams[7],
+			(uint8)ScriptParams[8], (uint8)ScriptParams[9], (uint16)ScriptParams[10],
+			(uint16)ScriptParams[11]
+		});
 	script->StoreParameters(&script->m_nIp, 1);
 	return 0;
 }

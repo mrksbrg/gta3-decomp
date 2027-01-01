@@ -219,7 +219,7 @@ static void (*const aHudActs[])(const HudStep &hud) = {
 		ScriptVariable(HUD_TIMER) = 90000;
 		CUserDisplay::OnscnTimer.AddClock(HUD_TIMER, gKills);
 	},
-	[](const HudStep &) { CDarkel::StartFrenzy(WEAPONTYPE_UZI, 8000, 3, -1, HudText(0), -1, -1, -1, true, false); },
+	[](const HudStep &) { StartFrenzy<CDarkel>(NewFrenzy{ WEAPONTYPE_UZI, 8000, 3, { -1, -1, -1, -1 }, HudText(0), true, false }, 0); },
 	[](const HudStep &) {
 		CUserDisplay::OnscnTimer.ClearClock(HUD_TIMER);
 		CUserDisplay::OnscnTimer.ClearCounter(HUD_COUNTER);

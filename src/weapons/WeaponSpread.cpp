@@ -195,7 +195,9 @@ static void
 ShakePadOfShooter(CEntity *shooter)
 {
 	if ( shooter == FindPlayerPed() )
-		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+		CPad::GetPad(0)->StartShake_Distance(240,
+			128,
+			{ FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z });
 }
 
 struct PelletOfShot

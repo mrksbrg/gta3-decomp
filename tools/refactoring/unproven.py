@@ -78,7 +78,7 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     import own
     import replayed
     import splits
-    if recipe not in RECIPES:
+    if recipe not in RECIPES and recipe not in own.RECIPES:
         return ["Recipe %s may not rest on this" % recipe], "", []
     import leftout
     import unplayed
@@ -88,7 +88,7 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
         return away, "", []
     empty, kept = [f for f in files if identical.other_home(f, tip)], leftout.is_kept(tip)
     unseen = ["%s is empty in the played build: no game shows a mistake there" % f for f in empty] + ["%s %s" % (f, unplayed.SAID) for f in unplayed.of(files, base, tip)]
-    unseen, said = [] if kept else unseen, ""
+    unseen, said, how = [] if kept else unseen, "", ""
     lines = leftout.of(files, base, tip)
     if unseen or lines:
         no, how = everybranch.check(files, base, tip, recipe)
@@ -108,7 +108,7 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     if recipe == "S":  # splits.py has compared every line
         return [], "a split with other machine code", []
     problems, gone, new = replayed.check(files, base, tip, executed=False, put_back=False, away=bool(empty), followed=followed,
-                                        branches=recipe in own.ALSO and everybranch.FIELDS_SUFFICE)
+                                        branches=recipe in own.ALSO and everybranch.FIELDS_SUFFICE or recipe == "E" and bool(said) and how == "logic.py")
     jumps = []
     for f in files:
         jump = replayed.fewer_gotos(replayed.show(base, f) or "", replayed.clean(splits.text_of(f, tip)))

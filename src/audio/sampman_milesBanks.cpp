@@ -72,11 +72,9 @@ cSampleManager::IsSampleBankLoaded(uint8 nBank)
 	return gBankLoaded[nBank];
 }
 
-uint8
-cSampleManager::IsPedCommentLoaded(uint32 nComment)
+static bool8
+FindPedCommentSlot(uint32 nComment, int8 &slot)
 {
-	int8 slot;
-
 	for ( int32 i = 0; i < _TODOCONST(3); i++ )
 	{
 		slot = nCurrentPedSlot - i - 1;
@@ -85,8 +83,19 @@ cSampleManager::IsPedCommentLoaded(uint32 nComment)
 			slot += ARRAY_SIZE(nPedSlotSfx);
 #endif
 		if ( nComment == nPedSlotSfx[slot] )
-			return LOADING_STATUS_LOADED;
+			return TRUE;
 	}
+	
+	return FALSE;
+}
+
+uint8
+cSampleManager::IsPedCommentLoaded(uint32 nComment)
+{
+	int8 slot;
+
+	if ( FindPedCommentSlot(nComment, slot) )
+		return LOADING_STATUS_LOADED;
 	
 	return LOADING_STATUS_NOT_LOADED;
 }
@@ -96,16 +105,8 @@ cSampleManager::_GetPedCommentSlot(uint32 nComment)
 {
 	int8 slot;
 
-	for ( int32 i = 0; i < _TODOCONST(3); i++ )
-	{
-		slot = nCurrentPedSlot - i - 1;
-#ifdef FIX_BUGS
-		if (slot < 0)
-			slot += ARRAY_SIZE(nPedSlotSfx);
-#endif
-		if ( nComment == nPedSlotSfx[slot] )
-			return slot;
-	}
+	if ( FindPedCommentSlot(nComment, slot) )
+		return slot;
 	
 	return -1;
 }

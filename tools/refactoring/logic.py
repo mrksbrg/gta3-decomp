@@ -879,6 +879,12 @@ class Graph:
                 inner = {}
                 self.sequence(s[2], after, after, again, give, labels, stack, inner)
                 inner.setdefault(None, after)
+                # `case 3: break;` without a default: that value goes where every other one goes, as if the case were not there
+                inner = {k: x for k, x in inner.items() if k is None or x is not inner[None]}
+                values = [k for k in inner if k is not None]
+                if len(values) == 1 and plain_constant(values[0]):  # one value: `if(x == 3) ... else ...`, x is read once in both
+                    after = self.test(["("] + list(s[1]) + [")", "=="] + list(values[0]), inner[values[0]], inner[None], stack)
+                    continue
                 after = self.before(s[1], stack, lambda t, inner=inner: self.node("switch", t, inner))
             elif what == "case":
                 if cases is None:
@@ -1163,6 +1169,13 @@ class Graph:
 
     def names(self, t):
         return [self.helpers[x].name for x in t if x in self.helpers]
+
+
+def plain_constant(t):
+    """Is this value of a case one name, or a whole number that every type of a switch holds as it is? Then `x == value` asks the same as the case."""
+    if len(t) != 1:
+        return False
+    return bool(re.match(r"[A-Za-z_]\w*$", t[0])) or t[0].isdigit() and (t[0] == "0" or t[0][0] != "0") and int(t[0]) < 128
 
 
 def outside(t):

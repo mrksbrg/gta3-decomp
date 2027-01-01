@@ -175,14 +175,23 @@ public:
 	uint8 m_blue;
 };
 
+// Where a light is, where it points and what kind it is
+struct CLightToRegister
+{
+	CVector pos;
+	CVector up;
+	CVector side;
+	CVector front;
+	uint8 type;
+};
+
 class CBrightLights
 {
 	static int NumBrightLights;
 	static CBrightLight aBrightLights[NUMBRIGHTLIGHTS];
 public:
 	static void Init(void);
-	static void RegisterOne(CVector pos, CVector up, CVector side, CVector front,
-		uint8 type, uint8 red = 0, uint8 green = 0, uint8 blue = 0);
+	static void RegisterOne(const CLightToRegister &light, uint8 red = 0, uint8 green = 0, uint8 blue = 0);
 	static void Render(void);
 	static void RenderOutGeometryBuffer(void);
 };
@@ -206,15 +215,44 @@ public:
 	uint8 m_blue;
 };
 
+// The four corners of the text
+struct CShinyTextCorners
+{
+	CVector p0;
+	CVector p1;
+	CVector p2;
+	CVector p3;
+};
+
+// Which part of the texture is shown
+struct CShinyTextUVs
+{
+	float u0;
+	float v0;
+	float u1;
+	float v1;
+	float u2;
+	float v2;
+	float u3;
+	float v3;
+};
+
+// What it says and in which colour
+struct CShinyTextLook
+{
+	uint8 type;
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+};
+
 class CShinyTexts
 {
 	static int NumShinyTexts;
 	static CShinyText aShinyTexts[NUMSHINYTEXTS];
 public:
 	static void Init(void);
-	static void RegisterOne(CVector p0, CVector p1, CVector p2, CVector p3,
-		float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3,
-		uint8 type, uint8 red, uint8 green, uint8 blue, float maxDist);
+	static void RegisterOne(const CShinyTextCorners &corners, const CShinyTextUVs &uvs, const CShinyTextLook &look, float maxDist);
 	static void Render(void);
 	static void RenderOutGeometryBuffer(void);
 };

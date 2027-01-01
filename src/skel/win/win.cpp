@@ -957,6 +957,105 @@ ShutDownEngineAndWindow(void)
 	RsEventHandler(rsTERMINATE, nil);
 }
 
+#ifndef PS2_MENU
+static void
+LoadGameAgain(void)
+{
+	CGame::ShutDownForRestart();
+	CGame::InitialiseWhenRestarting();
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+	LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+	FrontEndMenuManager.m_bWantToLoad = false;
+}
+#endif
+
+static void
+StopPlayingForRestart(void)
+{
+	CPad::ResetCheats();
+	CPad::StopPadsShaking();
+	
+	DMAudio.ChangeMusicMode(MUSICMODE_DISABLE);
+}
+
+static void
+TearDownWindow(void)
+{
+	DestroyWindow(PSGLOBAL(window));
+
+	RsEventHandler(rsTERMINATE, nil);
+}
+
+static void
+PrepareControlsAndWindow(void)
+{
+	InitialiseControls();
+	
+	ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp());
+
+#ifndef IMPROVED_VIDEOMODE
+	SetWindowLong(PSGLOBAL(window), GWL_STYLE, WS_POPUP);
+	SetWindowPos(PSGLOBAL(window), nil, 0, 0, 0, 0,
+				SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|
+				SWP_FRAMECHANGED);
+#endif
+}
+
+#ifdef PS2_MENU
+static void
+RestartGameOfCard(void)
+{
+	if (TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
+	{
+		FrontEndMenuManager.m_bWantToRestart = true;
+		TheMemoryCard.m_bWantToLoad = true;
+	}
+
+	CGame::InitialiseWhenRestarting();
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+	FrontEndMenuManager.m_bWantToRestart = false;
+}
+#endif
+
+#ifdef PS2_MENU
+static void
+SplashForGameOfCard(void)
+{
+	if (TheMemoryCard.m_bWantToLoad)
+		LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+	
+	TheMemoryCard.m_bWantToLoad = false;
+	
+	CTimer::Update();
+}
+#endif
+
+static void
+DispatchWindowMessage(MSG &message)
+{
+	TranslateMessage(&message);
+	DispatchMessage(&message);
+}
+
+#ifdef PS2_MENU
+static bool
+HasToRestart(void)
+{
+	return FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad;
+}
+#endif
+
+#ifndef PS2_MENU
+static void
+RunMenuUnlessMinimized(WINDOWPLACEMENT &wp)
+{
+	GetWindowPlacement(PSGLOBAL(window), &wp);
+	
+	if (wp.showCmd != SW_SHOWMINIMIZED)
+		RsEventHandler(rsFRONTENDIDLE, nil);
+}
+#endif
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1039,25 +1138,14 @@ WinMain(HINSTANCE instance,
 
 	PSGLOBAL(instance) = instance;
 	
-	InitialiseControls();
-	
-	ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp());
-
-#ifndef IMPROVED_VIDEOMODE
-	SetWindowLong(PSGLOBAL(window), GWL_STYLE, WS_POPUP);
-	SetWindowPos(PSGLOBAL(window), nil, 0, 0, 0, 0,
-				SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|
-				SWP_FRAMECHANGED);
-#endif
+	PrepareControlsAndWindow();
 
 	/* 
 	 * Initialize the 3D (RenderWare) components of the app...
 	 */
 	if( rsEVENTERROR == RsEventHandler(rsRWINITIALIZE, PSGLOBAL(window)) )
 	{
-		DestroyWindow(PSGLOBAL(window));
-
-		RsEventHandler(rsTERMINATE, nil);
+		TearDownWindow();
 
 		return FALSE;
 	}
@@ -1126,14 +1214,9 @@ WinMain(HINSTANCE instance,
 		* Enter the message processing loop...
 		*/
 #ifdef PS2_MENU
-		if (TheMemoryCard.m_bWantToLoad)
-			LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+		SplashForGameOfCard();
 		
-		TheMemoryCard.m_bWantToLoad = false;
-		
-		CTimer::Update();
-		
-		while( !RsGlobal.quit && !(FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad) )
+		while( !RsGlobal.quit && !HasToRestart() )
 #else
 		while( !RsGlobal.quit && !FrontEndMenuManager.m_bWantToRestart )
 #endif
@@ -1146,8 +1229,7 @@ WinMain(HINSTANCE instance,
 				}
 				else
 				{
-					TranslateMessage(&message);
-					DispatchMessage(&message);
+					DispatchWindowMessage(message);
 				}
 			}
 #ifndef MASTER
@@ -1273,10 +1355,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_FRONTEND:
 					{
-						GetWindowPlacement(PSGLOBAL(window), &wp);
-						
-						if (wp.showCmd != SW_SHOWMINIMIZED)
-							RsEventHandler(rsFRONTENDIDLE, nil);
+						RunMenuUnlessMinimized(wp);
 
 #ifdef PS2_MENU
 						if ( !FrontEndMenuManager.m_bMenuActive || TheMemoryCard.m_bWantToLoad )
@@ -1332,17 +1411,14 @@ WinMain(HINSTANCE instance,
 		
 		FrontEndMenuManager.UnloadTextures();
 #ifdef PS2_MENU	
-		if ( !(FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad))
+		if ( !HasToRestart())
 			break;
 #else
 		if ( !FrontEndMenuManager.m_bWantToRestart )
 			break;
 #endif
 		
-		CPad::ResetCheats();
-		CPad::StopPadsShaking();
-		
-		DMAudio.ChangeMusicMode(MUSICMODE_DISABLE);
+		StopPlayingForRestart();
 		
 #ifdef PS2_MENU
 		CGame::ShutDownForRestart();
@@ -1350,17 +1426,9 @@ WinMain(HINSTANCE instance,
 		CTimer::Stop();
 		
 #ifdef PS2_MENU
-		if (FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
+		if (HasToRestart())
 		{
-			if (TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
-			{
-				FrontEndMenuManager.m_bWantToRestart = true;
-				TheMemoryCard.m_bWantToLoad = true;
-			}
-
-			CGame::InitialiseWhenRestarting();
-			DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-			FrontEndMenuManager.m_bWantToRestart = false;
+			RestartGameOfCard();
 			
 			continue;
 		}
@@ -1372,11 +1440,7 @@ WinMain(HINSTANCE instance,
 #else
 		if ( FrontEndMenuManager.m_bWantToLoad )
 		{
-			CGame::ShutDownForRestart();
-			CGame::InitialiseWhenRestarting();
-			DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-			LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-			FrontEndMenuManager.m_bWantToLoad = false;
+			LoadGameAgain();
 		}
 		else
 		{

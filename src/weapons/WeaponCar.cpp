@@ -225,7 +225,12 @@ static void
 ShakePadOfPlayer(CAutomobile *shooter)
 {
 	if ( shooter == FindPlayerVehicle() )
-		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y, FindPlayerVehicle()->GetPosition().z);
+		CPad::GetPad(0)->StartShake_Distance(240,
+			128,
+			{
+				FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y,
+				FindPlayerVehicle()->GetPosition().z
+			});
 }
 
 // Where a shot from a car starts, and which part of the ped it hits

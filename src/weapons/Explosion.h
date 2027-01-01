@@ -3,6 +3,7 @@
 
 class CEntity;
 class CVector;
+struct ExplosionSetting;
 
 enum eExplosionType
 {
@@ -56,6 +57,8 @@ class CExplosion
 	static void DoEffectsOfVehicleBlast(CExplosion &explosion, int32 someTime, RwRGBA &color);
 	static void SetStrength(CExplosion &explosion, float radius, float power, float stopTime);
 	static void SpreadBlastAtFirst(CExplosion &explosion, RwRGBA &color);
+	static void ExplodeHeliOrDevice(CExplosion &explosion, const CVector &pos, const ExplosionSetting &setting);
+	static void ExplodeByType(CExplosion &explosion, const CVector &pos, const ExplosionSetting &setting, bool &bDontExplode);
 public:
 	static void Initialise();
 	static void Shutdown();

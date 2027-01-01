@@ -174,7 +174,9 @@ IsOfOtherType(CEntity *victim, CEntity *shooter)
 static void
 ShakePad()
 {
-	CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+	CPad::GetPad(0)->StartShake_Distance(240,
+		128,
+		{ FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z });
 }
 
 static bool

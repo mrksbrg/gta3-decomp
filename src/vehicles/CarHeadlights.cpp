@@ -13,9 +13,9 @@ void
 ShineHeadlights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
 {
 	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK && !car->bNoBrightHeadLights)
-		CBrightLights::RegisterOne(lightL, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->FrontLights + BRIGHTLIGHT_FRONT);
+		CBrightLights::RegisterOne({ lightL, car->GetUp(), car->GetRight(), car->GetForward(), (uint8)(car->pHandling->FrontLights + BRIGHTLIGHT_FRONT) });
 	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK && !car->bNoBrightHeadLights)
-		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->FrontLights + BRIGHTLIGHT_FRONT);
+		CBrightLights::RegisterOne({ lightR, car->GetUp(), car->GetRight(), car->GetForward(), (uint8)(car->pHandling->FrontLights + BRIGHTLIGHT_FRONT) });
 }
 
 void

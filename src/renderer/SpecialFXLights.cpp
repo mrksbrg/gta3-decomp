@@ -37,21 +37,20 @@ CBrightLights::Init(void)
 }
 
 void
-CBrightLights::RegisterOne(CVector pos, CVector up, CVector side, CVector front,
-	uint8 type, uint8 red, uint8 green, uint8 blue)
+CBrightLights::RegisterOne(const CLightToRegister &light, uint8 red, uint8 green, uint8 blue)
 {
 	if(NumBrightLights >= NUMBRIGHTLIGHTS)
 		return;
 
-	aBrightLights[NumBrightLights].m_camDist = (pos - TheCamera.GetPosition()).Magnitude();
+	aBrightLights[NumBrightLights].m_camDist = (light.pos - TheCamera.GetPosition()).Magnitude();
 	if(aBrightLights[NumBrightLights].m_camDist > BRIGHTLIGHTS_MAX_DIST)
 		return;
 
-	aBrightLights[NumBrightLights].m_pos = pos;
-	aBrightLights[NumBrightLights].m_up = up;
-	aBrightLights[NumBrightLights].m_side = side;
-	aBrightLights[NumBrightLights].m_front = front;
-	aBrightLights[NumBrightLights].m_type = type;
+	aBrightLights[NumBrightLights].m_pos = light.pos;
+	aBrightLights[NumBrightLights].m_up = light.up;
+	aBrightLights[NumBrightLights].m_side = light.side;
+	aBrightLights[NumBrightLights].m_front = light.front;
+	aBrightLights[NumBrightLights].m_type = light.type;
 	aBrightLights[NumBrightLights].m_red = red;
 	aBrightLights[NumBrightLights].m_green = green;
 	aBrightLights[NumBrightLights].m_blue = blue;
@@ -127,11 +126,138 @@ AreBuffersFullForLight(void)
 	return TempBufferIndicesStored > TEMPBUFFERINDEXSIZE-40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE-40;
 }
 
+static void
+FindBrightLightColour(const CBrightLight &light, int &r, int &g, int &b)
+{
+	float flicker = (CGeneral::GetRandomNumber()&0xFF) * 0.2f;
+	switch(light.m_type){
+	case BRIGHTLIGHT_TRAFFIC_GREEN:
+		r = flicker; g = 255; b = flicker;
+		break;
+	case BRIGHTLIGHT_TRAFFIC_YELLOW:
+		r = 255; g = 128; b = flicker;
+		break;
+	case BRIGHTLIGHT_TRAFFIC_RED:
+		r = 255; g = flicker; b = flicker;
+		break;
+
+	case BRIGHTLIGHT_FRONT_LONG:
+	case BRIGHTLIGHT_FRONT_SMALL:
+	case BRIGHTLIGHT_FRONT_BIG:
+	case BRIGHTLIGHT_FRONT_TALL:
+		r = 255; g = 255; b = 255;
+		break;
+
+	case BRIGHTLIGHT_REAR_LONG:
+	case BRIGHTLIGHT_REAR_SMALL:
+	case BRIGHTLIGHT_REAR_BIG:
+	case BRIGHTLIGHT_REAR_TALL:
+		r = 255; g = flicker; b = flicker;
+		break;
+
+	case BRIGHTLIGHT_SIREN:
+		r = light.m_red;
+		g = light.m_green;
+		b = light.m_blue;
+		break;
+	}
+}
+
+static void
+AddBrightLight(int i, CBrightLight *brightLights)
+{
+	int j;
+	CVector pos;
+
+	int r, g, b, a;
+	FindBrightLightColour(brightLights[i], r, g, b);
+
+	a = FindBrightLightAlpha(i, brightLights);
+
+	switch(brightLights[i].m_type){
+	case BRIGHTLIGHT_TRAFFIC_GREEN:
+	case BRIGHTLIGHT_TRAFFIC_YELLOW:
+	case BRIGHTLIGHT_TRAFFIC_RED:
+		for(j = 0; j < 6; j++){
+			pos = TrafficLightsSide[j]*brightLights[i].m_side +
+				TrafficLightsUp[j]*brightLights[i].m_up +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddHexagonIndices();
+		break;
+
+	case BRIGHTLIGHT_FRONT_LONG:
+	case BRIGHTLIGHT_REAR_LONG:
+		for(j = 0; j < 8; j++){
+			pos = LongCarHeadLightsSide[j]*brightLights[i].m_side +
+				LongCarHeadLightsUp[j]*brightLights[i].m_up +
+				LongCarHeadLightsFront[j]*brightLights[i].m_front +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddCubeIndices();
+		break;
+
+	case BRIGHTLIGHT_FRONT_SMALL:
+	case BRIGHTLIGHT_REAR_SMALL:
+		for(j = 0; j < 8; j++){
+			pos = SmallCarHeadLightsSide[j]*brightLights[i].m_side +
+				SmallCarHeadLightsUp[j]*brightLights[i].m_up +
+				SmallCarHeadLightsFront[j]*brightLights[i].m_front +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddCubeIndices();
+		break;
+
+	case BRIGHTLIGHT_FRONT_BIG:
+	case BRIGHTLIGHT_REAR_BIG:
+		for (j = 0; j < 8; j++) {
+		pos = BigCarHeadLightsSide[j] * brightLights[i].m_side +
+			BigCarHeadLightsUp[j] * brightLights[i].m_up +
+			BigCarHeadLightsFront[j] * brightLights[i].m_front +
+			brightLights[i].m_pos;
+		RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + j], r, g, b, a);
+		RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + j], pos.x, pos.y, pos.z);
+	}
+	AddCubeIndices();
+	break;
+
+	case BRIGHTLIGHT_FRONT_TALL:
+	case BRIGHTLIGHT_REAR_TALL:
+		for(j = 0; j < 8; j++){
+			pos = TallCarHeadLightsSide[j]*brightLights[i].m_side +
+				TallCarHeadLightsUp[j]*brightLights[i].m_up +
+				TallCarHeadLightsFront[j]*brightLights[i].m_front +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddCubeIndices();
+		break;
+
+	case BRIGHTLIGHT_SIREN:
+		for(j = 0; j < 6; j++){
+			pos = SirenLightsSide[j] * TheCamera.GetRight() +
+				SirenLightsUp[j] * TheCamera.GetUp() +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddHexagonIndices();
+		break;
+
+	}
+}
+
 void
 CBrightLights::Render(void)
 {
-	int i, j;
-	CVector pos;
+	int i;
 
 	if(NumBrightLights == 0)
 		return;
@@ -145,120 +271,7 @@ CBrightLights::Render(void)
 		if(AreBuffersFullForLight())
 			RenderOutGeometryBuffer();
 
-		int r, g, b, a;
-		float flicker = (CGeneral::GetRandomNumber()&0xFF) * 0.2f;
-		switch(aBrightLights[i].m_type){
-		case BRIGHTLIGHT_TRAFFIC_GREEN:
-			r = flicker; g = 255; b = flicker;
-			break;
-		case BRIGHTLIGHT_TRAFFIC_YELLOW:
-			r = 255; g = 128; b = flicker;
-			break;
-		case BRIGHTLIGHT_TRAFFIC_RED:
-			r = 255; g = flicker; b = flicker;
-			break;
-
-		case BRIGHTLIGHT_FRONT_LONG:
-		case BRIGHTLIGHT_FRONT_SMALL:
-		case BRIGHTLIGHT_FRONT_BIG:
-		case BRIGHTLIGHT_FRONT_TALL:
-			r = 255; g = 255; b = 255;
-			break;
-
-		case BRIGHTLIGHT_REAR_LONG:
-		case BRIGHTLIGHT_REAR_SMALL:
-		case BRIGHTLIGHT_REAR_BIG:
-		case BRIGHTLIGHT_REAR_TALL:
-			r = 255; g = flicker; b = flicker;
-			break;
-
-		case BRIGHTLIGHT_SIREN:
-			r = aBrightLights[i].m_red;
-			g = aBrightLights[i].m_green;
-			b = aBrightLights[i].m_blue;
-			break;
-		}
-
-		a = FindBrightLightAlpha(i, aBrightLights);
-
-		switch(aBrightLights[i].m_type){
-		case BRIGHTLIGHT_TRAFFIC_GREEN:
-		case BRIGHTLIGHT_TRAFFIC_YELLOW:
-		case BRIGHTLIGHT_TRAFFIC_RED:
-			for(j = 0; j < 6; j++){
-				pos = TrafficLightsSide[j]*aBrightLights[i].m_side +
-					TrafficLightsUp[j]*aBrightLights[i].m_up +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddHexagonIndices();
-			break;
-
-		case BRIGHTLIGHT_FRONT_LONG:
-		case BRIGHTLIGHT_REAR_LONG:
-			for(j = 0; j < 8; j++){
-				pos = LongCarHeadLightsSide[j]*aBrightLights[i].m_side +
-					LongCarHeadLightsUp[j]*aBrightLights[i].m_up +
-					LongCarHeadLightsFront[j]*aBrightLights[i].m_front +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddCubeIndices();
-			break;
-
-		case BRIGHTLIGHT_FRONT_SMALL:
-		case BRIGHTLIGHT_REAR_SMALL:
-			for(j = 0; j < 8; j++){
-				pos = SmallCarHeadLightsSide[j]*aBrightLights[i].m_side +
-					SmallCarHeadLightsUp[j]*aBrightLights[i].m_up +
-					SmallCarHeadLightsFront[j]*aBrightLights[i].m_front +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddCubeIndices();
-			break;
-
-		case BRIGHTLIGHT_FRONT_BIG:
-		case BRIGHTLIGHT_REAR_BIG:
-			for (j = 0; j < 8; j++) {
-			pos = BigCarHeadLightsSide[j] * aBrightLights[i].m_side +
-				BigCarHeadLightsUp[j] * aBrightLights[i].m_up +
-				BigCarHeadLightsFront[j] * aBrightLights[i].m_front +
-				aBrightLights[i].m_pos;
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + j], r, g, b, a);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + j], pos.x, pos.y, pos.z);
-		}
-		AddCubeIndices();
-		break;
-
-		case BRIGHTLIGHT_FRONT_TALL:
-		case BRIGHTLIGHT_REAR_TALL:
-			for(j = 0; j < 8; j++){
-				pos = TallCarHeadLightsSide[j]*aBrightLights[i].m_side +
-					TallCarHeadLightsUp[j]*aBrightLights[i].m_up +
-					TallCarHeadLightsFront[j]*aBrightLights[i].m_front +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddCubeIndices();
-			break;
-
-		case BRIGHTLIGHT_SIREN:
-			for(j = 0; j < 6; j++){
-				pos = SirenLightsSide[j] * TheCamera.GetRight() +
-					SirenLightsUp[j] * TheCamera.GetUp() +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddHexagonIndices();
-			break;
-
-		}
+		AddBrightLight(i, aBrightLights);
 	}
 
 	RenderOutGeometryBuffer();
@@ -293,32 +306,30 @@ CShinyTexts::Init(void)
 }
 
 void
-CShinyTexts::RegisterOne(CVector p0, CVector p1, CVector p2, CVector p3,
-	float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3,
-	uint8 type, uint8 red, uint8 green, uint8 blue, float maxDist)
+CShinyTexts::RegisterOne(const CShinyTextCorners &corners, const CShinyTextUVs &uvs, const CShinyTextLook &look, float maxDist)
 {
 	if(NumShinyTexts >= NUMSHINYTEXTS)
 		return;
 
-	aShinyTexts[NumShinyTexts].m_camDist = (p0 - TheCamera.GetPosition()).Magnitude();
+	aShinyTexts[NumShinyTexts].m_camDist = (corners.p0 - TheCamera.GetPosition()).Magnitude();
 	if(aShinyTexts[NumShinyTexts].m_camDist > maxDist)
 		return;
-	aShinyTexts[NumShinyTexts].m_verts[0] = p0;
-	aShinyTexts[NumShinyTexts].m_verts[1] = p1;
-	aShinyTexts[NumShinyTexts].m_verts[2] = p2;
-	aShinyTexts[NumShinyTexts].m_verts[3] = p3;
-	aShinyTexts[NumShinyTexts].m_texCoords[0].x = u0;
-	aShinyTexts[NumShinyTexts].m_texCoords[0].y = v0;
-	aShinyTexts[NumShinyTexts].m_texCoords[1].x = u1;
-	aShinyTexts[NumShinyTexts].m_texCoords[1].y = v1;
-	aShinyTexts[NumShinyTexts].m_texCoords[2].x = u2;
-	aShinyTexts[NumShinyTexts].m_texCoords[2].y = v2;
-	aShinyTexts[NumShinyTexts].m_texCoords[3].x = u3;
-	aShinyTexts[NumShinyTexts].m_texCoords[3].y = v3;
-	aShinyTexts[NumShinyTexts].m_type = type;
-	aShinyTexts[NumShinyTexts].m_red = red;
-	aShinyTexts[NumShinyTexts].m_green = green;
-	aShinyTexts[NumShinyTexts].m_blue = blue;
+	aShinyTexts[NumShinyTexts].m_verts[0] = corners.p0;
+	aShinyTexts[NumShinyTexts].m_verts[1] = corners.p1;
+	aShinyTexts[NumShinyTexts].m_verts[2] = corners.p2;
+	aShinyTexts[NumShinyTexts].m_verts[3] = corners.p3;
+	aShinyTexts[NumShinyTexts].m_texCoords[0].x = uvs.u0;
+	aShinyTexts[NumShinyTexts].m_texCoords[0].y = uvs.v0;
+	aShinyTexts[NumShinyTexts].m_texCoords[1].x = uvs.u1;
+	aShinyTexts[NumShinyTexts].m_texCoords[1].y = uvs.v1;
+	aShinyTexts[NumShinyTexts].m_texCoords[2].x = uvs.u2;
+	aShinyTexts[NumShinyTexts].m_texCoords[2].y = uvs.v2;
+	aShinyTexts[NumShinyTexts].m_texCoords[3].x = uvs.u3;
+	aShinyTexts[NumShinyTexts].m_texCoords[3].y = uvs.v3;
+	aShinyTexts[NumShinyTexts].m_type = look.type;
+	aShinyTexts[NumShinyTexts].m_red = look.red;
+	aShinyTexts[NumShinyTexts].m_green = look.green;
+	aShinyTexts[NumShinyTexts].m_blue = look.blue;
 	// Fade out at half the max dist
 	float halfDist = maxDist*0.5f;
 	if(aShinyTexts[NumShinyTexts].m_camDist > halfDist){

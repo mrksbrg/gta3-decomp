@@ -42,9 +42,9 @@ static void
 RegisterBrightTailLights(CAutomobile *car, const CVector &lightL, const CVector &lightR)
 {
 	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-		CBrightLights::RegisterOne(lightL, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_REAR);
+		CBrightLights::RegisterOne({ lightL, car->GetUp(), car->GetRight(), car->GetForward(), (uint8)(car->pHandling->RearLights + BRIGHTLIGHT_REAR) });
 	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_REAR);
+		CBrightLights::RegisterOne({ lightR, car->GetUp(), car->GetRight(), car->GetForward(), (uint8)(car->pHandling->RearLights + BRIGHTLIGHT_REAR) });
 }
 
 static void
@@ -61,9 +61,9 @@ ShowReversingLights(CAutomobile *car, const CVector &lightL, const CVector &ligh
 			CCoronas::TYPE_STAR, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
 	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-		CBrightLights::RegisterOne(lightL, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_FRONT);
+		CBrightLights::RegisterOne({ lightL, car->GetUp(), car->GetRight(), car->GetForward(), (uint8)(car->pHandling->RearLights + BRIGHTLIGHT_FRONT) });
 	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-		CBrightLights::RegisterOne(lightR, car->GetUp(), car->GetRight(), car->GetForward(), car->pHandling->RearLights + BRIGHTLIGHT_FRONT);
+		CBrightLights::RegisterOne({ lightR, car->GetUp(), car->GetRight(), car->GetForward(), (uint8)(car->pHandling->RearLights + BRIGHTLIGHT_FRONT) });
 }
 
 static void

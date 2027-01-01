@@ -230,8 +230,8 @@ FillGangsAndPhones(int32 round)
 	CGangs::SetGangPedModelOverride(1, round % 2);
 	if(gPhoneInfo.m_nMax > 1){
 		wchar *text = TheText.Get("PAGEB1");
-		gPhoneInfo.SetPhoneMessage_JustOnce(0, text, text, nil, nil, nil, nil);
-		gPhoneInfo.SetPhoneMessage_Repeatedly(1, text, nil, nil, nil, nil, nil);
+		RingOnce<CPhoneInfo>(PhoneCall{ 0, { text, text } }, 0);
+		RingAgain<CPhoneInfo>(PhoneCall{ 1, { text, nil } }, 0);
 	}
 }
 
@@ -255,8 +255,8 @@ FillWorld(int32 round)
 		return;
 	FillCars(player, round);
 	FillPickups(player, round);
-	CTheCarGenerators::CreateCarGenerator(player->GetPosition().x + 30.0f, player->GetPosition().y + 5.0f, player->GetPosition().z,
-		90.0f, MI_BANSHEE, 1, 2, 1, 20, 10, 100, 2000);
+	const CVector &here = player->GetPosition();
+	AddCarGenerator<CTheCarGenerators>(NewCarGenerator{ CVector(here.x + 30.0f, here.y + 5.0f, here.z), 90.0f, MI_BANSHEE, 1, 2, 1, 20, 10, 100, 2000 }, 0);
 	CVector steam = PlaceAround(player, 7.0f, 5.0f);
 	CParticleObject::AddObject(POBJECT_PAVEMENT_STEAM, steam, false);
 	CParticleObject::AddObject(POBJECT_SMALL_FIRE, steam + CVector(2.0f, 0.0f, 0.0f), false);
