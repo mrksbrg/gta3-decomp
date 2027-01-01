@@ -4,18 +4,7 @@
 CQuaternion&
 CQuaternion::operator=(CQuaternion const &rhs)
 {
-#ifdef GTA_PS2
-	__asm__ __volatile__("\n\
-		lq	$8,(%1)\n\
-		sq	$8,(%0)\n\
-		": : "r" (this), "r" (&rhs)
-		 : "$8", "memory");
-#else
-	x = rhs.x;
-	y = rhs.y;
-	z = rhs.z;
-	w = rhs.w;
-#endif
+	Copy(rhs);
 	return *this;
 }
 
@@ -42,20 +31,7 @@ CQuaternion::operator+=(CQuaternion const &right)
 const CQuaternion &
 CQuaternion::operator-=(CQuaternion const &right)
 {
-#ifdef GTA_PS2
-	__asm__ __volatile__("\n\
-		lqc2	vf01,(%0)\n\
-		lqc2	vf02,(%1)\n\
-		vsub	vf01,vf01,vf02\n\
-		sqc2	vf01,(%0)\n\
-		": : "r" (this), "r" (&right)
-		 : "memory");
-#else
-	x -= right.x;
-	y -= right.y;
-	z -= right.z;
-	w -= right.w;
-#endif
+	*this += -right;
 	return *this;
 }
 
