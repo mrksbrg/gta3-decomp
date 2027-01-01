@@ -127,10 +127,10 @@ public:
 	static bool    GetWaterLevel(CVector coors, float *pfOutLevel, bool bDontCheckZ) { return GetWaterLevel(coors.x, coors.y, coors.z, pfOutLevel, bDontCheckZ); }
 	static bool    GetWaterLevelNoWaves(float fX, float fY, float fZ, float *pfOutLevel);
 	static void    RenderWater();
-	static void    RenderOneFlatSmallWaterPoly    (float fX, float fY, float fZ, RwRGBA const &color);
-	static void    RenderOneFlatLargeWaterPoly    (float fX, float fY, float fZ, RwRGBA const &color);	
-	static void    RenderOneFlatHugeWaterPoly     (float fX, float fY, float fZ, RwRGBA const &color);
-	static void    RenderOneFlatExtraHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color);
+	static void    RenderOneFlatSmallWaterPoly    (const CVector &pos, RwRGBA const &color);
+	static void    RenderOneFlatLargeWaterPoly    (const CVector &pos, RwRGBA const &color);	
+	static void    RenderOneFlatHugeWaterPoly     (const CVector &pos, RwRGBA const &color);
+	static void    RenderOneFlatExtraHugeWaterPoly(const CVector &pos, RwRGBA const &color);
 	static void RenderOneWavySector(const CSectorPosition &position, RwRGBA const &color, bool bUnk = false);
 	static float   CalcDistanceToWater(float fX, float fY);
 	static void    RenderAndEmptyRenderBuffer();	
