@@ -36,6 +36,7 @@ import fixedorder  # noqa: E402
 import groupfirst  # noqa: E402
 import guard  # noqa: E402
 import handed  # noqa: E402
+import lateset  # noqa: E402
 import lookrow  # noqa: E402
 import machine  # noqa: E402
 import oneof  # noqa: E402
@@ -70,14 +71,17 @@ def fields_followed(recipe, files, base, tip):
     both = {f: tuple((t or "").replace("\r\n", "\n") for t in trial.texts(f, base, tip)) for f in files if f.endswith((".cpp", ".c", ".h"))}
     if everybranch.FIELDS_SUFFICE:
         both = {f: tuple(everybranch.never_built(t) for t in ab) for f, ab in both.items()}
+    late = lambda texts: lateset.problems(texts, tip) if lateset.ON else []  # a field without a start value (rule J)  # noqa: E731
+    if lateset.ON and recipe != taken.RESULTS and lateset.declared({f: b for f, (_, b) in both.items()}, set(taken.defined({f: b for f, (_, b) in both.items()})) - set(taken.defined({f: a for f, (a, _) in both.items()}))):
+        return ["a struct without start values is only for Recipe R"], ""
     parted = taken.with_settings(both)
     if parted:  # an #if inside the struct: it is another struct in each setting, so all is asked for each
         also = set().union(*[everybranch.atoms(c) - {"0", "1"} for cs in parted.values() for c in cs])
         most = []
-        bad = everybranch.by_logic(both, base, tip, taken.without_definitions(both, set(parted)), also, lambda texts: taken.of_one_setting(recipe, texts, set(parted), most))
+        bad = everybranch.by_logic(both, base, tip, taken.without_definitions(both, set(parted)), also, lambda texts: taken.of_one_setting(recipe, texts, set(parted), most) or late(texts))
         bad = bad or (["%s has fewer than %d fields in every setting" % (", ".join(sorted(parted)), taken.LEAST)] if max(most or [0]) < taken.LEAST else [])
     else:
-        bad = taken.problems(recipe, both) or everybranch.by_logic(both, base, tip, taken.without_definitions(both))
+        bad = taken.problems(recipe, both) or everybranch.by_logic(both, base, tip, taken.without_definitions(both), first=late if lateset.ON else None)
     return bad, "" if bad else "every field followed as a variable of its own, through every call and every #if branch"
 
 
