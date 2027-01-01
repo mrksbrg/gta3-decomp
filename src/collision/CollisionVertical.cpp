@@ -100,14 +100,23 @@ ProcessBoxAndSurface(const CColLine &line, const CColBox &box, CColPoint &point,
 #endif
 
 #ifdef VU_COLLISION
-static bool
-RegisterHit(const CVuVector &pnt, const CVuVector &normal, float dist, uint8 surface, CColPoint &point, float &coldist)
+// What the vector unit says about a triangle that it has checked
+struct VuTriangleHit
 {
-	if(dist < coldist){
-		point.point = pnt;
-		point.normal = normal;
-		point.Set(0, 0, surface, 0);
-		coldist = dist;
+	const CVuVector *pnt;
+	const CVuVector *normal;
+	float dist;
+	uint8 surface;
+};
+
+static bool
+RegisterHit(const VuTriangleHit &hit, CColPoint &point, float &coldist)
+{
+	if(hit.dist < coldist){
+		point.point = *hit.pnt;
+		point.normal = *hit.normal;
+		point.Set(0, 0, hit.surface, 0);
+		coldist = hit.dist;
 		return true;
 	}else
 		return false;
@@ -204,7 +213,7 @@ HitTrianglesVu(const VuVerticalLineAtModel &at, CColPoint &point, float &coldist
 		at.model->trianglePlanes[i].Unpack(vutri.plane);
 
 		if(GetVUresult(pnt, normal, dist)){
-			registeredCol = RegisterHit(pnt, normal, dist, lasttri->surface, point, coldist);
+			registeredCol = RegisterHit({ &pnt, &normal, dist, lasttri->surface }, point, coldist);
 		}else
 			registeredCol = false;
 
@@ -216,7 +225,7 @@ HitTrianglesVu(const VuVerticalLineAtModel &at, CColPoint &point, float &coldist
 		lasttri = tri;
 	}
 	if(lasttri && GetVUresult(pnt, normal, dist)){
-		registeredCol = RegisterHit(pnt, normal, dist, lasttri->surface, point, coldist);
+		registeredCol = RegisterHit({ &pnt, &normal, dist, lasttri->surface }, point, coldist);
 	}else
 		registeredCol = false;
 
