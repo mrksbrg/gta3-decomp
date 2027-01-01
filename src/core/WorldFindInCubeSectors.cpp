@@ -45,8 +45,7 @@ IsWantedInCube(bool bIsWanted, const CVector &entityPos, float fRadius, const CV
 }
 
 void
-CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &vecStartPos, const CVector &vecEndPos,
-                                              int16 *nIntersecting, int16 maxEntitiesToFind, CEntity **aEntities)
+CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CEntity *pEntity = (CEntity *)pNode->item;
@@ -54,8 +53,8 @@ CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &vec
 			pEntity->m_scanCode = GetCurrentScanCode();
 			float fRadius = pEntity->GetBoundRadius();
 			const CVector &entityPos = pEntity->GetPosition();
-			if(IsInCube(entityPos, fRadius, vecStartPos, vecEndPos) && *nIntersecting < maxEntitiesToFind) {
-				AddFoundEntity(aEntities, nIntersecting, pEntity);
+			if(IsInCube(entityPos, fRadius, vecStartPos, vecEndPos) && *found.count < found.max) {
+				AddFoundEntity(found.entities, found.count, pEntity);
 			}
 		}
 	}

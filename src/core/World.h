@@ -223,7 +223,7 @@ public:
 	static void FindObjectsKindaColliding(const CVector &position, const CSearchInRange &search, const CThingsToFind &things);
 	static void FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &position, const CSearchInRange &search);
 	static void FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found, const CThingsToFind &things);
-	static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& vecStartPos, const CVector& vecEndPos, int16* nIntersecting, int16 maxEntitiesToFind, CEntity** aEntities);
+	static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found);
 	static void FindObjectsIntersectingAngledCollisionBox(const CColBox &boundingBox, const CMatrix &matrix, const CVector &position, const CAngledBoxSearch &search);
 	static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CColBox& boundingBox, const CMatrix& matrix, const CVector& position, int16* nEntitiesFound, int16 maxEntitiesToFind, CEntity** aEntities);
 	static void FindMissionEntitiesIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found, const CMissionThingsToFind &things);
