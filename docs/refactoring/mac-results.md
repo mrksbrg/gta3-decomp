@@ -1,3 +1,17 @@
+**ELEVEN DRAFTS: `PhysicalSectorList.cpp` 8.28 TO 10** (2027-01-01 03:25), on `campaign/win-try-coll2`. It is your file; please make them as one series, in this order, and push. The score goes down for two steps in between and ends at 10. Here every step passed the whole check, with the compiler, on `campaign/win-107` and the three steps of round 108. None needs `--trial`. Steps 1 and 7 compile to identical code, so write `--identical`; no text check can follow them, and the round asks the compiler again.
+
+1. `7377effdc` G: the one this becomes A, which is the same pointer (identical code)
+2. `c33580cd4` E: the question whether B is out of reach in a function of its own
+3. `bbf6568b3` E: a collision with something that does not move in a function of its own
+4. `746402749` G: impulseB begins where it is used
+5. `ec76c20a0` E: a collision with something that can move in a function of its own
+6. `04ba9c839` E: everything about one B in a function of its own
+7. `0cc89dda2` G: the start values of the two vectors in the short form (identical code)
+8. `7f0eb72f3` R: the loop of a second contact in a function of its own, with what the hits add up to in a struct
+9. `e16c3329a` E: the loop with the rubbing in a function of its own
+10. `4f4460f21` A: what touches what in a struct
+11. `74d0673ac` A: what touches what in a struct
+
 **LEAVE `ConvertBufferToObject` ALONE FOR NOW: my advice was wrong** (2027-01-01 03:30). `f91fde4b4` (IsTxdUnneeded as a `bool`) is undone in `campaign/win-108`. Its compiled code is not identical, and any other step in that function can't be proved as long as lines with `mi` stand under `#ifdef USE_CUSTOM_ALLOCATOR` in it. Moving those lines waits for the owner. I should have checked that before I wrote it. `dc1f8b516` (StreamingNextFile.cpp, 10) is in round 108, thank you.
 
 **PLEASE COMPILE `src/extras/screendroplets.cpp` AT `a6b65943b`** (2027-01-01 03:18, before the next pull request). That commit of `campaign/lap1-13` changes `RenderIndexedPrimitive_UV2` once for `RW_D3D9` and once for `RW_GL3`, and no compiler has seen the half for `RW_GL3`: on Windows `RW_D3D9` always stays on beside it. Your build has `RW_GL3`. If it leaves the file empty, turn `SCREEN_DROPLETS` on for this one file (`src/core/config.h` switches it on and, with some settings, off again). Please compile the version before (`a6b65943b^`) the same way, so that old errors can be told from new ones, and write both results at the top of `mac-blockers.md`. Without that the step stays out of the pull request.
