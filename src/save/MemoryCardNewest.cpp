@@ -162,6 +162,24 @@ RememberIfNewest(T &file, CDate &date1, CDate &date2, char *filename)
 	}
 }
 
+template<class T> static bool
+FindDate(const T &file, CDate &date)
+{
+	if ( IsTimeSet(file._Modify) )
+	{
+		SetDate(date, file._Modify);
+		return true;
+	}
+	
+	if ( IsTimeSet(file._Create) )
+	{
+		SetDate(date, file._Create);
+		return true;
+	}
+	
+	return false;
+}
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -189,20 +207,8 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 		{
 			bool found = false;
 							
-			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Modify) )
+			if ( FindDate(Cards[CARD_ONE].table[entry], date1) )
 			{
-				SetDate(date1, Cards[CARD_ONE].table[entry]._Modify);
-				
-				if ( IsClosedSaveFile(Cards[CARD_ONE], entry) )
-				{
-					found = true;
-				}
-			}
-			else
-			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Create) )
-			{
-				SetDate(date1, Cards[CARD_ONE].table[entry]._Create);
-				
 				if ( IsClosedSaveFile(Cards[CARD_ONE], entry) )
 				{
 					found = true;
@@ -268,20 +274,8 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 		{
 			bool found = false;
 							
-			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Modify) )
+			if ( FindDate(Cards[CARD_ONE].table[entry], date1) )
 			{
-				SetDate(date1, Cards[CARD_ONE].table[entry]._Modify);
-				
-				if ( IsSaveFile(Cards[CARD_ONE], entry) )
-				{
-					found = true;
-				}
-			}
-			else
-			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Create) )
-			{
-				SetDate(date1, Cards[CARD_ONE].table[entry]._Create);
-				
 				if ( IsSaveFile(Cards[CARD_ONE], entry) )
 				{
 					found = true;
