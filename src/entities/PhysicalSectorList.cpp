@@ -410,6 +410,23 @@ CollideWithFixed(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 	return false;
 }
 
+// B can move
+static bool
+CollideWithLoose(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impulseA)
+{
+	float impulseB = -1.0f;
+
+	int numCollisions = CollideOnce(A, B, colpoints);
+	if(numCollisions <= 0)
+		return false;
+
+	CollideWithMovable(A, B, colpoints, numCollisions, impulseA, impulseB);
+
+	LeaveSimplePhysics(B);
+
+	return true;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -420,7 +437,6 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 	CPhysical *A, *B;
 	CObject *Aobj, *Bobj;
 	CPed *Aped, *Bped;
-	int numCollisions;
 	int j;
 	bool skipCollision, altcollision;
 	float impulseA = -1.0f;
@@ -459,22 +475,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else if(IsImmovable(B, altcollision)){
 				if(CollideWithFixed(A, B, aColPoints, impulseA))
 					return true;
-			}else{
-
-				// B can move
-
-				float impulseB = -1.0f;
-
-				numCollisions = CollideOnce(A, B, aColPoints);
-				if(numCollisions <= 0)
-					continue;
-
-				CollideWithMovable(A, B, aColPoints, numCollisions, impulseA, impulseB);
-
-				LeaveSimplePhysics(B);
-
+			}else if(CollideWithLoose(A, B, aColPoints, impulseA))
 				return true;
-			}
 			
 		}
 	}
