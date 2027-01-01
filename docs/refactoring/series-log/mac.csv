@@ -784,3 +784,4 @@ mac-782,src/core/GameTidyModels.cpp,smell Complex Method,2027-01-01 16:00,71a694
 mac-783,src/core/skyfs.c,smell Complex Method,2027-01-01 16:03,cf4d6734d1,6.86,8,2027-01-01 16:07,323bfc3280,7.32,kept
 mac-784,src/rw/MemoryHeap.cpp,smell Complex Method,2027-01-01 16:07,0dd3e15e1e,7.58,11,2027-01-01 16:13,cf8cc03af5,10.0,kept
 mac-785,src/core/skyfs.c,smell Complex Method,2027-01-01 16:13,da1127b4ba,7.32,3,2027-01-01 16:16,cbea4a5591,7.68,kept
+mac-786,src/core/Pad.h,smell Complex Method,2027-01-01 16:16,d56d92e8d1,9.44,,,,,open
