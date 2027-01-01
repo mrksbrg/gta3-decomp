@@ -84,12 +84,12 @@ CPhysical::ApplyFrictionTurnForce(const CVector &j, const CVector &p)
 }
 
 bool
-CPhysical::ApplySpringCollision(float springConst, CVector &springDir, CVector &point, float springRatio, float bias)
+CPhysical::ApplySpringCollision(const CSpring &spring, CVector &springDir, CVector &point)
 {
-	float compression = 1.0f - springRatio;
+	float compression = 1.0f - spring.springRatio;
 	if(compression > 0.0f){
 		float step = Min(CTimer::GetTimeStep(), 3.0f);
-		float impulse = -GRAVITY*m_fMass*step * springConst * compression * bias*2.0f;
+		float impulse = -GRAVITY*m_fMass*step * spring.springConst * compression * spring.bias*2.0f;
 		ApplyMoveForce(springDir*impulse);
 		ApplyTurnForce(springDir*impulse, point);
 	}

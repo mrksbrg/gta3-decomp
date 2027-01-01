@@ -20,6 +20,14 @@ struct SpeedsAfterHit
 	CVector *turnSpeed;
 };
 
+// How strong a spring of a wheel is, how far it is pressed, and how much of it this wheel gets
+struct CSpring
+{
+	float springConst;
+	float springRatio;
+	float bias;
+};
+
 class CPhysical : public CEntity
 {
 public:
@@ -150,7 +158,7 @@ public:
 	void ApplyFrictionTurnForce(float jx, float jy, float jz, float rx, float ry, float rz) { ApplyFrictionTurnForce(CVector(jx, jy, jz), CVector(rx, ry, rz)); }
 	void ApplyFrictionTurnForce(const CVector &j, const CVector &p);
 	// springRatio: 1.0 fully extended, 0.0 fully compressed
-	bool ApplySpringCollision(float springConst, CVector &springDir, CVector &point, float springRatio, float bias);
+	bool ApplySpringCollision(const CSpring &spring, CVector &springDir, CVector &point);
 	bool ApplySpringDampening(float damping, CVector &springDir, CVector &point, CVector &speed);
 	void ApplyGravity(void);
 	void ApplyFriction(void);

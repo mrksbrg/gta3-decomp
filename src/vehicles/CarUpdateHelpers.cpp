@@ -148,9 +148,9 @@ PushUpWithSprings(CAutomobile *car, CColModel *colModel, CVector *springDirectio
 			if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
 				bias = 1.0f - bias;
 
-			car->ApplySpringCollision(car->pHandling->fSuspensionForceLevel,
-				springDirections[i], contactPoints[i],
-				car->m_aSuspensionSpringRatio[i], bias);
+			car->ApplySpringCollision({ car->pHandling->fSuspensionForceLevel,
+				car->m_aSuspensionSpringRatio[i], bias },
+				springDirections[i], contactPoints[i]);
 			car->m_aWheelSkidmarkMuddy[i] =
 				car->m_aWheelColPoints[i].surfaceB == SURFACE_GRASS ||
 				car->m_aWheelColPoints[i].surfaceB == SURFACE_MUD_DRY ||
