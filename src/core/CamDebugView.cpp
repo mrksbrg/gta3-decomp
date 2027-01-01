@@ -41,6 +41,13 @@ StayInsideSectors(CCam *cam)
 		cam->Source.y += 1.0f;
 }
 
+static void
+LimitAlpha(CCam *cam)
+{
+	if(cam->Alpha > DEGTORAD(89.5f)) cam->Alpha = DEGTORAD(89.5f);
+	else if(cam->Alpha < DEGTORAD(-89.5f)) cam->Alpha = DEGTORAD(-89.5f);
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -97,13 +104,6 @@ UpdateSpeed(float &Speed)
 		Speed = 0.0f;
 	if(Speed > 70.0f) Speed = 70.0f;
 	if(Speed < -70.0f) Speed = -70.0f;
-}
-
-static void
-LimitAlpha(CCam *cam)
-{
-	if(cam->Alpha > DEGTORAD(89.5f)) cam->Alpha = DEGTORAD(89.5f);
-	else if(cam->Alpha < DEGTORAD(-89.5f)) cam->Alpha = DEGTORAD(-89.5f);
 }
 
 void
@@ -194,13 +194,6 @@ UpdateSpeed(float &Speed)
 		Speed = 0.0f;
 	if(Speed > 70.0f) Speed = 70.0f;
 	if(Speed < -70.0f) Speed = -70.0f;
-}
-
-static void
-LimitAlpha(CCam *cam)
-{
-	if(cam->Alpha > DEGTORAD(89.5f)) cam->Alpha = DEGTORAD(89.5f);
-	else if(cam->Alpha < DEGTORAD(-89.5f)) cam->Alpha = DEGTORAD(-89.5f);
 }
 
 void
