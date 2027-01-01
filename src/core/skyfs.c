@@ -428,6 +428,23 @@ CanReadDirectly(const skyFile *fp, const void *addr, int bytesRead2)
 	return bytesRead2 >= READBUFFERSIZE && ((uint)addr&0x3F)==0 && (fp->POS % 2048)==0;
 }
 
+static int
+ReadNextPart(skyFile *fp, void *addr, int bytesRead2)
+{
+	int cdpos;
+
+	// go through buffer.
+	// read exactly one buffer at cdoffset + cdpos
+	cdpos = fp->POS>>11;
+	fp->bufferPos = fp->POS - (cdpos<<11);
+	// have to adjust the amount we can read
+	if(fp->bufferPos + bytesRead2 > READBUFFERSIZE)
+		bytesRead2 = READBUFFERSIZE - fp->bufferPos;
+	ReadThroughBuffer(fp, addr, cdpos, bytesRead2);
+
+	return bytesRead2;
+}
+
 static size_t
 skyFread(void *addr, size_t size, size_t count, void *fptr)
 {
@@ -470,20 +487,11 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 #endif
 	{
 		while (numBytesToRead - bytesRead > 0) {
-			int cdpos;
-
 			bytesRead2 = numBytesToRead - bytesRead;
 			if(CanReadDirectly(fp, addr, bytesRead2)) {
 				bytesRead2 = ReadDirectly(fp, addr, bytesRead2);
 			} else {
-				// go through buffer.
-				// read exactly one buffer at cdoffset + cdpos
-				cdpos = fp->POS>>11;
-				fp->bufferPos = fp->POS - (cdpos<<11);
-				// have to adjust the amount we can read
-				if(fp->bufferPos + bytesRead2 > READBUFFERSIZE)
-					bytesRead2 = READBUFFERSIZE - fp->bufferPos;
-				ReadThroughBuffer(fp, addr, cdpos, bytesRead2);
+				bytesRead2 = ReadNextPart(fp, addr, bytesRead2);
 			}
 
 			addr = (void *) ((RwUInt8 *) addr + bytesRead2);
