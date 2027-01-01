@@ -72,6 +72,17 @@ LimitMaxSector(int sector, int numSectors)
 	return sector;
 }
 
+static bool
+FindsObject(CSector *sector, const CSphereToTest &sphere, const CThingsToHit &things, CEntity *&foundE)
+{
+	foundE = CWorld::TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS], { sphere.spherePos, sphere.radius, sphere.entityToIgnore, things.ignoreSomeObjects });
+	if(foundE) return true;
+
+	foundE = CWorld::TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], { sphere.spherePos, sphere.radius, sphere.entityToIgnore, things.ignoreSomeObjects });
+	if(foundE) return true;
+	return false;
+}
+
 CEntity *
 CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, const CThingsToHit &things)
 {
@@ -94,11 +105,8 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 			if(FindsBuildingVehicleOrPed(sector, { centre, radius, entityToIgnore, false }, things, foundE))
 				return foundE;
 			if(things.checkObjects) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS], { centre, radius, entityToIgnore, things.ignoreSomeObjects });
-				if(foundE) return foundE;
-
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], { centre, radius, entityToIgnore, things.ignoreSomeObjects });
-				if(foundE) return foundE;
+				if(FindsObject(sector, { centre, radius, entityToIgnore, false }, things, foundE))
+					return foundE;
 			}
 			if(!things.checkDummies)
 				continue;
