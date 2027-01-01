@@ -78,18 +78,12 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 					return foundE;
 			}
 			if(things.checkVehicles) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
-
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
+				if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_VEHICLES], &sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
+					return foundE;
 			}
 			if(things.checkPeds) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_PEDS], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
-
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_PEDS_OVERLAP], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
+				if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_PEDS], &sector->m_lists[ENTITYLIST_PEDS_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
+					return foundE;
 			}
 			if(things.checkObjects) {
 				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS], { centre, radius, entityToIgnore, things.ignoreSomeObjects });
@@ -100,11 +94,8 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 			}
 			if(!things.checkDummies)
 				continue;
-			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES], { centre, radius, entityToIgnore, false });
-			if(foundE) return foundE;
-
-			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], { centre, radius, entityToIgnore, false });
-			if(foundE) return foundE;
+			if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_DUMMIES], &sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
+				return foundE;
 		}
 	}
 	return foundE;
