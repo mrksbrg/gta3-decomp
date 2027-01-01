@@ -817,3 +817,4 @@ mac-815,src/rw/RwMatFX.cpp,smell Excess Number of Function Arguments,2027-01-01 
 mac-816,src/peds/PedFightStrike.cpp,smell Complex Method,2027-01-01 19:28,a79e79762e,8.73,12,2027-01-01 19:40,02bec9dfc9,10.0,kept,
 mac-817,src/core/ZoneCullPoints.cpp,smell Code Duplication,2027-01-01 19:40,f023d12f79,8.81,8,2027-01-01 19:49,c66b016ef8,9.68,kept,
 mac-818,src/save/PCSave.cpp,smell Complex Method,2027-01-01 19:51,d6bc8caeaf,9.22,0,2027-01-01 19:52,03637e584e,9.22,undone,
+mac-819,src/renderer/SpecialFXLights.cpp,smell Complex Method,2027-01-01 19:54,314c2ebfee,9.13,,,,,open,
