@@ -165,6 +165,16 @@ TidyUpIfRepeated(int recursion)
 		CGame::TidyUpMemory(false, true);
 }
 
+static void
+SortFreeBlock(HeapBlockDesc *block, uint32 initialsize, uint32 blocksize)
+{
+	if(initialsize != blocksize){
+		block->RemoveHeapFreeBlock();
+		HeapBlockDesc *pos = block->m_prev->FindSmallestFreeBlock(block->m_size);
+		block->InsertHeapFreeBlock(pos->m_prev);
+	}
+}
+
 void*
 CMemoryHeap::Malloc(uint32 size)
 {
@@ -203,11 +213,7 @@ CMemoryHeap::Malloc(uint32 size)
 		// has to be done here because block can be moved
 		next = block->m_next;
 #endif
-		if(initialsize != blocksize){
-			block->RemoveHeapFreeBlock();
-			HeapBlockDesc *pos = block->m_prev->FindSmallestFreeBlock(block->m_size);
-			block->InsertHeapFreeBlock(pos->m_prev);
-		}
+		SortFreeBlock(block, initialsize, blocksize);
 		if(block->m_size >= size){
 			// got space to allocate from!
 			block->RemoveHeapFreeBlock();
