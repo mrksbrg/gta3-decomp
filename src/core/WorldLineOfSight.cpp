@@ -64,14 +64,12 @@ ScanColumnDownwards(const SectorColumn &column, const LineSearch &search)
 }
 
 static void
-ScanColumn(int x, int y1, int y2, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
-           CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
-           bool ignoreSeeThrough, bool ignoreSomeObjects)
+ScanColumn(const SectorColumn &column, const LineSearch &search)
 {
-	if(y1 < y2)
-		ScanColumnUpwards({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+	if(column.y1 < column.y2)
+		ScanColumnUpwards(column, search);
 	else
-		ScanColumnDownwards({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
+		ScanColumnDownwards(column, search);
 }
 
 static void
@@ -116,7 +114,7 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 		return ProcessLineOfSightSector(*GetSector(xstart, ystart), LOSARGS);
 	} else if(xstart == xend) {
 		// Only step in y
-		ScanColumn(xstart, ystart, yend, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+		ScanColumn({ xstart, ystart, yend }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 		return dist < 1.0f;
 	} else if(ystart == yend) {
 		// Only step in x
@@ -129,12 +127,12 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 
 			y1 = ystart;
 			y2 = GetSectorIndexY((GetWorldX(xstart + 1) - point1.x) * m + point1.y);
-			ScanColumn(xstart, y1, y2, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+			ScanColumn({ xstart, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 
 			for(x = xstart + 1; x < xend; x++) {
 				y1 = y2;
 				y2 = GetSectorIndexY((GetWorldX(x + 1) - point1.x) * m + point1.y);
-				ScanColumn(x, y1, y2, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+				ScanColumn({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 			}
 		} else {
 			// Step from right to left
@@ -142,18 +140,18 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 
 			y1 = ystart;
 			y2 = GetSectorIndexY((GetWorldX(xstart) - point1.x) * m + point1.y);
-			ScanColumn(xstart, y1, y2, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+			ScanColumn({ xstart, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 
 			for(x = xstart - 1; x > xend; x--) {
 				y1 = y2;
 				y2 = GetSectorIndexY((GetWorldX(x) - point1.x) * m + point1.y);
-				ScanColumn(x, y1, y2, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+				ScanColumn({ x, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 			}
 		}
 
 		y1 = y2;
 		y2 = yend;
-		ScanColumn(xend, y1, y2, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+		ScanColumn({ xend, y1, y2 }, { &point1, &point2, &point, &dist, &entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 		return dist < 1.0f;
 	}
 
