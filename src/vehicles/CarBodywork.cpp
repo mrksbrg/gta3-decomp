@@ -227,6 +227,25 @@ DamageWingPiece(CAutomobile *car, uint16 damagedPiece, CVector &pos, float impul
 }
 
 static void
+DamageWindscreenOrWheel(CAutomobile *car, uint16 damagedPiece, CVector &pos, float impulse, float impulseMult, bool &doubleMoney)
+{
+	switch(damagedPiece){
+	case CAR_PIECE_WHEEL_LF:
+	case CAR_PIECE_WHEEL_LR:
+	case CAR_PIECE_WHEEL_RF:
+	case CAR_PIECE_WHEEL_RR:
+		break;
+
+	case CAR_PIECE_WINDSCREEN:
+		DamageWindscreen(car, impulse, impulseMult, doubleMoney);
+		break;
+	default:
+		DamageWingPiece(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
+		break;
+	}
+}
+
+static void
 DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubleMoney)
 {
 	CVector pos(0.0f, 0.0f, 0.0f);
@@ -254,17 +273,8 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 		}
 		break;
 
-	case CAR_PIECE_WHEEL_LF:
-	case CAR_PIECE_WHEEL_LR:
-	case CAR_PIECE_WHEEL_RF:
-	case CAR_PIECE_WHEEL_RR:
-		break;
-
-	case CAR_PIECE_WINDSCREEN:
-		DamageWindscreen(car, impulse, impulseMult, doubleMoney);
-		break;
 	default:
-		DamageWingPiece(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
+		DamageWindscreenOrWheel(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
 		break;
 	}
 }
