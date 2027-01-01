@@ -1120,7 +1120,56 @@ def in_one_way(text, truth):
     return "\n".join(rows)
 
 
+def same_heads(text):
+    """{function: [(first line, last line, words up to the body, the #ifs around it)]} of the functions that stand more than once with the same
+    parameters, each under #ifs of its own. No build has two of them: the compiler would refuse the second."""
+    text, found, now, around = text.replace("\r\n", "\n"), collections.defaultdict(list), [], []
+    for l in cppscan.blank(text, True).split("\n"):
+        m = BRANCH.match(l)
+        if m and m.group(1).startswith("if"):
+            now = now + [" ".join(l.split())]
+        elif m:
+            now = now[:-1] + ([now[-1] + " | " + " ".join(l.split())] if m.group(1) != "endif" and now else [])
+        around.append(tuple(now))
+    for g in splits.functions(text):
+        t = [w for w, _ in words(g.text)]
+        head = t[:t.index("{")] if "{" in t else t
+        found[g.name].append((g.start, g.end, head, around[g.start - 1]))
+    return {n: x for n, x in found.items() if len(x) > 1 and all(y[2] == x[0][2] for y in x) and len({y[3] for y in x}) == len(x) and all(y[3] for y in x)}
+
+
+def one_of_each(old, new):
+    """[(old, new)] with only one of the functions that stand once per build: every line keeps its number, and the first pair has the first
+    of them, and so on. Each body is in one pair, so nothing stays unread. None if there are none, or not the same number before and after."""
+    twins = [(f, n) for f in new for n, x in same_heads(new[f]).items() if len(same_heads(old.get(f, "")).get(n, ())) == len(x)
+             and [y[3] for y in same_heads(old[f])[n]] == [y[3] for y in x] and same_heads(old[f])[n][0][2] != x[0][2]]
+    if len(twins) != 1:
+        return None
+    (f, n), out = twins[0], []
+    for k in range(len(same_heads(new[f])[n])):
+        pair = []
+        for texts in old, new:
+            rows = texts[f].replace("\r\n", "\n").split("\n")
+            for i, (first, last, _, _) in enumerate(same_heads(texts[f])[n]):
+                if i != k:
+                    rows[first - 1:last] = [""] * (last - first + 1)
+            pair.append({**texts, f: "\n".join(rows)})
+        out.append(tuple(pair))
+    return out
+
+
 def compare(old, new, others, effects, safe=lambda name, var: False):
+    """compare_texts(), once for each function that stands once per build"""
+    pairs, reads = one_of_each(old, new), []
+    for a, b in pairs or [(old, new)]:
+        bad, read = compare_texts(a, b, others, effects, safe)
+        if bad:
+            return bad, read
+        reads += [x for x in read if x not in reads]
+    return [], reads
+
+
+def compare_texts(old, new, others, effects, safe):
     """-> (problems, what a person has to read). `old`, `new`: {file: text} of the step, `others`: the rest of src/. With an #if between
     the arguments of a call, all is asked once for each way to choose those lines (the owner, 30 December 2026). `safe`: see held()."""
     new = {f: with_lists(t, old.get(f)) if f.endswith(".cpp") else t for f, t in new.items()}
