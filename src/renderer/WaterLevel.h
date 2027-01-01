@@ -122,8 +122,8 @@ public:
 	static bool    WaterLevelAccordingToRectangles(float fX, float fY, float *pfOutLevel = nil);
 	static bool    TestVisibilityForFineWaterBlocks(const CVector &worldPos);
 	static void    RemoveIsolatedWater();
-	static bool    GetWaterLevel(float fX, float fY, float fZ, float *pfOutLevel, bool bDontCheckZ);
-	static bool    GetWaterLevel(CVector coors, float *pfOutLevel, bool bDontCheckZ) { return GetWaterLevel(coors.x, coors.y, coors.z, pfOutLevel, bDontCheckZ); }
+	static bool    GetWaterLevel(float fX, float fY, float fZ, float *pfOutLevel, bool bDontCheckZ) { return GetWaterLevel(CVector(fX, fY, fZ), pfOutLevel, bDontCheckZ); }
+	static bool    GetWaterLevel(CVector coors, float *pfOutLevel, bool bDontCheckZ);
 	static bool    GetWaterLevelNoWaves(float fX, float fY, float fZ, float *pfOutLevel);
 	static void    RenderWater();
 	static void    RenderOneFlatSmallWaterPoly    (float fX, float fY, float fZ, RwRGBA const &color);

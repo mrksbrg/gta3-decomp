@@ -27,10 +27,10 @@
 extern bool gbDontRenderWater;
 
 bool
-CWaterLevel::GetWaterLevel(float fX, float fY, float fZ, float *pfOutLevel, bool bDontCheckZ)
+CWaterLevel::GetWaterLevel(CVector coors, float *pfOutLevel, bool bDontCheckZ)
 {
-	int32 x = WATER_HUGE_X(fX);
-	int32 y = WATER_HUGE_Y(fY);
+	int32 x = WATER_HUGE_X(coors.x);
+	int32 y = WATER_HUGE_Y(coors.y);
 	
 	ASSERT( x >= 0 && x < HUGE_SECTOR_SIZE );
 	ASSERT( y >= 0 && y < HUGE_SECTOR_SIZE );
@@ -48,7 +48,7 @@ CWaterLevel::GetWaterLevel(float fX, float fY, float fZ, float *pfOutLevel, bool
 	float fWave = Sin
 	(
 		/*( WATER_UNSIGN_Y(fY) - float(y) * MAX_HUGE_SECTORS + WATER_UNSIGN_X(fX) - float(x) * MAX_HUGE_SECTORS )*/ // VC
-		(float)( ((int32)fX & (MAX_HUGE_SECTORS-1)) + ((int32)fY & (MAX_HUGE_SECTORS-1)) )
+		(float)( ((int32)coors.x & (MAX_HUGE_SECTORS-1)) + ((int32)coors.y & (MAX_HUGE_SECTORS-1)) )
 		* (TWOPI / MAX_HUGE_SECTORS ) + fAngle
 	);
 
@@ -56,7 +56,7 @@ CWaterLevel::GetWaterLevel(float fX, float fY, float fZ, float *pfOutLevel, bool
 	
 	*pfOutLevel += fWave * fWindFactor;
 
-	if ( bDontCheckZ == false && (*pfOutLevel - fZ) > 3.0f )
+	if ( bDontCheckZ == false && (*pfOutLevel - coors.z) > 3.0f )
 	{
 		*pfOutLevel = 0.0f;
 		return false;
