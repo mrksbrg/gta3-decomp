@@ -761,3 +761,4 @@ mac-759,src/core/ControllerSettingsFile.cpp,smell Complex Method,2027-01-01 10:3
 mac-760,src/core/CamLook.cpp,smell Code Duplication,2027-01-01 13:58,0242adc924,9.38,5,2027-01-01 14:03,7117919a10,10.0,kept
 mac-761,src/control/Script5CollectiveLocateCar.cpp,smell Primitive Obsession,2027-01-01 14:03,832654fb29,9.68,1,2027-01-01 14:04,08dfdfc246,10.0,kept
 mac-762,src/control/Script5CollectiveLocatePlayer.cpp,smell Primitive Obsession,2027-01-01 14:05,41298a0dec,9.68,1,2027-01-01 14:05,f29f6750ee,10.0,kept
+mac-763,src/control/SceneEditCommand.cpp,smell Complex Method,2027-01-01 14:06,2394373b2e,9.26,,,,,open
