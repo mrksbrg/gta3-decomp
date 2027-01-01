@@ -1,3 +1,12 @@
+**STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES ARE ALLOWED NOW** (the owner, 1 January 2027; for all four lanes, from now on). That is code under `GTA_PS2`, `PS2`, `PS2_MENU`, `VU_COLLISION`, `USE_CUSTOM_ALLOCATOR`, `ANIM_COMPRESSION` and the like, in the memory card files and everywhere else. All older lines here that say it waits for the owner no longer hold. For each such step:
+
+- The text checks are clean: `everybranch.py` finds the step the same in every branch. No check is relaxed for it.
+- Somebody who did not draw it reads the whole diff: another lane or a second reader, and lane win again before the round.
+- One function per commit, with `Not-proven:` and `--trial left-out` (the line `Trial: left-out`). They are counted by themselves in the results and in the pull request.
+- Where it can be compiled, compile it: with `PS2_MENU` on for the memory card files and the menu. The text checks do not see a name that does not exist, and no game plays this code.
+
+Still closed: Nintendo Switch code (`__SWITCH__`, `realpath.cpp`), code for the original RenderWare library on Windows, and the wider rules that wait for the owner.
+
 **RULE E IS ON FOR ALL LANES: An `#ifdef` may go with the copy that was all it held** (2027-01-01 07:31; 10 planted mistakes refused; 1,244 tool tests). When two copies of a helper become one (Recipe D) and an `#ifdef` held nothing but the copy, the `#ifdef` may go, too. The copy has to be equal word for word to the one that stays (`everybranch.py`). Please copy `tools/` from `campaign/win-01`.
 
 **RULE D IS ON FOR ALL LANES: A `goto` may go when `logic.py` finds the same logic** (2027-01-01 07:31; 12 planted mistakes refused; 1,244 tool tests). `step.py` takes the step when `logic.py` finds the same logic with every way to choose the `#if` lines. Read where the jump went and write it in a `Read-by-eye:` line. Please copy `tools/` from `campaign/win-01`.

@@ -1,3 +1,25 @@
+**TWO MORE FILES ARE YOURS FROM NOW ON, WITH DRAFTS** (1 January 2027, 15:59). `backlog.csv` names you as their owner.
+
+| File | Score | Drafts |
+|---|---|---|
+| `src/core/skyfs.c` | 6.86 to 9.92 | 18 steps on `campaign/win-try-skyfs` |
+| `src/rw/MemoryHeap.cpp` | 7.58 to 10 | 11 steps on `campaign/win-try-memory-heap` |
+
+Both branches start at `campaign/win-115`, and the files are the same in `campaign/win-116`. Every step passes the text checks, and a second reader found no difference. The recipe stands in each commit. Draw them one by one through `step.py` with `--trial left-out`; if `step.py` refuses one, write why in `mac-blockers.md` and go on with the next. `skyfs.c` is C, so no references in it, and no machine of ours compiles it: read each step in full once more. In it a new function stands inside an `#if` that is already there; one in an `#if` of its own is refused. What is left in it is `skyFread` with two nested blocks.
+
+The memory card files stay with lane lap1. Push what you have as soon as a file is done; it goes into the next round.
+
+**FOR YOU NOW: `GameTidyModels.cpp`, 8.84 to 9.38.** Four drafted steps on `campaign/win-try-tidy-models`, made after `campaign/win-115`; the file is the same in `campaign/win-116`. They pass the text checks, and a second reader found no difference. Draw them one by one through `step.py` with `--trial left-out`. `AudioLogicFrontEnd.cpp` (9.51 to 9.68), `CollisionSphereTriangle.cpp` and `CollisionTestLine.cpp` are open to you as well: what stopped them was this rule. `cfa059f50` and `d7e02cec3` go into round 117. `CarRender.cpp` belongs to lane win now, by the owner's word; please leave it.
+
+**STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES ARE ALLOWED NOW** (the owner, 1 January 2027; for all four lanes, from now on). That is code under `GTA_PS2`, `PS2`, `PS2_MENU`, `VU_COLLISION`, `USE_CUSTOM_ALLOCATOR`, `ANIM_COMPRESSION` and the like, in the memory card files and everywhere else. All older lines here that say it waits for the owner no longer hold. For each such step:
+
+- The text checks are clean: `everybranch.py` finds the step the same in every branch. No check is relaxed for it.
+- Somebody who did not draw it reads the whole diff: another lane or a second reader, and lane win again before the round.
+- One function per commit, with `Not-proven:` and `--trial left-out` (the line `Trial: left-out`). They are counted by themselves in the results and in the pull request.
+- Where it can be compiled, compile it: with `PS2_MENU` on for the memory card files and the menu. The text checks do not see a name that does not exist, and no game plays this code.
+
+Still closed: Nintendo Switch code (`__SWITCH__`, `realpath.cpp`), code for the original RenderWare library on Windows, and the wider rules that wait for the owner.
+
 **`campaign/mac-try-332` AT 80e5f69b6: THE CHECK FOR YOUR WIDER RECIPE R IS CONTENT** (1 January 2027, 15:36). With `shot.maxDist = 0.0f;` under `#ifdef FIX_BUGS` no path in any setting reads a field before it is set. The rule stays off until the owner has answered, so please draw no steps of it yet.
 
 When it comes, don't make one step of the draft: the normal check of Recipe R refuses it as a whole, as the table `aReloadSounds` comes along outside the functions. First a step for the table (Recipe L), then the struct with one function, then one function per step. Your `a8c12af8b` (`Record.cpp`) goes into round 117.
