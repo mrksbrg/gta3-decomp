@@ -73,6 +73,35 @@ CopyComponent(const char *start, const char *end, tResolvedPath &path)
    *path.dest = '\0';
 }
 
+static bool
+MakeRoom(const char *resolved, ptrdiff_t length, long int path_max, tResolvedPath &path)
+{
+   size_t new_size;
+   ptrdiff_t dest_offset = path.dest - path.start;
+   char *new_rpath;
+
+   if (resolved)
+   {
+      if (path.dest > path.start + 1)
+         path.dest--;
+      *path.dest = '\0';
+      return true;
+   }
+   new_size = path.limit - path.start;
+   if (length + 1 > path_max)
+      new_size += length + 1;
+   else
+      new_size += path_max;
+   new_rpath = (char *)realloc(path.start, new_size);
+   if (!new_rpath)
+      return true;
+   path.start = new_rpath;
+   path.limit = path.start + new_size;
+
+   path.dest = path.start + dest_offset;
+   return false;
+}
+
 char *realpath(const char *name, char *resolved)
 {
    const char *start, *end;
@@ -134,34 +163,12 @@ char *realpath(const char *name, char *resolved)
       }
       else
       {
-         size_t new_size;
-
          AddSeparatorIfMissing(path.dest);
 
          if (path.dest + (end - start) >= path.limit)
          {
-            ptrdiff_t dest_offset = path.dest - path.start;
-            char *new_rpath;
-
-            if (resolved)
-            {
-               if (path.dest > path.start + 1)
-                  path.dest--;
-               *path.dest = '\0';
+            if (MakeRoom(resolved, end - start, path_max, path))
                goto error;
-            }
-            new_size = path.limit - path.start;
-            if (end - start + 1 > path_max)
-               new_size += end - start + 1;
-            else
-               new_size += path_max;
-            new_rpath = (char *)realloc(path.start, new_size);
-            if (!new_rpath)
-               goto error;
-            path.start = new_rpath;
-            path.limit = path.start + new_size;
-
-            path.dest = path.start + dest_offset;
          }
 
          CopyComponent(start, end, path);
