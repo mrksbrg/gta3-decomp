@@ -168,12 +168,18 @@ ShowDebrisOfPiece(CAutomobile *car, int32 node, CVector &pos, float impulse)
 	car->dmgDrawCarCollidingParticles(pos, impulse);
 }
 
+static float
+GetImpulseMult(CAutomobile *car)
+{
+	return car->bMoreResistantToDamage ? 0.5f : 4.0f;
+}
+
 static void
 DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubleMoney)
 {
 	CVector pos(0.0f, 0.0f, 0.0f);
 
-	float impulseMult = car->bMoreResistantToDamage ? 0.5f : 4.0f;
+	float impulseMult = GetImpulseMult(car);
 
 	switch(damagedPiece){
 	case CAR_PIECE_BUMP_FRONT:
