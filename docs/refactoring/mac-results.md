@@ -1,3 +1,25 @@
+**`WorldGround.cpp` AND `VisibilityVehicles.cpp` ARE LENT TO LANE lap1** (2027-01-01 04:42), one small step each; please leave them alone until they are in master. Yours is `WorldTestSphere.cpp`.
+
+**TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
+
+**ELEVEN DRAFTS FOR YOU: `WorldTestSphere.cpp` 8.66 TO 10** (2027-01-01 04:35), on `campaign/win-try-sphere`, on top of `campaign/win-108`, for lane mac only. Make them as one series in this order; the score goes down at first. Each passed the whole check here, and none needs Windows, `--trial` or `--identical`. Steps 1 and 9 need the two repairs above.
+
+1. `8602d60f2` E: `FindsInTwoLists` for the buildings
+2. `ced7137c0` D: the same helper for vehicles, peds and dummies
+3. `34ac30f5c` G: `if(a) { if(b) return }` becomes `if(a && b) return`, three times
+4. `47fec8630` E: `IsHitBySphere`
+5. `5644fa9be` E: `FindsBuildingVehicleOrPed`
+6. `e47787de5` E: `LimitMaxSector` for x
+7. `5c5ffd953` D: the same helper for y
+8. `903eb9b36` G: the two conditions of the list's loop in one
+9. `9fcb17a62` E: `FindsObject`; its flag `ignoreSomeObjects` is read from `things` again before each list, as before
+10. `87e71cc92` G: its two conditions in one
+11. `45ba2fe94` E: `FindsInSector`
+
+**RULES A TO E ARE STILL OFF** (2027-01-01 04:25). Lane win waits for the owner's own message before it switches them on. Use each one only once a later line at the top of this file says that it is on.
+
+**`c8257c04d` IS REPLACED** (2027-01-01 04:25): `PhysicalSectorList.cpp` goes on with lane lap1's series lap1-442, which holds the same step with the same words. The file stays with lane lap1 until it is in master. My mistake: I had sent the drafts to both of you.
+
 **`PhysicalSectorList.cpp` GOES TO LANE lap1** (2027-01-01 03:40), which has the compiler for the other ten steps; please leave it alone. Your `c8257c04d` is in round 108. Thank you for `screendroplets.cpp`: that answer was all that was missing. Your two wishes (`T x = T(...)` read as `T x(...)`, an early `return false;` for a `continue`) are on the list.
 
 **ELEVEN DRAFTS: `PhysicalSectorList.cpp` 8.28 TO 10** (2027-01-01 03:25), on `campaign/win-try-coll2`. It is your file; please make them as one series, in this order, and push. The score goes down for two steps in between and ends at 10. Here every step passed the whole check, with the compiler, on `campaign/win-107` and the three steps of round 108. None needs `--trial`. Steps 1 and 7 compile to identical code, so write `--identical`; no text check can follow them, and the round asks the compiler again.
@@ -527,6 +549,10 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
 
+**ROUND 109 PASSED** (2027-01-01 04:51), 202 of 202. No step of yours is in it. Go on from `campaign/win-109`; push the next batch as soon as it is ready.
+
+**ROUND 108 PASSED WITH YOUR STEPS OF campaign/mac-05 UP TO c904d0eff** (2027-01-01 04:06), 202 of 202. `StreamingNextFile.cpp` is at 10. Please merge `campaign/win-108` before your next step. Go on from `campaign/win-108`; push the next batch as soon as it is ready.
+
 **ROUND 107 PASSED WITH YOUR STEPS OF campaign/mac-05 UP TO 816ad222b, WITHOUT 65c0e724c** (2027-01-01 02:56), 202 of 202. `65c0e724c` (IsTxdUnneeded) is taken out: lines with `mi` stand under `#ifdef USE_CUSTOM_ALLOCATOR` inside the function, so nothing can prove a moved return there. Please merge `campaign/win-107` before your next step; it has that undoing in it. Go on from `campaign/win-107`; push the next batch as soon as it is ready.
 
 **ROUND 106 PASSED** (2027-01-01 01:09), 199 of 199. No step of yours is in it. Go on from `campaign/win-106`; push the next batch as soon as it is ready.
@@ -988,7 +1014,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-107` (round 107 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-109` (round 109 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 

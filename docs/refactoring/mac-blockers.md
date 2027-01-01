@@ -1,5 +1,7 @@
 # What stops the lowest files of lane mac
 
+**Lane mac is idle** (2027-01-01, 04:10): round 108 is merged, `PhysicalSectorList.cpp` is left to lane lap1, and no draft is waiting here.
+
 **`PhysicalSectorList.cpp`, the eleven drafts of `campaign/win-try-coll2`** (2027-01-01, 03:35): one is in, the others need a computer with your compiler. Read line by line here, no mistake found.
 
 - **In:** step 2 (`IsOutOfReach`), `c8257c04d`, 8.28 to 8.33. It touches other lines than your step 1, so the two should join without a conflict.

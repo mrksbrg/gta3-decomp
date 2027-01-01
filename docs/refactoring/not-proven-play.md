@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1763 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1765 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -512,6 +512,8 @@ Start the game, change the resolution, window and full screen, and leave it with
 `glfw.cpp` is not part of the Windows build. It compiles and links on macOS (full build of 4e47a6ee2, Release, macosx-arm64-librw_gl3_glfw-oal), but nobody has played with it: play these on a Mac.
 
 - risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `TexRead.cpp`, 62b84ec534
+- risk 80: `FlushBuffer`, `RenderIndexedPrimitive_UV2` in `screendroplets.cpp`, a6b65943b4
+- risk 66: `ScreenDroplets::NewDrop`, `ScreenDroplets::FillScreen`, `ScreenDroplets::FillScreenMoving`, `SplashDrops` in `screendroplets.cpp`, dbc21a8ae3
 - risk 52: `CPostFX::Render`, `EnsureBuffersAreOpen` in `postfx.cpp`, fa92639b97
 - risk 50: `RwRenderStateSet` in `fake.cpp`, 9025c21757
 - risk 50: `RwRenderStateGet` in `fake.cpp`, d0f5cd4c54
@@ -1710,6 +1712,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/control/Pickups.cpp`, `src/core/PlayerInfo.cpp`, `src/renderer/SpecialFX.cpp`, 0774607f5c: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/rw/VisibilityPlugins.cpp`, 653669669b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend.cpp`, `src/core/Frontend_PS2.cpp`, `src/core/Game.cpp`, `src/core/GameRestart.cpp`, `src/core/GameStart.cpp`, `src/core/Streaming.cpp`, `src/core/main.cpp`, `src/core/mainEvents.cpp`, `src/core/mainSplash.cpp`, `src/rw/TexRead.cpp`, 62b84ec534: the same in every #if branch, also in those that the played build leaves out (argmap.py)
+- `src/extras/screendroplets.cpp`, a6b65943b4: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/core/Timer.cpp`, c35a14a2c8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend.cpp`, 48c95cd9d0: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/core/Frontend.cpp`, c84c0c3929: the same in every #if branch, also in those that the played build leaves out (samewords.py)

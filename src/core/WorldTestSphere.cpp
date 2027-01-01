@@ -35,6 +35,69 @@ LimitMinSector(const CVector &centre, float radius, int &minX)
 	return minY;
 }
 
+static bool
+FindsInTwoLists(CPtrList *list, CPtrList *overlapList, const CSphereToTest &sphere, CEntity *&foundE)
+{
+	foundE = CWorld::TestSphereAgainstSectorList(*list, sphere);
+	if(foundE) return true;
+
+	foundE = CWorld::TestSphereAgainstSectorList(*overlapList, sphere);
+	if(foundE) return true;
+	return false;
+}
+
+static bool
+FindsBuildingVehicleOrPed(CSector *sector, const CSphereToTest &sphere, const CThingsToHit &things, CEntity *&foundE)
+{
+	if(things.checkBuildings &&
+	   FindsInTwoLists(&sector->m_lists[ENTITYLIST_BUILDINGS], &sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], sphere, foundE))
+		return true;
+	if(things.checkVehicles &&
+	   FindsInTwoLists(&sector->m_lists[ENTITYLIST_VEHICLES], &sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], sphere, foundE))
+		return true;
+	if(things.checkPeds &&
+	   FindsInTwoLists(&sector->m_lists[ENTITYLIST_PEDS], &sector->m_lists[ENTITYLIST_PEDS_OVERLAP], sphere, foundE))
+		return true;
+	return false;
+}
+
+static int
+LimitMaxSector(int sector, int numSectors)
+{
+#ifdef FIX_BUGS
+	if(sector >= numSectors) sector = numSectors - 1;
+#else
+	if(sector >= numSectors) sector = numSectors;
+#endif
+	return sector;
+}
+
+static bool
+FindsObject(CSector *sector, const CSphereToTest &sphere, const CThingsToHit &things, CEntity *&foundE)
+{
+	foundE = CWorld::TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS], { sphere.spherePos, sphere.radius, sphere.entityToIgnore, things.ignoreSomeObjects });
+	if(foundE) return true;
+
+	foundE = CWorld::TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], { sphere.spherePos, sphere.radius, sphere.entityToIgnore, things.ignoreSomeObjects });
+	if(foundE) return true;
+	return false;
+}
+
+static bool
+FindsInSector(CSector *sector, const CSphereToTest &sphere, const CThingsToHit &things, CEntity *&foundE)
+{
+	if(FindsBuildingVehicleOrPed(sector, sphere, things, foundE))
+		return true;
+	if(things.checkObjects &&
+	   FindsObject(sector, sphere, things, foundE))
+		return true;
+	if(!things.checkDummies)
+		return false;
+	if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_DUMMIES], &sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], sphere, foundE))
+		return true;
+	return false;
+}
+
 CEntity *
 CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, const CThingsToHit &things)
 {
@@ -44,59 +107,18 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	int minY = LimitMinSector(centre, radius, minX);
 
 	int maxX = GetSectorIndexX(centre.x + radius);
-#ifdef FIX_BUGS
-	if(maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;
-#else
-	if(maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X;
-#endif
+	maxX = LimitMaxSector(maxX, NUMSECTORS_X);
 
 	int maxY = GetSectorIndexY(centre.y + radius);
-#ifdef FIX_BUGS
-	if(maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y - 1;
-#else
-	if(maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y;
-#endif
+	maxY = LimitMaxSector(maxY, NUMSECTORS_Y);
 
 	AdvanceCurrentScanCode();
 
 	for(int curY = minY; curY <= maxY; curY++) {
 		for(int curX = minX; curX <= maxX; curX++) {
 			CSector *sector = GetSector(curX, curY);
-			if(things.checkBuildings) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
-
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
-			}
-			if(things.checkVehicles) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
-
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
-			}
-			if(things.checkPeds) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_PEDS], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
-
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_PEDS_OVERLAP], { centre, radius, entityToIgnore, false });
-				if(foundE) return foundE;
-			}
-			if(things.checkObjects) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS], { centre, radius, entityToIgnore, things.ignoreSomeObjects });
-				if(foundE) return foundE;
-
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], { centre, radius, entityToIgnore, things.ignoreSomeObjects });
-				if(foundE) return foundE;
-			}
-			if(!things.checkDummies)
-				continue;
-			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES], { centre, radius, entityToIgnore, false });
-			if(foundE) return foundE;
-
-			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], { centre, radius, entityToIgnore, false });
-			if(foundE) return foundE;
+			if(FindsInSector(sector, { centre, radius, entityToIgnore, false }, things, foundE))
+				return foundE;
 		}
 	}
 	return foundE;
@@ -120,6 +142,30 @@ ReachesCar(float distance, CEntity *e, CColModel *eCol, float radius)
 {
 	return e->IsVehicle() && IsCarButNoDodo(e) &&
 		radius + eCol->boundingBox.max.x > distance;
+}
+
+static bool
+IsHitBySphere(CEntity *e, CMatrix &sphereMat, CColModel &OurColModel, const CSphereToTest &sphere)
+{
+#ifdef FIX_BUGS
+	CVector diff = sphere.spherePos - e->GetBoundCentre();
+#else
+	CVector diff = sphere.spherePos - e->GetPosition();
+#endif
+	float distance = diff.Magnitude();
+
+	if(e->GetBoundRadius() + sphere.radius > distance) {
+		CColModel *eCol = CModelInfo::GetColModel(e->GetModelIndex());
+		int collidedSpheres =
+		    CCollision::ProcessColModels(sphereMat, OurColModel, e->GetMatrix(), *eCol,
+		                                 gaTempSphereColPoints, nil, nil);
+
+		if(collidedSpheres != 0 ||
+		   (ReachesCar(distance, e, eCol, sphere.radius))) {
+			return true;
+		}
+	}
+	return false;
 }
 
 CEntity *
@@ -153,26 +199,9 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, const CSphereToTest &sphere)
 		if(e->m_scanCode != GetCurrentScanCode()) {
 			e->m_scanCode = GetCurrentScanCode();
 
-			if(CanSphereHit(e, sphere.entityToIgnore, sphere.ignoreSomeObjects)) {
-#ifdef FIX_BUGS
-				CVector diff = sphere.spherePos - e->GetBoundCentre();
-#else
-				CVector diff = sphere.spherePos - e->GetPosition();
-#endif
-				float distance = diff.Magnitude();
-
-				if(e->GetBoundRadius() + sphere.radius > distance) {
-					CColModel *eCol = CModelInfo::GetColModel(e->GetModelIndex());
-					int collidedSpheres =
-					    CCollision::ProcessColModels(sphereMat, OurColModel, e->GetMatrix(), *eCol,
-					                                 gaTempSphereColPoints, nil, nil);
-
-					if(collidedSpheres != 0 ||
-					   (ReachesCar(distance, e, eCol, sphere.radius))) {
-						return e;
-					}
-				}
-			}
+			if(CanSphereHit(e, sphere.entityToIgnore, sphere.ignoreSomeObjects) &&
+			   IsHitBySphere(e, sphereMat, OurColModel, sphere))
+				return e;
 		}
 	}
 
