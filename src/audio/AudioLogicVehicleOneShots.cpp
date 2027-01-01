@@ -469,6 +469,28 @@ ChooseOffRoadOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneSh
 }
 
 static bool
+ChooseBombOneShot(cAudioManager *audio, cVehicleParams &params, tVehicleOneShot &shot)
+{
+	switch (shot.event) {
+	case SOUND_BOMB_TIMED_ACTIVATED:
+	case SOUND_55:
+	case SOUND_BOMB_ONIGNITION_ACTIVATED:
+	case SOUND_BOMB_TICK:
+		SetBombArmedSound(audio, shot);
+		break;
+	case SOUND_CAR_BOMB_TICK:
+		SetBombTickSample(audio);
+		shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
+		audio->ReflectVehicleSound();
+		shot.volume = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_VOLUME;
+		break;
+	default:
+		return ChooseOffRoadOneShot(audio, params, shot);
+	}
+	return false;
+}
+
+static bool
 ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicleSoundCounters &counters, tVehicleOneShot &shot)
 {
 	switch (shot.event) {
@@ -513,20 +535,8 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 	case SOUND_WEAPON_HIT_VEHICLE:
 		SetVehicleHitSound(audio, shot.volume, shot.maxDist);
 		break;
-	case SOUND_BOMB_TIMED_ACTIVATED:
-	case SOUND_55:
-	case SOUND_BOMB_ONIGNITION_ACTIVATED:
-	case SOUND_BOMB_TICK:
-		SetBombArmedSound(audio, shot);
-		break;
 	case SOUND_CAR_LIGHT_BREAK:
 		SetLightBreakSound(audio, shot.volume, shot.maxDist);
-		break;
-	case SOUND_CAR_BOMB_TICK:
-		SetBombTickSample(audio);
-		shot.maxDist = SQR(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
-		audio->ReflectVehicleSound();
-		shot.volume = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_VOLUME;
 		break;
 	case SOUND_CAR_SPLASH:
 		shot.eventVolume = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[shot.index];
@@ -574,7 +584,7 @@ ChooseVehicleOneShot(cAudioManager *audio, cVehicleParams &params, const tVehicl
 		SetTurretRotationSound(audio, shot);
 		break;
 	default:
-		return ChooseOffRoadOneShot(audio, params, shot);
+		return ChooseBombOneShot(audio, params, shot);
 	}
 	return false;
 }
