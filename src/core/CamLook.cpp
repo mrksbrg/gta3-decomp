@@ -161,20 +161,28 @@ KeepSideViewClear(CCam *cam, const CVector &TargetCoors)
 	cam->GetVectorsReadyForRW();
 }
 
+static void
+FindSideView(CCam *cam, float &Dist, float &TargetOrientation, CVector &TargetCoors)
+{
+	CVector TargetFwd;
+
+	TargetCoors = cam->CamTargetEntity->GetPosition();
+	cam->Front = cam->CamTargetEntity->GetPosition() - cam->Source;
+	Dist = cam->Mode == CCam::MODE_CAM_ON_A_STRING ? cam->CA_MAX_DISTANCE : 9.0f;
+	TargetFwd = cam->CamTargetEntity->GetForward();
+	TargetFwd.Normalise();
+	TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
+}
+
 void
 CCam::LookLeft(void)
 {
 	float Dist, TargetOrientation;
-	CVector TargetCoors, TargetFwd;
+	CVector TargetCoors;
 
 	if(IsStringOrBoatCam(this)){
 		LookingLeft = true;
-		TargetCoors = CamTargetEntity->GetPosition();
-		Front = CamTargetEntity->GetPosition() - Source;
-		Dist = Mode == MODE_CAM_ON_A_STRING ? CA_MAX_DISTANCE : 9.0f;
-		TargetFwd = CamTargetEntity->GetForward();
-		TargetFwd.Normalise();
-		TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
+		FindSideView(this, Dist, TargetOrientation, TargetCoors);
 		Source.x = Dist*Cos(TargetOrientation - HALFPI) + TargetCoors.x;
 		Source.y = Dist*Sin(TargetOrientation - HALFPI) + TargetCoors.y;
 		KeepSideViewClear(this, TargetCoors);
@@ -192,16 +200,11 @@ void
 CCam::LookRight(void)
 {
 	float Dist, TargetOrientation;
-	CVector TargetCoors, TargetFwd;
+	CVector TargetCoors;
 
 	if(IsStringOrBoatCam(this)){
 		LookingRight = true;
-		TargetCoors = CamTargetEntity->GetPosition();
-		Front = CamTargetEntity->GetPosition() - Source;
-		Dist = Mode == MODE_CAM_ON_A_STRING ? CA_MAX_DISTANCE : 9.0f;
-		TargetFwd = CamTargetEntity->GetForward();
-		TargetFwd.Normalise();
-		TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
+		FindSideView(this, Dist, TargetOrientation, TargetCoors);
 		Source.x = Dist*Cos(TargetOrientation + HALFPI) + TargetCoors.x;
 		Source.y = Dist*Sin(TargetOrientation + HALFPI) + TargetCoors.y;
 		KeepSideViewClear(this, TargetCoors);
