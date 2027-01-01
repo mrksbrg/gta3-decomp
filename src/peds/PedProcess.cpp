@@ -451,6 +451,23 @@ SteerInCar(CPed *ped, CAnimBlendAssociation *driveByAssoc, const DriverAnims &an
 		anims.lbAssoc->blendDelta = -4.0f;
 }
 
+// returns true when the ped has not sat down yet
+static bool
+FindDriveAnims(CPed *ped, CAnimBlendAssociation *&lDriveAssoc, CAnimBlendAssociation *&rDriveAssoc)
+{
+	CAnimBlendAssociation *sitAssoc;
+
+	sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT);
+
+	if (HasNotSatDown(sitAssoc)) {
+		return true;
+	}
+
+	lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
+	rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
+	return false;
+}
+
 // returns true when the ped is to be removed
 static bool
 DriveInCar(CPed *ped)
@@ -491,15 +508,9 @@ DriveInCar(CPed *ped)
 		lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT_LO);
 		lbAssoc = nil;
 		rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT_LO);
+	} else if (FindDriveAnims(ped, lDriveAssoc, rDriveAssoc)) {
+		return false;
 	} else {
-		sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT);
-
-		if (HasNotSatDown(sitAssoc)) {
-			return false;
-		}
-
-		lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
-		rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
 		lbAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_LOOKBEHIND);
 
 		StopLookingBehind(lbAssoc);
