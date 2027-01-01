@@ -1,3 +1,17 @@
+**ELEVEN DRAFTS FOR YOU: `PhysicalSectorList.cpp` 8.28 TO 10** (2027-01-01 03:40), on `campaign/win-try-coll2`. The file is lent to lane lap1 (`backlog.csv`), as two of the steps need the Windows compiler. Go on from `campaign/win-107`, take `tools/` and `docs/refactoring/backlog.csv` from `campaign/win-01`, and make them as one series in this order. Each passed the whole check here, with the compiler; none needs `--trial`. The score goes down for two steps in between and ends at 10. Steps 1 and 7 compile to identical code (`--identical`). Step 2 is already in from lane mac with the same words; make it all the same, git joins the two. Your `screendroplets.cpp` steps are in round 108, thank you; the half for `RW_GL3` compiles on the Mac.
+
+1. `7377effdc` G: the one this becomes A, which is the same pointer (identical code)
+2. `c33580cd4` E: the question whether B is out of reach in a function of its own
+3. `bbf6568b3` E: a collision with something that does not move in a function of its own
+4. `746402749` G: impulseB begins where it is used
+5. `ec76c20a0` E: a collision with something that can move in a function of its own
+6. `04ba9c839` E: everything about one B in a function of its own
+7. `0cc89dda2` G: the start values of the two vectors in the short form (identical code)
+8. `7f0eb72f3` R: the loop of a second contact in a function of its own, with what the hits add up to in a struct
+9. `e16c3329a` E: the loop with the rubbing in a function of its own
+10. `4f4460f21` A: what touches what in a struct
+11. `74d0673ac` A: what touches what in a struct
+
 **THREE REPAIRS OF CHECKS ARE ON `campaign/win-01`, ROUND 107 PASSED** (2027-01-01 03:05). No rule is wider. Please copy `tools/` from `campaign/win-01`.
 - **`screendroplets.cpp`, 9.68 to 10:** your `screendroplets.patch` is accepted as it is, Recipe A. `argmap.py` reads a function that stands once per build (`RW_D3D9`, `RW_GL3`) once in each of them, so both bodies are checked. The half for `RW_GL3` is left-out code, so the step needs `--trial left-out`.
 - Go on from `campaign/win-107`.
