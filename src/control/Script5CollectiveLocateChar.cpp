@@ -54,15 +54,23 @@ Is3DLocateCollectiveCharCommand(int32 command)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
-static void
-ReadHeightAndDebug(bool b3D, float& dZ, bool& debug)
+// What the last parameters are read into; the height is there for 3D commands only
+struct tHeightAndDebugNearChar
 {
-	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
-		debug = ScriptParams[5];
+	bool b3D;
+	float *dZ;
+	bool *debug;
+};
+
+static void
+ReadHeightAndDebug(const tHeightAndDebugNearChar &read)
+{
+	if (read.b3D) {
+		*read.dZ = *(float*)&ScriptParams[4];
+		*read.debug = ScriptParams[5];
 	}
 	else {
-		debug = ScriptParams[4];
+		*read.debug = ScriptParams[4];
 	}
 }
 #endif
@@ -181,7 +189,7 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 	}
 	dX = *(float*)&ScriptParams[2];
 	dY = *(float*)&ScriptParams[3];
-	ReadHeightAndDebug(b3D, dZ, debug);
+	ReadHeightAndDebug({ b3D, &dZ, &debug });
 	result = AreMembersInPlace(command, { b3D, X, Y, dX, dY }, Z, dZ);
 	UpdateCompareFlag(result);
 	if (debug)
