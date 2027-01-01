@@ -33,39 +33,39 @@ CWorld::ProcessLineOfSightSector(CSector &sector, const CColLine &line, CColPoin
 	bIncludeDeadPeds = false;
 
 	if(checkBuildings) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough);
 	}
 
 	if(checkVehicles) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough);
 	}
 
 	if(checkPeds) {
 		if(deadPeds) bIncludeDeadPeds = true;
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough);
 		bIncludeDeadPeds = false;
 	}
 
 	if(checkObjects) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough, ignoreSomeObjects);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough, ignoreSomeObjects);
 	}
 
 	if(checkDummies) {
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough);
-		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, point, mindist, entity,
+		ProcessLineOfSightSectorList(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], { &line, &point, &mindist, &entity },
 		                             ignoreSeeThrough);
 	}
 
@@ -127,11 +127,10 @@ FindColModelToHit(bool deadPeds, CEntity *e, CColModel *&colmodel)
 }
 
 bool
-CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist,
-                                     CEntity *&entity, bool ignoreSeeThrough, bool ignoreSomeObjects)
+CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CLineHit &hit, bool ignoreSeeThrough, bool ignoreSomeObjects)
 {
 	bool deadPeds = false;
-	float mindist = dist;
+	float mindist = *hit.dist;
 	CPtrNode *node;
 	CEntity *e;
 	CColModel *colmodel;
@@ -146,13 +145,13 @@ CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColP
 
 			FindColModelToHit(deadPeds, e, colmodel);
 
-			if(colmodel && CCollision::ProcessLineOfSight(line, e->GetMatrix(), *colmodel, { &point, &mindist, ignoreSeeThrough }))
-				entity = e;
+			if(colmodel && CCollision::ProcessLineOfSight(*hit.line, e->GetMatrix(), *colmodel, { &*hit.point, &mindist, ignoreSeeThrough }))
+				*hit.entity = e;
 		}
 	}
 
-	if(mindist < dist) {
-		dist = mindist;
+	if(mindist < *hit.dist) {
+		*hit.dist = mindist;
 		return true;
 	} else
 		return false;
