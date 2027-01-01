@@ -264,9 +264,9 @@ InterpolatedFloat::InterpolatedFloat(float init)
 }
 
 void
-InterpolatedFloat::Read(char *s, int line, int field)
+InterpolatedFloat::Read(char *s, const CPlaceInTable &place)
 {
-	sscanf(s, "%f", &data[line][field]);
+	sscanf(s, "%f", &data[place.line][place.field]);
 }
 
 float
@@ -289,11 +289,11 @@ InterpolatedColor::InterpolatedColor(const Color &init)
 }
 
 void
-InterpolatedColor::Read(char *s, int line, int field)
+InterpolatedColor::Read(char *s, const CPlaceInTable &place)
 {
 	int r, g, b, a;
 	sscanf(s, "%i, %i, %i, %i", &r, &g, &b, &a);
-	data[line][field] = Color(r/255.0f, g/255.0f, b/255.0f, a/255.0f);
+	data[place.line][place.field] = Color(r/255.0f, g/255.0f, b/255.0f, a/255.0f);
 }
 
 Color
@@ -311,11 +311,11 @@ InterpolatedColor::Get(void)
 }
 
 void
-InterpolatedLight::Read(char *s, int line, int field)
+InterpolatedLight::Read(char *s, const CPlaceInTable &place)
 {
 	int r, g, b, a;
 	sscanf(s, "%i, %i, %i, %i", &r, &g, &b, &a);
-	data[line][field] = Color(r/255.0f, g/255.0f, b/255.0f, a/100.0f);
+	data[place.line][place.field] = Color(r/255.0f, g/255.0f, b/255.0f, a/100.0f);
 }
 
 static bool
@@ -345,7 +345,7 @@ ReadTweakValueLine(char *&fp, int &c, InterpolatedValue &interp, int line)
 		while(c = *fp++, IsPartOfValue(c))
 			*p++ = c;
 		*p++ = '\0';
-		interp.Read(buf, line, field);
+		interp.Read(buf, { line, field });
 		field++;
 	}
 }

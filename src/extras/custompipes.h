@@ -27,10 +27,17 @@ struct Color
 	Color(float r, float g, float b, float a) : r(r), g(g), b(b), a(a) {}
 };
 
+// A value in a table of hours and kinds of weather
+struct CPlaceInTable
+{
+	int line;
+	int field;
+};
+
 class InterpolatedValue
 {
 public:
-	virtual void Read(char *s, int line, int field) = 0;
+	virtual void Read(char *s, const CPlaceInTable &place) = 0;
 };
 
 class InterpolatedFloat : public InterpolatedValue
@@ -41,7 +48,7 @@ public:
 	float curVal;
 
 	InterpolatedFloat(float init);
-	void Read(char *s, int line, int field);
+	void Read(char *s, const CPlaceInTable &place);
 	float Get(void);
 };
 
@@ -53,7 +60,7 @@ public:
 	Color curVal;
 
 	InterpolatedColor(const Color &init);
-	void Read(char *s, int line, int field);
+	void Read(char *s, const CPlaceInTable &place);
 	Color Get(void);
 };
 
@@ -61,7 +68,7 @@ class InterpolatedLight : public InterpolatedColor
 {
 public:
 	InterpolatedLight(const Color &init) : InterpolatedColor(init) {}
-	void Read(char *s, int line, int field);
+	void Read(char *s, const CPlaceInTable &place);
 };
 
 char *ReadTweakValueTable(char *fp, InterpolatedValue &interp);
