@@ -115,6 +115,12 @@ AddTrailingSlash(bool mayBeTrailingSlash, size_t &rl, const PathSoFar &soFar)
     }
 }
 
+static void
+CloseFolder(DIR* d)
+{
+    if (d) closedir(d);
+}
+
 // Case-insensitivity on linux (from https://github.com/OneSadCookie/fcaseopen)
 // Returned string should freed manually (if exists)
 char* casepath(char const* path, bool checkPathFirst)
@@ -168,7 +174,7 @@ char* casepath(char const* path, bool checkPathFirst)
         AddName(c, path, rl, soFar);
     }
 
-    if (soFar.d) closedir(soFar.d);
+    CloseFolder(soFar.d);
     AddTrailingSlash(mayBeTrailingSlash, rl, soFar);
 
     WarnIfTooLong(path, l, soFar.out, rl);
