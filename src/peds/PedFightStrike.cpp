@@ -288,13 +288,14 @@ CPed::FightStrike(CVector &touchedNodePos)
 			break;
 	}
 
-	if (pedFound) {
-		if (nearPed->IsPlayer() && nearPed->m_nPedState == PED_GETUP)
-			return false;
-
-		LandStrike({ this, nearPed, closestPedPiece, &touchedNodePos }, attackDistance);
+	if (!pedFound) {
+		RememberStrike(this, touchedNodePos);
+		return false;
 	}
+	if (nearPed->IsPlayer() && nearPed->m_nPedState == PED_GETUP)
+		return false;
 
+	LandStrike({ this, nearPed, closestPedPiece, &touchedNodePos }, attackDistance);
 	RememberStrike(this, touchedNodePos);
 	return false;
 }
