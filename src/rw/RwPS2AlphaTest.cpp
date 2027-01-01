@@ -87,6 +87,15 @@ EndForceBlack(RwUInt32 ditherEnable, RwUInt32 shadeMode)
 	}
 }
 
+static void
+DrawMesh(RxD3D8InstanceData *instancedData)
+{
+	if (instancedData->indexBuffer)
+		RwD3D8DrawIndexedPrimitive(instancedData->primType, 0, instancedData->numVertices, 0, instancedData->numIndices);
+	else
+		RwD3D8DrawPrimitive(instancedData->primType, instancedData->baseIndex, instancedData->numVertices);
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -226,27 +235,18 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 				RwD3D8SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL);
 				RwD3D8SetRenderState(D3DRS_ALPHAREF, 128);
 
-				if (instancedData->indexBuffer)
-					RwD3D8DrawIndexedPrimitive(instancedData->primType, 0, instancedData->numVertices, 0, instancedData->numIndices);
-				else
-					RwD3D8DrawPrimitive(instancedData->primType, instancedData->baseIndex, instancedData->numVertices);
+				DrawMesh(instancedData);
 
 				RwD3D8SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_LESS);
 				RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
 
-				if (instancedData->indexBuffer)
-					RwD3D8DrawIndexedPrimitive(instancedData->primType, 0, instancedData->numVertices, 0, instancedData->numIndices);
-				else
-					RwD3D8DrawPrimitive(instancedData->primType, instancedData->baseIndex, instancedData->numVertices);
+				DrawMesh(instancedData);
 
 				RwD3D8SetRenderState(D3DRS_ALPHAFUNC, alphafunc);
 				RwD3D8SetRenderState(D3DRS_ALPHAREF, alpharef);
 				RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
 			} else {
-				if (instancedData->indexBuffer)
-					RwD3D8DrawIndexedPrimitive(instancedData->primType, 0, instancedData->numVertices, 0, instancedData->numIndices);
-				else
-					RwD3D8DrawPrimitive(instancedData->primType, instancedData->baseIndex, instancedData->numVertices);
+				DrawMesh(instancedData);
 			}
 		}
 
