@@ -73,18 +73,15 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	for(int curY = minY; curY <= maxY; curY++) {
 		for(int curX = minX; curX <= maxX; curX++) {
 			CSector *sector = GetSector(curX, curY);
-			if(things.checkBuildings) {
-				if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_BUILDINGS], &sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
-					return foundE;
-			}
-			if(things.checkVehicles) {
-				if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_VEHICLES], &sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
-					return foundE;
-			}
-			if(things.checkPeds) {
-				if(FindsInTwoLists(&sector->m_lists[ENTITYLIST_PEDS], &sector->m_lists[ENTITYLIST_PEDS_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
-					return foundE;
-			}
+			if(things.checkBuildings &&
+			   FindsInTwoLists(&sector->m_lists[ENTITYLIST_BUILDINGS], &sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
+				return foundE;
+			if(things.checkVehicles &&
+			   FindsInTwoLists(&sector->m_lists[ENTITYLIST_VEHICLES], &sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
+				return foundE;
+			if(things.checkPeds &&
+			   FindsInTwoLists(&sector->m_lists[ENTITYLIST_PEDS], &sector->m_lists[ENTITYLIST_PEDS_OVERLAP], { centre, radius, entityToIgnore, false }, foundE))
+				return foundE;
 			if(things.checkObjects) {
 				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS], { centre, radius, entityToIgnore, things.ignoreSomeObjects });
 				if(foundE) return foundE;
