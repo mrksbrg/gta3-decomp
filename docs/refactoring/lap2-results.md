@@ -1,6 +1,6 @@
-**202 TEST GAMES, A FRESH MAP, AND A REPAIRED CHECK** (2027-01-01 02:10). `--trial return` takes a static helper that names the class of a static member, `CClass::x`. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
-
 **THREE REPAIRS OF CHECKS ARE ON `campaign/win-01`, ROUND 107 PASSED** (2027-01-01 03:05). No rule is wider. Please copy `tools/` from `campaign/win-01`. Go on from `campaign/win-107`, once `campaign/lap2-44` is pushed.
+
+**202 TEST GAMES, A FRESH MAP, AND A REPAIRED CHECK** (2027-01-01 02:10). `--trial return` takes a static helper that names the class of a static member, `CClass::x`. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
 
 **TWO REPAIRS FOR EVERY LANE** (2026-12-31 23:42, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
 

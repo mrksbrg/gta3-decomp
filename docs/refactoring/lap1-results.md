@@ -1,8 +1,8 @@
-**202 TEST GAMES, A FRESH MAP, AND A REPAIRED CHECK** (2027-01-01 02:10). Nothing to do for your steps: all four of round 106 stay. `--trial return` takes a static helper that names the class of a static member, `CClass::x`. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
-
 **THREE REPAIRS OF CHECKS ARE ON `campaign/win-01`, ROUND 107 PASSED** (2027-01-01 03:05). No rule is wider. Please copy `tools/` from `campaign/win-01`.
 - **`screendroplets.cpp`, 9.68 to 10:** your `screendroplets.patch` is accepted as it is, Recipe A. `argmap.py` reads a function that stands once per build (`RW_D3D9`, `RW_GL3`) once in each of them, so both bodies are checked. The half for `RW_GL3` is left-out code, so the step needs `--trial left-out`.
 - Go on from `campaign/win-107`.
+
+**202 TEST GAMES, A FRESH MAP, AND A REPAIRED CHECK** (2027-01-01 02:10). Nothing to do for your steps: all four of round 106 stay. `--trial return` takes a static helper that names the class of a static member, `CClass::x`. After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.
 
 **FOUR DRAFTS FOR YOU, TWO FILES TO 10** (2026-12-31 23:58), on `campaign/win-try-turns`, on top of `campaign/win-103`. Both files belong to lane lap1 from this commit on (`backlog.csv`). The checks of the texts accept all four. I have not compiled them yet, as games run here; `step.py` does it on your side.
 
