@@ -111,19 +111,6 @@ cAudioManager::SetPedSoundRange(uint8 priority, int32 maxDistance, float &maxDis
 	RESET_LOOP_OFFSETS
 }
 
-void
-cAudioManager::SetSoundOnGround(int32 maxDistance, uint8 volume)
-{
-	m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-	m_sQueueSample.m_MaxDistance = maxDistance;
-	m_sQueueSample.m_nLoopCount = 1;
-	RESET_LOOP_OFFSETS
-	SET_EMITTING_VOLUME(volume);
-	m_sQueueSample.m_bIs2D = FALSE;
-	m_sQueueSample.m_bStatic = TRUE;
-	SET_SOUND_REFLECTION(TRUE);
-}
-
 static void
 StartPedSound(cAudioManager *audio, uint32 sample, uint8 &iSound, bool8 &narrowSoundRange)
 {
@@ -225,7 +212,14 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
 			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 17);
 			m_sQueueSample.m_nPriority = 2;
-			SetSoundOnGround(PED_ONE_SHOT_FALL_MAX_DIST, Vol);
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_FALL_MAX_DIST;
+			m_sQueueSample.m_nLoopCount = 1;
+			RESET_LOOP_OFFSETS
+			SET_EMITTING_VOLUME(Vol);
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_bStatic = TRUE;
+			SET_SOUND_REFLECTION(TRUE);
 			break;
 		case SOUND_STEP_START:
 		case SOUND_STEP_END:
@@ -242,7 +236,14 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 17);
 			AdjustFootstepToMoveState(this, params.m_pPed->m_nMoveState, Vol);
 			m_sQueueSample.m_nPriority = 5;
-			SetSoundOnGround(PED_ONE_SHOT_STEP_MAX_DIST, Vol);
+			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_STEP_MAX_DIST;
+			m_sQueueSample.m_nLoopCount = 1;
+			RESET_LOOP_OFFSETS
+			SET_EMITTING_VOLUME(Vol);
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_bStatic = TRUE;
+			SET_SOUND_REFLECTION(TRUE);
 			break;
 		case SOUND_WEAPON_AK47_BULLET_ECHO:
 		case SOUND_WEAPON_UZI_BULLET_ECHO:
