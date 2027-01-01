@@ -71,22 +71,24 @@ void CRecordDataForGame::SaveOrRetrieveDataForThisFrame(void)
 		break;
 	}
 	case STATE_PLAYBACK:
-		if (pDataBufferPointer[8] == (uint8)-1)
+	{
+		if (pDataBufferPointer[8] == (uint8)-1) {
 			CPad::GetPad(0)->NewState.Clear();
-		else {
-			tGameBuffer* pData = (tGameBuffer*)pDataBufferPointer;
-			CTimer::SetTimeInMilliseconds(pData->m_nTimeInMilliseconds);
-			CTimer::SetTimeStep(pData->m_fTimeStep);
-			uint8 size1 = pData->m_nSizeOfPads[0];
-			uint8 size2 = pData->m_nSizeOfPads[1];
-			pDataBufferPointer = (uint8*)&pData->m_ControllerBuffer;
-			pDataBufferPointer = UnPackCurrentPadValues(pDataBufferPointer, size1, &CPad::GetPad(0)->NewState);
-			pDataBufferPointer = UnPackCurrentPadValues(pDataBufferPointer, size2, &CPad::GetPad(1)->NewState);
-			if ((size1 + size2) & 1)
-				pDataBufferPointer += 2;
-			if (pData->m_nChecksum != CalcGameChecksum())
-				printf("Playback out of sync\n");
+			break;
 		}
+		tGameBuffer* pData = (tGameBuffer*)pDataBufferPointer;
+		CTimer::SetTimeInMilliseconds(pData->m_nTimeInMilliseconds);
+		CTimer::SetTimeStep(pData->m_fTimeStep);
+		uint8 size1 = pData->m_nSizeOfPads[0];
+		uint8 size2 = pData->m_nSizeOfPads[1];
+		pDataBufferPointer = (uint8*)&pData->m_ControllerBuffer;
+		pDataBufferPointer = UnPackCurrentPadValues(pDataBufferPointer, size1, &CPad::GetPad(0)->NewState);
+		pDataBufferPointer = UnPackCurrentPadValues(pDataBufferPointer, size2, &CPad::GetPad(1)->NewState);
+		if ((size1 + size2) & 1)
+			pDataBufferPointer += 2;
+		if (pData->m_nChecksum != CalcGameChecksum())
+			printf("Playback out of sync\n");
+	}
 	}
 }
 
