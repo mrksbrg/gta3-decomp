@@ -28,7 +28,7 @@ DeleteRwObjectsNotInFrustumInSector(CSector *sect, size_t mem)
 }
 
 static bool
-DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
+DeleteRowByRow(const SectorBlock &block, size_t mem, bool (*deleteInSector)(CSector*, size_t))
 {
 	int x, y;
 	CSector *sect;
@@ -36,7 +36,7 @@ DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
 	for(y = block.ymin; y <= block.ymax; y++){
 		for(x = block.xmin; x != block.xmax; x += block.inc){
 			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+			if(deleteInSector(sect, mem))
 				return true;
 		}
 	}
@@ -44,19 +44,15 @@ DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
 }
 
 static bool
+DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
+{
+	return DeleteRowByRow(block, mem, DeleteRwObjectsBehindCameraInSector);
+}
+
+static bool
 DeleteNotInFrustumRowByRow(const SectorBlock &block, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(y = block.ymin; y <= block.ymax; y++){
-		for(x = block.xmin; x != block.xmax; x += block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
-				return true;
-		}
-	}
-	return false;
+	return DeleteRowByRow(block, mem, DeleteRwObjectsNotInFrustumInSector);
 }
 
 static void
