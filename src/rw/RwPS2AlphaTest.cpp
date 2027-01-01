@@ -72,6 +72,21 @@ StartForceBlack(RwUInt32 &ditherEnable, RwUInt32 &shadeMode)
 	RwD3D8SetRenderState(D3DRS_SHADEMODE, D3DSHADE_FLAT);
 }
 
+static void
+EndForceBlack(RwUInt32 ditherEnable, RwUInt32 shadeMode)
+{
+	RwD3D8SetRenderState(D3DRS_DITHERENABLE, ditherEnable);
+	RwD3D8SetRenderState(D3DRS_SHADEMODE, shadeMode);
+
+	if (_rwD3D8RWGetRasterStage(0)) {
+		RwD3D8SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+		RwD3D8SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+	} else {
+		RwD3D8SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+		RwD3D8SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+	}
+}
+
 void
 _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
 {
@@ -240,16 +255,7 @@ _rxD3D8DualPassRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, 
 	}
 
 	if (forceBlack) {
-		RwD3D8SetRenderState(D3DRS_DITHERENABLE, ditherEnable);
-		RwD3D8SetRenderState(D3DRS_SHADEMODE, shadeMode);
-
-		if (_rwD3D8RWGetRasterStage(0)) {
-			RwD3D8SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-			RwD3D8SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-		} else {
-			RwD3D8SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-			RwD3D8SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-		}
+		EndForceBlack(ditherEnable, shadeMode);
 	}
 }
 
