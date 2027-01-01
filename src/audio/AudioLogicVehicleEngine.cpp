@@ -827,6 +827,15 @@ PlayEngineOffGas(cVehicleParams &params, const EngineOffGas &engine, uint32 &nCr
 	PlayIdleEngine(engine.manager, gasPedalAudio, engine.engineSoundType);
 }
 
+static void
+FindEnginePosition(cAudioManager *manager, CVector &pos)
+{
+	manager->TranslateEntity(&manager->m_sQueueSample.m_vecPos, &pos);
+#ifndef EXTERNAL_3D_SOUND
+	manager->m_sQueueSample.m_nPan = manager->ComputePan(manager->m_sQueueSample.m_fDistance, &pos);
+#endif
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -892,10 +901,7 @@ PlayCruising:
 			justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
 			PlayRevvingEngine(this, { automobile, lostTraction, justLostGrip, freqModifier, engineSoundType, channelUsed }, accelerationMultipler, bAccelSampleStopped);
 		} else {
-			TranslateEntity(&m_sQueueSample.m_vecPos, &pos);
-#ifndef EXTERNAL_3D_SOUND
-			m_sQueueSample.m_nPan = ComputePan(m_sQueueSample.m_fDistance, &pos);
-#endif
+			FindEnginePosition(this, pos);
 			RestartAccelSample(currentGear, CurrentPretendGear, processedAccelSampleStopped, bAccelSampleStopped);
 
 			if (!channelUsed) {
