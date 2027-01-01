@@ -32,11 +32,18 @@ CPathFind::SetLinksBridgeLights(const BridgeArea &area, bool enable)
 	}
 }
 
-static bool
-IsSimpleNodeToSwitch(CPathFind *paths, bool disable, int next)
+// A node, and whether it is to be switched off
+struct tNodeSwitch
 {
-	return paths->m_pathNodes[next].bDisabled != disable &&
-		paths->m_pathNodes[next].numLinks < 3;
+	int node;
+	bool disable;
+};
+
+static bool
+IsSimpleNodeToSwitch(CPathFind *paths, const tNodeSwitch &change)
+{
+	return paths->m_pathNodes[change.node].bDisabled != change.disable &&
+		paths->m_pathNodes[change.node].numLinks < 3;
 }
 
 void
@@ -48,7 +55,7 @@ CPathFind::SwitchOffNodeAndNeighbours(int32 nodeId, bool disable)
 	if(m_pathNodes[nodeId].numLinks < 3)
 		for(i = 0; i < m_pathNodes[nodeId].numLinks; i++){
 			next = ConnectedNode(m_pathNodes[nodeId].firstLink + i);
-			if(IsSimpleNodeToSwitch(this, disable, next))
+			if(IsSimpleNodeToSwitch(this, { next, disable }))
 				SwitchOffNodeAndNeighbours(next, disable);
 		}
 }
