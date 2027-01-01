@@ -16,13 +16,6 @@ struct CColPoint
 
 	const CVector &GetNormal() { return normal; }
 	float GetDepth() { return depth; }
-	void Set(float depth, uint8 surfA, uint8 pieceA, uint8 surfB, uint8 pieceB) {
-		this->depth = depth;
-		this->surfaceA = surfA;
-		this->pieceA = pieceA;
-		this->surfaceB = surfB;
-		this->pieceB = pieceB;
-	}
 	void Set(uint8 surfA, uint8 pieceA, uint8 surfB, uint8 pieceB) {
 		this->surfaceA = surfA;
 		this->pieceA = pieceA;
