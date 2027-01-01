@@ -451,6 +451,30 @@ IsTxdToConvert(int32 i)
 	return true;
 }
 
+static bool
+StoreTxdInImage(int32 i, RwStream *img, uint8 *buf, CDirectory *pDir)
+{
+	char filename[64];
+	sprintf(filename, "%s.txd", CTxdStore::GetTxdName(i));
+
+	if (!CTxdStore::GetSlot(i)->texDict)
+		return true;
+
+	int32 pos = STREAMTELL(img);
+
+	if (RwTexDictionaryStreamWrite(CTxdStore::GetSlot(i)->texDict, img) == nil)
+		return false;
+
+	int32 size = STREAMTELL(img) - pos;
+	int32 num = size % CDSTREAM_SECTOR_SIZE;
+
+	PadToSector(size, num, img, buf);
+
+	AddTxdToDirectory(pDir, filename, pos, size);
+	CStreaming::RemoveTxd(i);
+	return true;
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -495,25 +519,9 @@ CreateTxdImageForVideoCard()
 
 		LoadTxdNow(i);
 
-		char filename[64];
-		sprintf(filename, "%s.txd", CTxdStore::GetTxdName(i));
-
-		if (CTxdStore::GetSlot(i)->texDict) {
-
-			int32 pos = STREAMTELL(img);
-
-			if (RwTexDictionaryStreamWrite(CTxdStore::GetSlot(i)->texDict, img) == nil) {
-				GiveUpTxdImage(i, img, buf, pDir);
-				return false;
-			}
-
-			int32 size = STREAMTELL(img) - pos;
-			int32 num = size % CDSTREAM_SECTOR_SIZE;
-
-			PadToSector(size, num, img, buf);
-
-			AddTxdToDirectory(pDir, filename, pos, size);
-			CStreaming::RemoveTxd(i);
+		if (!StoreTxdInImage(i, img, buf, pDir)) {
+			GiveUpTxdImage(i, img, buf, pDir);
+			return false;
 		}
 		CStreaming::FlushRequestList();
 	}
