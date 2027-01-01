@@ -818,3 +818,4 @@ mac-816,src/peds/PedFightStrike.cpp,smell Complex Method,2027-01-01 19:28,a79e79
 mac-817,src/core/ZoneCullPoints.cpp,smell Code Duplication,2027-01-01 19:40,f023d12f79,8.81,8,2027-01-01 19:49,c66b016ef8,9.68,kept,
 mac-818,src/save/PCSave.cpp,smell Complex Method,2027-01-01 19:51,d6bc8caeaf,9.22,0,2027-01-01 19:52,03637e584e,9.22,undone,
 mac-819,src/renderer/SpecialFXLights.cpp,smell Complex Method,2027-01-01 19:54,314c2ebfee,9.13,0,2027-01-01 19:55,42e9376876,9.13,undone,
+mac-820,src/core/StreamingConvertObject.cpp,smell Complex Method,2027-01-01 19:57,6665f3adb7,9.43,,,,,open,
