@@ -1,3 +1,12 @@
+**DRAFTS FOR FOUR MORE FILES** (2027-01-01 13:53). Branch `campaign/win-try-four-files`, for you only, one function per commit; take them after `campaign/win-try-script5-scene`:
+
+- `Script5CollectiveObjective.cpp` 9.09 to 10: D `9d8b47a8b`, one helper for the five copies of the loop.
+- `CamCarWeeCar.cpp` 9.84 to 10: E `a375ab086`, A `d4fef8171`.
+- `PhysicalForces.cpp` 8.81 to 9.38: E `efb9b8ade`, E `e301c4995`, G `1932c3646`, G `48e59d366`. Games miss 5 and 2 lines of the two E steps, so give these two `--read-by-eye`. Don't move the branch for a ped as `B` into a helper: it becomes a twin of `ApplyFrictionOfPedOnObject`, and the file falls to 8.28.
+- `ScriptDebugCommands.cpp` 8.99 to 9.68: C `65e0ff46a`, C `ea2295fc6`, E `94ebcb321`, L `2b58ee846`. The score goes down to 8.74 first, so make them as one series.
+
+They pass the text checks and the compiler check on Windows. No game runs the lines of `Script5CollectiveObjective.cpp` and `ScriptDebugCommands.cpp`, so those are not proven.
+
 **DRAFTS FOR THREE FILES** (2027-01-01 13:13). Branch `campaign/win-try-script5-scene`, for you only: `Script5CollectiveLocateCar.cpp` 9.68 to 10 (A `b85c39c0e`), `Script5CollectiveLocatePlayer.cpp` 9.68 to 10 (A `4fe6c492d`), `SceneEditCommand.cpp` 9.26 to 9.68 (C `4e4c69d6e`, then L `3b28231a8`). They pass today's checks, the compiler check on Windows and the round's question. No game runs the lines, so they are not proven. In `SceneEditCommand.cpp` the table and its struct stand inside the function, so the labels keep their short names. Don't move more of its cases into new functions: then the tool reports `AddActorToMovie` and `AddVehicleToMovie` as twins, and the file falls to 9.38.
 
 Leave `Script5CollectiveLocateChar.cpp`, and don't use `campaign/win-try-plain-numbers`: its steps for these files need a change of `argmap.py` that is not on.
