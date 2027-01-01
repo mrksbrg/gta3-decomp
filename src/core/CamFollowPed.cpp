@@ -541,6 +541,24 @@ UpdatePedCamHeight(CCam *cam, const CVector &CameraTarget, bool &StartedCounting
 	}
 }
 
+// Where the camera turns to get out of a collision, and why
+struct CPedCamAvoiding
+{
+	float AngleToGoTo;
+	bool Shooting;
+	bool PickedASide;
+};
+
+static void
+SetFixedTarget(CCam *cam, const CPedCamAvoiding &avoiding, float &FixedTargetOrientation)
+{
+	if(CPad::GetPad(0)->ForceCameraBehindPlayer() || avoiding.Shooting){
+		if(!avoiding.PickedASide)
+			FixedTargetOrientation = cam->Beta + avoiding.AngleToGoTo;	// can this even happen?
+	}else
+		FixedTargetOrientation = cam->Beta + avoiding.AngleToGoTo;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -662,11 +680,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	if(AngleToGoTo != 0.0f){
 		Obscured = true;
 		Rotating = true;
-		if(CPad::GetPad(0)->ForceCameraBehindPlayer() || Shooting){
-			if(!PickedASide)
-				FixedTargetOrientation = Beta + AngleToGoTo;	// can this even happen?
-		}else
-			FixedTargetOrientation = Beta + AngleToGoTo;
+		SetFixedTarget(this, { AngleToGoTo, Shooting, PickedASide }, FixedTargetOrientation);
 
 		// This calculation is only really used to figure out how fast to rotate out of collision
 
