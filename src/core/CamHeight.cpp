@@ -161,8 +161,15 @@ KeepCamAboveRoad(CCam *cam, const HeightAboveRoad &height, bool &PreviouslyFaile
 	}
 }
 
+// Where the camera is, seen from its target
+struct WayToCam
+{
+	float DistOnGround;
+	float BetaAngle;
+};
+
 static void
-RaiseCamForRoad(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colPoint, bool &PreviouslyFailedRoadHeightCheck)
+RaiseCamForRoad(CCam *cam, const WayToCam &way, CColPoint &colPoint, bool &PreviouslyFailedRoadHeightCheck)
 {
 	CVector TestPoint;
 	CEntity *road;
@@ -172,7 +179,7 @@ RaiseCamForRoad(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colPo
 	bool FoundRoof = false;
 	static float MinHeightAboveRoad = 0.9f;
 
-	TestPoint = cam->CamTargetEntity->GetPosition() - DistOnGround * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
+	TestPoint = cam->CamTargetEntity->GetPosition() - way.DistOnGround * CVector(Cos(way.BetaAngle), Sin(way.BetaAngle), 0.0f);
 	cam->m_fRoadOffSet = 0.0f;
 
 	if(CWorld::ProcessVerticalLine(TestPoint, -1000.0f, colPoint, road, true, false, false, false, false, false, nil)){
@@ -242,7 +249,7 @@ MoveCamUpForRoad(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colP
 		Inside = true;
 
 	if(ShouldCheckRoadHeight(cam, Inside, OnRoad, PreviouslyFailedRoadHeightCheck)){
-		RaiseCamForRoad(cam, DistOnGround, BetaAngle, colPoint, PreviouslyFailedRoadHeightCheck);
+		RaiseCamForRoad(cam, { DistOnGround, BetaAngle }, colPoint, PreviouslyFailedRoadHeightCheck);
 	}
 }
 
