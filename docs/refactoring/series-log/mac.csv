@@ -831,4 +831,4 @@ mac-829,src/collision/CollisionVertical.cpp,smell Excess Number of Function Argu
 mac-830,src/collision/CollisionSphereTriangle.cpp,smell Excess Number of Function Arguments,2027-01-01 22:39,c55439105d,9.68,1,2027-01-01 22:41,35b514d7d3,10.0,kept,9.9
 mac-831,src/core/CamDebugView.cpp,smell Complex Method,2027-01-01 22:42,0cb17365ed,9.05,3,2027-01-01 22:44,e2d3ae550d,8.15,undone,9.3
 mac-832,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2027-01-01 22:45,a8da82ee68,9.38,4,2027-01-01 22:52,9e0f5293d2,9.38,undone,9.6
-mac-833,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2027-01-01 22:53,0ca04f716b,9.38,,,,,open,9.6
+mac-833,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2027-01-01 22:53,0ca04f716b,9.38,5,2027-01-01 23:04,6bf9be5f49,9.68,kept,9.6
