@@ -1,3 +1,18 @@
+**A NEW SERIES FOR YOU: `AudioLogicVehicleEngine.cpp`, 8.65 to 9.68 in 11 steps** (2027-01-01 06:50). Branch `campaign/win-try-engine` on top of `campaign/win-110`, one commit for each step, for you only. Take them in the order of the branch: `git log --reverse campaign/win-110..campaign/win-try-engine`.
+
+| Commits | Recipe | Checked here with |
+|---|---|---|
+| `ef4789289`, `64402f5d8`, `9e032a9d2`, `047644fe2` | E | `samewords.py`; the second and third need `--trial left-out` |
+| `0d287a5a2` | E | `logic.py`; wants a `Read-by-eye:` line, because the new function returns at two places |
+| `baf4a3555`, `207b63fe3` | V | `taken.py` and `logic.py` |
+| `9f0547e05`, `e4a086bc7`, `ff6060744`, `6e9ce9bf0` | G | `samewords.py` and `logic.py` |
+
+- No step needs the Windows compiler. `guard.py` passes for all 11, and the last version compiles here, with the PS2 menu as well.
+- Each new function is `static` and stands right before `ProcessPlayersVehicleEngine`. The `goto PlayCruising` stays.
+- Not at 10: the function keeps a complexity of 9. The block that runs when the player has just entered the car sets more values than Recipe E allows.
+
+**`CamHeight.cpp` IS LENT TO LANE lap1** (2027-01-01 06:20), a series of 23 steps, 7.57 to 10. Three of them need the Windows compiler. Please leave it alone until it is in master.
+
 **`WorldGround.cpp` AND `VisibilityVehicles.cpp` ARE LENT TO LANE lap1** (2027-01-01 04:42), one small step each; please leave them alone until they are in master. Yours is `WorldTestSphere.cpp`.
 
 **TWO REPAIRS OF `logic.py`, ON FOR ALL LANES** (2027-01-01 04:35; 48 planted faults, all found; 1,244 tool tests). It reads `*(&place)` as the place itself, and a struct written at the call, `F({ a, b })`, field by field also if an untouched header defines it. No rule is wider: steps that were right and were refused now pass. Please copy `tools/` from `campaign/win-01`.
@@ -549,6 +564,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
 
+**ROUND 110 PASSED WITH YOUR SERIES mac-731** (2027-01-01 05:23), 202 of 202. `WorldTestSphere.cpp` is at 10. Go on from `campaign/win-110`; push the next batch as soon as it is ready.
+
 **ROUND 109 PASSED** (2027-01-01 04:51), 202 of 202. No step of yours is in it. Go on from `campaign/win-109`; push the next batch as soon as it is ready.
 
 **ROUND 108 PASSED WITH YOUR STEPS OF campaign/mac-05 UP TO c904d0eff** (2027-01-01 04:06), 202 of 202. `StreamingNextFile.cpp` is at 10. Please merge `campaign/win-108` before your next step. Go on from `campaign/win-108`; push the next batch as soon as it is ready.
@@ -1014,7 +1031,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-109` (round 109 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-110` (round 110 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 
