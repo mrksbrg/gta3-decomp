@@ -310,7 +310,7 @@ CSprite::RenderBufferedOneXLUSprite(const CSpritePlace &place, const CSpriteShad
 }
 
 void
-CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, float rotation, uint8 a)
+CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float rotation)
 {
 	m_bFlushSpriteBufferSwitchZTest = 0;
 	// TODO: replace with lookup
@@ -322,24 +322,24 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, 
 	float us[4];
 	float vs[4];
 
-	xs[0] = x - c*w - s*h;	us[0] = 0.0f;
-	xs[1] = x - c*w + s*h;	us[1] = 0.0f;
-	xs[2] = x + c*w + s*h;	us[2] = 1.0f;
-	xs[3] = x + c*w - s*h;	us[3] = 1.0f;
+	xs[0] = place.x - c*place.w - s*place.h;	us[0] = 0.0f;
+	xs[1] = place.x - c*place.w + s*place.h;	us[1] = 0.0f;
+	xs[2] = place.x + c*place.w + s*place.h;	us[2] = 1.0f;
+	xs[3] = place.x + c*place.w - s*place.h;	us[3] = 1.0f;
 
-	ys[0] = y - c*h + s*w;	vs[0] = 0.0f;
-	ys[1] = y + c*h + s*w;	vs[1] = 1.0f;
-	ys[2] = y + c*h - s*w;	vs[2] = 1.0f;
-	ys[3] = y - c*h - s*w;	vs[3] = 0.0f;
+	ys[0] = place.y - c*place.h + s*place.w;	vs[0] = 0.0f;
+	ys[1] = place.y + c*place.h + s*place.w;	vs[1] = 1.0f;
+	ys[2] = place.y + c*place.h - s*place.w;	vs[2] = 1.0f;
+	ys[3] = place.y - c*place.h - s*place.w;	vs[3] = 0.0f;
 
 	// No clipping, just culling
 	if(IsSpriteOffScreen(xs, ys)) return;
 
 	float screenz = m_f2DNearScreenZ +
-		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
-		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
+		(place.z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
+		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*place.z);
 
-	AddSpriteToBuffer({ xs, ys, us, vs, screenz, z, recipz }, { r, g, b, intens, a });
+	AddSpriteToBuffer({ xs, ys, us, vs, screenz, place.z, recipz }, { shade.r, shade.g, shade.b, shade.intens, shade.a });
 }
 
 void
