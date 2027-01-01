@@ -41,6 +41,7 @@ import commandtable  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import packed  # noqa: E402
+import ownstruct  # noqa: E402
 import pointed  # noqa: E402
 import splits  # noqa: E402
 
@@ -1177,6 +1178,17 @@ def compare(old, new, others, effects, safe=lambda name, var: False):
 
 
 def compare_texts(old, new, others, effects, safe):
+    """compare_pointed(), and once more with a struct of its own where the step takes one that an earlier step has made: see ownstruct.py"""
+    bad, read = compare_pointed(old, new, others, effects, safe)
+    if bad and ownstruct.SWITCH:
+        other = ownstruct.with_copies(old, new, others)
+        if other:
+            no, more = compare_pointed(old, other, others, effects, safe)
+            return (bad + ["with a struct of its own: " + x for x in no], read) if no else (no, more)
+    return bad, read
+
+
+def compare_pointed(old, new, others, effects, safe):
     """compare_ways(), and once more with references where a new struct holds the address of what was one: see pointed.py"""
     bad, read = compare_ways(old, new, others, effects, safe)
     if bad and pointed.SWITCH:
