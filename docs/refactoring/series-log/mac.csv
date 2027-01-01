@@ -722,4 +722,4 @@ mac-720,src/audio/oal/stream.cpp,smell Bumpy Road Ahead,2026-12-31 23:54,3eb8aa6
 mac-721,src/audio/AudioLogicScriptObject.cpp,smell Bumpy Road Ahead,2026-12-31 23:58,2b935c041c,9.84,3,2027-01-01 00:00,6263d9f4fd,10.0,kept
 mac-722,src/core/StreamingNextFile.cpp,smell Bumpy Road Ahead,2027-01-01 02:08,40b6c44b01,9.84,0,2027-01-01 02:08,f324546155,9.84,undone
 mac-723,src/entities/PhysicalSectorsAdd.cpp,smell Complex Method,2027-01-01 02:09,5940b95c60,8.93,2,2027-01-01 02:10,0c79a5c34d,10.0,kept
-mac-724,src/core/StreamingConvertObject.cpp,smell Large Method,2027-01-01 02:10,3529291f3b,9.36,,,,,open
+mac-724,src/core/StreamingConvertObject.cpp,smell Large Method,2027-01-01 02:10,3529291f3b,9.36,4,2027-01-01 02:14,0542662b1d,9.45,kept
