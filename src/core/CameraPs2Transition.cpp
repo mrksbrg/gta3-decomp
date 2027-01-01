@@ -99,18 +99,36 @@ SetAxesAcross(const CVector &CamFront, CVector &CamUp, CVector &CamRight)
 	CamUp.Normalise();
 }
 
+static void
+KeepWithinHalfTurn(float &DeltaBeta)
+{
+	while(DeltaBeta > PI) DeltaBeta -= TWOPI;
+	while(DeltaBeta <= -PI) DeltaBeta += TWOPI;
+}
+
+static void
+TurnUpToOldTurn(CCamera *camera, float &DeltaBeta)
+{
+	while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta += TWOPI;
+}
+
+static void
+TurnDownToOldTurn(CCamera *camera, float &DeltaBeta)
+{
+	while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta -= TWOPI;
+}
+
 void
 TurnTheShortWay(CCamera *camera, float &DeltaBeta)
 {
 	if(camera->m_uiTransitionJUSTStarted){
-		while(DeltaBeta > PI) DeltaBeta -= TWOPI;
-		while(DeltaBeta <= -PI) DeltaBeta += TWOPI;
+		KeepWithinHalfTurn(DeltaBeta);
 		camera->m_uiTransitionJUSTStarted = false;
 	}else{
 		if(DeltaBeta < camera->m_fOldBetaDiff)
-			while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta += TWOPI;
+			TurnUpToOldTurn(camera, DeltaBeta);
 		else
-			while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta -= TWOPI;
+			TurnDownToOldTurn(camera, DeltaBeta);
 	}
 }
 #endif

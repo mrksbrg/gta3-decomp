@@ -98,35 +98,35 @@ StoreMouseWheel(CMouseControllerState &state)
 void CPad::UpdateMouse()
 {
 #if defined RW_D3D9 || defined RWLIBS
-	if ( IsForegroundApp() )
+	if ( !IsForegroundApp() )
+		return;
+
+	if ( PSGLOBAL(mouse) == nil )
+		_InputInitialiseMouse();
+
+	DIMOUSESTATE2 state;
+
+	if ( ReadMouseState(state) )
 	{
-		if ( PSGLOBAL(mouse) == nil )
-			_InputInitialiseMouse();
+		int32 signX = 1;
+		int32 signy = 1;
 
-		DIMOUSESTATE2 state;
+		FindMouseDirections(signX, signy);
 
-		if ( ReadMouseState(state) )
-		{
-			int32 signX = 1;
-			int32 signy = 1;
+		PCTempMouseControllerState.Clear();
 
-			FindMouseDirections(signX, signy);
+		PCTempMouseControllerState.x = (float)(signX * state.lX);
+		PCTempMouseControllerState.y = (float)(signy * state.lY);
+		PCTempMouseControllerState.LMB = state.rgbButtons[0] & 128;
+		PCTempMouseControllerState.RMB = state.rgbButtons[1] & 128;
+		PCTempMouseControllerState.MMB = state.rgbButtons[2] & 128;
+		PCTempMouseControllerState.MXB1 = state.rgbButtons[3] & 128;
+		PCTempMouseControllerState.MXB2 = state.rgbButtons[4] & 128;
 
-			PCTempMouseControllerState.Clear();
+		SetMouseWheel(PCTempMouseControllerState, state.lZ);
 
-			PCTempMouseControllerState.x = (float)(signX * state.lX);
-			PCTempMouseControllerState.y = (float)(signy * state.lY);
-			PCTempMouseControllerState.LMB = state.rgbButtons[0] & 128;
-			PCTempMouseControllerState.RMB = state.rgbButtons[1] & 128;
-			PCTempMouseControllerState.MMB = state.rgbButtons[2] & 128;
-			PCTempMouseControllerState.MXB1 = state.rgbButtons[3] & 128;
-			PCTempMouseControllerState.MXB2 = state.rgbButtons[4] & 128;
-
-			SetMouseWheel(PCTempMouseControllerState, state.lZ);
-
-			OldMouseControllerState = NewMouseControllerState;
-			NewMouseControllerState = PCTempMouseControllerState;
-		}
+		OldMouseControllerState = NewMouseControllerState;
+		NewMouseControllerState = PCTempMouseControllerState;
 	}
 #else
 	if ( IsForegroundApp() && PSGLOBAL(cursorIsInWindow) )
