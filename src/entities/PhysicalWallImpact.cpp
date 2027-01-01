@@ -65,6 +65,15 @@ StopAtWall(CPhysical *physical, CColPoint &colpoint, float &impulse)
 	return false;
 }
 
+static void
+PushOffWall(CPhysical *physical, CEntity *B, const CVector &vImpulse, CVector &moveSpeed)
+{
+	if(IsPushedHarderByWall(physical, B))
+		moveSpeed += vImpulse * 1.2f * (1.0f/physical->m_fMass);
+	else
+		moveSpeed += vImpulse * (1.0f/physical->m_fMass);
+}
+
 bool
 CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
 {
@@ -85,10 +94,7 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 
 			// ApplyMoveForce
 			vImpulse = colpoint.normal*impulse;
-			if(IsPushedHarderByWall(this, B))
-				moveSpeed += vImpulse * 1.2f * (1.0f/m_fMass);
-			else
-				moveSpeed += vImpulse * (1.0f/m_fMass);
+			PushOffWall(this, B, vImpulse, moveSpeed);
 
 			// ApplyTurnForce
 			CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
