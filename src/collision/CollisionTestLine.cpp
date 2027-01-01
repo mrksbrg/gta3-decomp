@@ -59,7 +59,6 @@ IsSurfaceIgnored(bool ignoreSeeThrough, const uint8 &surface)
 	return ignoreSeeThrough && IsSeeThrough(surface);
 }
 
-#ifndef VU_COLLISION
 static bool
 TestLineAgainstSpheres(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
 {
@@ -74,6 +73,38 @@ TestLineAgainstSpheres(const CColLine &newline, CColModel &model, bool ignoreSee
 	return false;
 }
 
+#ifdef VU_COLLISION
+static void
+UnpackTriangle(CColModel &model, int i, VuTriangle &vutri)
+{
+	CColTriangle *tri = &model.triangles[i];
+	model.vertices[tri->a].Unpack(vutri.v0);
+	model.vertices[tri->b].Unpack(vutri.v1);
+	model.vertices[tri->c].Unpack(vutri.v2);
+	model.trianglePlanes[i].Unpack(vutri.plane);
+}
+
+// Each triangle goes to the vector unit while the answer for the one before is fetched
+static bool
+TestLineAgainstTriangles(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
+{
+	bool isTestRunning = false;
+	VuTriangle vutri;
+
+	CCollision::CalculateTrianglePlanes(&model);
+	for(int i = 0; i < model.numTriangles; i++){
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
+
+		UnpackTriangle(model, i, vutri);
+		if(isTestRunning && GetVUresult())
+			return true;
+
+		LineToTriangleCollisionCompressed(*(CVuVector*)&newline.p0, *(CVuVector*)&newline.p1, vutri);
+		isTestRunning = true;
+	}
+	return isTestRunning && GetVUresult();
+}
+#else
 static bool
 TestLineAgainstTriangles(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
 {
@@ -88,6 +119,7 @@ TestLineAgainstTriangles(const CColLine &newline, CColModel &model, bool ignoreS
 
 	return false;
 }
+#endif
 
 static bool
 TestLineAgainstParts(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
@@ -105,87 +137,25 @@ TestLineAgainstParts(const CColLine &newline, CColModel &model, bool ignoreSeeTh
 
 	return TestLineAgainstTriangles(newline, model, ignoreSeeThrough);
 }
-#endif
 
 bool
 CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColModel &model, bool ignoreSeeThrough)
 {
+	// transform line to model space
 #ifdef VU_COLLISION
 	CMatrix matTransform;
-	int i;
-
-	// transform line to model space
 	Invert(matrix, matTransform);
-	CVuVector newline[2];
-	TransformPoints(newline, 2, matTransform, &line.p0, sizeof(CColLine)/2);
-
-	// If we don't intersect with the bounding box, no chance on the rest
-	if(!TestLineBox(*(CColLine*)newline, model.boundingBox))
-		return false;
-
-	for(i = 0; i < model.numSpheres; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
-		if(TestLineSphere(*(CColLine*)newline, model.spheres[i]))
-			return true;
-	}
-
-	for(i = 0; i < model.numBoxes; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
-		if(TestLineBox(*(CColLine*)newline, model.boxes[i]))
-			return true;
-	}
-
-	CalculateTrianglePlanes(&model);
-	int lastTest = -1;
-	VuTriangle vutri;
-	for(i = 0; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-
-		CColTriangle *tri = &model.triangles[i];
-		model.vertices[tri->a].Unpack(vutri.v0);
-		model.vertices[tri->b].Unpack(vutri.v1);
-		model.vertices[tri->c].Unpack(vutri.v2);
-		model.trianglePlanes[i].Unpack(vutri.plane);
-
-		LineToTriangleCollisionCompressed(newline[0], newline[1], vutri);
-		lastTest = i;
-		break;
-	}
-#ifdef FIX_BUGS
-	// no need to check first again
-	i++;
-#endif
-	for(; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-
-		CColTriangle *tri = &model.triangles[i];
-		model.vertices[tri->a].Unpack(vutri.v0);
-		model.vertices[tri->b].Unpack(vutri.v1);
-		model.vertices[tri->c].Unpack(vutri.v2);
-		model.trianglePlanes[i].Unpack(vutri.plane);
-
-		if(GetVUresult())
-			return true;
-
-		LineToTriangleCollisionCompressed(newline[0], newline[1], vutri);
-		lastTest = i;
-
-	}
-	if(lastTest != -1 && GetVUresult())
-		return true;
-
-	return false;
+	CColLine newline;
+	TransformPoints((CVuVector*)&newline, 2, matTransform, &line.p0, sizeof(CColLine)/2);
 #else
 	static CMatrix matTransform;
-
-	// transform line to model space
 	Invert(matrix, matTransform);
 	CColLine newline(matTransform * line.p0, matTransform * line.p1);
+#endif
 
 	// If we don't intersect with the bounding box, no chance on the rest
 	if(!TestLineBox(newline, model.boundingBox))
 		return false;
 
 	return TestLineAgainstParts(newline, model, ignoreSeeThrough);
-#endif
 }
