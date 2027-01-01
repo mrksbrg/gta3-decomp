@@ -102,6 +102,22 @@ SkySetDirectory(const char *dir)
 	strcpy(gpDirectory, dir);
 }
 
+#ifndef FILES_HOST
+static void
+SetUpperCase(char *p, int i)
+{
+	while(i--){
+		if(islower(*p))
+			*p = toupper(*p);
+		else if(*p == '/')
+			*p = '\\';
+		else if(*p == ':')
+			break;
+		p--;
+	}
+}
+#endif
+
 void
 SkyPostProcessFilename(char *buf, const char *file)
 {
@@ -126,15 +142,7 @@ SkyPostProcessFilename(char *buf, const char *file)
 	}
 #else
 	// all upper case, \ separator, ;1 suffix
-	while(i--){
-		if(islower(*p))
-			*p = toupper(*p);
-		else if(*p == '/')
-			*p = '\\';
-		else if(*p == ':')
-			break;
-		p--;
-	}
+	SetUpperCase(p, i);
 
 	strcat(buf, ";1");
 #endif
