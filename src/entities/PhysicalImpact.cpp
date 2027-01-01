@@ -156,6 +156,25 @@ HitBodyByPed(const BodiesInContact &bodies, CColPoint &colpoint)
 }
 
 static bool
+HitBodyByBody(const BodiesInContact &bodies, CColPoint &colpoint)
+{
+	float speedA, speedB;
+	CVector pointposA = colpoint.point - bodies.A->GetPosition();
+	CVector pointposB = colpoint.point - bodies.B->GetPosition();
+	speedA = DotProduct(bodies.A->GetSpeed(pointposA), colpoint.normal);
+	speedB = DotProduct(bodies.B->GetSpeed(pointposB), colpoint.normal);
+	float mA = bodies.A->GetMassTweak(pointposA, colpoint.normal, bodies.massFactorA);
+	float mB = bodies.B->GetMassTweak(pointposB, colpoint.normal, bodies.massFactorB);
+	float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
+	if(speedA < speedSum){
+		PushTwoBodies({ bodies.A, bodies.B, speedA, speedB, speedSum, mA, mB, bodies.massFactorA, bodies.massFactorB, pointposA, pointposB }, colpoint, *bodies.impulseA, *bodies.impulseB);
+		return true;
+	}
+
+	return false;
+}
+
+static bool
 HitMovingBody(const BodiesInContact &bodies, CColPoint &colpoint)
 {
 	float eA, eB;
@@ -187,17 +206,8 @@ HitMovingBody(const BodiesInContact &bodies, CColPoint &colpoint)
 			return true;
 		}
 	}else{
-		CVector pointposA = colpoint.point - bodies.A->GetPosition();
-		CVector pointposB = colpoint.point - bodies.B->GetPosition();
-		speedA = DotProduct(bodies.A->GetSpeed(pointposA), colpoint.normal);
-		speedB = DotProduct(bodies.B->GetSpeed(pointposB), colpoint.normal);
-		float mA = bodies.A->GetMassTweak(pointposA, colpoint.normal, bodies.massFactorA);
-		float mB = bodies.B->GetMassTweak(pointposB, colpoint.normal, bodies.massFactorB);
-		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
-		if(speedA < speedSum){
-			PushTwoBodies({ bodies.A, bodies.B, speedA, speedB, speedSum, mA, mB, bodies.massFactorA, bodies.massFactorB, pointposA, pointposB }, colpoint, *bodies.impulseA, *bodies.impulseB);
+		if(HitBodyByBody(bodies, colpoint))
 			return true;
-		}
 	}
 
 	return false;
