@@ -265,13 +265,46 @@ skyTransMode(const RwChar *access)
 
 	return (mode);
 }
+static void *
+OpenSceFile(skyFile *fp, const RwChar *name, const RwChar *access)
+{
+	int mode;
+
+	mode = skyTransMode(access);
+	if (!mode) {
+		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
+		return (NULL);
+	}
+
+//printf("sceOpen <%s>\n", name);
+	fp->gdfs = sceOpen(name, mode);
+
+	if (fp->gdfs < 0) {
+		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
+		return (NULL);
+	}
+
+	if (!FindSizeAndPosition(fp, mode)) {
+		sceClose(fp->gdfs);
+		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
+		return (NULL);
+	}
+
+	/* Initialise the buffer to show nothing buffered */
+	fp->bufferPos = READBUFFERSIZE;
+
+	fp->sceFile = 1;
+	gdfsOpenFiles++;
+
+	return fp;
+}
+
 #endif
 
 static void *
 trySkyFopen(const RwChar * fname, const RwChar * access)
 {
 	skyFile *fp;
-	int mode;
 	RwChar name[256];
 
 	fp = RwFreeListAlloc(RWGDFSGLOBAL(fpFreeList));
@@ -320,33 +353,7 @@ trySkyFopen(const RwChar * fname, const RwChar * access)
 
 #ifdef SCE_FILES
 
-	mode = skyTransMode(access);
-	if (!mode) {
-		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
-		return (NULL);
-	}
-
-//printf("sceOpen <%s>\n", name);
-	fp->gdfs = sceOpen(name, mode);
-
-	if (fp->gdfs < 0) {
-		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
-		return (NULL);
-	}
-
-	if (!FindSizeAndPosition(fp, mode)) {
-		sceClose(fp->gdfs);
-		RwFreeListFree(RWGDFSGLOBAL(fpFreeList), fp);
-		return (NULL);
-	}
-
-	/* Initialise the buffer to show nothing buffered */
-	fp->bufferPos = READBUFFERSIZE;
-
-	fp->sceFile = 1;
-	gdfsOpenFiles++;
-
-	return fp;
+	return OpenSceFile(fp, name, access);
 #endif
 }
 
