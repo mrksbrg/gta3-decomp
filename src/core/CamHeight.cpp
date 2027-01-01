@@ -258,6 +258,12 @@ SetHeightsForBoat(CCam *cam)
 	cam->m_fPedBetweenCameraHeightOffset = 0.0f;
 }
 
+static bool
+LooksAtPed(CCam *cam)
+{
+	return cam->CamTargetEntity && cam->CamTargetEntity->IsPed();
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -278,7 +284,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 	if(DistOnGround > 10.0f)
 		DistOnGround = 10.0f;
 
-	if(CamTargetEntity && CamTargetEntity->IsPed()){
+	if(LooksAtPed(this)){
 		if(IsPlayerOnBoat())
 			StandingOnBoat = true;
 
