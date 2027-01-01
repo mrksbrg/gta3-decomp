@@ -182,6 +182,29 @@ DamageBonnetUnlessDodo(CAutomobile *car, float impulse, float impulseMult, bool 
 }
 
 static void
+DamageDoorPiece(CAutomobile *car, uint16 damagedPiece, CVector &pos, float impulse, float impulseMult, bool &doubleMoney)
+{
+	switch(damagedPiece){
+	case CAR_PIECE_DOOR_LF:
+		ShowDebrisOfPiece(car, CAR_DOOR_LF, pos, impulse);
+		DamageDoor(car, { CAR_DOOR_LF, COMPONENT_DOOR_FRONT_LEFT, DOOR_FRONT_LEFT }, impulse*impulseMult, doubleMoney);
+		break;
+	case CAR_PIECE_DOOR_RF:
+		ShowDebrisOfPiece(car, CAR_DOOR_RF, pos, impulse);
+		DamageDoor(car, { CAR_DOOR_RF, COMPONENT_DOOR_FRONT_RIGHT, DOOR_FRONT_RIGHT }, impulse*impulseMult, doubleMoney);
+		break;
+	case CAR_PIECE_DOOR_LR:
+		ShowDebrisOfPiece(car, CAR_DOOR_LR, pos, impulse);
+		DamageDoor(car, { CAR_DOOR_LR, COMPONENT_DOOR_REAR_LEFT, DOOR_REAR_LEFT }, impulse*impulseMult, doubleMoney);
+		break;
+	case CAR_PIECE_DOOR_RR:
+		ShowDebrisOfPiece(car, CAR_DOOR_RR, pos, impulse);
+		DamageDoor(car, { CAR_DOOR_RR, COMPONENT_DOOR_REAR_RIGHT, DOOR_REAR_RIGHT }, impulse*impulseMult, doubleMoney);
+		break;
+	}
+}
+
+static void
 DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubleMoney)
 {
 	CVector pos(0.0f, 0.0f, 0.0f);
@@ -209,23 +232,6 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 		}
 		break;
 
-	case CAR_PIECE_DOOR_LF:
-		ShowDebrisOfPiece(car, CAR_DOOR_LF, pos, impulse);
-		DamageDoor(car, { CAR_DOOR_LF, COMPONENT_DOOR_FRONT_LEFT, DOOR_FRONT_LEFT }, impulse*impulseMult, doubleMoney);
-		break;
-	case CAR_PIECE_DOOR_RF:
-		ShowDebrisOfPiece(car, CAR_DOOR_RF, pos, impulse);
-		DamageDoor(car, { CAR_DOOR_RF, COMPONENT_DOOR_FRONT_RIGHT, DOOR_FRONT_RIGHT }, impulse*impulseMult, doubleMoney);
-		break;
-	case CAR_PIECE_DOOR_LR:
-		ShowDebrisOfPiece(car, CAR_DOOR_LR, pos, impulse);
-		DamageDoor(car, { CAR_DOOR_LR, COMPONENT_DOOR_REAR_LEFT, DOOR_REAR_LEFT }, impulse*impulseMult, doubleMoney);
-		break;
-	case CAR_PIECE_DOOR_RR:
-		ShowDebrisOfPiece(car, CAR_DOOR_RR, pos, impulse);
-		DamageDoor(car, { CAR_DOOR_RR, COMPONENT_DOOR_REAR_RIGHT, DOOR_REAR_RIGHT }, impulse*impulseMult, doubleMoney);
-		break;
-
 	case CAR_PIECE_WING_LF:
 		doubleMoney = DamageWing(car, { CAR_WING_LF, COMPONENT_PANEL_FRONT_LEFT, VEHPANEL_FRONT_LEFT }, impulse, impulseMult);
 		break;
@@ -247,6 +253,9 @@ DamageHitPiece(CAutomobile *car, uint16 damagedPiece, float impulse, bool &doubl
 
 	case CAR_PIECE_WINDSCREEN:
 		DamageWindscreen(car, impulse, impulseMult, doubleMoney);
+		break;
+	default:
+		DamageDoorPiece(car, damagedPiece, pos, impulse, impulseMult, doubleMoney);
 		break;
 	}
 }
