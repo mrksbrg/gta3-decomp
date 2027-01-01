@@ -99,13 +99,6 @@ StayInsideSectors(CCam *cam)
 		cam->Source.y += 1.0f;
 }
 
-static void
-LimitAlpha(CCam *cam)
-{
-	if(cam->Alpha > DEGTORAD(89.5f)) cam->Alpha = DEGTORAD(89.5f);
-	else if(cam->Alpha < DEGTORAD(-89.5f)) cam->Alpha = DEGTORAD(-89.5f);
-}
-
 void
 CCam::Process_Debug(const CVector&, float, float, float)
 {
@@ -127,7 +120,8 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
 	TargetCoors.z = Source.z + Sin(Alpha) * 3.0f;
 
-	LimitAlpha(this);
+	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
+	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
 
 	UpdateSpeed(Speed);
 
