@@ -396,15 +396,15 @@ TurnTorsoToAim(CPedIK *ik, float angle, float targetPitch, bool &result)
 }
 
 bool
-CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
+CPedIK::PointGunInDirection(const LimbTarget &target)
 {
 	bool result = true;
 	bool armPointedToGun = false;
-	float angle = CGeneral::LimitRadianAngle(targetYaw - m_ped->m_fRotationCur);
+	float angle = CGeneral::LimitRadianAngle(target.targetYaw - m_ped->m_fRotationCur);
 	m_flags &= (~GUN_POINTED_SUCCESSFULLY);
 	m_flags |= LOOKAROUND_HEAD_ONLY;
 	if (m_flags & AIMS_WITH_ARM) {
-		armPointedToGun = PointGunInDirectionUsingArm({ angle, targetPitch });
+		armPointedToGun = PointGunInDirectionUsingArm({ angle, target.targetPitch });
 		angle = CGeneral::LimitRadianAngle(angle - m_upperArmOrient.yaw);
 	}
 	if (armPointedToGun) {
@@ -414,7 +414,7 @@ CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 		// Unused code
 		MeasureUpperArm(this);
 
-		TurnTorsoToAim(this, angle, targetPitch, result);
+		TurnTorsoToAim(this, angle, target.targetPitch, result);
 	}
 	RotateTorsoToAim(this);
 	return result;
@@ -532,11 +532,10 @@ CPedIK::PointGunInDirectionUsingArm(const LimbTarget &target)
 bool
 CPedIK::PointGunAtPosition(CVector const& position)
 {
-	return PointGunInDirection(
-		CGeneral::GetRadianAngleBetweenPoints(position.x, position.y, m_ped->GetPosition().x, m_ped->GetPosition().y),
+	return PointGunInDirection({ CGeneral::GetRadianAngleBetweenPoints(position.x, position.y, m_ped->GetPosition().x, m_ped->GetPosition().y),
 		CGeneral::GetRadianAngleBetweenPoints(position.z, Distance2D(m_ped->GetPosition(), position.x, position.y),
 		m_ped->GetPosition().z,
-		0.0f));
+		0.0f) });
 }
 
 static void

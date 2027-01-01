@@ -56,7 +56,7 @@ public:
 	static LimbMovementInfo ms_lowerArmInfo;
 
 	CPedIK(CPed *ped);
-	bool PointGunInDirection(float targetYaw, float targetPitch);
+	bool PointGunInDirection(const LimbTarget &target);
 	bool PointGunInDirectionUsingArm(const LimbTarget &target);
 	bool PointGunAtPosition(CVector const& position);
 	void GetComponentPosition(RwV3d &pos, uint32 node);
