@@ -867,4 +867,4 @@ mac-865,src/extras/ini.h,smell Complex Method,2027-01-02 06:11,8ab1b9f9ff,8.56,1
 mac-866,src/vehicles/CarPreRender.cpp,smell Complex Method,2027-01-02 07:19,685a6bf2e7,9.33,0,2027-01-02 07:19,e130168f8b,9.33,undone,
 mac-867,src/extras/frontendoption.cpp,smell Excess Number of Function Arguments,2027-01-02 07:29,c169d6408e,9.38,1,2027-01-02 07:31,a4ea5b7e51,9.38,undone,
 mac-868,src/extras/frontendoption.cpp,smell Excess Number of Function Arguments,2027-01-02 07:37,f9362a297a,9.38,3,2027-01-02 07:40,650f0dcb96,9.68,kept,
-mac-869,src/core/ZoneCullPoints.cpp,smell Primitive Obsession,2027-01-02 17:03,1001c3f374,9.68,,,,,open,
+mac-869,src/core/ZoneCullPoints.cpp,smell Primitive Obsession,2027-01-02 17:03,1001c3f374,9.68,2,2027-01-02 17:05,f16731a064,10.0,kept,
