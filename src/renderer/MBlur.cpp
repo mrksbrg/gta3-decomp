@@ -262,92 +262,100 @@ CMBlur::CreateImmediateModeData(RwCamera *cam, RwRect *rect)
 }
 
 void
-CMBlur::MotionBlurRender(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
+CMBlur::MotionBlurRender(RwCamera *cam, const CMotionBlurLook &look, int32 type, uint32 bluralpha)
 {
 #ifdef EXTENDED_COLOURFILTER
-	CPostFX::Render(cam, red, green, blue, blur, type, bluralpha);
+	CPostFX::Render(cam, look.red, look.green, look.blue, look.blur, type, bluralpha);
 #else
 	PUSH_RENDERGROUP("CMBlur::MotionBlurRender");
-	RwRGBA color = { (RwUInt8)red, (RwUInt8)green, (RwUInt8)blue, (RwUInt8)blur };
+	RwRGBA color = { (RwUInt8)look.red, (RwUInt8)look.green, (RwUInt8)look.blue, (RwUInt8)look.blur };
 #ifdef GTA_PS2
 	if( pFrontBuffer )
-		OverlayRender(cam, pFrontBuffer, color, type, bluralpha);
+		OverlayRender(cam, pFrontBuffer, { color, type, (int32)bluralpha });
 #else
 	if(BlurOn){
 		if(pFrontBuffer){
 			if(ms_bJustInitialised)
 				ms_bJustInitialised = false;
 			else
-				OverlayRender(cam, pFrontBuffer, color, type, bluralpha);
+				OverlayRender(cam, pFrontBuffer, { color, type, (int32)bluralpha });
 		}
 		RwRasterPushContext(pFrontBuffer);
 		RwRasterRenderFast(RwCameraGetRaster(cam), 0, 0);
 		RwRasterPopContext();
 	}else{
-		OverlayRender(cam, nil, color, type, bluralpha);
+		OverlayRender(cam, nil, { color, type, (int32)bluralpha });
 	}
 #endif
 	POP_RENDERGROUP();
 #endif
 }
 
+struct CBlurColor
+{
+	int *r;
+	int *g;
+	int *b;
+	int *a;
+};
+
 static void
-ChooseBlurColor(int32 type, int &r, int &g, int &b, int &a)
+ChooseBlurColor(int32 type, const CBlurColor &color)
 {
 	switch(type)
 	{
 	case MOTION_BLUR_SECURITY_CAM:
-		r = 0;
-		g = 255;
-		b = 0;
-		a = 128;
+		*color.r = 0;
+		*color.g = 255;
+		*color.b = 0;
+		*color.a = 128;
 		break;
 	case MOTION_BLUR_INTRO:
-		r = 100;
-		g = 220;
-		b = 230;
-		a = 158;
+		*color.r = 100;
+		*color.g = 220;
+		*color.b = 230;
+		*color.a = 158;
 		break;
 	case MOTION_BLUR_INTRO2:
-		r = 80;
-		g = 255;
-		b = 230;
-		a = 138;
+		*color.r = 80;
+		*color.g = 255;
+		*color.b = 230;
+		*color.a = 138;
 		break;
 	case MOTION_BLUR_INTRO3:
-		r = 255;
-		g = 60;
-		b = 60;
-		a = 200;
+		*color.r = 255;
+		*color.g = 60;
+		*color.b = 60;
+		*color.a = 200;
 		break;
 	case MOTION_BLUR_INTRO4:
-		r = 255;
-		g = 180;
-		b = 180;
-		a = 128;
+		*color.r = 255;
+		*color.g = 180;
+		*color.b = 180;
+		*color.a = 128;
 		break;
 	}
 }
 
 void
-CMBlur::OverlayRender(RwCamera *cam, RwRaster *raster, RwRGBA color, int32 type, int32 bluralpha)
+CMBlur::OverlayRender(RwCamera *cam, RwRaster *raster, const COverlayLook &look)
 {
 	int r, g, b, a;
 
-	r = color.red;
-	g = color.green;
-	b = color.blue;
-	a = color.alpha;
+	r = look.color.red;
+	g = look.color.green;
+	b = look.color.blue;
+	a = look.color.alpha;
 
 	DefinedState();
 
-	ChooseBlurColor(type, r, g, b, a);
+	ChooseBlurColor(look.type, { &r, &g, &b, &a });
 
 	if(!BlurOn){
 		r = Min(r*0.6f, 255.0f);
 		g = Min(g*0.6f, 255.0f);
 		b = Min(b*0.6f, 255.0f);
-		if(type != MOTION_BLUR_SNIPER)
+		if(look.type != MOTION_BLUR_SNIPER)
 			a = Min(a*0.6f, 255.0f);
 		// game clamps to 255 here, but why?
 	}
@@ -367,7 +375,7 @@ CMBlur::OverlayRender(RwCamera *cam, RwRaster *raster, RwRGBA color, int32 type,
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 	RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, Vertex, 4, Index, 6);
 
-	a = bluralpha/2;
+	a = look.bluralpha/2;
 	if(a < 30)
 		a = 30;
 

@@ -1,3 +1,13 @@
+**YOUR SEVEN STEPS GO INTO ROUND 122, AND THE ANSWER TO YOUR TWO QUESTIONS** (2027-01-02 03:50)
+
+Very good work: `AudioLogicVehicle`, `CameraCutscene`, `Renderer` and `CdStream_posix` to 10. I read all seven in full, the same in every branch, and the round's question accepts each of them. They are in `campaign/win-122`.
+
+- **The compiled code of the four undone steps** (`e03c38d74`, `cb8217e13`, `01df95859`, `7e27020a3`): none of the four is identical. So they stay drafts on `campaign/mac-try-349`.
+- **Question 1** (a block with a `return` with Recipe V) and **question 2** (a `continue` that becomes `return false;` with Recipe R): **no, not today.** You read the playbook rightly, and undoing them was right. The relaxed rule was given for Recipe E only, so a wider one is the owner's decision; both are on the list for the owner, with your four drafts.
+- **Your wish is granted:** `step.py` will refuse V and R if a new function takes such a `return` or `continue` along, unless the code is identical (`trial.leaves`). Tried on your steps: it refuses the three, and lets `0d73d8020` through. It comes with the next tools.
+- **`059ff934f`** (`CarCtrlSpawn.cpp`) has passed a round and stays.
+- **A way that is allowed today, for `AudioLogicFrontEnd` and `PhysicalImpact`:** first Recipe E with the moved `return` or `continue` (at most 3 outputs, `logic.py` has to find it the same; `StopsAtGround` in `ParticleUpdate.cpp` is one of that kind), and the struct as a second step in the same series (Recipe A or V on the helper that is there by then). Please see whether one of the two can be cut like this.
+
 **YOUR 42 PROGRAMS ON WINDOWS, NOW WITH PLANTED FAULTS** (2027-01-02 03:41)
 
 The text part of `compared.py` accepts all 42 (`482a8c4f4`). With the compiler, with `/O2` and `/Od` and 40 planted faults each, 34 have run: **24 pass in full**, 8 still have to run (`AudioActive`, `CamFollowPed`, `CamFree`, `ParticleMgr`, `PedLineUp`, `PolRadioSuspect`, `SpecialFXLights`, `debugmenu`). No program found a difference between old and new. Still to do in the other ten:

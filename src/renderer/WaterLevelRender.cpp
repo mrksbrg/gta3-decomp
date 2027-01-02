@@ -50,28 +50,37 @@ ChooseSideAlongX(bool *bUseCamStartX, bool *bUseCamEndX)
 		*bUseCamEndX = true;
 }
 
+// Where the area that is drawn starts or ends at the camera
+struct CSidesInView
+{
+	bool *bUseCamStartY;
+	bool *bUseCamEndY;
+	bool *bUseCamStartX;
+	bool *bUseCamEndX;
+};
+
 static void
-ChooseSidesInView(bool *bUseCamStartX, bool *bUseCamEndX, bool *bUseCamStartY, bool *bUseCamEndY)
+ChooseSidesInView(const CSidesInView &sides)
 {
 	if ( Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y) )
 	{
-		ChooseSideAlongX(bUseCamStartX, bUseCamEndX);
+		ChooseSideAlongX(sides.bUseCamStartX, sides.bUseCamEndX);
 	}
 	else
 	{
 		if ( TheCamera.GetForward().y > 0.0f )
-			*bUseCamStartY = true;
+			*sides.bUseCamStartY = true;
 		else
-			*bUseCamEndY = true;
+			*sides.bUseCamEndY = true;
 	}
 }
 
 inline void
-_GetCamBounds(bool *bUseCamStartY, bool *bUseCamEndY, bool *bUseCamStartX, bool *bUseCamEndX)
+_GetCamBounds(const CSidesInView &sides)
 {
 	if ( TheCamera.GetForward().z > -0.8f )
 	{
-		ChooseSidesInView(bUseCamStartX, bUseCamEndX, bUseCamStartY, bUseCamEndY);
+		ChooseSidesInView({ sides.bUseCamStartY, sides.bUseCamEndY, sides.bUseCamStartX, sides.bUseCamEndX });
 	}
 }
 
@@ -102,7 +111,7 @@ RenderSmallSector(const CVector2D &camPos, const CSmallSectorPosition &position,
 	if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
 		CWaterLevel::RenderOneWavySector({ position.fSmallX, position.fSmallY, position.fZ }, color);
 	else
-		CWaterLevel::RenderOneFlatSmallWaterPoly(position.fSmallX, position.fSmallY, position.fZ, color);
+		CWaterLevel::RenderOneFlatSmallWaterPoly({ position.fSmallX, position.fSmallY, position.fZ }, color);
 }
 
 static bool
@@ -124,9 +133,9 @@ RenderExtraHugeSector(const CVector2D &vecExtraHugeSectorCentre, const CVector2D
 		if ( TheCamera.IsSphereVisible(CVector(vecExtraHugeSectorCentre.x, vecExtraHugeSectorCentre.y, 0.0f), SectorRadius(EXTRAHUGE_SECTOR_SIZE)) )
 		{
 			CWaterLevel::RenderOneFlatExtraHugeWaterPoly(
-				vecExtraHugeSectorCentre.x - EXTRAHUGE_SECTOR_SIZE/2,
+				{ vecExtraHugeSectorCentre.x - EXTRAHUGE_SECTOR_SIZE/2,
 				vecExtraHugeSectorCentre.y - EXTRAHUGE_SECTOR_SIZE/2,
-				0.0f,
+				0.0f },
 				color);
 		}
 	}
@@ -407,7 +416,7 @@ CWaterLevel::RenderLargeSector(const CSectorNumber &sector, const CVector2D &cam
                                         
 		fZ = ms_aWaterZs[ aWaterBlockList[sector.x][sector.y] ];
                                         
-		RenderOneFlatLargeWaterPoly(fLargeX, fLargeY, fZ, color);
+		RenderOneFlatLargeWaterPoly({ fLargeX, fLargeY, fZ }, color);
 	}
 }
 
@@ -424,6 +433,45 @@ CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &ca
 			RenderLargeSector({ x2, y2 }, camPos, distances, color);
 		}	//	for ( int32 y2 = 2*sector.y; y2 <= 2*sector.y+1; y2++ )
 	}	//	for ( int32 x2 = 2*sector.x; x2 <= 2*sector.x+1; x2++ )
+}
+
+void
+CWaterLevel::RenderHugeSector(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color)
+{
+	if ( !IsWaterInHugeSector(sector.x, sector.y) )
+		return;
+
+	float fX = WATER_FROM_HUGE_SECTOR_X(sector.x);
+	float fY = WATER_FROM_HUGE_SECTOR_Y(sector.y);
+
+	CVector2D vecHugeSectorCentre
+	(
+		fX + HUGE_SECTOR_SIZE/2,
+		fY + HUGE_SECTOR_SIZE/2
+	);
+
+	float fHugeSectorDistToCamSqr = (camPos - vecHugeSectorCentre).MagnitudeSqr();
+
+	if ( !(distances.fHugeSectorMaxRenderDistSqr > fHugeSectorDistToCamSqr) )
+		return;
+
+	if ( !TheCamera.IsSphereVisible(CVector(vecHugeSectorCentre.x, vecHugeSectorCentre.y, 0.0f), SectorRadius(HUGE_SECTOR_SIZE)) )
+		return;
+
+	if ( fHugeSectorDistToCamSqr >= SQR(500.0f) /*fHugeSectorNearDist*/ )
+	{
+		float fZ;
+
+		FindHeightOfHugeSector(sector.x, sector.y, fZ);
+		
+		RenderOneFlatHugeWaterPoly({ fX, fY, fZ }, color);
+	}
+	else
+	{
+		RenderLargeSectors({ sector.x, sector.y }, camPos, { distances.fWavySectorMaxRenderDistSqr, distances.fHugeSectorMaxRenderDistSqr }, color);
+		//
+		
+	}
 }
 
 void
@@ -444,7 +492,7 @@ CWaterLevel::RenderWater()
 	float fWavySectorMaxRenderDist      = _GetWavyDrawDist();
 	float fWavySectorMaxRenderDistSqr   = SQR(fWavySectorMaxRenderDist);
 	
-	_GetCamBounds(&bUseCamStartY, &bUseCamEndY, &bUseCamStartX, &bUseCamEndX);
+	_GetCamBounds({ &bUseCamStartY, &bUseCamEndY, &bUseCamStartX, &bUseCamEndX });
 
 	float fHugeSectorMaxRenderDist    = _GetWaterDrawDist();
 	float fHugeSectorMaxRenderDistSqr = SQR(fHugeSectorMaxRenderDist);
@@ -496,40 +544,7 @@ CWaterLevel::RenderWater()
 	{
 		for ( int32 y = nStartY; y <= nEndY; y++ )
 		{
-			if ( !IsWaterInHugeSector(x, y) )
-				continue;
-
-			float fX = WATER_FROM_HUGE_SECTOR_X(x);
-			float fY = WATER_FROM_HUGE_SECTOR_Y(y);
-
-			CVector2D vecHugeSectorCentre
-			(
-				fX + HUGE_SECTOR_SIZE/2,
-				fY + HUGE_SECTOR_SIZE/2
-			);
-
-			float fHugeSectorDistToCamSqr = (camPos - vecHugeSectorCentre).MagnitudeSqr();
-
-			if ( !(fHugeSectorMaxRenderDistSqr > fHugeSectorDistToCamSqr) )
-				continue;
-
-			if ( !TheCamera.IsSphereVisible(CVector(vecHugeSectorCentre.x, vecHugeSectorCentre.y, 0.0f), SectorRadius(HUGE_SECTOR_SIZE)) )
-				continue;
-
-			if ( fHugeSectorDistToCamSqr >= SQR(500.0f) /*fHugeSectorNearDist*/ )
-			{
-				float fZ;
-
-				FindHeightOfHugeSector(x, y, fZ);
-				
-				RenderOneFlatHugeWaterPoly(fX, fY, fZ, color);
-			}
-			else
-			{
-				RenderLargeSectors({ x, y }, camPos, { fWavySectorMaxRenderDistSqr, fHugeSectorMaxRenderDistSqr }, color);
-				//
-				
-			}
+			RenderHugeSector({ x, y }, camPos, { fWavySectorMaxRenderDistSqr, fHugeSectorMaxRenderDistSqr }, color);
 		}
 	}
 	
@@ -608,31 +623,31 @@ RenderFlatWaterPoly(const CVector &pos, float fSize, float fTextureSize, RwRGBA 
 }
 
 void
-CWaterLevel::RenderOneFlatSmallWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+CWaterLevel::RenderOneFlatSmallWaterPoly(const CSectorPosition &position, RwRGBA const &color)
 {
-	RenderFlatWaterPoly(CVector(fX, fY, fZ), SMALL_SECTOR_SIZE, 1.0f, color);
+	RenderFlatWaterPoly(CVector(position.fX, position.fY, position.fZ), SMALL_SECTOR_SIZE, 1.0f, color);
 }
 
 void
-CWaterLevel::RenderOneFlatLargeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+CWaterLevel::RenderOneFlatLargeWaterPoly(const CSectorPosition &position, RwRGBA const &color)
 {
-	RenderFlatWaterPoly(CVector(fX, fY, fZ), LARGE_SECTOR_SIZE, 2.0f, color);
+	RenderFlatWaterPoly(CVector(position.fX, position.fY, position.fZ), LARGE_SECTOR_SIZE, 2.0f, color);
 }
 
 void
-CWaterLevel::RenderOneFlatHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+CWaterLevel::RenderOneFlatHugeWaterPoly(const CSectorPosition &position, RwRGBA const &color)
 {
 	RwRGBA opaque = { color.red, color.green, color.blue, 255 };
 
-	RenderFlatWaterPoly(CVector(fX, fY, fZ), HUGE_SECTOR_SIZE, 4.0f, opaque);
+	RenderFlatWaterPoly(CVector(position.fX, position.fY, position.fZ), HUGE_SECTOR_SIZE, 4.0f, opaque);
 }
 
 void
-CWaterLevel::RenderOneFlatExtraHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+CWaterLevel::RenderOneFlatExtraHugeWaterPoly(const CSectorPosition &position, RwRGBA const &color)
 {
 	RwRGBA opaque = { color.red, color.green, color.blue, 255 };
 
-	RenderFlatWaterPoly(CVector(fX, fY, fZ), EXTRAHUGE_SECTOR_SIZE, 8.0f, opaque);
+	RenderFlatWaterPoly(CVector(position.fX, position.fY, position.fZ), EXTRAHUGE_SECTOR_SIZE, 8.0f, opaque);
 }
 
 void

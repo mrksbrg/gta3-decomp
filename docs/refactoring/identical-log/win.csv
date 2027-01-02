@@ -906,3 +906,9 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,G,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
 2027-01-01,,E,CAutomobile::AddWheelDirtAndWater,src/vehicles/CarRender.cpp,identical,19.44.35215,d06a7ceb3560,
 2027-01-01,,P,CAutomobile::AddWheelDirtAndWater,src/vehicles/CarRender.cpp,identical,19.44.35215,d06a7ceb3560,
+2027-01-02,,E,CWaterLevel::RenderWater,src/renderer/WaterLevel.h src/renderer/WaterLevelRender.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/WaterLevelRender.cpp: CWaterLevel::RenderWater differs; CWaterLevel::RenderWater is gone; __real@00000000 is gone
+2027-01-02,,E,CWaterLevel::RenderWater,src/renderer/WaterLevel.h src/renderer/WaterLevelRender.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/WaterLevelRender.cpp: CWaterLevel::RenderWater differs; CWaterLevel::RenderWater is gone; __real@00000000 is gone
+2027-01-02,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: StopsAtGround is new; CParticle::Update differs
+2027-01-02,,V,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ParticleUpdate.cpp:161 is outside functions and no plain declaration: struct FrameOfParticles
+2027-01-02,,E,UpdateParticle,src/renderer/ParticleUpdate.cpp,identical,19.44.35215,d06a7ceb3560,
+2027-01-02,,G,StopsAtGround,src/renderer/ParticleUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: StopsAtGround differs; StopsAtGround is new
