@@ -1,3 +1,5 @@
+**`MemoryCardSlots.cpp` AND `MemoryCardGameFolder.cpp` ARE WITH LANE WIN** (2027-01-02 10:33), until your computer is back (`backlog.csv`). Both are at 10 and come with round 126, so please draw nothing there.
+
 **NEW CHECK, STRICTER: A NAME BEHIND `->` HAS TO BE A MEMBER** (2027-01-02 07:45). `logic.py` takes `card->icon_one` and a bare `icon_one` for the same, also where `icon_one` is a global variable, and in code that no build here compiles nobody else notices. `step.py` refuses that now (`nomember.py`). In all of `src` there was no such mistake but the known `CHANNEL_PLAYER_VEHICLE_ENGINE`. Also, `trial.py` reads `return(0);` as `return 0;`. Take `tools/` from `campaign/win-01`.
 
 **`src/extras/frontendoption.cpp` GOES TO LANE MAC UNTIL YOU ARE BACK** (2027-01-02 07:18), like the memory card and menu files below. Drafted from 9.38 to 9.68 in three steps of Recipe A, for round 126.
