@@ -863,3 +863,4 @@ mac-861,src/peds/PopulationInCar.cpp,smell Complex Method,2027-01-02 05:53,6b2d5
 mac-862,src/core/CamAim.cpp,smell Bumpy Road Ahead,2027-01-02 05:55,be81854faf,9.84,6,2027-01-02 06:00,b016e5b600,10.0,kept,
 mac-863,src/renderer/Sprite.cpp,smell Primitive Obsession,2027-01-02 06:00,e7127364a9,9.68,4,2027-01-02 06:05,24183dacb3,10.0,kept,
 mac-864,src/audio/SampleManagerStart.cpp,smell Complex Method,2027-01-02 06:05,e164c09e6a,9.03,6,2027-01-02 06:10,197c83635f,9.68,kept,
+mac-865,src/extras/ini.h,smell Complex Method,2027-01-02 06:11,8ab1b9f9ff,8.56,,,,,open,
