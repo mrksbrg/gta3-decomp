@@ -274,20 +274,29 @@ FadeSiren(uint32 t, uint8 &r, uint8 &g, uint8 &b)
 	}
 }
 
+// Where the lights of a siren are on the roof, and their two colours
+struct tSirenOnRoof
+{
+	const CVector *pos1;
+	const CVector *pos2;
+	uint8 r1, g1, b1;
+	uint8 r2, g2, b2;
+};
+
 static void
-ShowSirenCoronas(CAutomobile *car, const CVector &pos1, const CVector &pos2, uint8 r1, uint8 g1, uint8 b1, uint8 r2, uint8 g2, uint8 b2)
+ShowSirenCoronas(CAutomobile *car, const tSirenOnRoof &siren)
 {
 	int i;
 	CVector pos;
 
 	for(i = 0; i < 4; i++){
 		uint8 sirenTimer = ((CTimer::GetTimeInMilliseconds() + (i<<6))>>8) & 3;
-		pos = (pos1*i + pos2*(3.0f-i))/3.0f;
+		pos = ((*siren.pos1)*i + (*siren.pos2)*(3.0f-i))/3.0f;
 
 		switch(sirenTimer){
 		case 0:
 			CCoronas::RegisterCorona((uintptr)car + 21 + i,
-				r1, g1, b1, 255,
+				siren.r1, siren.g1, siren.b1, 255,
 				pos, 0.4f, 50.0f,
 				CCoronas::TYPE_STAR,
 				i == 1 ? CCoronas::FLARE_HEADLIGHTS : CCoronas::FLARE_NONE,
@@ -295,7 +304,7 @@ ShowSirenCoronas(CAutomobile *car, const CVector &pos1, const CVector &pos2, uin
 			break;
 		case 2:
 			CCoronas::RegisterCorona((uintptr)car + 21 + i,
-				r2, g2, b2, 255,
+				siren.r2, siren.g2, siren.b2, 255,
 				pos, 0.4f, 50.0f,
 				CCoronas::TYPE_STAR,
 				CCoronas::FLARE_NONE,
@@ -363,7 +372,7 @@ ShowSiren(CAutomobile *car)
 	pos1 = car->GetMatrix() * pos1;
 	pos2 = car->GetMatrix() * pos2;
 
-	ShowSirenCoronas(car, pos1, pos2, r1, g1, b1, r2, g2, b2);
+	ShowSirenCoronas(car, { &pos1, &pos2, r1, g1, b1, r2, g2, b2 });
 }
 
 static void
