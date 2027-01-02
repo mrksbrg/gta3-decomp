@@ -857,4 +857,4 @@ mac-855,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:42,a075d77e95,9.
 mac-856,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:44,8f6b0d20e4,9.36,2,2027-01-02 05:46,4161a72e09,9.37,kept,
 mac-857,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:47,0c5f9fde43,9.37,1,2027-01-02 05:49,65e6b35d96,8.83,undone,
 mac-858,src/core/WorldLineOfSightClear.cpp,smell Bumpy Road Ahead,2027-01-02 05:49,4349c2cf8b,9.24,0,2027-01-02 05:49,6b0c940587,9.24,undone,
-mac-859,src/audio/SampleManagerStart.cpp,smell Complex Method,2027-01-02 05:49,11ddacc7cc,9.03,,,,,open,
+mac-859,src/audio/SampleManagerStart.cpp,smell Complex Method,2027-01-02 05:49,11ddacc7cc,9.03,2,2027-01-02 05:52,f07b2b0ef6,9.68,kept,
