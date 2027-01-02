@@ -385,14 +385,164 @@ BlendInBus(CPed *ped, CVehicle *veh, bool &multExtractedFromAnimBus, float &zBle
 }
 #endif
 
+// How far a ped is from the seat while an animation of entering or leaving a car plays
+enum eSeatDistance
+{
+	SEAT_PLAYED_SHARE,
+	SEAT_REMAINING_SHARE,
+	SEAT_REACHED,
+	SEAT_LEFT,
+};
+
+struct tSeatAnim
+{
+	int anim;
+	eSeatDistance distance;
+	float blendStart;	// share of the animation after which the height is blended in, 0: not at all
+};
+
+static const tSeatAnim aSeatAnims[] = {
+	{ ANIM_STD_JACKEDCAR_RHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_JACKEDCAR_LO_RHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_JACKEDCAR_LHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_JACKEDCAR_LO_LHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_VAN_GET_IN_REAR_LHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_VAN_GET_IN_REAR_RHS, SEAT_PLAYED_SHARE, 0.3f },
+	{ ANIM_STD_QUICKJACKED, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_GETOUT_LHS, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_GETOUT_LO_LHS, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_GETOUT_RHS, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_GETOUT_LO_RHS, SEAT_PLAYED_SHARE, 0.5f },
+	{ ANIM_STD_CRAWLOUT_LHS, SEAT_PLAYED_SHARE, 0.0f },
+	{ ANIM_STD_CRAWLOUT_RHS, SEAT_PLAYED_SHARE, 0.0f },
+	{ ANIM_STD_VAN_GET_OUT_REAR_LHS, SEAT_PLAYED_SHARE, 0.0f },
+	{ ANIM_STD_VAN_GET_OUT_REAR_RHS, SEAT_PLAYED_SHARE, 0.0f },
+	{ ANIM_STD_CAR_GET_IN_RHS, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_CAR_GET_IN_LHS, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_QUICKJACK, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_CAR_GET_IN_LO_LHS, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_CAR_GET_IN_LO_RHS, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_BOAT_DRIVE, SEAT_REMAINING_SHARE, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_LHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_LO_LHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_RHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_LO_RHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_SHUFFLE_RHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_SHUFFLE_LO_RHS, SEAT_REACHED, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_LHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_CAR_CLOSE_RHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_OPEN_LHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_OPEN_RHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_GET_IN_LHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_GET_IN_RHS, SEAT_LEFT, 0.0f },
+	{ ANIM_STD_COACH_GET_OUT_LHS, SEAT_LEFT, 0.0f },
+};
+
+static const tSeatAnim*
+FindSeatAnim(int anim)
+{
+	for (const tSeatAnim &row : aSeatAnims)
+		if (row.anim == anim)
+			return &row;
+	return nil;
+}
+
+static float
+FindSeatPosMult(eSeatDistance distance, CAnimBlendAssociation *anim)
+{
+	switch (distance) {
+		case SEAT_PLAYED_SHARE: return GetPlayedShare(anim);
+		case SEAT_REMAINING_SHARE: return GetRemainingShare(anim);
+		case SEAT_REACHED: return 0.0f;
+		default: return 1.0f;
+	}
+}
+
+// What the animation of a ped says about its way to or from the seat
+struct tSeatAnimation
+{
+	int vehAnim;	// set if there is an animation
+	float seatPosMult;
+#ifdef VC_PED_PORTS
+	bool multExtractedFromAnim;
+	bool multExtractedFromAnimBus;
+	float zBlend;
+#endif
+};
+
+#ifdef VC_PED_PORTS
+static void
+ReadHeightBlend(CPed *ped, CVehicle *veh, float blendStart, tSeatAnimation &seat)
+{
+	CAnimBlendAssociation *anim = ped->m_pVehicleAnim;
+	if (blendStart > 0.0f) {
+		seat.multExtractedFromAnim = true;
+		seat.zBlend = Max(anim->currentTime / anim->hierarchy->totalLength - blendStart, 0.0f) / (1.0f - blendStart);
+	}
+	if (seat.vehAnim == ANIM_STD_CAR_GET_IN_RHS || seat.vehAnim == ANIM_STD_CAR_GET_IN_LHS)
+		BlendInBus(ped, veh, seat.multExtractedFromAnimBus, seat.zBlend);
+}
+#endif
+
+static void
+ReadSeatAnimation(CPed *ped, CVehicle *veh, tSeatAnimation &seat)
+{
+	if (!ped->m_pVehicleAnim)
+		return;
+
+	seat.vehAnim = ped->m_pVehicleAnim->animId;
+
+	const tSeatAnim *row = FindSeatAnim(seat.vehAnim);
+	if (!row)
+		return;
+
+#ifdef VC_PED_PORTS
+	ReadHeightBlend(ped, veh, row->blendStart, seat);
+#endif
+	seat.seatPosMult = FindSeatPosMult(row->distance, ped->m_pVehicleAnim);
+}
+
+static void
+LowerPed(CPed *ped, CVector &neededPos, CVector &autoZPos, const tSeatAnimation &seat)
+{
+#ifdef VC_PED_PORTS
+	if (seat.multExtractedFromAnim) {
+		neededPos.z += (autoZPos.z - neededPos.z) * seat.zBlend;
+		return;
+	}
+#endif
+	LowerToGround(ped, neededPos, autoZPos, seat.vehAnim);
+}
+
+static void
+RaisePed(CPed *ped, CVector &neededPos, CVector &autoZPos, const tSeatAnimation &seat)
+{
+#ifdef VC_PED_PORTS
+	if (seat.multExtractedFromAnimBus) {
+		float currentZ = ped->GetPosition().z;
+		neededPos.z = (neededPos.z - currentZ) * seat.zBlend + currentZ;
+		return;
+	}
+#endif
+	RaiseToSeat(ped, neededPos, autoZPos, seat.vehAnim);
+}
+
+static void
+StepOutOfCar(CPed *ped, bool vehIsUpsideDown, CVector &neededPos, CVector &autoZPos)
+{
+	neededPos.z = ped->GetPosition().z;
+
+	if (ShouldFallToGround(ped->m_pMyVehicle, vehIsUpsideDown)) {
+		FallTowardsGround(ped, neededPos, autoZPos);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
 	bool vehIsUpsideDown = false;
 	bool stillGettingInOut = false;
-	int vehAnim;
-	float seatPosMult = 0.0f;
-	float currentZ;
+	tSeatAnimation seat = { };
 
 	if (KeepsItsPlace(this, phase))
 		return;
@@ -403,126 +553,30 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	SetRotationAtDoor(this, vehIsUpsideDown, veh);
 
 	if (!bInVehicle)
-		seatPosMult = 1.0f;
+		seat.seatPosMult = 1.0f;
 
-#ifdef VC_PED_PORTS
-	bool multExtractedFromAnim = false;
-	bool multExtractedFromAnimBus = false;
-	float zBlend;
-#endif
-	if (m_pVehicleAnim) {
-		vehAnim = m_pVehicleAnim->animId;
-
-		switch (vehAnim) {
-			case ANIM_STD_JACKEDCAR_RHS:
-			case ANIM_STD_JACKEDCAR_LO_RHS:
-			case ANIM_STD_JACKEDCAR_LHS:
-			case ANIM_STD_JACKEDCAR_LO_LHS:
-			case ANIM_STD_VAN_GET_IN_REAR_LHS:
-			case ANIM_STD_VAN_GET_IN_REAR_RHS:
-#ifdef VC_PED_PORTS
-				multExtractedFromAnim = true;
-				zBlend = Max(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength - 0.3f, 0.0f) / (1.0f - 0.3f);
-				// fall through
-#endif
-			case ANIM_STD_QUICKJACKED:
-			case ANIM_STD_GETOUT_LHS:
-			case ANIM_STD_GETOUT_LO_LHS:
-			case ANIM_STD_GETOUT_RHS:
-			case ANIM_STD_GETOUT_LO_RHS:
-#ifdef VC_PED_PORTS
-				if (!multExtractedFromAnim) {
-					multExtractedFromAnim = true;
-					zBlend = Max(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength - 0.5f, 0.0f) / (1.0f - 0.5f);
-				}
-				// fall through
-#endif
-			case ANIM_STD_CRAWLOUT_LHS:
-			case ANIM_STD_CRAWLOUT_RHS:
-			case ANIM_STD_VAN_GET_OUT_REAR_LHS:
-			case ANIM_STD_VAN_GET_OUT_REAR_RHS:
-				seatPosMult = GetPlayedShare(m_pVehicleAnim);
-				break;
-			case ANIM_STD_CAR_GET_IN_RHS:
-			case ANIM_STD_CAR_GET_IN_LHS:
-#ifdef VC_PED_PORTS
-				BlendInBus(this, veh, multExtractedFromAnimBus, zBlend);
-				// fall through
-#endif
-			case ANIM_STD_QUICKJACK:
-			case ANIM_STD_CAR_GET_IN_LO_LHS:
-			case ANIM_STD_CAR_GET_IN_LO_RHS:
-			case ANIM_STD_BOAT_DRIVE:
-				seatPosMult = GetRemainingShare(m_pVehicleAnim);
-				break;
-			case ANIM_STD_CAR_CLOSE_DOOR_LHS:
-			case ANIM_STD_CAR_CLOSE_DOOR_LO_LHS:
-			case ANIM_STD_CAR_CLOSE_DOOR_RHS:
-			case ANIM_STD_CAR_CLOSE_DOOR_LO_RHS:
-			case ANIM_STD_CAR_SHUFFLE_RHS:
-			case ANIM_STD_CAR_SHUFFLE_LO_RHS:
-				seatPosMult = 0.0f;
-				break;
-			case ANIM_STD_CAR_CLOSE_LHS:
-			case ANIM_STD_CAR_CLOSE_RHS:
-			case ANIM_STD_COACH_OPEN_LHS:
-			case ANIM_STD_COACH_OPEN_RHS:
-			case ANIM_STD_COACH_GET_IN_LHS:
-			case ANIM_STD_COACH_GET_IN_RHS:
-			case ANIM_STD_COACH_GET_OUT_LHS:
-				seatPosMult = 1.0f;
-				break;
-			default:
-				break;
-		}
-	}
+	ReadSeatAnimation(this, veh, seat);
 
 	CVector neededPos;
 
-	neededPos = FindLineUpPos(this, veh, phase, seatPosMult);
+	neededPos = FindLineUpPos(this, veh, phase, seat.seatPosMult);
 
 	CVector autoZPos = neededPos;
 
 	FindGroundOrWaterZ(veh, autoZPos);
 
-	if (IsGettingOut(phase)) {
-		neededPos.z = GetPosition().z;
-
-		// Getting out
-		if (ShouldFallToGround(veh, vehIsUpsideDown)) {
-			FallTowardsGround(this, neededPos, autoZPos);
-		}
-	}
+	if (IsGettingOut(phase))
+		StepOutOfCar(this, vehIsUpsideDown, neededPos, autoZPos);
 
 	if (autoZPos.z > neededPos.z) {
-#ifdef VC_PED_PORTS
-		if (multExtractedFromAnim) {
-			neededPos.z += (autoZPos.z - neededPos.z) * zBlend;
-		} else {
-#endif
-			LowerToGround(this, neededPos, autoZPos, vehAnim);
-#ifdef VC_PED_PORTS
-		}
-#endif
-	} else if (phase == LINE_UP_TO_CAR_START) {
+		LowerPed(this, neededPos, autoZPos, seat);
+	} else if (phase == LINE_UP_TO_CAR_START && neededPos.z > GetPosition().z) {
 		// We may need to raise up the ped
-		currentZ = GetPosition().z;
-
-		if (neededPos.z > currentZ) {
-#ifdef VC_PED_PORTS
-			if (multExtractedFromAnimBus) {
-				neededPos.z = (neededPos.z - currentZ) * zBlend + currentZ;
-			} else {
-#endif
-				RaiseToSeat(this, neededPos, autoZPos, vehAnim);
-#ifdef VC_PED_PORTS
-			}
-#endif
-		}
+		RaisePed(this, neededPos, autoZPos, seat);
 	}
 
 	TurnTowardsCar(this, stillGettingInOut, veh, neededPos);
 
-	PlaceInOrAtCar(this, veh, neededPos, seatPosMult > 0.2f || vehIsUpsideDown);
+	PlaceInOrAtCar(this, veh, neededPos, seat.seatPosMult > 0.2f || vehIsUpsideDown);
 
 }
