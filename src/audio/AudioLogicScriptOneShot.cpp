@@ -6,6 +6,7 @@
 #include "DMAudio.h"
 #include "Entity.h"
 #include "Fire.h"
+#include "OneOf.h"
 #include "PlayerPed.h"
 #include "Replay.h"
 #include "SurfaceTable.h"
@@ -17,17 +18,9 @@ static bool
 LacksShellSampleForGround(cAudioManager *audio, CPlayerPed *playerPed)
 {
 	if (playerPed) {
-		switch (playerPed->m_nSurfaceTouched) {
-		case SURFACE_GRASS:
-		case SURFACE_GRAVEL:
-		case SURFACE_MUD_DRY:
-		case SURFACE_TRANSPARENT_CLOTH:
-		case SURFACE_PED:
-		case SURFACE_SAND:
-		case SURFACE_RUBBER:
-		case SURFACE_HEDGE:
+		if (IsOneOf(playerPed->m_nSurfaceTouched, SURFACE_GRASS, SURFACE_GRAVEL, SURFACE_MUD_DRY, SURFACE_TRANSPARENT_CLOTH, SURFACE_PED, SURFACE_SAND, SURFACE_RUBBER, SURFACE_HEDGE)) {
 			SetShellOnSoftGroundSample(audio);
-			break;
+		} else switch (playerPed->m_nSurfaceTouched) {
 		case SURFACE_WATER:
 			return true;
 		default:
