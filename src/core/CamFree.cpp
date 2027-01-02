@@ -249,28 +249,38 @@ ResetCarCam(CCam *cam, CVehicle *car, const CVector &TargetCoors, const tFreshCa
 	}
 }
 
+// What the movement by hand depends on, and where it goes
+struct tCarCamInput
+{
+	bool isCar;
+	uint8 nextDirectionIsForward;
+	uint8 camSetArrPos;
+	float *xMovement;
+	float *yMovement;
+};
+
 static bool
-ReadCarCamMovement(CCam *cam, CPad *pad, CVehicle *car, bool isCar, uint8 nextDirectionIsForward, uint8 camSetArrPos, float &xMovement, float &yMovement)
+ReadCarCamMovement(CCam *cam, CPad *pad, CVehicle *car, const tCarCamInput &input)
 {
 	float stickX = -(pad->GetCarGunLeftRight());
 	float stickY = GetStickUpDown(pad);
 
-	xMovement = Abs(stickX) * (cam->FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
-	yMovement = Abs(stickY) * (cam->FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
+	*input.xMovement = Abs(stickX) * (cam->FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
+	*input.yMovement = Abs(stickY) * (cam->FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
 
-	bool correctAlpha = ShouldCorrectAlpha(car, isCar, xMovement, yMovement);
+	bool correctAlpha = ShouldCorrectAlpha(car, input.isCar, *input.xMovement, *input.yMovement);
 	//	} else
 	//		yMovement = 0.0;
 
-	IgnoreMovementUnlessForward(nextDirectionIsForward, xMovement, yMovement);
+	IgnoreMovementUnlessForward(input.nextDirectionIsForward, *input.xMovement, *input.yMovement);
 
-	if (IsCarOrFiretruck(camSetArrPos)) {
+	if (IsCarOrFiretruck(input.camSetArrPos)) {
 		// This is not working on cars as SA
 		// Because III/VC doesn't have any buttons tied to LeftStick if you're not in Classic Configuration, using Dodo or using GInput/Pad, so :shrug:
-		AddSteeringToCamMovement(cam, pad, car, yMovement);
+		AddSteeringToCamMovement(cam, pad, car, *input.yMovement);
 	}
 
-	SlowDownUpwardMovement(yMovement);
+	SlowDownUpwardMovement(*input.yMovement);
 	return correctAlpha;
 }
 
@@ -387,7 +397,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// Using GetCarGun(LR/UD) will give us same unprocessed RightStick value as SA
 	float xMovement, yMovement;
-	bool correctAlpha = ReadCarCamMovement(this, pad, car, isCar, nextDirectionIsForward, camSetArrPos, xMovement, yMovement);
+	bool correctAlpha = ReadCarCamMovement(this, pad, car, { isCar, nextDirectionIsForward, camSetArrPos, &xMovement, &yMovement });
 
 	CarCamMovement movement = { xMovement, yMovement, targetAlpha, false };
 
