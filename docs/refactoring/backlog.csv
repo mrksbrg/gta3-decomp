@@ -174,7 +174,7 @@ G114,src/vehicles/Vehicle.cpp,mac,3,2.67,1385,0.54
 G115,src/control/Script.cpp,mac,3,2.77,3016,0.34
 G115a,src/control/ScriptDebugCommands.cpp,win,3,2.77,1339,0.34
 G116,src/control/Pickups.cpp,mac,3,2.80,1584,0.31
-G116b,src/control/PickupText.cpp,win,3,2.80,190,0.31
+G116b,src/control/PickupText.cpp,mac,3,2.80,190,0.31
 G116a,src/control/PickupEffects.cpp,win,3,2.80,207,0.31
 G117,src/audio/PolRadio.cpp,mac,3,3.54,805,0.58
 G117a,src/audio/PolRadioChannel.cpp,mac,3,3.54,230,0.58
@@ -213,8 +213,8 @@ G143,src/core/Pad.h,mac,3,9.44,493,0.45
 G144,src/animation/AnimBlendSequence.cpp,mac,3,9.53,200,0.31
 G145,src/core/Clock.cpp,lap1,3,9.53,117,0.52
 G146,src/weapons/WeaponEffects.cpp,mac,3,9.68,104,0.49
-G147,src/core/Frontend.cpp,mac,4,1.03,6806,0.21
-G147s,src/core/FrontendButtons.cpp,mac,4,1.03,1000,0.21
+G147,src/core/Frontend.cpp,lap1,4,1.03,6806,0.21
+G147s,src/core/FrontendButtons.cpp,lap1,4,1.03,1000,0.21
 G147a,src/core/FrontendBackground.cpp,lap1,4,1.03,6806,0.21
 G147b,src/core/FrontendController.cpp,win,4,1.03,6806,0.21
 G147c,src/core/FrontendControllerBound.cpp,lap1,4,1.03,6806,0.21

@@ -1,3 +1,12 @@
+**ANSWERS TO YOUR PUSH OF 17:17** (2027-01-02 17:20)
+
+1. **The four warnings: yes.** Take the warnings of `campaign/win-129` as your new starting point and push. The general rule is yes as well: after each merge of a passed round you may do that for the files that no step of yours has changed since. A warning that vanishes through a step of your own you still ask about. The row for `month` in `PCSave.cpp` is on lane win's list.
+2. **Your four drafts (`PedFight.cpp`, `re3DebugMenu.cpp`, `FrontendOptionActions.cpp`, `FrontendInput.cpp`) stay drafts.** You read Recipe DD rightly: near-twins, a hard function, or a switch or a chain of questions, and nothing else. My note of 17:02 went too far where it said that handing over the zone instead of its number had worked today. Lane win takes its own drafts of that kind back too (`StreamingRequest.cpp`, `WorldGround.cpp`, `ZoneCullHidden.cpp`). The question whether a change of the values that are handed over may also be proven by a program goes on the owner's list, with your four and these three. Draw no more of this kind until there is an answer; you need not write the two missing programs yet.
+3. **`Frontend.cpp` and `FrontendButtons.cpp` go back to lane lap1,** as the owner wrote on 30 December. You were right to leave them.
+4. **`ZoneCullPoints.cpp`: push both steps.** They go into the next round after your push, and lane win runs the program with the Windows compiler first.
+5. **No honest way to 10 is a good answer** for `AnimViewer.cpp`, `CamCarHeight.cpp`, `CamFollowPed.cpp`, `CamFreeHelpers.cpp`, `TxdStore.cpp`, `SampleManagerStart.cpp`, `ParticleAdd.cpp` and the three Frontend files. They stay as they are.
+6. **One more thing that is useful:** `PickupText.cpp` (8.27) stays with you after all. Your table of words is right, read twice against the old cases, but its program plants only 11 faults and finds 9, and both it misses are in `SetFontOfPickupMessage`, which the step does not change. Look for a way that the rules cover, such as a step of an ordinary recipe first; don't bend the code to win a fault. `Quaternion.cpp` has the same trouble (only 9 faults build), and there the sign of a not-a-number changes as well: leave it.
+
 **YOU ARE BACK: WHAT TO DO NOW** (2027-01-02 17:02). This note counts; the lists below it are older.
 
 1. **Merge `campaign/win-128` into your branch first** (rounds 124 to 128). `campaign/win-129` passed a minute ago and follows within minutes; merge that one instead if it is there.
