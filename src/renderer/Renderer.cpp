@@ -482,6 +482,13 @@ RenderIfBigOrRoad(CEntity *e)
 		CRenderer::RenderOneBuilding(e);
 }
 
+static void
+RenderAlphaIfBigOrRoad(CEntity *e, float camdist)
+{
+	if(IsBigBuildingOrRoad(e))
+		CRenderer::RenderOneBuilding(e, camdist);
+}
+
 void
 CRenderer::RenderWorld(int pass)
 {
@@ -517,8 +524,7 @@ CRenderer::RenderWorld(int pass)
 		    node != &CVisibilityPlugins::m_alphaBuildingList.head;
 		    node = node->prev){
 			e = node->item.entity;
-			if(IsBigBuildingOrRoad(e))
-				RenderOneBuilding(e, node->item.sort);
+			RenderAlphaIfBigOrRoad(e, node->item.sort);
 		}
 
 		// KLUDGE for road puddles which have to be rendered at road-time
