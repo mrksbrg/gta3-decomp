@@ -36,74 +36,59 @@ IsBlockedAt(int entityOnCorner, int entityOnOther1, int entityOnOther2)
 	return entityOnCorner == 1 || entityOnCorner && !entityOnOther1 && !entityOnOther2;
 }
 
-static void
-ChooseWayFromRight(CPed *ped, const PedAtObject &side)
-{
-	if (side.goingToEnterCar && IsRightDoor(ped->m_vehDoor)) {
-		ped->m_walkAroundType = 0;
-	} else if (CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) >= 0.0f) {
-		if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-			ped->m_walkAroundType = 1;
-		} else if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-			ped->m_walkAroundType = 1;
-		}
-	} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-		ped->m_walkAroundType = 4;
-	} else if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-		ped->m_walkAroundType = 4;
-	}
-}
-
 static bool
 IsGoingToLeftDoor(CPed *ped, const PedAtObject &side)
 {
 	return side.goingToEnterCar && IsLeftDoor(ped->m_vehDoor);
 }
 
-static void
-ChooseWayFromLeft(CPed *ped, const PedAtObject &side)
+// What a ped at the left or right side of an object finds there
+struct LongSideOfObject
 {
-	if (IsGoingToLeftDoor(ped, side)) {
+	bool isDoorHere;
+	float turn;	// above 0: the ped goes round the bottom
+	int wayRoundBottom;
+	int wayRoundTop;
+};
+
+static void
+ChooseWayFromLongSide(CPed *ped, const PedAtObject &side, const LongSideOfObject &at)
+{
+	if (at.isDoorHere) {
 		ped->m_walkAroundType = 0;
-	} else if (CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) <= 0.0f) {
-		if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-			ped->m_walkAroundType = 2;
-		} else if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-			ped->m_walkAroundType = 2;
-		}
-	} else if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-		ped->m_walkAroundType = 3;
-	} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-		ped->m_walkAroundType = 3;
+	} else if (at.turn >= 0.0f) {
+		if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)
+			|| IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj))
+			ped->m_walkAroundType = at.wayRoundBottom;
+	} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)
+		|| IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
+		ped->m_walkAroundType = at.wayRoundTop;
 	}
 }
 
-static void
-ChooseWayFromFront(CPed *ped, const PedAtObject &side)
+// What a ped in front of or behind an object finds there
+struct ShortSideOfObject
 {
-	if (IsGoingToLeftDoor(ped, side)
-		|| CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) < 0.0f) {
-		if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj)) {
-			ped->m_walkAroundType = 3;
-		}
-	} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnTopLeftOfObj, side.entityOnBottomLeftOfObj)) {
-		ped->m_walkAroundType = 4;
-	}
-}
+	bool isGoingLeft;
+	int entityOnLeft;
+	int wayRoundLeft;
+	int entityOnRight;
+	int wayRoundRight;
+};
 
-static void
-ChooseWayFromBack(CPed *ped, const PedAtObject &side)
+static bool
+ChooseWayFromShortSide(CPed *ped, const PedAtObject &side, const ShortSideOfObject &at)
 {
-	if (IsGoingToLeftDoor(ped, side)
-		|| CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) > 0.0f) {
-		if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj)) {
-			ped->m_walkAroundType = 2;
-		}
-	} else if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnBottomLeftOfObj)) {
-		ped->m_walkAroundType = 1;
-	} else {
-		ped->m_walkAroundType = 0;
+	if (at.isGoingLeft) {
+		if (IsBlockedAt(at.entityOnLeft, side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj))
+			ped->m_walkAroundType = at.wayRoundLeft;
+		return true;
 	}
+	if (IsBlockedAt(at.entityOnRight, side.entityOnTopLeftOfObj, side.entityOnBottomLeftOfObj)) {
+		ped->m_walkAroundType = at.wayRoundRight;
+		return true;
+	}
+	return false;
 }
 
 static bool
@@ -115,18 +100,20 @@ IsAtRightSide(const PedAtObject &side)
 void
 ChooseWayAround(CPed *ped, const PedAtObject &side)
 {
+	float turn = CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter);
 	if (Abs(side.angleDiffBtwObjCenterAndForward) >= side.objTopRightHeading) {
 		if (PI - side.objTopRightHeading >= Abs(side.angleDiffBtwObjCenterAndForward)) {
 			if (IsAtRightSide(side)) {
-				ChooseWayFromRight(ped, side);
+				ChooseWayFromLongSide(ped, side, { side.goingToEnterCar && IsRightDoor(ped->m_vehDoor), turn, 1, 4 });
 			} else {
-				ChooseWayFromLeft(ped, side);
+				ChooseWayFromLongSide(ped, side, { IsGoingToLeftDoor(ped, side), -turn, 2, 3 });
 			}
 		} else {
-			ChooseWayFromFront(ped, side);
+			ChooseWayFromShortSide(ped, side, { IsGoingToLeftDoor(ped, side) || turn < 0.0f, side.entityOnTopLeftOfObj, 3, side.entityOnTopRightOfObj, 4 });
 		}
 	} else {
-		ChooseWayFromBack(ped, side);
+		if (!ChooseWayFromShortSide(ped, side, { IsGoingToLeftDoor(ped, side) || turn > 0.0f, side.entityOnBottomLeftOfObj, 2, side.entityOnBottomRightOfObj, 1 }))
+			ped->m_walkAroundType = 0;
 	}
 }
 

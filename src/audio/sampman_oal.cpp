@@ -692,45 +692,64 @@ FindNextMP3(tMP3Entry *&mp3)
 	return true;
 }
 
+// What comes of a try to play a song
+enum eSongResult
+{
+	SONG_PLAYS,
+	SONG_FAILS,
+	NO_SONG_LEFT,
+};
+
+// Try to continue from previous song, if already started
+static eSongResult
+TryPreviousSong(uint32 nPos, uint8 nStream, uint32 &position, uint8 &nFile)
+{
+	char filename[MAX_PATH];
+
+	if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
+		position = 0;
+	tMP3Entry *e = _pMP3List;
+
+	if(HasNoSongAtPosition(position, e)) {
+		nFile = 0;
+		return NO_SONG_LEFT;
+	}
+	OpenPreviousSong(e, nFile, nStream, filename);
+
+	return ResumeSong(nStream, position) ? SONG_PLAYS : SONG_FAILS;
+}
+
+static eSongResult
+TryNextSong(uint8 nStream, uint8 &nFile)
+{
+	char filename[MAX_PATH];
+	tMP3Entry *mp3;
+
+	if ( !FindNextMP3(mp3) )
+	{
+		nFile = 0;
+		_bIsMp3Active = FALSE;
+		return NO_SONG_LEFT;
+	}
+	OpenSong(mp3, nFile, nStream, filename);
+
+	return PlaySongFromStart(nStream) ? SONG_PLAYS : SONG_FAILS;
+}
+
 static bool
 PlayMP3s(uint32 nPos, uint8 nStream, uint32 &position, uint8 &nFile)
 {
 	uint32 i = 0;
-	char filename[MAX_PATH];
 
 	do
 	{
 		// Switched to MP3 player just now
-		if ( IsMp3PlayerJustStarted(i) )
-		{
-			if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
-				position = 0;
-			tMP3Entry *e = _pMP3List;
-
-			// Try to continue from previous song, if already started
-			if(HasNoSongAtPosition(position, e)) {
-				nFile = 0;
-				return false;
-
-			}
-			OpenPreviousSong(e, nFile, nStream, filename);
-			
-			if (ResumeSong(nStream, position))
-				return true;
-			// fall through, start playing from another song
-		} else {
-			tMP3Entry *mp3;
-			if ( !FindNextMP3(mp3) )
-			{
-				nFile = 0;
-				_bIsMp3Active = FALSE;
-				return false;
-			}
-			OpenSong(mp3, nFile, nStream, filename);
-
-			if (PlaySongFromStart(nStream))
-				return true;
-		}
+		eSongResult result = IsMp3PlayerJustStarted(i) ?
+			TryPreviousSong(nPos, nStream, position, nFile) :
+			TryNextSong(nStream, nFile);
+		if ( result != SONG_FAILS )
+			return result == SONG_PLAYS;
+		// start playing from another song
 		_bIsMp3Active = FALSE;
 	}
 	while ( ++i < nNumMP3s );

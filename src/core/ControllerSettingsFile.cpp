@@ -94,6 +94,23 @@ SetVehicleFireWeaponIfSkipped(CControllerConfigManager *manager, bool skipVehicl
 }
 #endif
 
+static void
+ReadBinds(int32 file, bool skipVehicleFireWeapon)
+{
+	for (int32 i = 0; i < MAX_CONTROLLERTYPES; i++)
+	{
+		for (int32 j = 0; j < MAX_CONTROLLERACTIONS; j++)
+		{
+#ifdef BIND_VEHICLE_FIREWEAPON
+			// Skip file read
+			if (IsSkippedAction(skipVehicleFireWeapon, j))
+				continue;
+#endif
+			CFileMgr::Read(file, (char *)&ControlsManager.m_aSettings[j][i], sizeof(CControllerConfigManager::tControllerConfigBind));
+		}
+	}
+}
+
 void CControllerConfigManager::LoadSettings(int32 file)
 {
 	bool bValid = true;
@@ -128,17 +145,10 @@ void CControllerConfigManager::LoadSettings(int32 file)
 	SetVehicleFireWeaponIfSkipped(this, skipVehicleFireWeapon);
 #endif
 
-	for (int32 i = 0; i < MAX_CONTROLLERTYPES; i++)
-	{
-		for (int32 j = 0; j < MAX_CONTROLLERACTIONS; j++)
-		{
 #ifdef BIND_VEHICLE_FIREWEAPON
-			// Skip file read
-			if (IsSkippedAction(skipVehicleFireWeapon, j))
-				continue;
+	ReadBinds(file, skipVehicleFireWeapon);
+#else
+	ReadBinds(file, false);
 #endif
-			CFileMgr::Read(file, (char *)&ControlsManager.m_aSettings[j][i], sizeof(tControllerConfigBind));
-		}
-	}
 }
 #endif

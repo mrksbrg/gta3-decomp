@@ -95,70 +95,66 @@ IsPlayerArrestedOrDead(void)
 	return IsArrestedOrDead(FindPlayerPed()->m_nPedState);
 }
 
+struct tPoliceSamples
+{
+	uint32 sample;
+	uint32 numSamples;
+};
+
+// What the police of one kind say
+struct tPoliceVoices
+{
+	uint16 arrestSound;
+	tPoliceSamples arrest;
+	uint16 pursuitSound;
+	tPoliceSamples pursuit;
+	int32 samplesPerVoice;
+	int32 numVoices;
+};
+
+static uint32
+GetPoliceTalkSfx(cAudioManager *audio, uint16 sound, const tPoliceVoices &voices, uint32 &lastSfx)
+{
+	uint32 sfx;
+
+	if (sound == voices.arrestSound) {
+		audio->GetPhrase(sfx, lastSfx, voices.arrest.sample, voices.arrest.numSamples);
+	} else if (sound == voices.pursuitSound) {
+		if (IsPlayerArrestedOrDead())
+			return NO_SAMPLE;
+		audio->GetPhrase(sfx, lastSfx, voices.pursuit.sample, voices.pursuit.numSamples);
+	} else {
+		return audio->GetGenericMaleTalkSfx(sound);
+	}
+
+	return voices.samplesPerVoice * (audio->m_sQueueSample.m_nEntityIndex % voices.numVoices) + sfx;
+}
+
 uint32
 cAudioManager::GetCopTalkSfx(uint16 sound)
 {
-	uint32 sfx;
+	static const tPoliceVoices voices = { SOUND_PED_ARREST_COP, { SFX_COP_VOICE_1_ARREST_1, 6 }, SOUND_PED_PURSUIT_COP, { SFX_COP_VOICE_1_CHASE_1, 7 }, SFX_COP_VOICE_2_ARREST_1 - SFX_COP_VOICE_1_ARREST_1, 5 };
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_ARREST_COP:
-		GetPhrase(sfx, lastSfx, SFX_COP_VOICE_1_ARREST_1, 6);
-		break;
-	case SOUND_PED_PURSUIT_COP:
-		if (IsPlayerArrestedOrDead())
-			return NO_SAMPLE;
-		GetPhrase(sfx, lastSfx, SFX_COP_VOICE_1_CHASE_1, 7);
-		break;
-	default:
-		return GetGenericMaleTalkSfx(sound);
-	}
-
-	return (SFX_COP_VOICE_2_ARREST_1 - SFX_COP_VOICE_1_ARREST_1) * (m_sQueueSample.m_nEntityIndex % 5) + sfx;
+	return GetPoliceTalkSfx(this, sound, voices, lastSfx);
 }
 
 uint32
 cAudioManager::GetSwatTalkSfx(uint16 sound)
 {
-	uint32 sfx;
+	static const tPoliceVoices voices = { SOUND_PED_ARREST_SWAT, { SFX_SWAT_VOICE_1_CHASE_1, 6 }, SOUND_PED_PURSUIT_SWAT, { SFX_SWAT_VOICE_1_CHASE_1, 6 }, SFX_SWAT_VOICE_2_CHASE_1 - SFX_SWAT_VOICE_1_CHASE_1, 4 };
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_ARREST_SWAT:
-		GetPhrase(sfx, lastSfx, SFX_SWAT_VOICE_1_CHASE_1, 6);
-		break;
-	case SOUND_PED_PURSUIT_SWAT:
-		if (IsPlayerArrestedOrDead())
-			return NO_SAMPLE;
-		GetPhrase(sfx, lastSfx, SFX_SWAT_VOICE_1_CHASE_1, 6);
-		break;
-	default:
-		return GetGenericMaleTalkSfx(sound);
-	}
-
-	return (SFX_SWAT_VOICE_2_CHASE_1 - SFX_SWAT_VOICE_1_CHASE_1) * (m_sQueueSample.m_nEntityIndex % 4) + sfx;
+	return GetPoliceTalkSfx(this, sound, voices, lastSfx);
 }
 
 uint32
 cAudioManager::GetFBITalkSfx(uint16 sound)
 {
-	uint32 sfx;
+	static const tPoliceVoices voices = { SOUND_PED_ARREST_FBI, { SFX_FBI_VOICE_1_CHASE_1, 6 }, SOUND_PED_PURSUIT_FBI, { SFX_FBI_VOICE_1_CHASE_1, 6 }, SFX_FBI_VOICE_2_CHASE_1 - SFX_FBI_VOICE_1_CHASE_1, 3 };
 	static uint32 lastSfx = NO_SAMPLE;
 
-	switch (sound) {
-	case SOUND_PED_ARREST_FBI:
-		GetPhrase(sfx, lastSfx, SFX_FBI_VOICE_1_CHASE_1, 6);
-		break;
-	case SOUND_PED_PURSUIT_FBI:
-		if (IsPlayerArrestedOrDead())
-			return NO_SAMPLE;
-		GetPhrase(sfx, lastSfx, SFX_FBI_VOICE_1_CHASE_1, 6);
-		break;
-	default:
-		return GetGenericMaleTalkSfx(sound);
-	}
-
-	return (SFX_FBI_VOICE_2_CHASE_1 - SFX_FBI_VOICE_1_CHASE_1) * (m_sQueueSample.m_nEntityIndex % 3) + sfx;
+	return GetPoliceTalkSfx(this, sound, voices, lastSfx);
 }
 
 uint32

@@ -99,6 +99,77 @@ ClearSlotInfo(void)
 	}
 }
 
+static void
+WriteSaveDate(char *date, const SYSTEMTIME &st, const char *const &month)
+{
+#ifdef MORE_LANGUAGES
+	if (CGame::japaneseGame)
+		sprintf(date, "%02d %02d %04d %02d:%02d:%02d", st.wDay, st.wMonth, st.wYear, st.wHour, st.wMinute, st.wSecond);
+	else
+#endif // MORE_LANGUAGES
+		sprintf(date, "%02d %s %04d %02d:%02d:%02d", st.wDay, UnicodeToAsciiForSaveLoad(TheText.Get(month)), st.wYear, st.wHour, st.wMinute, st.wSecond);
+}
+
+static void
+FindMonthOfSecondHalf(const SYSTEMTIME &st, const char *&month)
+{
+	switch (st.wMonth)
+	{
+	case 7: month = "JUL"; break;
+	case 8: month = "AUG"; break;
+	case 9: month = "SEP"; break;
+	case 10: month = "OCT"; break;
+	case 11: month = "NOV"; break;
+	case 12: month = "DEC"; break;
+	default: assert(0);
+	}
+}
+
+static void
+SetSlotSaveDate(int i, const SYSTEMTIME &saveDateTime)
+{
+	SYSTEMTIME st;
+	memcpy(&st, &saveDateTime, sizeof(SYSTEMTIME));
+	const char *month;
+	switch (st.wMonth)
+	{
+	case 1: month = "JAN"; break;
+	case 2: month = "FEB"; break;
+	case 3: month = "MAR"; break;
+	case 4: month = "APR"; break;
+	case 5: month = "MAY"; break;
+	case 6: month = "JUN"; break;
+	default: FindMonthOfSecondHalf(st, month); break;
+	}
+	char date[70];
+	WriteSaveDate(date, st, month);
+	AsciiToUnicode(date, SlotSaveDate[i]);
+}
+
+static void
+MarkSlotCorrupted(int i)
+{
+	CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), i + 1, -1, -1, -1, -1, -1, SlotFileName[i]);
+	Slots[i + 1] = SLOT_CORRUPTED;
+}
+
+static void
+ShowSaveDate(int i, char *savename, const SYSTEMTIME &saveDateTime)
+{
+	if (CheckDataNotCorrupt(i, savename)) {
+#ifdef FIX_INCOMPATIBLE_SAVES
+		if (!FixSave(i, GetSaveType(savename))) {
+			MarkSlotCorrupted(i);
+			return;
+		}
+#endif
+		SetSlotSaveDate(i, saveDateTime);
+
+	} else {
+		MarkSlotCorrupted(i);
+	}
+}
+
 void
 C_PcSave::PopulateSlotInfo()
 {
@@ -129,45 +200,6 @@ C_PcSave::PopulateSlotInfo()
 		if(!(Slots[i + 1] == SLOT_OK))
 			continue;
 
-if (CheckDataNotCorrupt(i, savename)) {
-#ifdef FIX_INCOMPATIBLE_SAVES
-			if (!FixSave(i, GetSaveType(savename))) {
-				CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), i + 1, -1, -1, -1, -1, -1, SlotFileName[i]);
-				Slots[i + 1] = SLOT_CORRUPTED;
-				continue;
-			}
-#endif
-			SYSTEMTIME st;
-			memcpy(&st, &header.SaveDateTime, sizeof(SYSTEMTIME));
-			const char *month;
-			switch (st.wMonth)
-			{
-			case 1: month = "JAN"; break;
-			case 2: month = "FEB"; break;
-			case 3: month = "MAR"; break;
-			case 4: month = "APR"; break;
-			case 5: month = "MAY"; break;
-			case 6: month = "JUN"; break;
-			case 7: month = "JUL"; break;
-			case 8: month = "AUG"; break;
-			case 9: month = "SEP"; break;
-			case 10: month = "OCT"; break;
-			case 11: month = "NOV"; break;
-			case 12: month = "DEC"; break;
-			default: assert(0);
-			}
-			char date[70];
-#ifdef MORE_LANGUAGES
-			if (CGame::japaneseGame)
-				sprintf(date, "%02d %02d %04d %02d:%02d:%02d", st.wDay, st.wMonth, st.wYear, st.wHour, st.wMinute, st.wSecond);
-			else
-#endif // MORE_LANGUAGES
-				sprintf(date, "%02d %s %04d %02d:%02d:%02d", st.wDay, UnicodeToAsciiForSaveLoad(TheText.Get(month)), st.wYear, st.wHour, st.wMinute, st.wSecond);
-			AsciiToUnicode(date, SlotSaveDate[i]);
-
-		} else {
-			CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), i + 1, -1, -1, -1, -1, -1, SlotFileName[i]);
-			Slots[i + 1] = SLOT_CORRUPTED;
-		}
+		ShowSaveDate(i, savename, header.SaveDateTime);
 	}
 }

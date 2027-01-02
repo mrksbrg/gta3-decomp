@@ -53,39 +53,24 @@ IsJustDown(int16 now, int16 before)
 #define CURMODE (Mode)
 #endif
 
+// In one of the four modes of the pad another button does this
 static bool
-IsCameraModeButton(int16 mode, bool usualButton, bool firstModeButton)
+IsButtonOfMode(int16 mode, int16 otherMode, bool usualButton, bool otherButton)
 {
-	switch (mode)
-	{
-		case 0:
-		case 2:
-		case 3:
-		{
-			return usualButton;
+	if (mode == otherMode)
+		return otherButton;
 
-			break;
-		}
-
-		case 1:
-		{
-			return firstModeButton;
-
-			break;
-		}
-	}
-
-	return false;
+	return mode >= 0 && mode <= 3 && usualButton;
 }
 
 bool CPad::CycleCameraModeUpJustDown(void)
 {
-	return IsCameraModeButton(CURMODE, IsJustDown(NewState.Select, OldState.Select), IsJustDown(NewState.DPadUp, OldState.DPadUp));
+	return IsButtonOfMode(CURMODE, 1, IsJustDown(NewState.Select, OldState.Select), IsJustDown(NewState.DPadUp, OldState.DPadUp));
 }
 
 bool CPad::CycleCameraModeDownJustDown(void)
 {
-	return IsCameraModeButton(CURMODE, false, IsJustDown(NewState.DPadDown, OldState.DPadDown));
+	return IsButtonOfMode(CURMODE, 1, false, IsJustDown(NewState.DPadDown, OldState.DPadDown));
 }
 
 bool CPad::ForceCameraBehindPlayer(void)
@@ -121,37 +106,12 @@ bool CPad::ForceCameraBehindPlayer(void)
 	return false;
 }
 
-static bool
-IsZoomButton(int16 mode, bool usualButton, bool secondModeButton)
-{
-	switch (mode)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return usualButton;
-
-			break;
-		}
-
-		case 2:
-		{
-			return secondModeButton;
-
-			break;
-		}
-	}
-
-	return false;
-}
-
 bool CPad::SniperZoomIn(void)
 {
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return IsZoomButton(CURMODE, !!NewState.Square, !!NewState.Triangle);
+	return IsButtonOfMode(CURMODE, 2, !!NewState.Square, !!NewState.Triangle);
 }
 
 bool CPad::SniperZoomOut(void)
@@ -159,7 +119,7 @@ bool CPad::SniperZoomOut(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return IsZoomButton(CURMODE, !!NewState.Cross, !!NewState.Square);
+	return IsButtonOfMode(CURMODE, 2, !!NewState.Cross, !!NewState.Square);
 }
 
 #undef CURMODE
@@ -199,19 +159,25 @@ int16 CPad::SniperModeLookUpDown(void)
 		return dpad;
 }
 
+static int16
+LookAroundWithStick(CPad *pad, float axis, int mouseDeadZone)
+{
+	if ( Abs(axis) > 85 && !pad->GetLookBehindForPed() )
+		return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) )
+							* (127.0f / 32.0f) ); // 3.96875f
+
+	else if ( TheCamera.Cams[0].Using3rdPersonMouseCam() && Abs(axis) > mouseDeadZone )
+		return (int16) ( (axis + ( ( axis > 0 ) ? -mouseDeadZone : mouseDeadZone) )
+							* (127.0f / 64.0f) ); // 1.984375f
+
+	return 0;
+}
+
 int16 CPad::LookAroundLeftRight(void)
 {
 	float axis = GetPad(0)->NewState.RightStickX;
 
-	if ( Abs(axis) > 85 && !GetLookBehindForPed() )
-		return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) )
-							* (127.0f / 32.0f) ); // 3.96875f
-
-	else if ( TheCamera.Cams[0].Using3rdPersonMouseCam() && Abs(axis) > 10 )
-		return (int16) ( (axis + ( ( axis > 0 ) ? -10 : 10) )
-							* (127.0f / 64.0f) ); // 1.984375f
-
-	return 0;
+	return LookAroundWithStick(this, axis, 10);
 }
 
 int16 CPad::LookAroundUpDown(void)
@@ -226,13 +192,5 @@ int16 CPad::LookAroundUpDown(void)
 		axis = -axis;
 #endif
 
-	if ( Abs(axis) > 85 && !GetLookBehindForPed() )
-		return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) )
-							* (127.0f / 32.0f) ); // 3.96875f
-
-	else if ( TheCamera.Cams[0].Using3rdPersonMouseCam() && Abs(axis) > 40 )
-		return (int16) ( (axis + ( ( axis > 0 ) ? -40 : 40) )
-							* (127.0f / 64.0f) ); // 1.984375f
-
-	return 0;
+	return LookAroundWithStick(this, axis, 40);
 }

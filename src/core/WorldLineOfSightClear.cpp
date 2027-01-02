@@ -131,39 +131,18 @@ IsLastColumnClear(const CSectorWay &way, int y2, const CColLine &line, const CSi
 static bool
 IsDiagonalWayClear(const CSectorWay &way, const CVector &point1, const CVector &point2, const CSightChecks &checks)
 {
-	int x;
-	int y1, y2;
+	// Step from left to right, or from right to left
+	int step = point1.x < point2.x ? 1 : -1;
+	int edge = point1.x < point2.x ? 1 : 0;	// the side of a sector where the way leaves it
+	float m = (point2.y - point1.y) / (point2.x - point1.x);
+	int y1;
+	int y2 = way.ystart;
 
-	if(point1.x < point2.x) {
-		// Step from left to right
-		float m = (point2.y - point1.y) / (point2.x - point1.x);
-
-		y1 = way.ystart;
-		y2 = CWorld::GetSectorIndexY((CWorld::GetWorldX(way.xstart + 1) - point1.x) * m + point1.y);
-		if(!IsColumnClear({ way.xstart, y1, y2 }, CColLine(point1, point2), checks))
+	for(int x = way.xstart; x != way.xend; x += step) {
+		y1 = y2;
+		y2 = CWorld::GetSectorIndexY((CWorld::GetWorldX(x + edge) - point1.x) * m + point1.y);
+		if(!IsColumnClear({ x, y1, y2 }, CColLine(point1, point2), checks))
 			return false;
-
-		for(x = way.xstart + 1; x < way.xend; x++) {
-			y1 = y2;
-			y2 = CWorld::GetSectorIndexY((CWorld::GetWorldX(x + 1) - point1.x) * m + point1.y);
-			if(!IsColumnClear({ x, y1, y2 }, CColLine(point1, point2), checks))
-				return false;
-		}
-	} else {
-		// Step from right to left
-		float m = (point2.y - point1.y) / (point2.x - point1.x);
-
-		y1 = way.ystart;
-		y2 = CWorld::GetSectorIndexY((CWorld::GetWorldX(way.xstart) - point1.x) * m + point1.y);
-		if(!IsColumnClear({ way.xstart, y1, y2 }, CColLine(point1, point2), checks))
-			return false;
-
-		for(x = way.xstart - 1; x > way.xend; x--) {
-			y1 = y2;
-			y2 = CWorld::GetSectorIndexY((CWorld::GetWorldX(x) - point1.x) * m + point1.y);
-			if(!IsColumnClear({ x, y1, y2 }, CColLine(point1, point2), checks))
-				return false;
-		}
 	}
 
 	return IsLastColumnClear(way, y2, CColLine(point1, point2), checks);
