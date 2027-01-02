@@ -94,6 +94,15 @@ LookForIcon(CMemoryCard *card, const char *name, int32 &err)
 	return card->nError == CMemoryCard::NO_ERR_SUCCESS;
 }
 
+static void
+MakeRootDirectory(CMemoryCard *card)
+{
+	card->CreateRootDirectory(CARD_ONE);
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		card->DeleteEverythingInGameRoot(CARD_ONE);
+}
+
 static bool
 OpenGameDirectory(CMemoryCard *card)
 {
@@ -109,10 +118,7 @@ OpenGameDirectory(CMemoryCard *card)
 	
 	if ( r == CMemoryCard::ERR_NOROOTDIR )
 	{
-		card->CreateRootDirectory(CARD_ONE);
-		
-		if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
-			card->DeleteEverythingInGameRoot(CARD_ONE);
+		MakeRootDirectory(card);
 	}
 	
 	card->ChangeDirectory(CARD_ONE, card->Cards[CARD_ONE].dir);

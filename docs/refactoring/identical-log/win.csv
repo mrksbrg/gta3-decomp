@@ -922,3 +922,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,E,ShowSaveInSlot,src/save/MemoryCardSlots.cpp,refused,19.44.35215,d06a7ceb3560,"src/save/MemoryCardSlots.cpp:142 is a preprocessor line or switched off in this build, so the comparison cannot see the change: ShowIfNamed(CMemoryCard *card, int32 slot, int32 entry, const char *entryname, bool &bFound). Other settings do not prove it either: src/save/MemoryCardSlots.cpp does not compile with PS2 on, PS2_MENU on before the change, so that setting proves nothing"
 2027-01-02,,E,Ascii2Sjis,src/save/MemoryCard.cpp,identical,19.44.35215,d06a7ceb3560,
 2027-01-02,,E,HasFile,src/save/MemoryCardGameFolder.cpp,identical,19.44.35215,d06a7ceb3560,
+2027-01-02,,E,OpenGameDirectory,src/save/MemoryCardGameFolder.cpp,identical,19.44.35215,d06a7ceb3560,
