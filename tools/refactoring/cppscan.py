@@ -104,17 +104,34 @@ BARE_HEAD = re.compile(r"(?:\w+\s*::\s*)*\w+\s*\(")
 ONLY_TYPE = re.compile(r"(?!(?:else|do|public|private|protected)\b)[A-Za-z_][\w:<>, \t]*[\w>][ \t*&]*$")
 
 
+def header_above(lines, i):
+    """The number, from 1, of the line in column 0 where a header over several lines begins whose last line, further in, ends with its `{`; or 0"""
+    line = lines[i].rstrip()
+    if line[:1] not in (" ", "\t") or not re.search(r"\)(?:\s*const)?\s*\{$", line):
+        return 0
+    first = i - 1
+    while first >= 0 and lines[first][:1] in (" ", "\t") and lines[first].strip():
+        first -= 1
+    if first < 0 or not re.match(r"[A-Za-z_]", lines[first]) or any(re.search(r"[;{}]", l) for l in lines[first:i]):
+        return 0
+    above, whole = "".join(lines[first:i]), "".join(lines[first:i + 1])
+    return first + 1 if above.count("(") > above.count(")") and whole.count("(") == whole.count(")") else 0
+
+
 def functions_in(lines, raw):
     out = []
     i = 0
     while i < len(lines):
         line = lines[i].rstrip()
         opens = line == "{" or (line.endswith("{") and line[:1] not in (" ", "\t", "}", "#", "") and "(" in line)
-        if not opens:
+        begun = 0 if opens else header_above(lines, i)
+        if not opens and not begun:
             i += 1
             continue
         first = i
-        if line == "{":
+        if begun:
+            first = begun - 1
+        elif line == "{":
             while first > 0:
                 prev = lines[first - 1].rstrip()
                 if first == i and prev.startswith("#endif"):
