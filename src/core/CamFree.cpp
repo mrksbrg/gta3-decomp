@@ -317,6 +317,23 @@ LowerCarCam(CCam *cam, const tCarBelowCam &below, const CarCamMovement &movement
 		alphaSpeedFromStickY += (movement.targetAlpha - cam->Alpha) * 0.075f;
 }
 
+static void
+KeepCarCamOutOfWalls(CCam *cam, CVehicle *car, const CVector &TargetCoors, float newDistance, float &dontCollideWithCars)
+{
+	// LCS uses exactly the same collision code as FollowPedWithMouse, so we will do so.
+
+	// This is only in LCS!
+	float timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
+	dontCollideWithCars = (timestepFactor * dontCollideWithCars) + ((1.0f - timestepFactor) * car->m_vecMoveSpeed.Magnitude());
+
+	KeepCarCamInFrontOfWalls(cam, TargetCoors, newDistance, dontCollideWithCars);
+
+	// If we're seeing blue hell due to camera intersects some surface, fix it.
+	// SA and LCS have this unrolled.
+
+	MoveCamOutOfWalls(cam, TargetCoors);
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -481,18 +498,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	// SA calls SetColVarsVehicle in here
 	if (nextDirectionIsForward) {
 
-		// LCS uses exactly the same collision code as FollowPedWithMouse, so we will do so.
-
-		// This is only in LCS!
-		float timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
-		dontCollideWithCars = (timestepFactor * dontCollideWithCars) + ((1.0f - timestepFactor) * car->m_vecMoveSpeed.Magnitude());
-
-		KeepCarCamInFrontOfWalls(this, TargetCoors, newDistance, dontCollideWithCars);
-
-		// If we're seeing blue hell due to camera intersects some surface, fix it.
-		// SA and LCS have this unrolled.
-
-		MoveCamOutOfWalls(this, TargetCoors);
+		KeepCarCamOutOfWalls(this, car, TargetCoors, newDistance, dontCollideWithCars);
 #undef IS_TRAFFIC_LIGHT
 	}
 	TheCamera.m_bCamDirectlyBehind = false;
