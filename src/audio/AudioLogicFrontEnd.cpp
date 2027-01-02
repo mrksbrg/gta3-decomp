@@ -133,33 +133,13 @@ ChooseSoundOutsideTable(cAudioManager *audio, int16 sound, bool8 &frontendBank)
 	return TRUE;
 }
 
-// What is known about a sound of the menu when it is queued
-struct FrontEndChoice
+void
+cAudioManager::ProcessFrontEnd()
 {
 	bool8 stereo;
 	bool8 processedPickup;
 	bool8 processedMission;
 	bool8 frontendBank;
-};
-
-static bool
-ChooseFrontEndSound(cAudioManager *audio, int16 sound, const tFrontEndSound *row, FrontEndChoice &choice)
-{
-	if (row != nil) {
-		audio->m_sQueueSample.m_nSampleIndex = row->sampleIndex;
-		choice.stereo = row->stereo;
-		choice.frontendBank = row->frontendBank;
-		choice.processedPickup = row->pickup;
-		choice.processedMission = row->mission;
-	} else if (!ChooseSoundOutsideTable(audio, sound, choice.frontendBank))
-		return false;
-	return true;
-}
-
-void
-cAudioManager::ProcessFrontEnd()
-{
-	FrontEndChoice choice;
 	int16 sound;
 
 	static uint8 iSound = 0;
@@ -167,20 +147,26 @@ cAudioManager::ProcessFrontEnd()
 	static uint32 cPartMisComNextFrame = 0;
 
 	for (uint32 i = 0; i < m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_AudioEvents; i++) {
-		choice.processedPickup = FALSE;
-		choice.stereo = FALSE;
-		choice.processedMission = FALSE;
-		choice.frontendBank = FALSE;
+		processedPickup = FALSE;
+		stereo = FALSE;
+		processedMission = FALSE;
+		frontendBank = FALSE;
 		sound = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i];
 		const tFrontEndSound *row = FindFrontEndSound(sound);
-		if (!ChooseFrontEndSound(this, sound, row, choice))
+		if (row != nil) {
+			m_sQueueSample.m_nSampleIndex = row->sampleIndex;
+			stereo = row->stereo;
+			frontendBank = row->frontendBank;
+			processedPickup = row->pickup;
+			processedMission = row->mission;
+		} else if (!ChooseSoundOutsideTable(this, sound, frontendBank))
 			continue;
 
-		if (MustPickupSoundWait(choice.processedPickup, m_FrameCounter, cPickupNextFrame))
+		if (MustPickupSoundWait(processedPickup, m_FrameCounter, cPickupNextFrame))
 			continue;
-		if (MustMissionSoundWait(choice.processedPickup, choice.processedMission, m_FrameCounter, cPartMisComNextFrame))
+		if (MustMissionSoundWait(processedPickup, processedMission, m_FrameCounter, cPartMisComNextFrame))
 			continue;
 
-		QueueFrontEndSample(i, choice.stereo, choice.frontendBank, iSound);
+		QueueFrontEndSample(i, stereo, frontendBank, iSound);
 	}
 }
