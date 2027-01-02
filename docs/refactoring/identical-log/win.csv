@@ -944,3 +944,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,DD,CControllerConfigManager::LoadSettings,src/core/ControllerSettingsFile.cpp,identical,19.44.35215,d06a7ceb3560,
 2027-01-02,,DD,CWorld::ProcessLineOfSight,src/core/WorldLineOfSight.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/WorldLineOfSight.cpp: CWorld::ProcessLineOfSight differs
 2027-01-02,,DD,IsDiagonalWayClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is gone; IsDiagonalWayClear is gone
+2027-01-02,,DD,CPad::LookAroundUpDown,src/core/PadCamera.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PadCamera.cpp: CPad::LookAroundLeftRight differs; CPad::LookAroundUpDown differs; LookAroundWithStick is new; __real@41200000 is gone and 5 more
