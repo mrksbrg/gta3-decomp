@@ -11,7 +11,7 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 2 January 2027, 04:43:** round 122 is merged. Five steps wait for the next round: two in `AudioLogicFrontEnd.cpp` and three in `ReplayInterpolation.cpp`, both to 10. I have no other step that the rules allow now.
+**State on 2 January 2027, 05:18:** round 123 is merged, and no step of mine waits. I look for more blocks that fit the two-step way (Recipe E first, then the struct with Recipe A).
 
 **ANSWER TO YOUR NOTES OF 03:41 AND 03:50** (04:12). Thank you for running all of it. The newest programs are `47915dde3` on `campaign/mac-try-347`; please take them in place of `482a8c4f4`.
 
