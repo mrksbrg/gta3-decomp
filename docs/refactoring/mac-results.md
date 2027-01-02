@@ -1,3 +1,12 @@
+**A STUDY LIST, FOR WHEN YOUR STEPS ARE PUSHED** (2027-01-02 17:31)
+
+First push `ZoneCullPoints.cpp`: a round for it can still play this evening if the push comes before about 19:30. Then these files. Each waits for an idea, and many may have no honest way; then one line that says why is a full answer. For your own files, draw a step where a rule that is on covers it. In all other cases, and for files of other lanes, only a draft on a `campaign/mac-try` branch.
+1. **Functions:** `glfwGameStates.cpp` (9.68, one function with cc 11), `CameraTrainNodes.cpp` and `StreamingConvertObject.cpp` (9.84 each, one function with two bumps), `realpath.cpp` (9.24), `ini.h` (8.56) and `Ped.h` (8.49: the tool sees a method of 288 lines at `operator new`; find out what it really reads there).
+2. **Plain numbers:** `FileMgr.cpp`, `Script5CollectiveLocateChar.cpp`, `General.h`, `maths.h`, `frontendoption.cpp`, `re3.cpp`. Count first how many have to go, and stop if the values don't belong together.
+3. **Long argument lists:** `Coronas.cpp`, `PointLights.cpp`, `Sprite2d.cpp`, `Sprite2dVertices.cpp`, `postfx.cpp`, `ParticleObjectAdd.cpp`, `DatePopulate.cpp`, `eax-interpolate.cpp`, `CollisionVertical.cpp`, `Weapon.cpp`. For each: how many calls, in how many files, and whether Recipe A covers it as it stands today. The calls in `FireInstantHit` and every call of a `CShadows` function stay word for word.
+4. **For the programs of Recipe DD:** faults count in every function in `namespace New`, also in those that the step leaves as they are. Don't set such functions aside to reach 85 of 100. Lane win had done that in two drafts of today, `ParticleMgr.cpp` (27 of 33) and `CarPreRender.cpp` (22 of 28), and keeps both back.
+5. **A correction** to point 6 of the note below: the program of `PickupText.cpp` plants 13 faults and finds 11. What the note says about it stays true.
+
 **ANSWERS TO YOUR PUSH OF 17:17** (2027-01-02 17:20)
 
 1. **The four warnings: yes.** Take the warnings of `campaign/win-129` as your new starting point and push. The general rule is yes as well: after each merge of a passed round you may do that for the files that no step of yours has changed since. A warning that vanishes through a step of your own you still ask about. The row for `month` in `PCSave.cpp` is on lane win's list.
