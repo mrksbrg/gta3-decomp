@@ -1093,7 +1093,13 @@ cAudioManager::ComputeEmittingVolume(uint8 emittingVolume, float maxDistance, fl
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
 float v_[3]; // one after the other: a compiler may choose the order of arguments
 #define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
-void snd(tSound&s){ static const int32 id[]={0,1,2,3,-5}; s.m_nEntityIndex=id[R(4)];s.m_nCounter=R(5)?R(2):255+R(3);if(R(8)){int a=R(2)*50;s.m_nSampleIndex=a+R(2);}else s.m_nSampleIndex=NO_SAMPLE;s.m_nBankIndex=R(3);s.m_bIs2D=R(3)==0;s.m_nFrequency=R(9)?R(40000):R(30);s.m_nVolume=R(128);s.m_fDistance=R(100);s.m_nLoopCount=R(3);
+void snd(tSound&s){ static const int32 id[]={0,1,2,3,-5}; s.m_nEntityIndex=id[R(4)];s.m_nCounter=R(5)?R(2):255+R(3);if(R(8)){int a=R(2)*50;s.m_nSampleIndex=a+R(2);}else s.m_nSampleIndex=NO_SAMPLE;s.m_nBankIndex=R(3);s.m_bIs2D=R(3)==0;
+#if GTA_VERSION >= GTA3_PC_10
+ s.m_nFrequency=R(9)?R(40000):R(30);
+#else
+ s.m_nFrequency=10000+R(30000); // the code for the PS2 divides by it, and by it over the time, and asks for neither; no Doppler shift brings it to 0
+#endif
+s.m_nVolume=R(128);s.m_fDistance=R(100);s.m_nLoopCount=R(3);
 #ifndef GTA_PS2
  s.m_nLoopStart=R(99);s.m_nLoopEnd=R(99)-1;
 #endif
