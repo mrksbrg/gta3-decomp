@@ -16,8 +16,15 @@
   AA groupfirst.py    labels of a switch that do the same are asked for with IsOneOf() first, in three files
   BB starttable.py    a chain of strncmp() becomes a table with one row per text
   CC handed.py        functions that differ in the one they call share a body, which gets that function handed in
+  DD compared.py      a program compares the old and the new functions, where no text check can follow the change
 
-Z, AA, BB and CC count only while ON is True in their file. Two recipes are asked here in addition to all that step.py and unproven.py ask of any step:
+  EE vectorform.py    the form with the vector holds the code, and the one with loose numbers hands on
+
+  FF familystruct.py  a struct for the arguments of a virtual function in all its classes, or of all functions in one table
+
+  GG deadblock.py     a block that no path reaches goes, since each way to it has just asked the same and left
+
+Z, AA, BB, CC, DD, EE, FF and GG count only while ON is True in their file. Two recipes are asked here in addition to all that step.py and unproven.py ask of any step:
 
   V, R  taken.py      three or more values, or results, go through a small struct: every field is followed as a variable of its own
 
@@ -30,6 +37,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import commandtable  # noqa: E402
+import compared as byprogram  # noqa: E402
 import constants  # noqa: E402
 import filetable  # noqa: E402
 import fixedorder  # noqa: E402
@@ -47,6 +55,9 @@ import splitswitch  # noqa: E402
 import starttable  # noqa: E402
 import taken  # noqa: E402
 import trial  # noqa: E402
+import familystruct  # noqa: E402
+import deadblock  # noqa: E402
+import vectorform  # noqa: E402
 
 RECIPES = {phrases.RECIPE: "phrases.py", commandtable.RECIPE: "commandtable.py", constants.RECIPE: "constants.py", oneof.RECIPE: "oneof.py", rowtable.RECIPE: "rowtable.py", splitswitch.RECIPE: "splitswitch.py",
            filetable.RECIPE: "filetable.py", picknum.RECIPE: "picknum.py", fixedorder.RECIPE: "fixedorder.py"}
@@ -56,7 +67,10 @@ WHAT = {phrases.RECIPE: "a table instead of a switch", commandtable.RECIPE: "a t
         fixedorder.RECIPE: "a variable for each random number of a statement"}
 
 LATER = {lookrow: "a row that is looked up instead of cases that set constants", groupfirst: "the labels of a switch asked for with IsOneOf() first", starttable: "a table instead of a chain of strncmp",
-         handed: "one body for functions that differ in the one they call"}
+         handed: "one body for functions that differ in the one they call", byprogram: "functions that a program has compared",
+         vectorform: "the form with a vector that holds the code",
+         familystruct: "a struct for the arguments of all functions that are called in one way",
+         deadblock: "a block that no path reaches"}
 for _check, _what in LATER.items():  # each has a switch of its own
     if _check.ON:
         RECIPES[_check.RECIPE], WHAT[_check.RECIPE] = _check.__name__ + ".py", _what
@@ -125,6 +139,8 @@ def compared(recipe, files, base, tip, root=None):
         return of_texts(groupfirst.check(both), files)
     if recipe == handed.RECIPE:
         return of_texts(handed.check(both, handed.sources(tip)), files)
+    if recipe == byprogram.RECIPE:
+        return of_texts(byprogram.check(both, tip, root), files)
     if recipe in (lookrow.RECIPE, starttable.RECIPE):
         return of_texts((lookrow if recipe == lookrow.RECIPE else starttable).check(both, root), files)
     return of_texts(commandtable.of_step(both, base), files)
@@ -153,7 +169,7 @@ def proof(recipe, files, base="HEAD", tip=None):
     if recipe in ALSO:
         bad, said = fields_followed(recipe, files, base, tip)
         return bad, "" if bad else ALSO[recipe] + ": " + said
-    root = (identical.snapshot(tip) if tip else guard.REPO) if recipe in (constants.RECIPE, rowtable.RECIPE, lookrow.RECIPE, starttable.RECIPE) and machine.WINDOWS else None
+    root = (identical.snapshot(tip) if tip else guard.REPO) if recipe in (constants.RECIPE, rowtable.RECIPE, lookrow.RECIPE, starttable.RECIPE, byprogram.RECIPE) and machine.WINDOWS else None
     bad, said = compared(recipe, files, base, tip, root)
     if recipe == fixedorder.RECIPE and not bad:  # the text is fine; the order is in the compiled code
         bad, said = fixedorder.problems(files, base, tip), said + ", and they stand in the order of the played build"
