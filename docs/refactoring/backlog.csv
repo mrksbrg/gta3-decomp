@@ -395,7 +395,7 @@ G190c,src/audio/sampman_milesBanks.cpp,lap1,3,,255,
 G190d,src/audio/sampman_milesDisc.cpp,lap1,3,,108,
 G190e,src/audio/sampman_milesLoudness.cpp,lap1,3,,128,
 G190f,src/audio/sampman_milesMP3List.cpp,lap1,3,,539,
-G190g,src/audio/sampman_milesPlay.cpp,lap1,3,,200,
+G190g,src/audio/sampman_milesPlay.cpp,win,3,,200,
 G190h,src/audio/sampman_milesReverb.cpp,lap1,3,,189,
 G190i,src/audio/sampman_milesStreams.cpp,lap1,3,,387,
 G300a,src/core/GameTidyModels.cpp,mac,2,4.15,451,0.70
