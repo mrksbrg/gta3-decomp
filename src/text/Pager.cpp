@@ -149,15 +149,15 @@ CPager::AddMessage(wchar *str, uint16 speed, uint16 priority, uint16 a5)
 }
 
 void
-CPager::AddMessageWithNumber(wchar *str, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, uint16 speed, uint16 priority, uint16 a11)
+CPager::AddMessageWithNumber(wchar *str, const CPagerNumbers &numbers, const CPagerTiming &timing)
 {
 	wchar nstr[520];
 
-	CMessages::InsertNumberInString(str, n1, n2, n3, n4, n5, n6, nstr);
+	CMessages::InsertNumberInString(str, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nstr);
 	uint16 size = CMessages::GetWideStringLength(nstr);
 	for (int32 i = 0; i < NUMPAGERMESSAGES; i++) {
 		if (m_messages[i].m_pText) {
-			if (m_messages[i].m_nPriority >= priority)
+			if (m_messages[i].m_nPriority >= timing.priority)
 				continue;
 
 			for (int j = NUMPAGERMESSAGES-1; j > i; j--)
@@ -165,18 +165,18 @@ CPager::AddMessageWithNumber(wchar *str, int32 n1, int32 n2, int32 n3, int32 n4,
 
 		}
 		m_messages[i].m_pText = str;
-		m_messages[i].m_nSpeedMs = speed;
-		m_messages[i].m_nPriority = priority;
-		m_messages[i].unused = a11;
+		m_messages[i].m_nSpeedMs = timing.speed;
+		m_messages[i].m_nPriority = timing.priority;
+		m_messages[i].unused = timing.a11;
 		m_messages[i].m_nCurrentPosition = -(m_nNumDisplayLetters + 10);
-		m_messages[i].m_nTimeToChangePosition = CTimer::GetTimeInMilliseconds() + speed;
+		m_messages[i].m_nTimeToChangePosition = CTimer::GetTimeInMilliseconds() + timing.speed;
 		m_messages[i].m_nStringLength = size;
-		m_messages[i].m_nNumber[0] = n1;
-		m_messages[i].m_nNumber[1] = n2;
-		m_messages[i].m_nNumber[2] = n3;
-		m_messages[i].m_nNumber[3] = n4;
-		m_messages[i].m_nNumber[4] = n5;
-		m_messages[i].m_nNumber[5] = n6;
+		m_messages[i].m_nNumber[0] = numbers.n1;
+		m_messages[i].m_nNumber[1] = numbers.n2;
+		m_messages[i].m_nNumber[2] = numbers.n3;
+		m_messages[i].m_nNumber[3] = numbers.n4;
+		m_messages[i].m_nNumber[4] = numbers.n5;
+		m_messages[i].m_nNumber[5] = numbers.n6;
 
 		if (i == 0)
 			CMessages::AddToPreviousBriefArray(
