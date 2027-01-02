@@ -124,9 +124,9 @@ RenderExtraHugeSector(const CVector2D &vecExtraHugeSectorCentre, const CVector2D
 		if ( TheCamera.IsSphereVisible(CVector(vecExtraHugeSectorCentre.x, vecExtraHugeSectorCentre.y, 0.0f), SectorRadius(EXTRAHUGE_SECTOR_SIZE)) )
 		{
 			CWaterLevel::RenderOneFlatExtraHugeWaterPoly(
-				vecExtraHugeSectorCentre.x - EXTRAHUGE_SECTOR_SIZE/2,
+				{ vecExtraHugeSectorCentre.x - EXTRAHUGE_SECTOR_SIZE/2,
 				vecExtraHugeSectorCentre.y - EXTRAHUGE_SECTOR_SIZE/2,
-				0.0f,
+				0.0f },
 				color);
 		}
 	}
@@ -634,11 +634,11 @@ CWaterLevel::RenderOneFlatHugeWaterPoly(const CSectorPosition &position, RwRGBA 
 }
 
 void
-CWaterLevel::RenderOneFlatExtraHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+CWaterLevel::RenderOneFlatExtraHugeWaterPoly(const CSectorPosition &position, RwRGBA const &color)
 {
 	RwRGBA opaque = { color.red, color.green, color.blue, 255 };
 
-	RenderFlatWaterPoly(CVector(fX, fY, fZ), EXTRAHUGE_SECTOR_SIZE, 8.0f, opaque);
+	RenderFlatWaterPoly(CVector(position.fX, position.fY, position.fZ), EXTRAHUGE_SECTOR_SIZE, 8.0f, opaque);
 }
 
 void
