@@ -341,18 +341,6 @@ KeepCarCamOutOfWalls(CCam *cam, CVehicle *car, const CVector &TargetCoors, const
 	MoveCamOutOfWalls(cam, TargetCoors);
 }
 
-static void
-RaiseTargetAboveCar(CVehicle *car, bool isHeli, float CARCAM_SET[][15], uint8 camSetArrPos, float colMaxZ, CVector &TargetCoors, float &newDistance, float &zoomModeAlphaOffset)
-{
-	if (IsCamAimedAboveRoof(car, isHeli)) {
-		float radiusToStayOutside = colMaxZ * CARCAM_SET[camSetArrPos][0] - CARCAM_SET[camSetArrPos][2];
-		RaiseCarCamTarget(TargetCoors, radiusToStayOutside, newDistance, zoomModeAlphaOffset);
-	} else {
-		// 0.6f = fTestShiftHeliCamTarget
-		TargetCoors += 0.6f * car->GetUp() * colMaxZ;
-	}
-}
-
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -412,7 +400,13 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	float minDistForThisCar = approxCarLength * CARCAM_SET[camSetArrPos][3];
 
-	RaiseTargetAboveCar(car, isHeli, CARCAM_SET, camSetArrPos, colMaxZ, TargetCoors, newDistance, zoomModeAlphaOffset);
+	if (IsCamAimedAboveRoof(car, isHeli)) {
+		float radiusToStayOutside = colMaxZ * CARCAM_SET[camSetArrPos][0] - CARCAM_SET[camSetArrPos][2];
+		RaiseCarCamTarget(TargetCoors, radiusToStayOutside, newDistance, zoomModeAlphaOffset);
+	} else {
+		// 0.6f = fTestShiftHeliCamTarget
+		TargetCoors += 0.6f * car->GetUp() * colMaxZ;
+	}
 
 	float minDistForVehType = ShortenDistForNearZoom(camSetArrPos, CARCAM_SET[camSetArrPos][4]);
 
