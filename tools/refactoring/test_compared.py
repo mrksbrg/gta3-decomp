@@ -64,7 +64,14 @@ class Missing(unittest.TestCase):
         self.assertTrue(compared.outside(RIGHT, table))
         self.assertEqual(compared.outside(RIGHT, {"src/core/Way.cpp": ("int a;\n", "#include \"x.h\"\nint a;\nvoid Go(int x, int y);\n")}), [])
 
+    def test_several_parts(self):
+        two = "namespace Old {\n#ifdef A\nint a(){\n#else\nint b(){\n#endif\nreturn 1;}\n}\nnamespace New { int c; }\nnamespace Old { int d; }\n"
+        self.assertEqual([two[a:b].split()[-1] for a, b in compared.namespace(two, "Old")], ["1;}", "d;"])
+        self.assertEqual(compared.namespace("namespace Old { int a; ", "Old"), [])
+
     def test_settings(self):
+        self.assertEqual(compared.unnamed_settings("// not compared under: FIX_BUGS, no caller is there\n", {"src/a.cpp": ("void a()\n{\n#ifdef FIX_BUGS\n\tx();\n#endif\n}\n", "void a()\n{\n#ifdef FIX_BUGS\n\ty();\n#endif\n}\n")}), [])
+        self.assertTrue(compared.unnamed_settings("// not compared under: FIX_BUGS,\n", {"src/a.cpp": ("void a()\n{\n#ifdef FIX_BUGS\n\tx();\n#endif\n}\n", "void a()\n{\n#ifdef FIX_BUGS\n\ty();\n#endif\n}\n")}))
         cond = lambda t: t.replace("\tGoEast", "#ifdef FIX_BUGS\n\tx++;\n#endif\n\tGoEast").replace("\tGoOn(r, true", "#ifdef FIX_BUGS\n\tx++;\n#endif\n\tGoOn(r, true")  # noqa: E731
         step = {k: tuple(cond(t) for t in v) for k, v in STEP.items()}
         self.assertEqual(compared.unnamed_settings(RIGHT, STEP), [])
@@ -78,7 +85,7 @@ class Missing(unittest.TestCase):
 class Faults(unittest.TestCase):
     def test_they_stand_in_the_new_ones(self):
         found = compared.faults(RIGHT, 12)
-        a, b = compared.namespace(RIGHT, "New")
+        (a, b), = compared.namespace(RIGHT, "New")
         self.assertTrue(len(found) >= 6)
         self.assertEqual(len({t for _, _, t in found}), len(found))
         for what, line, text in found:

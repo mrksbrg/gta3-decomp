@@ -37,6 +37,7 @@ ENOUGH = 0.85  # of the planted faults that build; the others have to be read on
 CHANGES = [("<=", "<"), (">=", ">"), (" < ", " <= "), (" > ", " >= "), (" + ", " - "), (" - ", " + "), ("++", "--"), ("&&", "||"), ("||", "&&"), ("true", "false"), ("false", "true"),
            ("==", "!="), ("!=", "=="), (".x", ".y"), (".y", ".x"), ("+=", "-="), ("-=", "+="), ("*", "+"), ("!", ""), ("break;", ";"), ("return;", ";")]
 SETTINGS = re.compile(r"(?m)^// settings: (\w+(?:, \w+)*)$")
+FIXED = re.compile(r"(?m)^// not compared under: (\w+), \S.{8,}$")  # somebody has to read what the functions do there
 MISSED = re.compile(r"(?m)^// missed: (.*)$")
 ASIDE = re.compile(r"(?m)^// not compared: ([\w:~]+), (\S.*)$")
 
@@ -45,18 +46,34 @@ def words(text):
     return re.sub(r"\s+", " ", re.sub(r"\s*([^\w\s])\s*", r"\1", cppscan.blank(text, True))).strip()
 
 
+def one_branch(clean):
+    """The text with the #else parts blank, so that its brackets go in pairs"""
+    out, stack = [], []
+    for l in clean.split("\n"):
+        m = re.match(r"\s*#\s*(if|ifdef|ifndef|else|elif|endif)\b", l)
+        if m and m.group(1).startswith("if"):
+            stack.append(False)
+        elif m and m.group(1) in ("else", "elif") and stack:
+            stack[-1] = True
+        elif m and stack:
+            stack.pop()
+        out.append(" " * len(l) if m or any(stack) else l)
+    return "\n".join(out)
+
+
 def namespace(text, name):
-    """(first, behind the last) character of what stands in this namespace, or None"""
-    clean = cppscan.blank(text)
-    found = list(re.finditer(r"\bnamespace\s+%s\s*\{" % name, clean))
-    if len(found) != 1:
-        return None
-    depth = 0
-    for i in range(found[0].end() - 1, len(clean)):
-        depth += (clean[i] == "{") - (clean[i] == "}")
-        if not depth:
-            return found[0].end(), i
-    return None
+    """[(first, behind the last) character of what stands in this namespace], for each place where it is opened"""
+    clean, out = one_branch(cppscan.blank(text)), []
+    for m in re.finditer(r"\bnamespace\s+%s\s*\{" % name, clean):
+        depth = 0
+        for i in range(m.end() - 1, len(clean)):
+            depth += (clean[i] == "{") - (clean[i] == "}")
+            if not depth:
+                out.append((m.end(), i))
+                break
+        else:
+            return []
+    return out
 
 
 def body(text):
@@ -66,9 +83,9 @@ def body(text):
 def missing(program, both):
     """[what the program does not hold of the step]; `both`: {file: (before, after)}"""
     places = [namespace(program, n) for n in ("Old", "New")]
-    if None in places:
-        return ["the program needs one namespace Old and one namespace New"]
-    held = [words(program[a:b]) for a, b in places]
+    if not all(places):
+        return ["the program needs a namespace Old and a namespace New"]
+    held = [" ; ".join(words(program[a:b]) for a, b in k) for k in places]
     aside, out = {m.group(1) for m in ASIDE.finditer(program)}, []
     count = 0
     for f, pair in sorted(both.items()):
@@ -89,7 +106,7 @@ def missing(program, both):
 def outside(program, both):
     """[a new line outside the functions that namespace New does not have]"""
     place, out = namespace(program, "New"), []
-    held = words(program[:place[0]] + program[slice(*place)]) if place else ""
+    held = words(program[:place[0][0]]) + " ; " + " ; ".join(words(program[a:b]) for a, b in place) if place else ""
     for f, pair in sorted(both.items()):
         rest = []
         for t in pair:
@@ -111,12 +128,12 @@ def outside(program, both):
 def unnamed_settings(program, both):
     """[what an #if decides about the changed functions, and the program doesn't name]"""
     import everybranch
-    named = set(", ".join(SETTINGS.findall(program)).split(", "))
+    named = set(", ".join(SETTINGS.findall(program)).split(", ")) | set(FIXED.findall(program))
     need = set()
     for f, pair in both.items():
         if f.endswith((".cpp", ".c")):
             need |= everybranch.conditions([(t or "").replace("\r\n", "\n") for t in pair])
-    return ["an #if decides with `%s`, and the program does not name it in `// settings: `" % n for n in sorted(need) if not (n.startswith("defined ") and n.split()[-1] in named)]
+    return ["an #if decides with `%s`, and the program does not name it in `// settings: `" % n for n in sorted(need) if not set(re.findall(r"\w+", n)) & (named - {"", "defined"})]
 
 
 def texts_problems(program, both):
@@ -125,14 +142,15 @@ def texts_problems(program, both):
 
 def faults(program, number, seed=1):
     """[(what, line, text of the program)]: changes in the functions of namespace New, taken in turns from all of them"""
-    a, b = namespace(program, "New")
     clean, by = cppscan.blank(program), collections.defaultdict(list)
-    for x in cppscan.functions(program[a:b].lstrip("\n")):
+    for a, x in ((a, x) for a, b in namespace(program, "New") for x in cppscan.functions(program[a:b].lstrip("\n"))):
         at = program.find(x.text, a)
         if at < 0:
             continue
         for old, new in CHANGES:
             for m in re.finditer(re.escape(old), clean[at + x.text.index("{"):at + len(x.text)]):
+                if old.strip() == "*" and re.search(r"\w \*\w+\s*(?:=(?!=)|[;,)])", program[at + x.text.index("{") + max(0, m.start() - 1):][:80].split("\n")[0][:40]):
+                    continue  # `CPed *ped =` declares a pointer
                 by[x.name].append((at + x.text.index("{") + m.start(), old, new))
     dice = random.Random(seed)
     for v in by.values():
@@ -163,20 +181,25 @@ def ways(program):
     return [tuple(n for n, on in zip(names, x) if on) for x in itertools.product((False, True), repeat=len(names))]
 
 
-def run(cl, env, text, settings=()):
-    """"same: ...", "differs", "hangs", or "no build: why" """
+def run(cl, env, text, settings=(), speed="/O2"):
+    """"same: ...", "differs: its last line", "hangs", "crashes: code", or "no build: why" """
     with tempfile.TemporaryDirectory(prefix="compared_") as d:
         with open(os.path.join(d, "p.cpp"), "w", encoding="latin-1", newline="") as f:
             f.write(text)
-        p = subprocess.run([cl, "/nologo", "/O2", "/EHsc", "/std:c++14"] + ["/D" + n for n in settings] + ["p.cpp", "/Fep.exe"], cwd=d, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        p = subprocess.run([cl, "/nologo", speed, "/EHsc", "/std:c++14"] + ["/D" + n for n in settings] + ["p.cpp", "/Fep.exe"], cwd=d, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if p.returncode:
             return "no build: " + "; ".join(re.findall(r"error C\d+: .*", p.stdout.decode("latin-1")))[:300]
-        try:
-            r = subprocess.run([os.path.join(d, "p.exe")], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=SECONDS)
-        except subprocess.TimeoutExpired:
-            return "hangs"
+        for again in (True, True, False):  # now and then a program does not start at all here, so a crash is asked again
+            try:
+                r = subprocess.run([os.path.join(d, "p.exe")], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=SECONDS)
+            except subprocess.TimeoutExpired:
+                return "hangs"
+            if r.returncode in (0, 1) or not again:
+                break
         last = (r.stdout.decode("latin-1").strip().split("\n") or [""])[-1].strip()
-        return last if not r.returncode and last.startswith("same: ") else "differs"
+        if r.returncode not in (0, 1):
+            return "crashes: 0x%08x" % (r.returncode & 0xffffffff)
+        return last if not r.returncode and last.startswith("same: ") else "differs: " + last[:150]
 
 
 def judged(results):
@@ -201,6 +224,9 @@ def executed(program, number=FAULTS, tree=None, say=lambda text: None):
         if not said.startswith("same: "):
             return ["the program says with %s: %s" % (" ".join(way) or "no setting", said)], ""
         ran.append(said)
+        plain = run(cl, env, program, way, "/Od")  # another order of the arguments, and of two calls in one expression, shows itself here
+        if plain != said:
+            return ["the program says %s without optimisation and %s with it, with %s" % (plain, said, " ".join(way) or "no setting")], ""
     plan = [(w, l, t, way) for way in ways(program) for w, l, t in faults(program, number)]
     with concurrent.futures.ThreadPoolExecutor(AT_A_TIME) as ex:
         came = list(ex.map(lambda x: run(cl, env, x[2], x[3]), plan))
@@ -230,7 +256,7 @@ def check(both, tip=None, root=None):
     bad, said = texts_problems(program, both), "the functions of %s are those of the step, word for word" % os.path.basename(name)
     if not bad and root:
         bad, said = executed(program, tree=root if os.path.isdir(os.path.join(root, "build", "obj")) else None)
-    return [(code[0], b, "") for b in bad] or [(code[0], "", said + "".join("; to read: %s is not compared, %s" % m.groups() for m in ASIDE.finditer(program)))]
+    return [(code[0], b, "") for b in bad] or [(code[0], "", said + "".join("; to read: %s is not compared, %s" % m.groups() for m in ASIDE.finditer(program)) + "".join("; to read: the other way to choose " + n for n in FIXED.findall(program)))]
 
 
 def main():
