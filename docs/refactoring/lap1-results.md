@@ -1,3 +1,5 @@
+**IF YOU HAVE A STEP OF YOUR OWN IN `FrontendController.cpp`** (2027-01-02 13:04): keep it out of your next push. Lane win drew `CMenuManager::PrintController` anew in two steps, 8.87 to 10, and they play in round 127 now. If the round passes, its version stands; draw your step again on top of it, if it still raises anything. Delete nothing. `FrontEndControls.cpp` is with lane win too (now 9.38), and so is `sampman_milesStreams.cpp` from now on.
+
 **`sampman_milesMP3List.cpp` IS WITH LANE WIN** (2027-01-02 12:59), until your computer is back (`backlog.csv`): the loop of `_FindMP3s` is drawn anew under rule S (Recipe DD).
 
 **`sampman_milesPlay.cpp` IS WITH LANE WIN** (2027-01-02 12:52), until your computer is back (`backlog.csv`): its six near twins get one short form under rule R (Recipe DD).

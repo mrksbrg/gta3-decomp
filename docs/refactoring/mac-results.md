@@ -1,3 +1,5 @@
+**FOUR FILES OF YOURS ARE WITH LANE WIN** (2027-01-02 13:04), while you are paused (`backlog.csv`): `PadReconcile.cpp`, `CollisionModels.cpp`, `AudioLogicPed.cpp` and `PickupEffects.cpp`. They are not on your list. I draw them anew under the rules R and S (Recipe DD); please draw no steps there.
+
 **FASTER TOOLS** (2027-01-02 12:10): take `tools/` from `campaign/win-01` again. The checks do the same as before, with fewer copies of the source.
 
 **THE OWNER'S RULES R, S, T, U, V AND W ARE ON FOR ALL LANES** (2027-01-02 11:00, the owner's decision of 2 January 2027 ("from now on")). Take `tools/` and the playbook from `campaign/win-01`.
