@@ -1,0 +1,3 @@
+commit,repairs,file,read
+783f4988db0b5a5517677a5fe303a230170608fd,51c404f64,src/audio/AudioLogicVehicle.cpp,"1 second reader, 2 January 2027: with the macro written out, old and new give the same channel in both builds"
+fa309d630fd32d5c9744e7d5bed514d929f02be8,9cbeb0f85 51d0b3b05 63f360501,src/audio/AudioLogicVehicleEngine.cpp,"1 second reader, 2 January 2027: with the macro written out, old and new give the same channel in both builds"

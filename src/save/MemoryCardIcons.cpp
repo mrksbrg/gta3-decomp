@@ -47,6 +47,24 @@ extern char icon_two[16];
 extern char icon_three[16];
 extern char HostFileLocationOfIcons[64];
 
+#if defined(PS2)
+static void
+SetTitle(sceMcIconSys &icon, const char *title)
+{
+	unsigned short *titleName = (unsigned short *)icon.TitleName;
+	
+	uint32 titlec = 0;
+	while ( titlec < strlen(title) )
+	{
+		unsigned short sjis = Ascii2Sjis(title[titlec]);
+		titleName[titlec] = (sjis << 8) | (sjis >> 8);
+		titlec++;
+	}
+	
+	titleName[titlec] = L'\0';
+}
+#endif
+
 int32
 CMemoryCard::CreateIconFiles(int32 cardID, char *icon_one, char *icon_two, char *icon_three)
 {
@@ -82,17 +100,7 @@ CMemoryCard::CreateIconFiles(int32 cardID, char *icon_one, char *icon_two, char 
 	icon.OffsLF = 24;
 	icon.TransRate = 0x60;
 	
-	unsigned short *titleName = (unsigned short *)icon.TitleName;
-	
-	uint32 titlec = 0;
-	while ( titlec < strlen(title) )
-	{
-		unsigned short sjis = Ascii2Sjis(title[titlec]);
-		titleName[titlec] = (sjis << 8) | (sjis >> 8);
-		titlec++;
-	}
-	
-	titleName[titlec] = L'\0';
+	SetTitle(icon, title);
 
 	char icon1[80];
 	char icon2[80];
@@ -136,6 +144,48 @@ CMemoryCard::CreateIconFiles(int32 cardID, char *icon_one, char *icon_two, char 
 #endif
 }
 
+#if defined(PS2)
+static void
+ReadIcon(char *path, uint8 *data, uint32 size)
+{
+	int32 file = CFileMgr::OpenFile(path);
+	CFileMgr::Read(file, (char *)data, size);
+	CFileMgr::CloseFile(file);
+}
+#endif
+
+#if defined(PS2)
+// Frees the data if the last call to the card went wrong, and says whether it did
+static bool
+StopOnError(CMemoryCard *card, uint8 *data)
+{
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+	{
+		delete [] data;
+		return true;
+	}
+	
+	return false;
+}
+#endif
+
+#if defined(PS2)
+// Closes the file of an icon. True if that or the write before it went wrong; the data is freed then
+static bool
+FailsToCloseIcon(CMemoryCard *card, int32 file, uint8 *data)
+{
+	if ( StopOnError(card, data) )
+		return true;
+	
+	card->CloseMemCardFile(file);
+	
+	if ( StopOnError(card, data) )
+		return true;
+	
+	return false;
+}
+#endif
+
 int32
 CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *icon_three)
 {
@@ -165,91 +215,43 @@ CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *i
 	strncpy(icon3_path+hostlen, icon_three, sizeof(icon3_path) - 1 - hostlen);
 	
 	// ico1 copy
-	int32 ico1file = CFileMgr::OpenFile(icon1_path);
-	CFileMgr::Read(ico1file, (char *)data, size);
-	CFileMgr::CloseFile(ico1file);
+	ReadIcon(icon1_path, data, size);
 	
 	int32 ico1mc = CreateMemCardFileReadWrite(Cards[cardID].port, icon1);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	WritetoMemCard(ico1mc, data, size);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( FailsToCloseIcon(this, ico1mc, data) )
 		return RES_FAILED;
-	}
-	
-	CloseMemCardFile(ico1mc);
-	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
-		return RES_FAILED;
-	}
 	
 	// ico2 copy
-	int32 ico2file = CFileMgr::OpenFile(icon2_path);
-	CFileMgr::Read(ico2file, (char *)data, size);
-	CFileMgr::CloseFile(ico2file);
+	ReadIcon(icon2_path, data, size);
 	
 	int32 ico2mc = CreateMemCardFileReadWrite(Cards[cardID].port, icon2);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	WritetoMemCard(ico2mc, data, size);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( FailsToCloseIcon(this, ico2mc, data) )
 		return RES_FAILED;
-	}
-	
-	CloseMemCardFile(ico2mc);
-	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
-		return RES_FAILED;
-	}
 	
 	// ico3 copy
-	int32 ico3file = CFileMgr::OpenFile(icon3_path);
-	CFileMgr::Read(ico3file, (char *)data, size);
-	CFileMgr::CloseFile(ico3file);
+	ReadIcon(icon3_path, data, size);
 	
 	int32 ico3mc = CreateMemCardFileReadWrite(Cards[cardID].port, icon3);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	WritetoMemCard(ico3mc, data, size);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( FailsToCloseIcon(this, ico3mc, data) )
 		return RES_FAILED;
-	}
-	
-	CloseMemCardFile(ico3mc);
-	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
-		return RES_FAILED;
-	}
 	
 	delete [] data;
 	

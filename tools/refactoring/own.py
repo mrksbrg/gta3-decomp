@@ -143,6 +143,11 @@ def compared(recipe, files, base, tip, root=None):
         return of_texts(byprogram.check(both, tip, root), files)
     if recipe in (lookrow.RECIPE, starttable.RECIPE):
         return of_texts((lookrow if recipe == lookrow.RECIPE else starttable).check(both, root), files)
+    for check in (vectorform, familystruct, deadblock):
+        if recipe == check.RECIPE:
+            return of_texts(check.check(both, tip), files)
+    if recipe != commandtable.RECIPE:
+        raise KeyError("own.py knows no check for Recipe %s" % recipe)
     return of_texts(commandtable.of_step(both, base), files)
 
 

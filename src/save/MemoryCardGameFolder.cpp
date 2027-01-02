@@ -61,20 +61,26 @@ WaitAMoment(void)
 	}
 }
 
+static void
+LookInTable(int32 cardID, const char *name, bool &entryExist)
+{
+	for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
+	{
+		if ( !strcmp(name, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
+		{
+			entryExist = true;
+			break;
+		}
+	}
+}
+
 static bool
 HasFile(int32 cardID, const char *name)
 {
 	bool entryExist = false;
 	if ( TheMemoryCard.PopulateFileTable(cardID) == CMemoryCard::NO_ERR_SUCCESS )
 	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(name, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
+		LookInTable(cardID, name, entryExist);
 	}
 	return entryExist;
 }
@@ -86,6 +92,15 @@ LookForIcon(CMemoryCard *card, const char *name, int32 &err)
 		err = CMemoryCard::RES_FAILED;
 	
 	return card->nError == CMemoryCard::NO_ERR_SUCCESS;
+}
+
+static void
+MakeRootDirectory(CMemoryCard *card)
+{
+	card->CreateRootDirectory(CARD_ONE);
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		card->DeleteEverythingInGameRoot(CARD_ONE);
 }
 
 static bool
@@ -103,10 +118,7 @@ OpenGameDirectory(CMemoryCard *card)
 	
 	if ( r == CMemoryCard::ERR_NOROOTDIR )
 	{
-		card->CreateRootDirectory(CARD_ONE);
-		
-		if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
-			card->DeleteEverythingInGameRoot(CARD_ONE);
+		MakeRootDirectory(card);
 	}
 	
 	card->ChangeDirectory(CARD_ONE, card->Cards[CARD_ONE].dir);
@@ -122,10 +134,53 @@ OpenGameDirectory(CMemoryCard *card)
 	return true;
 }
 
+#if defined(PS2)
+static bool
+FailsToMakeIcons(CMemoryCard *card)
+{
+	int32 icon = card->CreateIconFiles(CARD_ONE, icon_one, icon_two, icon_three);
+	
+	if ( card->nError != card->NO_ERR_SUCCESS )
+		return true;
+	
+	if ( icon != card->RES_SUCCESS )
+		card->DeleteEverythingInGameRoot(CARD_ONE);
+	
+	return false;
+}
+#endif
+
+#if defined(PS2)
+// Looks for the icon files and makes them if one is missing; true if the card reports an error
+static bool
+FailsToProvideIcons(CMemoryCard *card, int32 &err)
+{
+	if ( !LookForIcon(card, "icon.sys", err) )
+		return true;
+	
+	if ( !LookForIcon(card, icon_one, err) )
+		return true;
+	
+	if ( !LookForIcon(card, icon_two, err) )
+		return true;
+	
+	if ( !LookForIcon(card, icon_three, err) )
+		return true;
+	
+	if ( err != card->RES_SUCCESS )
+	{
+		if ( FailsToMakeIcons(card) )
+			return true;
+	}
+	
+	return false;
+}
+#endif
+
 bool
 CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 {
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	TheMemoryCard.PopulateCardFlags(cardID, { false, false, true, true });
 	
 	int32 err = RES_SUCCESS;
 	
@@ -143,28 +198,8 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 		return false;
 	
 #if defined(PS2)
-	if ( !LookForIcon(this, "icon.sys", err) )
+	if ( FailsToProvideIcons(this, err) )
 		return false;
-	
-	if ( !LookForIcon(this, icon_one, err) )
-		return false;
-	
-	if ( !LookForIcon(this, icon_two, err) )
-		return false;
-	
-	if ( !LookForIcon(this, icon_three, err) )
-		return false;
-	
-	if ( err != RES_SUCCESS )
-	{
-		int32 icon = CreateIconFiles(CARD_ONE, icon_one, icon_two, icon_three);
-		
-		if ( nError != NO_ERR_SUCCESS )
-			return false;
-		
-		if ( icon != RES_SUCCESS )
-			DeleteEverythingInGameRoot(CARD_ONE);
-	}
 #endif
 	
 	int32 guff = FillFirstFileWithGuff(CARD_ONE);
@@ -183,35 +218,56 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 	return false;
 }
 
+static bool
+FailsToReadDirectory(CMemoryCard *card, int32 cardID)
+{
+	TheMemoryCard.PopulateCardFlags(cardID, { false, false, true, true });
+	
+	if ( TheMemoryCard.nError != card->NO_ERR_SUCCESS )
+		return true;
+	
+	TheMemoryCard.ChangeDirectory(cardID, card->Cards[CARD_ONE].dir);
+	
+	if ( TheMemoryCard.nError != card->NO_ERR_SUCCESS )
+		return true;
+	
+	card->PopulateFileTable(cardID);
+	
+	if ( TheMemoryCard.nError != card->NO_ERR_SUCCESS )
+		return true;
+	
+	return false;
+}
+
+#if defined(PS2)
+// One of the icon files isn't in the directory
+static bool
+MissesAnIcon(int32 cardID)
+{
+	if ( !HasFile(cardID, "icon.sys") )
+		return true;
+	
+	if ( !HasFile(cardID, icon_one) )
+		return true;
+	
+	if ( !HasFile(cardID, icon_two) )
+		return true;
+	
+	if ( !HasFile(cardID, icon_three) )
+		return true;
+	
+	return false;
+}
+#endif
+
 bool
 CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 {
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
-	
-	if ( TheMemoryCard.nError != NO_ERR_SUCCESS )
-		return false;
-	
-	TheMemoryCard.ChangeDirectory(cardID, Cards[CARD_ONE].dir);
-	
-	if ( TheMemoryCard.nError != NO_ERR_SUCCESS )
-		return false;
-	
-	PopulateFileTable(cardID);
-	
-	if ( TheMemoryCard.nError != NO_ERR_SUCCESS )
+	if ( FailsToReadDirectory(this, cardID) )
 		return false;
 	
 #if defined(PS2)
-	if ( !HasFile(cardID, "icon.sys") )
-		return false;
-	
-	if ( !HasFile(cardID, icon_one) )
-		return false;
-	
-	if ( !HasFile(cardID, icon_two) )
-		return false;
-	
-	if ( !HasFile(cardID, icon_three) )
+	if ( MissesAnIcon(cardID) )
 		return false;
 #endif
 	

@@ -603,11 +603,21 @@ FindAccelerateState(CAutomobile *automobile)
 	return Pads[0].GetAccelerate();
 }
 
+static uint32
+FindPlayerEngineChannel(cAudioManager *manager)
+{
+#ifdef GTA_PS2
+	return CHANNEL_PLAYER_VEHICLE_ENGINE;
+#else
+	return manager->CHANNEL_PLAYER_VEHICLE_ENGINE;
+#endif
+}
+
 static void
 StopEngineSampleIfPlaying(cAudioManager *audio, bool8 channelUsed, bool8 &bAccelSampleStopped)
 {
 	if (channelUsed) {
-		SampleManager.StopChannel(audio->CHANNEL_PLAYER_VEHICLE_ENGINE);
+		SampleManager.StopChannel(FindPlayerEngineChannel(audio));
 		bAccelSampleStopped = TRUE;
 	}
 }
@@ -751,12 +761,12 @@ PlayAccelSample(cAudioManager *manager, int32 gearFreq, uint8 engineSoundType, b
 	freq = gearFreq;
 	freq = LowerFreqForTruck(freq, engineSoundType);
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-	SampleManager.SetChannelFrequency(manager->CHANNEL_PLAYER_VEHICLE_ENGINE, freq * CTimer::GetTimeScale());
+	SampleManager.SetChannelFrequency(FindPlayerEngineChannel(manager), freq * CTimer::GetTimeScale());
 #else
-	SampleManager.SetChannelFrequency(manager->CHANNEL_PLAYER_VEHICLE_ENGINE, freq);
+	SampleManager.SetChannelFrequency(FindPlayerEngineChannel(manager), freq);
 #endif
 	if (!channelUsed) {
-		StartAccelChannel(manager, manager->CHANNEL_PLAYER_VEHICLE_ENGINE);
+		StartAccelChannel(manager, FindPlayerEngineChannel(manager));
 	}
 }
 
@@ -856,7 +866,7 @@ struct AcceleratingEngine
 static void
 PlayAcceleratingEngine(cAudioManager *manager, CVector &pos, int32 gearFreqAdj, const AcceleratingEngine &engine)
 {
-	PlaceAccelChannel(manager, manager->CHANNEL_PLAYER_VEHICLE_ENGINE, pos);
+	PlaceAccelChannel(manager, FindPlayerEngineChannel(manager), pos);
 	PlayAccelSample(manager, gearFreqAdj + engine.freqModifier + 22050, engine.engineSoundType, engine.channelUsed);
 }
 

@@ -1,3 +1,23 @@
+**IF YOU HAVE A STEP OF YOUR OWN IN `FrontendController.cpp`** (2027-01-02 13:04): keep it out of your next push. Lane win drew `CMenuManager::PrintController` anew in two steps, 8.87 to 10, and they play in round 127 now. If the round passes, its version stands; draw your step again on top of it, if it still raises anything. Delete nothing. `FrontEndControls.cpp` is with lane win too (now 9.38), and so is `sampman_milesStreams.cpp` from now on.
+
+**`sampman_milesMP3List.cpp` IS WITH LANE WIN** (2027-01-02 12:59), until your computer is back (`backlog.csv`): the loop of `_FindMP3s` is drawn anew under rule S (Recipe DD).
+
+**`sampman_milesPlay.cpp` IS WITH LANE WIN** (2027-01-02 12:52), until your computer is back (`backlog.csv`): its six near twins get one short form under rule R (Recipe DD).
+
+**`FrontendStats.cpp` AND `FrontendController.cpp` ARE WITH LANE WIN** (2027-01-02 12:33), until your computer is back (`backlog.csv`): I draw their hard functions anew under rule S, each with its comparing program (Recipe DD). Please draw nothing there.
+
+**THE OWNER'S RULES R, S, T, U, V AND W ARE ON FOR ALL LANES** (2027-01-02 11:00, the owner's decision of 2 January 2027 ("from now on")). Take `tools/` and the playbook from `campaign/win-01`.
+
+- **R, S and T: Recipe DD, Compared by a Program** (`compared.py`). R: near-twins become one function. S: a hard function is drawn anew. T: a switch or a comparison is asked another way, and the program tries every input. Two commits: first the program `docs/refactoring/compare/<file>.cpp`, then the step. The program finds no difference in any setting, notices at least 85 of 100 planted faults, and each one it misses has its line. Somebody who did not draw the step reads both functions in full (`--read-by-eye "..."`, always asked for). `AudioLogicScriptPlaces.cpp` stays out. A file without such a program stays a draft.
+- **U:** Recipe AA also in `AudioLogicScriptOneShot.cpp`, `CameraTrainNodes.cpp` and `SpecialFXLights.cpp`; Recipe EE, the form with the vector holds the code (`vectorform.py`; no gain in its three files, since the header then has the long list of arguments); Recipe FF, one struct for a virtual function in all its classes, or for all functions of one table (`familystruct.py`).
+- **V:** Recipe F also for a local table without `static const` that nobody writes; Recipe GG, a block that no path reaches goes (`deadblock.py`); the check for unset variables accepts an address through a cast into a call, `(char*)&header`. Empty cases of a switch stay.
+
+- **W:** a repair of a mistake of this campaign in code that only a PS2 build compiles may go in although the code there differs from the step before it (`docs/refactoring/repairs.csv`, `leftout.py`). It needs the same machine code in the played game and a named second reader. It is for `AudioLogicVehicle.cpp` and `AudioLogicVehicleEngine.cpp` only; both repairs are made here.
+
+**Still off:** two functions of one name in two classes, a call inside a macro, rows for a variable that is handed on by value, a moved block with `return` or `continue` with Recipes V and R, leaving explained missed faults out of the 85, Recipe X with three values. Make no steps that need them.
+
+**`MemoryCardSlots.cpp` AND `MemoryCardGameFolder.cpp` ARE WITH LANE WIN** (2027-01-02 10:33), until your computer is back (`backlog.csv`). Both are at 10 and come with round 126, so please draw nothing there.
+
 **NEW CHECK, STRICTER: A NAME BEHIND `->` HAS TO BE A MEMBER** (2027-01-02 07:45). `logic.py` takes `card->icon_one` and a bare `icon_one` for the same, also where `icon_one` is a global variable, and in code that no build here compiles nobody else notices. `step.py` refuses that now (`nomember.py`). In all of `src` there was no such mistake but the known `CHANNEL_PLAYER_VEHICLE_ENGINE`. Also, `trial.py` reads `return(0);` as `return 0;`. Take `tools/` from `campaign/win-01`.
 
 **`src/extras/frontendoption.cpp` GOES TO LANE MAC UNTIL YOU ARE BACK** (2027-01-02 07:18), like the memory card and menu files below. Drafted from 9.38 to 9.68 in three steps of Recipe A, for round 126.
@@ -459,6 +479,10 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **TAKEN BACK, you were right to leave it out: it changes only code that a PS2 build alone compiles. DRAFT: `save/MemoryCardWrite.cpp`, 9.48 to 9.68** (20:26). Four steps on `campaign/win-try-write`, on top of all your steps, each with `--trial left-out`: E `933da56b9` (`SayWhatWasWritten`), D `0775f069f` (`FailToWrite`, nine equal endings, the guard needs `--dedup`), E `69c32c977` (`FlushFile`), E `e6420993b` (`StartToWrite`). `samewords.py` agrees with all four, nothing has to be read by eye, and it compiles with `PS2_MENU`. Draw them again with your own `step.py`. `WritetoMemCard` keeps cc 11: a table for the five equal `if` is refused, and a moved `return` is not allowed in left-out code.
 
+**ROUND 127 PASSED** (2027-01-02 15:06), 202 of 202. Files of yours went in, made in lane win while your computer is away: `FrontendStats.cpp`, `FrontendController.cpp`, `sampman_milesPlay.cpp`, `sampman_milesMP3List.cpp` and `sampman_milesStreams.cpp` (all at 10) and `FrontEndControls.cpp` (9.38); take them from `campaign/win-127` and please draw no steps there. Go on from `campaign/win-127`; push the next batch as soon as it is ready.
+
+**ROUND 126 PASSED** (2027-01-02 12:00), 202 of 202. Files of yours went in, made in lane win while your computer is away: `MemoryCard.cpp`, `MemoryCardFileTable.cpp`, `MemoryCardIcons.cpp`, `MemoryCardSlots.cpp`, `MemoryCardGameFolder.cpp` (all at 10) and `MemoryCard.h`; take them from `campaign/win-126` and please draw no steps there. Go on from `campaign/win-126`; push the next batch as soon as it is ready.
+
 **ROUND 125 PASSED** (2027-01-02 07:07), 202 of 202. No step of yours is in it. Go on from `campaign/win-125`; push the next batch as soon as it is ready.
 
 **ROUND 124 PASSED** (2027-01-02 06:22), 202 of 202. No step of yours is in it. Go on from `campaign/win-124`; push the next batch as soon as it is ready.
@@ -745,7 +769,7 @@ Every `tools/` test passes (891 of 891).
   - `Frontend*` and `FrontEndControls*`, except the PS2 menu (`Frontend_PS2*`, `FrontendPs2*`, `FrontendTriggers.h`), which is lane win's;
   - `MenuScreensCustom.cpp`, `frontendoption.cpp`, `RoadBlocks.cpp`, `General.h` and `templates.h`.
 - **Round 70 passed** (2026-12-30 11:32): `core/FrontendControllerBound.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 6.90 to 7.69. `PedObjective.cpp` and `PedSetEntityObjective.cpp` are yours since 10:18.
-- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-125` (round 125 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-127` (round 127 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Your unfinished drafts of 29 December** count only if the file is still as it was when you drew them; else draw them again. Lane win left `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, `General.h` and `templates.h` alone. One slip: 8d71004f5 (round 64) changed `Frontend.h`: `PrintControlsOfAction` takes its action, start and spacing in a struct, `CRowOfAction`, that stands in front of the class. If that clashes with a draft of yours, keep both.
 - **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
 - **The recipes that are on:** all in `PLAYBOOK.md`, also J, W, O, V, R, L (since 29 December also with functions) and X (since 29 December). With the Windows compiler your computer makes all their checks itself; the games are played in a round.

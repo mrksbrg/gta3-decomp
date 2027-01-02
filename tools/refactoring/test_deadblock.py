@@ -38,10 +38,10 @@ class DeadBlock(unittest.TestCase):
             self.assertIn(a, OLD)
             self.assertTrue(why(a=OLD.replace(a, b, 1)), b)
 
-    def test_off(self):
+    def test_on(self):
         import own
-        self.assertFalse(deadblock.ON)
-        self.assertNotIn(deadblock.RECIPE, own.RECIPES)
+        self.assertTrue(deadblock.ON)
+        self.assertIn(deadblock.RECIPE, own.RECIPES)
 
 
 if __name__ == "__main__":

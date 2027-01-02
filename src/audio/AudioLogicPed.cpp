@@ -422,23 +422,85 @@ SetSoundOfShot(cAudioManager *audio, uint8 &iSound, tPedOneShot &shot)
 	return false;
 }
 
-static void
-ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
+struct tFightSound
 {
-	shot.sound = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index];
-	switch (shot.sound) {
-	case SOUND_FALL_LAND:
-	case SOUND_FALL_COLLAPSE:
-		if (shot.ped->bIsInTheAir)
-			return;
+	int16 sound;
+	uint32 sample;
+	uint32 frequency;
+};
+
+static const tFightSound aFightSounds[] = {
+	{ SOUND_FIGHT_PUNCH_33, SFX_FIGHT_1, 18000 },
+	{ SOUND_FIGHT_KICK_34, SFX_FIGHT_1, 16500 },
+	{ SOUND_FIGHT_HEADBUTT_35, SFX_FIGHT_1, 20000 },
+	{ SOUND_FIGHT_PUNCH_36, SFX_FIGHT_2, 18000 },
+	{ SOUND_FIGHT_PUNCH_37, SFX_FIGHT_2, 16500 },
+	{ SOUND_FIGHT_CLOSE_PUNCH_38, SFX_FIGHT_2, 20000 },
+	{ SOUND_FIGHT_PUNCH_39, SFX_FIGHT_4, 18000 },
+	{ SOUND_FIGHT_PUNCH_OR_KICK_BELOW_40, SFX_FIGHT_4, 16500 },
+	{ SOUND_FIGHT_PUNCH_41, SFX_FIGHT_4, 20000 },
+	{ SOUND_FIGHT_PUNCH_FROM_BEHIND_42, SFX_FIGHT_5, 18000 },
+	{ SOUND_FIGHT_KNEE_OR_KICK_43, SFX_FIGHT_5, 16500 },
+	{ SOUND_FIGHT_KICK_44, SFX_FIGHT_5, 20000 },
+};
+
+// These return false if there is nothing to play
+static bool
+SetSoundOfFightMove(cAudioManager *audio, uint8 &iSound, tPedOneShot &shot)
+{
+	for (const tFightSound &fight : aFightSounds)
+		if (fight.sound == shot.sound) {
+			audio->m_sQueueSample.m_nSampleIndex = fight.sample;
+			audio->m_sQueueSample.m_nFrequency = fight.frequency;
+			SetSoundOfFight(audio, iSound, shot);
+			return true;
+		}
+
+	if (shot.sound == SOUND_WEAPON_BAT_ATTACK) {
+		StartPedSound(audio, SFX_BAT_HIT_LEFT, iSound, shot.narrowSoundRange);
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(2000) + 22000;
+		audio->SetPedSoundRange(3, PED_ONE_SHOT_PUNCH_MAX_DIST, shot.maxDist);
+		shot.volume = audio->m_anRandomTable[2] % 20 + PED_ONE_SHOT_PUNCH_VOLUME;
+		audio->SetPedSoundVolume(shot.volume);
+		shot.stereo = SetReflectionsOrStereo(audio, shot.stereo);
+		return true;
+	}
+	return false;
+}
+
+static bool
+SetSoundOnFoot(cAudioManager *audio, cPedParams &params, tPedOneShot &shot)
+{
+	if (shot.ped->bIsInTheAir)
+		return false;
+
+	if (shot.sound == SOUND_FALL_LAND || shot.sound == SOUND_FALL_COLLAPSE)
 		SetSoundOfFall(audio, shot);
-		break;
-	case SOUND_STEP_START:
-	case SOUND_STEP_END:
-		if (params.m_pPed->bIsInTheAir)
-			return;
+	else
 		SetSoundOfStep(audio, params, shot);
-		break;
+	return true;
+}
+
+static bool
+SetSoundOfReload(cAudioManager *audio, uint8 &iSound, tPedOneShot &shot)
+{
+	shot.weapon = &shot.ped->m_weapons[shot.ped->m_currentWeapon];
+	if (SetReloadSample(audio, shot))
+		return false;
+	shot.volume = PED_ONE_SHOT_WEAPON_RELOAD_VOLUME;
+	audio->m_sQueueSample.m_nCounter = iSound++;
+	shot.narrowSoundRange = TRUE;
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(300);
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->SetPedSoundRange(5, PED_ONE_SHOT_WEAPON_RELOAD_MAX_DIST, shot.maxDist);
+	audio->SetReflectedPedVolume(PED_ONE_SHOT_WEAPON_RELOAD_VOLUME);
+	return true;
+}
+
+static bool
+SetSoundOfWeapon(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
+{
+	switch (shot.sound) {
 	case SOUND_WEAPON_AK47_BULLET_ECHO:
 	case SOUND_WEAPON_UZI_BULLET_ECHO:
 	case SOUND_WEAPON_M16_BULLET_ECHO:
@@ -448,120 +510,59 @@ ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedO
 		shot.volume = audio->m_anRandomTable[4] % 10 + PED_ONE_SHOT_WEAPON_BULLET_ECHO_VOLUME;
 		audio->SetPedSoundVolume(shot.volume);
 		shot.stereo = SetReflectionsOrStereo(audio, shot.stereo);
-		break;
+		return true;
 	case SOUND_WEAPON_FLAMETHROWER_FIRE:
 		audio->m_sQueueSample.m_nSampleIndex = SFX_FLAMETHROWER_START_LEFT;
 		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 		audio->m_sQueueSample.m_nCounter = iSound++;
 		SetPedSoundFrequency(audio, SFX_FLAMETHROWER_START_LEFT, 4);
 		audio->SetRangeOfFire(shot.maxDist, shot.volume);
-		break;
+		return true;
 	case SOUND_WEAPON_SHOT_FIRED:
 		shot.weapon = shot.ped->GetWeapon();
-		if (SetSoundOfShot(audio, iSound, shot))
-			return;
-
-		break;
+		return !SetSoundOfShot(audio, iSound, shot);
 	case SOUND_WEAPON_RELOAD:
-		shot.weapon = &shot.ped->m_weapons[shot.ped->m_currentWeapon];
-		if (SetReloadSample(audio, shot))
-			return;
-		shot.volume = PED_ONE_SHOT_WEAPON_RELOAD_VOLUME;
-		audio->m_sQueueSample.m_nCounter = iSound++;
-		shot.narrowSoundRange = TRUE;
-		audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(300);
-		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		audio->SetPedSoundRange(5, PED_ONE_SHOT_WEAPON_RELOAD_MAX_DIST, shot.maxDist);
-		audio->SetReflectedPedVolume(PED_ONE_SHOT_WEAPON_RELOAD_VOLUME);
-		break;
+		return SetSoundOfReload(audio, iSound, shot);
+	default:
+		audio->SetupPedComments(params, shot.sound);
+		return false;
+	}
+}
+
+static bool
+SetSoundOfPed(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
+{
+	switch (shot.sound) {
+	case SOUND_FALL_LAND:
+	case SOUND_FALL_COLLAPSE:
+	case SOUND_STEP_START:
+	case SOUND_STEP_END:
+		return SetSoundOnFoot(audio, params, shot);
 	case SOUND_WEAPON_HIT_PED:
 		StartPedSound(audio, SFX_BULLET_PED, iSound, shot.narrowSoundRange);
 		SetPedSoundFrequency(audio, SFX_BULLET_PED, 3);
 		audio->SetPedSoundRange(7, PED_ONE_SHOT_WEAPON_HIT_PED_MAX_DIST, shot.maxDist);
 		shot.volume = audio->m_anRandomTable[0] % 20 + PED_ONE_SHOT_WEAPON_HIT_PED_VOLUME;
 		audio->SetPedSoundVolume(shot.volume);
-		break;
-	case SOUND_WEAPON_BAT_ATTACK:
-		StartPedSound(audio, SFX_BAT_HIT_LEFT, iSound, shot.narrowSoundRange);
-		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(2000) + 22000;
-		audio->SetPedSoundRange(3, PED_ONE_SHOT_PUNCH_MAX_DIST, shot.maxDist);
-		shot.volume = audio->m_anRandomTable[2] % 20 + PED_ONE_SHOT_PUNCH_VOLUME;
-		audio->SetPedSoundVolume(shot.volume);
-		shot.stereo = SetReflectionsOrStereo(audio, shot.stereo);
-		break;
-	case SOUND_FIGHT_PUNCH_33:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_1;
-		audio->m_sQueueSample.m_nFrequency = 18000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_KICK_34:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_1;
-		audio->m_sQueueSample.m_nFrequency = 16500;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_HEADBUTT_35:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_1;
-		audio->m_sQueueSample.m_nFrequency = 20000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_PUNCH_36:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_2;
-		audio->m_sQueueSample.m_nFrequency = 18000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_PUNCH_37:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_2;
-		audio->m_sQueueSample.m_nFrequency = 16500;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_CLOSE_PUNCH_38:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_2;
-		audio->m_sQueueSample.m_nFrequency = 20000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_PUNCH_39:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_4;
-		audio->m_sQueueSample.m_nFrequency = 18000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_PUNCH_OR_KICK_BELOW_40:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_4;
-		audio->m_sQueueSample.m_nFrequency = 16500;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_PUNCH_41:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_4;
-		audio->m_sQueueSample.m_nFrequency = 20000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_PUNCH_FROM_BEHIND_42:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_5;
-		audio->m_sQueueSample.m_nFrequency = 18000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_KNEE_OR_KICK_43:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_5;
-		audio->m_sQueueSample.m_nFrequency = 16500;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
-	case SOUND_FIGHT_KICK_44:
-		audio->m_sQueueSample.m_nSampleIndex = SFX_FIGHT_5;
-		audio->m_sQueueSample.m_nFrequency = 20000;
-		SetSoundOfFight(audio, iSound, shot);
-		break;
+		return true;
 	case SOUND_SPLASH:
 		StartPedSound(audio, SFX_SPLASH_1, iSound, shot.narrowSoundRange);
 		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1400) + 20000;
 		audio->SetPedSoundRange(1, PED_ONE_SHOT_SPLASH_MAX_DIST, shot.maxDist);
 		shot.volume = audio->m_anRandomTable[2] % 30 + PED_ONE_SHOT_SPLASH_PED_VOLUME;
 		audio->SetReflectedPedVolume(shot.volume);
-		break;
+		return true;
 	default:
-		audio->SetupPedComments(params, shot.sound);
-		return;
+		return SetSoundOfWeapon(audio, params, iSound, shot);
 	}
+}
 
-	PlayPedOneShot(audio, params, iSound, shot);
+static void
+ProcessPedOneShot(cAudioManager *audio, cPedParams &params, uint8 &iSound, tPedOneShot &shot)
+{
+	shot.sound = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[shot.index];
+	if (SetSoundOfFightMove(audio, iSound, shot) || SetSoundOfPed(audio, params, iSound, shot))
+		PlayPedOneShot(audio, params, iSound, shot);
 }
 
 void

@@ -356,6 +356,82 @@ PrepareFirstMP3(char *filepath, const WIN32_FIND_DATA &fd, bool8 &bShortcut, FIL
 	return TRUE;
 }
 
+struct FoundFile
+{
+	const WIN32_FIND_DATA *fd;
+	char *filepath;
+	FILE *f;
+	bool8 *bShortcut;
+	S32 *total_ms;
+};
+
+static bool
+AppendMP3(const FoundFile &file, tMP3Entry *&pList)
+{
+	int32 filepathlen = MakeMP3Path(file.filepath, *file.fd);
+	
+	if ( filepathlen <= 0 )
+		return true;
+
+	ReportName(file.f, *file.fd);
+
+	CheckShortcutOfLongPath(file.filepath, filepathlen, *file.bShortcut, file.f);
+	
+	if ( !MeasureMP3(file.filepath, file.f, *file.total_ms) )
+		return true;
+	
+	pList->pNext = new tMP3Entry;
+	
+	tMP3Entry *e = pList->pNext;
+	
+	if ( e == NULL )
+		return false;
+	
+	pList = pList->pNext;
+	
+	FillMP3(e, *file.fd, *file.total_ms);
+	
+	KeepLinkPath(e, *file.bShortcut, file.filepath);
+	
+	nNumMP3s++;
+	
+	OutputDebugString(file.fd->cFileName);
+	
+	ReportValidMP3(file.f);
+	return true;
+}
+
+static bool
+BeginWithMP3(const FoundFile &file, tMP3Entry *&pList, bool8 &bInitFirstEntry)
+{
+	if ( !PrepareFirstMP3(file.filepath, *file.fd, *file.bShortcut, file.f) )
+		return true;
+
+	
+	if ( !MeasureMP3(file.filepath, file.f, *file.total_ms) )
+		return true;
+	
+	if ( !StartMP3List(*file.fd, *file.total_ms) )
+		return false;
+	
+	KeepLinkOfFirstMP3(*file.bShortcut, file.filepath);
+	
+	pList = _pMP3List;
+	
+	ReportValidMP3(file.f);
+	
+	bInitFirstEntry = FALSE;
+	return true;
+}
+
+static bool
+AddMP3(const FoundFile &file, tMP3Entry *&pList, bool8 &bInitFirstEntry)
+{
+	if ( bInitFirstEntry )
+		return BeginWithMP3(file, pList, bInitFirstEntry);
+	return AppendMP3(file, pList);
+}
+
 static void
 _FindMP3s(void)
 {
@@ -411,59 +487,8 @@ _FindMP3s(void)
 	
 	while ( FindNextFile(hFind, &fd) )
 	{
-		if ( bInitFirstEntry )
-		{
-			if ( !PrepareFirstMP3(filepath, fd, bShortcut, f) )
-				continue;
-
-			
-			if ( !MeasureMP3(filepath, f, total_ms) )
-				continue;
-			
-			if ( !StartMP3List(fd, total_ms) )
-				break;
-			
-			KeepLinkOfFirstMP3(bShortcut, filepath);
-			
-			pList = _pMP3List;
-			
-			ReportValidMP3(f);
-			
-			bInitFirstEntry = FALSE;
-		}
-		else
-		{
-			int32 filepathlen = MakeMP3Path(filepath, fd);
-			
-			if ( filepathlen <= 0 )
-				continue;
-
-			ReportName(f, fd);
-		
-			CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
-			
-			if ( !MeasureMP3(filepath, f, total_ms) )
-				continue;
-			
-			pList->pNext = new tMP3Entry;
-			
-			tMP3Entry *e = pList->pNext;
-			
-			if ( e == NULL )
-				break;
-			
-			pList = pList->pNext;
-			
-			FillMP3(e, fd, total_ms);
-			
-			KeepLinkPath(e, bShortcut, filepath);
-			
-			nNumMP3s++;
-			
-			OutputDebugString(fd.cFileName);
-			
-			ReportValidMP3(f);
-		}
+		if ( !AddMP3({ &fd, filepath, f, &bShortcut, &total_ms }, pList, bInitFirstEntry) )
+			break;
 	}
 	
 	FinishReport(f);

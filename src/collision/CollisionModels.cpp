@@ -672,16 +672,22 @@ FindVuSpheresNearBox(const VuSpheresOfModels &spheres, int32 *aSphereIndicesB, i
 }
 #endif
 
-// This checks model A's spheres and lines against model B's spheres, boxes and triangles.
-// Returns the number of A's spheres that collide.
-// Returned ColPoints are in world space.
-// NB: only vehicles can have col models with lines, exactly 4, one for each wheel
-int32
-CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
-	const CMatrix &matrixB, CColModel &modelB,
-	CColPoint *spherepoints, CColPoint *linepoints, float *linedists)
+struct ModelsToCollide
 {
+	const CMatrix *matrixA;
+	CColModel *modelA;
+	const CMatrix *matrixB;
+	CColModel *modelB;
+};
+
 #ifdef VU_COLLISION
+static int32
+CollideModels(const ModelsToCollide &models, CColPoint *spherepoints, CColPoint *linepoints, float *linedists)
+{
+	const CMatrix &matrixA = *models.matrixA;
+	CColModel &modelA = *models.modelA;
+	const CMatrix &matrixB = *models.matrixB;
+	CColModel &modelB = *models.modelB;
 	CVuVector *aSpheresA = (CVuVector*)SPR(0x0000);
 	CVuVector *aSpheresB = (CVuVector*)SPR(0x0800);
 	CVuVector *aLinesA = (CVuVector*)SPR(0x1000);
@@ -707,7 +713,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	CVuVector bsphereAB;	// bounding sphere of A in B space
 	TransformPoint(bsphereAB, matAB, modelA.boundingSphere.center);	// inlined
 	bsphereAB.w = modelA.boundingSphere.radius;
-	if(!TestSphereBox(*(CColSphere*)&bsphereAB, modelB.boundingBox))
+	if(!CCollision::TestSphereBox(*(CColSphere*)&bsphereAB, modelB.boundingBox))
 		return 0;
 
 	// transform modelA's spheres and lines to B space
@@ -736,7 +742,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	int numTrianglesB = 0;
 	FindVuSpheresNearBox({ &modelA, &modelB, aSpheresB }, aSphereIndicesB, numSpheresB);
 	FindBoxesInVuSphere(modelB, bsphereAB, aBoxIndicesB, numBoxesB);
-	CalculateTrianglePlanes(&modelB);
+	CCollision::CalculateTrianglePlanes(&modelB);
 	FindTrianglesInSphereWithVu(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
 	// No collision
 	if(HasNoVolumeNearby(numSpheresB, numBoxesB, numTrianglesB))
@@ -752,7 +758,15 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	CollideVuLines(matrixB, modelB, { &modelA, aLinesA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided });
 
 	return numCollisions;	// sphere collisions
+}
 #else
+static int32
+CollideModels(const ModelsToCollide &models, CColPoint *spherepoints, CColPoint *linepoints, float *linedists)
+{
+	const CMatrix &matrixA = *models.matrixA;
+	CColModel &modelA = *models.modelA;
+	const CMatrix &matrixB = *models.matrixB;
+	CColModel &modelB = *models.modelB;
 	static int aSphereIndicesA[MAXNUMSPHERES];
 	static int aLineIndicesA[MAXNUMLINES];
 	static int aSphereIndicesB[MAXNUMSPHERES];
@@ -774,7 +788,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	CColSphere bsphereAB;	// bounding sphere of A in B space
 	bsphereAB.radius = modelA.boundingSphere.radius;
 	bsphereAB.center = matAB * modelA.boundingSphere.center;
-	if(!TestSphereBox(bsphereAB, modelB.boundingBox))
+	if(!CCollision::TestSphereBox(bsphereAB, modelB.boundingBox))
 		return 0;
 	// B to A space
 	matBA = Invert(matrixA, matBA);
@@ -800,7 +814,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	int numTrianglesB = 0;
 	FindSpheresNearBox({ &modelA, &modelB, &matBA }, aSphereIndicesB, numSpheresB);
 	FindBoxesInSphere(modelB, bsphereAB, aBoxIndicesB, numBoxesB);
-	CalculateTrianglePlanes(&modelB);
+	CCollision::CalculateTrianglePlanes(&modelB);
 	FindTrianglesInSphere(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
 	assert(numSpheresB <= MAXNUMSPHERES);
 	assert(numBoxesB <= MAXNUMBOXES);
@@ -822,5 +836,17 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	MoveLinePointsToWorld(matrixB, { aLineIndicesA, numLinesA, aCollided }, linepoints);
 
 	return numCollisions;	// sphere collisions
+}
 #endif
+
+// This checks model A's spheres and lines against model B's spheres, boxes and triangles.
+// Returns the number of A's spheres that collide.
+// Returned ColPoints are in world space.
+// NB: only vehicles can have col models with lines, exactly 4, one for each wheel
+int32
+CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
+	const CMatrix &matrixB, CColModel &modelB,
+	CColPoint *spherepoints, CColPoint *linepoints, float *linedists)
+{
+	return CollideModels({ &matrixA, &modelA, &matrixB, &modelB }, spherepoints, linepoints, linedists);
 }

@@ -54,6 +54,42 @@ class Lines(unittest.TestCase):
 class Steps(unittest.TestCase):
     OLD = "void\nF(int a)\n{\n\tMove(a);\n#ifdef OFF\n\tTurn(a);\n#endif\n\tStop(a);\n}\n"
 
+    def test_repairs(self):
+        """Rule W: a named repair of one of the two files may differ where nothing is compiled; no other file, no row without a reader, no other evidence than the same machine code"""
+        import tempfile
+        import unproven
+        f = "src/audio/AudioLogicVehicle.cpp"
+        good = "c1,a1,%s,a second reader" % f
+        for row, files, fine in ((good, f, True), (good, f + "\nsrc/core/a.cpp", False), (good.replace("c1", "c2"), f, False), ("c1,,%s,a second reader" % f, f, False),
+                                 ("c1,a1,%s," % f, f, False), ("c1,a1,src/core/a.cpp,a second reader", "src/core/a.cpp", False)):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "r.csv")
+                with open(path, "w", encoding="utf-8") as h:
+                    h.write("commit,repairs,file,read\n" + row + "\n")
+                with mock.patch.object(leftout, "REPAIRS", path), mock.patch.object(leftout, "waiting", lambda: {}), \
+                        mock.patch.object(leftout.guard, "git", lambda *a: "c1\n" if a[0] == "rev-parse" else files):
+                    self.assertEqual((leftout.is_repair("new"), leftout.is_kept("new")), (fine, fine), row)
+                    if fine:
+                        self.assertIn("only with the same machine code", unproven.judge([f], "old", "new")[0][0])
+
+    def test_the_machine_code_of_a_repair(self):
+        """The round asks for it: the other checks see nothing of such a step, and leave it alone"""
+        import gate
+        import identical
+        row = {"c1": {"file": "src/audio/AudioLogicVehicle.cpp"}}
+        for found, fine in (([], True), (["F differs"], False), (identical.Refused("no build"), False)):
+            differences = mock.Mock(side_effect=found) if isinstance(found, Exception) else mock.Mock(return_value=found)
+            with mock.patch.object(leftout, "repairs", lambda: row), mock.patch.object(leftout.guard, "git", lambda *a: "c1\n"), mock.patch.object(identical, "snapshot", lambda c: c), \
+                    mock.patch.multiple(identical, preprocess=mock.DEFAULT, neutral=mock.DEFAULT, compile_text=mock.DEFAULT, differences=differences):
+                self.assertEqual(fine, not leftout.repair_problem("c1", "compiler"))
+        for why in ("", "other code"):
+            with mock.patch.object(leftout, "is_repair", lambda c: c == "c1"), mock.patch.object(leftout, "repair_problem", lambda c: why), mock.patch.object(gate, "known", lambda lane: {}), \
+                    mock.patch.object(gate, "left_out", lambda c: ""), mock.patch.object(gate, "one_line", lambda c: "c1 repair"), mock.patch.object(gate, "note") as note, \
+                    mock.patch.object(gate, "each_alone", lambda how, commits: {}), mock.patch.object(gate.guard, "git", lambda *a: ""), mock.patch.object(identical, "message", lambda c: "refactor: repair\n"):
+                bad = gate.check_texts("win", ["c1"])
+            self.assertEqual([("c1", why)] if why else [], [(c, w) for c, w in (bad.items() if isinstance(bad, dict) else bad)])
+            self.assertEqual(not why, note.called)
+
     def of(self, new, old=OLD, tip="new", waiting=()):
         with mock.patch.object(leftout, "table", lambda: KNOWN), mock.patch.object(leftout, "waiting", lambda: dict.fromkeys(waiting)), \
                 mock.patch.object(replayed, "show", lambda c, f: old), mock.patch.object(splits, "text_of", lambda f, t: new), \

@@ -1,5 +1,5 @@
 """compared.py PROGRAM COMMIT [--texts] [--faults N]   Recipe DD, Compared by a Program: a change that no text check can follow, proven by a
-program that compares the old and the new functions. IT IS OFF (ON): it waits for the owner.
+program that compares the old and the new functions. On since 2 January 2027.
 
 The program is docs/refactoring/compare/<name of the .cpp file>.cpp, and it is on the branch before the step. It builds by itself. It has the
 old functions in `namespace Old` and the new ones in `namespace New`, gives both the same inputs, compares everything that they do in order, and
@@ -18,6 +18,7 @@ What is asked here:
 import argparse
 import collections
 import concurrent.futures
+import ctypes
 import os
 import random
 import re
@@ -30,9 +31,12 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 
 RECIPE = "DD"
-ON = False  # the owner's decision is still to come
+LEAVE = {"AudioLogicScriptPlaces.cpp": "its answer changes without FIX_BUGS",  # not under this rule, by the owner's decision
+         **dict.fromkeys(("VehiclePhysics.cpp", "CamMotion.cpp", "EventList.cpp", "PedTypeLoad.cpp", "debugmenu.cpp"), "its draft is another idea, which is still with the owner")}
+ON = True  # rules R, S and T, the owner's decision of 2 January 2027
 FOLDER = "docs/refactoring/compare/"
 FAULTS, AT_A_TIME, SECONDS = 40, 5, 60
+MEMORY = 1 << 30  # bytes that one run of a program may use
 ENOUGH = 0.85  # of the planted faults that build; the others have to be read one by one
 CHANGES = [("<=", "<"), (">=", ">"), (" < ", " <= "), (" > ", " >= "), (" + ", " - "), (" - ", " + "), ("++", "--"), ("&&", "||"), ("||", "&&"), ("true", "false"), ("false", "true"),
            ("==", "!="), ("!=", "=="), (".x", ".y"), (".y", ".x"), ("+=", "-="), ("-=", "+="), ("*", "+"), ("!", ""), ("break;", ";"), ("return;", ";")]
@@ -181,6 +185,37 @@ def ways(program):
     return [tuple(n for n, on in zip(names, x) if on) for x in itertools.product((False, True), repeat=len(names))]
 
 
+def limited(command, cwd, timeout, memory=MEMORY):
+    """Runs a program that may not use more than `memory` bytes. A planted fault can make its log grow without end: several of them
+    at once once took all the memory, and the computer stood still for an hour. A program over the limit gets no more and ends."""
+    job = None
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.CreateJobObjectW.restype = ctypes.c_void_p
+        job = ctypes.c_void_p(k.CreateJobObjectW(None, None))
+        # JOBOBJECT_EXTENDED_LIMIT_INFORMATION of a 64-bit Windows: 144 bytes, the flags at 16, the limit of a process at 112
+        info = ctypes.create_string_buffer(144)
+        ctypes.c_uint32.from_buffer(info, 16).value = 0x100 | 0x2000  # the memory of a process; all of them end with the job
+        ctypes.c_uint64.from_buffer(info, 112).value = memory
+        if not job or not k.SetInformationJobObject(job, 9, info, 144):
+            raise OSError("no memory limit for a comparing program: Windows error %d" % ctypes.get_last_error())
+    try:
+        p = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        try:
+            if job and not k.AssignProcessToJobObject(job, ctypes.c_void_p(int(p._handle))) and p.poll() is None:
+                raise OSError("no memory limit for a comparing program: Windows error %d" % ctypes.get_last_error())
+            out, _ = p.communicate(timeout=timeout)
+        except BaseException:
+            p.kill()
+            p.communicate()
+            raise
+        return subprocess.CompletedProcess(command, p.returncode, out)
+    finally:
+        if job:
+            k.CloseHandle(job)
+
+
 def run(cl, env, text, settings=(), speed="/O2"):
     """"same: ...", "differs: its last line", "hangs", "crashes: code", or "no build: why" """
     with tempfile.TemporaryDirectory(prefix="compared_") as d:
@@ -191,7 +226,7 @@ def run(cl, env, text, settings=(), speed="/O2"):
             return "no build: " + "; ".join(re.findall(r"error C\d+: .*", p.stdout.decode("latin-1")))[:300]
         for again in (True, True, False):  # now and then a program does not start at all here, so a crash is asked again
             try:
-                r = subprocess.run([os.path.join(d, "p.exe")], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=SECONDS)
+                r = limited([os.path.join(d, "p.exe")], d, SECONDS)
             except subprocess.TimeoutExpired:
                 return "hangs"
             if r.returncode in (0, 1) or not again:
@@ -228,8 +263,16 @@ def outcome(said):
     return quiet[0] if len(quiet) == len(said) else PARTLY + quiet[0]
 
 
+def no_crash_reports():
+    """A planted fault may crash the program; Windows then needn't write a report of it, which fills a slow disk. Programs take this over from the one that starts them."""
+    if os.name == "nt":
+        k = ctypes.windll.kernel32
+        k.SetErrorMode(k.GetErrorMode() | 0x0003)  # SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX
+
+
 def executed(program, number=FAULTS, tree=None, say=lambda text: None):
     """[what the program itself shows against the step], "what it showed" """
+    no_crash_reports()
     cl, env = tools(tree)
     ran = []
     for way in ways(program):
@@ -263,6 +306,9 @@ def executed(program, number=FAULTS, tree=None, say=lambda text: None):
 def check(both, tip=None, root=None):
     """[(file, problem or "", what was compared)] as the other checks give it"""
     code = sorted(f for f in both if f.endswith((".cpp", ".c")))
+    for f in code:
+        if os.path.basename(f) in LEAVE:
+            return [(f, "%s is not under this rule: %s" % (os.path.basename(f), LEAVE[os.path.basename(f)]), "")]
     names = [FOLDER + os.path.splitext(os.path.basename(f))[0] + ".cpp" for f in code]
     have = [(n, t) for n, t in ((n, guard.git("show", "%s:%s" % ((tip + "^") if tip else "HEAD", n))) for n in names) if t]
     if len(have) != 1:

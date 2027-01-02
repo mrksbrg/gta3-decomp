@@ -21,8 +21,9 @@ class LocalTable(unittest.TestCase):
         return filetable.check({"src/core/Disc.cpp": (a, b)}, None, lambda name, tip=None: {}, lambda *x: "")[0][1]
 
     def test_off(self):
-        self.assertFalse(filetable.LOCAL)
-        self.assertTrue(self.go(OLD, NEW))
+        self.assertTrue(filetable.LOCAL)
+        with mock.patch.object(filetable, "LOCAL", False):
+            self.assertTrue(self.go(OLD, NEW))
 
     def test_on(self):
         with mock.patch.object(filetable, "LOCAL", True):
@@ -50,9 +51,10 @@ class Cast(unittest.TestCase):
 
     def test_it(self):
         fine = ("Read(f, (char*)&a, 5);", "Read((char *)&a);", "if(strncmp((char*)&a, T, 4) != 0) b = 1;", "memcpy(d, (const char*)&a, 4);")
-        self.assertFalse(unset.CAST)
-        for line in fine:
-            self.assertTrue(self.other(line), line)
+        self.assertTrue(unset.CAST)
+        with mock.patch.object(unset, "CAST", False):
+            for line in fine:
+                self.assertTrue(self.other(line), line)
         with mock.patch.object(unset, "CAST", True):
             for line in fine:
                 self.assertFalse(self.other(line), line)
@@ -60,10 +62,18 @@ class Cast(unittest.TestCase):
                 self.assertTrue(self.other(line), line)
 
 
+class Reader(unittest.TestCase):
+    def test_who_reads(self):
+        import unproven
+        self.assertEqual(len(unproven.to_read("DD", "same")), 1)
+        self.assertEqual(unproven.to_read("GG", "same"), [])
+        self.assertEqual(unproven.to_read("EE", "fine; to read: Foo() stands between; x"), ["Foo() stands between"])
+
+
 class Group(unittest.TestCase):
-    def test_off(self):
-        self.assertFalse(groupfirst.MORE)
-        self.assertEqual(len(groupfirst.FILES), 6)
+    def test_on(self):
+        self.assertTrue(groupfirst.MORE)
+        self.assertEqual(len(groupfirst.FILES), 9)
 
 
 if __name__ == "__main__":

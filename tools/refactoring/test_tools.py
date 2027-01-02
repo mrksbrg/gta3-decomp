@@ -5887,11 +5887,48 @@ class Space(unittest.TestCase):
             os.makedirs(os.path.join(root, "build"))  # the compiler is started there
             parts = {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base) if d.startswith("part_")}
             identical.prune(0, 0)
-            self.assertEqual(parts, {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base)})  # only the joints are gone
+            self.assertEqual(parts, {d: len(os.listdir(os.path.join(self.base, d))) for d in os.listdir(self.base) if d != "pruned"})  # only the joints are gone
             for d in parts:
                 os.utime(os.path.join(self.base, d), (1, 1))
             identical.prune(0, 0)
-            self.assertEqual([], os.listdir(self.base))
+            self.assertEqual(["pruned"], os.listdir(self.base))
+
+    def test_one_process_tidies_once(self):
+        with mock.patch.object(identical, "WORK", self.base), mock.patch.object(identical, "prune") as prune:
+            for _ in range(3):
+                identical.prune_once(40, 3600)
+            self.assertEqual(1, prune.call_count)
+            os.utime(os.path.join(self.base, "pruned"), (time.time() - 3700,) * 2)
+            identical.prune_once(40, 3600)
+            self.assertEqual(2, prune.call_count)
+
+    def test_settings_share_a_copy(self):
+        import settings
+        root, rel = os.path.join(self.base, "root"), "src/core/a.cpp"
+        os.makedirs(os.path.join(root, "src", "core"))
+        for name, text in (("a.cpp", "a"), ("b.cpp", "b"), ("a.h", "h"), ("config.h", "old")):
+            with open(os.path.join(root, "src", "core", name), "w") as f:
+                f.write(text)
+        config = lambda d: open(os.path.join(d, "src", "core", "config.h")).read()  # noqa: E731
+        with mock.patch.object(identical, "WORK", os.path.join(self.base, "work")):
+            alone = settings.take(root, rel, "0")
+            settings.give_back(root, rel, alone)
+            self.assertFalse(os.path.exists(alone))  # nobody asks for more
+            with settings.copies_kept((root, root), rel):
+                one, two = settings.take(root, rel, "1"), settings.take(root, rel, "2")
+                self.assertNotEqual(one, two)  # never for two settings at a time
+                self.assertEqual(("1", "2", "old"), (config(one), config(two), config(root)))
+                self.assertEqual(["a.cpp", "a.h", "config.h"], sorted(os.listdir(os.path.join(one, "src", "core"))))
+                settings.give_back(root, rel, one)
+                with settings.copies_kept((root,), rel):  # another question in the meantime
+                    self.assertEqual(one, settings.take(root, rel, "3"))
+                    self.assertEqual(("3", "2", "old"), (config(one), config(two), config(root)))
+                    settings.give_back(root, rel, one)
+                self.assertTrue(os.path.exists(one))
+                self.assertNotEqual(one, settings.take(root, "src/core/b.cpp", "4"))  # another file has another copy
+                settings.give_back(root, rel, two)
+            self.assertFalse(os.path.exists(one) or os.path.exists(two))
+            self.assertFalse(settings.FREE)
 
     def test_nearly_full(self):
         machine.need_space(0)
@@ -7459,8 +7496,12 @@ CScript::Locate(int32 command)
         for body in ("Find(&a);", "if(paths.Find({ x, &a, 5 }, { &b, &a }, false)) Go(a);", "while(x && y < 5){ if(P.F({ 1 }, { &s, &a })) C(s); }"):
             self.assertFalse(unset.has_another_name("{ int a; %s }" % body, "a"), body)
         for body in ("int *p = &a;", "int &r = a;", "Place p = { &a, 5 };", "Place p(&a);", "const Place p(x, &a);", "if(x) Place p(&a);", "Place p { &a };", "p = &a;", "x.p = &a;", "q[0] = { &a };",
-                     "int *p = Find(&a);", "p = Find({ &a });", "return Find(&a);", "Find(&a + 1);", "Find(b, (int*)&a);", "auto p = new Place(&a);", "p = b ? &a : 0;", "Place p = Place(&a);"):
+                     "int *p = Find(&a);", "p = Find({ &a });", "return Find(&a);", "Find(&a + 1);", "auto p = new Place(&a);", "p = b ? &a : 0;", "Place p = Place(&a);"):
             self.assertTrue(unset.has_another_name("{ int a; %s }" % body, "a"), body)
+        for body, fine in (("Find(b, (int*)&a);", True), ("int *p = (int*)&a;", False), ("p = (int*)&a;", False), ("int *p = Find((int*)&a);", False), ("Find(b, (int*)&a + 1);", False), ("Find(b, c + (int)&a);", False)):
+            self.assertEqual(not fine, unset.has_another_name("{ int a; %s }" % body, "a"), body)  # rule V: a cast straight into the call
+            with unittest.mock.patch.object(unset, "CAST", False):
+                self.assertTrue(unset.has_another_name("{ int a; %s }" % body, "a"), body)
         old = """bool
 CGen::Park(void)
 {

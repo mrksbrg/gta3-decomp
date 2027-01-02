@@ -84,6 +84,8 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     import leftout
     import unplayed
     import unused
+    if leftout.is_repair(tip):
+        return ["a repair in code that is left out (repairs.csv) counts only with the same machine code"], "", []
     away = unused.of(files, base, tip)
     if away:
         return away, "", []
@@ -98,7 +100,7 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
         said = "" if no else "; %s (%s)" % (everybranch.SAYS, how)
     if recipe in own.RECIPES:  # a check of its own, which needs no run
         problems, why = own.proof(recipe, files, base, tip)
-        return problems, "" if problems else why + said, []
+        return problems, "" if problems else why + said, [] if problems else to_read(recipe, why)
     followed = ()
     if recipe in own.ALSO:  # asked in addition to all below
         problems, why = own.proof(recipe, files, base, tip)
@@ -155,6 +157,13 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     if unclear and words:  # a swapped constant is easily read over, and no game shows it
         return ["not the same words: " + w for w in words], "", []
     return [], why, unclear + ["not the same words: " + w for w in words]  # logic.py reads only what this build compiles
+
+
+def to_read(recipe, why):
+    """What somebody has to read although the recipe's own check is content: all of a step that a program has compared, and each place that a check names"""
+    import own
+    named = re.findall(r"to read: ([^;]*)", why)
+    return (["a program has compared it; somebody who did not draw it reads all of both functions"] if recipe == own.byprogram.RECIPE else []) + named
 
 
 def goto_problems(files, base, tip):

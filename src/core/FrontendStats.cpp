@@ -87,230 +87,230 @@ FindPercentCompleted(void)
 	percentCompleted = Min(percentCompleted, 100);	return percentCompleted;
 }
 
-// rowIdx 99999 returns total numbers of rows. otherwise it returns 0.
-int
-CMenuManager::ConstructStatLine(int rowIdx)
+// The rows of the page are counted one after the other, and only the wanted one is written.
+struct StatRows
 {
-#define int_STAT_IS_FLOAT false
-#define float_STAT_IS_FLOAT true
-#define STAT_LINE_1(varType, left, right1) \
-	do { \
-		if(counter == rowIdx){ \
-			varType a = right1; \
-			BuildStatLine(left, &a, varType##_STAT_IS_FLOAT, nil); \
-			return 0; \
-		} counter++; \
-	} while(0)
+	int wanted;
+	int count;
+};
 
-#define STAT_LINE_2(varType, left, right1, right2) \
-	do { \
-		if(counter == rowIdx){ \
-			varType a = right1; \
-			varType b = right2; \
-			BuildStatLine(left, &a, varType##_STAT_IS_FLOAT, &b); \
-			return 0; \
-		} counter++; \
-	} while(0)
+static bool
+IsWantedRow(StatRows &rows)
+{
+	return rows.count++ == rows.wanted;
+}
 
-#define TEXT_ON_LEFT_GXT(name) \
-	do { \
-		if(counter == rowIdx){ \
-			BuildStatLine(name, nil, false, nil); \
-			return 0; \
-		} counter++; \
-	} while(0)
+static void
+AddHeading(StatRows &rows, const char *name)
+{
+	if (IsWantedRow(rows))
+		CMenuManager::BuildStatLine(name, nil, false, nil);
+}
 
-#define TEXT_ON_RIGHT(text) \
-	do { \
-		if(counter == rowIdx){ \
-			gUString[0] = '\0'; \
-			UnicodeStrcpy(gUString2, text); \
-			return 0; \
-		} counter++; \
-	} while(0)
+static void
+AddNumber(StatRows &rows, const char *name, int32 value)
+{
+	int32 shown = value;
+	if (IsWantedRow(rows))
+		CMenuManager::BuildStatLine(name, &shown, false, nil);
+}
 
-	// Like TEXT_ON_LEFT_GXT, but counter wasn't initialized yet I think
-	if (rowIdx == 0) {
-		BuildStatLine("PL_STAT", nil, false, nil);
-		return 0;
+static void
+AddNumberAboveZero(StatRows &rows, const char *name, int32 value)
+{
+	if (value > 0)
+		AddNumber(rows, name, value);
+}
+
+static void
+AddNumberOfTotal(StatRows &rows, const char *name, int32 value, int32 total)
+{
+	int32 shown = value;
+	int32 shownTotal = total;
+	if (IsWantedRow(rows))
+		CMenuManager::BuildStatLine(name, &shown, false, &shownTotal);
+}
+
+static void
+AddFraction(StatRows &rows, const char *name, float value)
+{
+	float shown = value;
+	if (IsWantedRow(rows))
+		CMenuManager::BuildStatLine(name, &shown, true, nil);
+}
+
+// A text on the right hand side
+static void
+AddAnswer(StatRows &rows, const char *name)
+{
+	if (IsWantedRow(rows)) {
+		gUString[0] = '\0';
+		UnicodeStrcpy(gUString2, TheText.Get(name));
 	}
+}
 
-	int percentCompleted = FindPercentCompleted();
-
-
-	switch (rowIdx) {
-		// 0 is the heading text above
-		case 1: {
-			BuildStatLine("PER_COM", &percentCompleted, false, nil);
-			return 0;
-		}
-		case 2: {
-			BuildStatLine("NMISON", &CStats::MissionsGiven, false, nil);
-			return 0;
-		}
-		case 3: {
-			BuildStatLine("FEST_MP", &CStats::MissionsPassed, false, &CStats::TotalNumberMissions);
-			return 0;
-		}
-	}
-	int counter = 4;
-
-	if (CGame::nastyGame)
-		STAT_LINE_2(int, "FEST_RP", CStats::NumberKillFrenziesPassed, CStats::TotalNumberKillFrenzies);
-	
+static void
+AddHiddenPackages(StatRows &rows)
+{
 	CPlayerInfo &player = CWorld::Players[CWorld::PlayerInFocus];
 
 	// Hidden packages shouldn't be shown with percent
 #ifdef FIX_BUGS
-	STAT_LINE_2(int, "PERPIC", player.m_nCollectedPackages, player.m_nTotalPackages);
+	AddNumberOfTotal(rows, "PERPIC", player.m_nCollectedPackages, player.m_nTotalPackages);
 #else
 	float packagesPercent = 0.0f;
 	if (player.m_nTotalPackages != 0)
 		packagesPercent = player.m_nCollectedPackages * 100.0f / player.m_nTotalPackages;
 
-	STAT_LINE_2(int, "PERPIC", packagesPercent, 100);
+	AddNumberOfTotal(rows, "PERPIC", packagesPercent, 100);
 #endif
-	STAT_LINE_2(int, "NOUNIF", CStats::NumberOfUniqueJumpsFound, CStats::TotalNumberOfUniqueJumps);
-	STAT_LINE_1(int, "DAYSPS", CStats::DaysPassed);
+}
+
+static void
+AddProgress(StatRows &rows)
+{
+	AddHeading(rows, "PL_STAT");
+	AddNumber(rows, "PER_COM", FindPercentCompleted());
+	AddNumber(rows, "NMISON", CStats::MissionsGiven);
+	AddNumberOfTotal(rows, "FEST_MP", CStats::MissionsPassed, CStats::TotalNumberMissions);
+	if (CGame::nastyGame)
+		AddNumberOfTotal(rows, "FEST_RP", CStats::NumberKillFrenziesPassed, CStats::TotalNumberKillFrenzies);
+	AddHiddenPackages(rows);
+	AddNumberOfTotal(rows, "NOUNIF", CStats::NumberOfUniqueJumpsFound, CStats::TotalNumberOfUniqueJumps);
+	AddNumber(rows, "DAYSPS", CStats::DaysPassed);
+}
+
+static void
+AddViolence(StatRows &rows)
+{
 	if (CGame::nastyGame) {
-		STAT_LINE_1(int, "PE_WAST", CStats::PeopleKilledByPlayer);
-		STAT_LINE_1(int, "PE_WSOT", CStats::PeopleKilledByOthers);
+		AddNumber(rows, "PE_WAST", CStats::PeopleKilledByPlayer);
+		AddNumber(rows, "PE_WSOT", CStats::PeopleKilledByOthers);
 	}
-	STAT_LINE_1(int, "CAR_EXP", CStats::CarsExploded);
-	STAT_LINE_1(int, "TM_BUST", CStats::TimesArrested);
-	STAT_LINE_1(int, "TM_DED", CStats::TimesDied);
-	STAT_LINE_1(int, "GNG_WST", CStats::PedsKilledOfThisType[PEDTYPE_GANG9] + CStats::PedsKilledOfThisType[PEDTYPE_GANG8]
+	AddNumber(rows, "CAR_EXP", CStats::CarsExploded);
+	AddNumber(rows, "TM_BUST", CStats::TimesArrested);
+	AddNumber(rows, "TM_DED", CStats::TimesDied);
+	AddNumber(rows, "GNG_WST", CStats::PedsKilledOfThisType[PEDTYPE_GANG9] + CStats::PedsKilledOfThisType[PEDTYPE_GANG8]
 			+ CStats::PedsKilledOfThisType[PEDTYPE_GANG7] + CStats::PedsKilledOfThisType[PEDTYPE_GANG6]
 			+ CStats::PedsKilledOfThisType[PEDTYPE_GANG5] + CStats::PedsKilledOfThisType[PEDTYPE_GANG4]
 			+ CStats::PedsKilledOfThisType[PEDTYPE_GANG3] + CStats::PedsKilledOfThisType[PEDTYPE_GANG2]
 			+ CStats::PedsKilledOfThisType[PEDTYPE_GANG1]);
-	STAT_LINE_1(int, "DED_CRI", CStats::PedsKilledOfThisType[PEDTYPE_CRIMINAL]);
-	STAT_LINE_1(int, "HEL_DST", CStats::HelisDestroyed);
-	STAT_LINE_1(int, "KGS_EXP", CStats::KgsOfExplosivesUsed);
-	STAT_LINE_1(int, "ACCURA", (CStats::InstantHitsFiredByPlayer == 0 ? 0 :
+	AddNumber(rows, "DED_CRI", CStats::PedsKilledOfThisType[PEDTYPE_CRIMINAL]);
+	AddNumber(rows, "HEL_DST", CStats::HelisDestroyed);
+	AddNumber(rows, "KGS_EXP", CStats::KgsOfExplosivesUsed);
+	AddNumber(rows, "ACCURA", (CStats::InstantHitsFiredByPlayer == 0 ? 0 :
 			CStats::InstantHitsHitByPlayer * 100.0f / CStats::InstantHitsFiredByPlayer));
-	
-	if (CStats::ElBurroTime > 0) {
-		STAT_LINE_1(int, "ELBURRO", CStats::ElBurroTime);
-	}
-	if (CStats::Record4x4One > 0) {
-		STAT_LINE_1(int, "FEST_R1", CStats::Record4x4One);
-	}
-	if (CStats::Record4x4Two > 0) {
-		STAT_LINE_1(int, "FEST_R2", CStats::Record4x4Two);
-	}
-	if (CStats::Record4x4Three > 0) {
-		STAT_LINE_1(int, "FEST_R3", CStats::Record4x4Three);
-	}
-	if (CStats::Record4x4Mayhem > 0) {
-		STAT_LINE_1(int, "FEST_RM", CStats::Record4x4Mayhem);
-	}
-	if (CStats::LongestFlightInDodo > 0) {
-		STAT_LINE_1(int, "FEST_LF", CStats::LongestFlightInDodo);
-	}
-	if (CStats::TimeTakenDefuseMission > 0) {
-		STAT_LINE_1(int, "FEST_BD", CStats::TimeTakenDefuseMission);
-	}
-	STAT_LINE_1(int, "CAR_CRU", CStats::CarsCrushed);
+}
 
+static void
+AddRecords(StatRows &rows)
+{
+	AddNumberAboveZero(rows, "ELBURRO", CStats::ElBurroTime);
+	AddNumberAboveZero(rows, "FEST_R1", CStats::Record4x4One);
+	AddNumberAboveZero(rows, "FEST_R2", CStats::Record4x4Two);
+	AddNumberAboveZero(rows, "FEST_R3", CStats::Record4x4Three);
+	AddNumberAboveZero(rows, "FEST_RM", CStats::Record4x4Mayhem);
+	AddNumberAboveZero(rows, "FEST_LF", CStats::LongestFlightInDodo);
+	AddNumberAboveZero(rows, "FEST_BD", CStats::TimeTakenDefuseMission);
+	AddNumber(rows, "CAR_CRU", CStats::CarsCrushed);
+}
+
+static void
+AddHighestScores(StatRows &rows)
+{
 	if (CStats::HighestScores[0] > 0) {
-		TEXT_ON_LEFT_GXT("FEST_BB");
-		STAT_LINE_1(int, "FEST_H0", CStats::HighestScores[0]);
+		AddHeading(rows, "FEST_BB");
+		AddNumber(rows, "FEST_H0", CStats::HighestScores[0]);
 	}
-	if (CStats::HighestScores[4] + CStats::HighestScores[3] + CStats::HighestScores[2] + CStats::HighestScores[1] > 0) {
-		TEXT_ON_LEFT_GXT("FEST_GC");
-	}
-	if (CStats::HighestScores[1] > 0) {
-		STAT_LINE_1(int, "FEST_H1", CStats::HighestScores[1]);
-	}
-	if (CStats::HighestScores[2] > 0) {
-		STAT_LINE_1(int, "FEST_H2", CStats::HighestScores[2]);
-	}
-	if (CStats::HighestScores[3] > 0) {
-		STAT_LINE_1(int, "FEST_H3", CStats::HighestScores[3]);
-	}
-	if (CStats::HighestScores[4] > 0) {
-		STAT_LINE_1(int, "FEST_H4", CStats::HighestScores[4]);
-	}
+	if (CStats::HighestScores[4] + CStats::HighestScores[3] + CStats::HighestScores[2] + CStats::HighestScores[1] > 0)
+		AddHeading(rows, "FEST_GC");
+	AddNumberAboveZero(rows, "FEST_H1", CStats::HighestScores[1]);
+	AddNumberAboveZero(rows, "FEST_H2", CStats::HighestScores[2]);
+	AddNumberAboveZero(rows, "FEST_H3", CStats::HighestScores[3]);
+	AddNumberAboveZero(rows, "FEST_H4", CStats::HighestScores[4]);
+}
 
-	switch (m_PrefsLanguage) {
-		case LANGUAGE_AMERICAN:
 #ifndef USE_MEASUREMENTS_IN_METERS
-			STAT_LINE_1(float, "FEST_DF", CStats::DistanceTravelledOnFoot * MILES_IN_METER);
-			STAT_LINE_1(float, "FEST_DC", CStats::DistanceTravelledInVehicle * MILES_IN_METER);
-			STAT_LINE_1(int, "MMRAIN", CStats::mmRain);
-			STAT_LINE_1(float, "MXCARD", CStats::MaximumJumpDistance * FEET_IN_METER);
-			STAT_LINE_1(float, "MXCARJ", CStats::MaximumJumpHeight * FEET_IN_METER);
-			break;
+static void
+AddDistancesInMiles(StatRows &rows)
+{
+	AddFraction(rows, "FEST_DF", CStats::DistanceTravelledOnFoot * MILES_IN_METER);
+	AddFraction(rows, "FEST_DC", CStats::DistanceTravelledInVehicle * MILES_IN_METER);
+	AddNumber(rows, "MMRAIN", CStats::mmRain);
+	AddFraction(rows, "MXCARD", CStats::MaximumJumpDistance * FEET_IN_METER);
+	AddFraction(rows, "MXCARJ", CStats::MaximumJumpHeight * FEET_IN_METER);
+}
 #endif
-		case LANGUAGE_FRENCH:
-		case LANGUAGE_GERMAN:
-		case LANGUAGE_ITALIAN:
-		case LANGUAGE_SPANISH:
+
+static void
+AddDistancesInMeters(StatRows &rows)
+{
+	AddFraction(rows, "FESTDFM", CStats::DistanceTravelledOnFoot);
+	AddFraction(rows, "FESTDCM", CStats::DistanceTravelledInVehicle);
+	AddNumber(rows, "MMRAIN", CStats::mmRain);
+	AddFraction(rows, "MXCARDM", CStats::MaximumJumpDistance);
+	AddFraction(rows, "MXCARJM", CStats::MaximumJumpHeight);
+}
+
+static void
+AddDistances(StatRows &rows, int32 language)
+{
 #ifdef MORE_LANGUAGES
-		case LANGUAGE_POLISH:
-		case LANGUAGE_RUSSIAN:
-		case LANGUAGE_JAPANESE:
+	const int32 lastLanguage = CMenuManager::LANGUAGE_JAPANESE;
+#else
+	const int32 lastLanguage = CMenuManager::LANGUAGE_SPANISH;
 #endif
-			STAT_LINE_1(float, "FESTDFM", CStats::DistanceTravelledOnFoot);
-			STAT_LINE_1(float, "FESTDCM", CStats::DistanceTravelledInVehicle);
-			STAT_LINE_1(int, "MMRAIN", CStats::mmRain);
-			STAT_LINE_1(float, "MXCARDM", CStats::MaximumJumpDistance);
-			STAT_LINE_1(float, "MXCARJM", CStats::MaximumJumpHeight);
-			break;
-		default:
-			break;
+
+	if (language < CMenuManager::LANGUAGE_AMERICAN || language > lastLanguage)
+		return;
+#ifndef USE_MEASUREMENTS_IN_METERS
+	if (language == CMenuManager::LANGUAGE_AMERICAN) {
+		AddDistancesInMiles(rows);
+		return;
 	}
+#endif
+	AddDistancesInMeters(rows);
+}
 
-	STAT_LINE_1(int, "MXFLIP", CStats::MaximumJumpFlips);
-	STAT_LINE_1(int, "MXJUMP", CStats::MaximumJumpSpins);
-	TEXT_ON_LEFT_GXT("BSTSTU");
+static void
+AddStunts(StatRows &rows)
+{
+	static const char *const names[] = { "NOSTUC", "INSTUN", "PRINST", "DBINST", "DBPINS", "TRINST", "PRTRST", "QUINST", "PQUINS" };
+	int32 best = CStats::BestStuntJump;
 
-	switch (CStats::BestStuntJump) {
-		case 1:
-			TEXT_ON_RIGHT(TheText.Get("INSTUN"));
-			break;
-		case 2:
-			TEXT_ON_RIGHT(TheText.Get("PRINST"));
-			break;
-		case 3:
-			TEXT_ON_RIGHT(TheText.Get("DBINST"));
-			break;
-		case 4:
-			TEXT_ON_RIGHT(TheText.Get("DBPINS"));
-			break;
-		case 5:
-			TEXT_ON_RIGHT(TheText.Get("TRINST"));
-			break;
-		case 6:
-			TEXT_ON_RIGHT(TheText.Get("PRTRST"));
-			break;
-		case 7:
-			TEXT_ON_RIGHT(TheText.Get("QUINST"));
-			break;
-		case 8:
-			TEXT_ON_RIGHT(TheText.Get("PQUINS"));
-			break;
-		default:
-			TEXT_ON_RIGHT(TheText.Get("NOSTUC"));
-			break;
-	}
+	AddNumber(rows, "MXFLIP", CStats::MaximumJumpFlips);
+	AddNumber(rows, "MXJUMP", CStats::MaximumJumpSpins);
+	AddHeading(rows, "BSTSTU");
+	AddAnswer(rows, names[best > 0 && best < ARRAY_SIZE(names) ? best : 0]);
+}
 
-	STAT_LINE_1(int, "PASDRO", CStats::PassengersDroppedOffWithTaxi);
-	STAT_LINE_1(int, "MONTAX", CStats::MoneyMadeWithTaxi);
-	STAT_LINE_1(int, "FEST_LS", CStats::LivesSavedWithAmbulance);
-	STAT_LINE_1(int, "FEST_HA", CStats::HighestLevelAmbulanceMission);
-	STAT_LINE_1(int, "FEST_CC", CStats::CriminalsCaught);
-	STAT_LINE_1(int, "FEST_FE", CStats::FiresExtinguished);
-	STAT_LINE_1(int, "DAYPLC", CTimer::GetTimeInMilliseconds() + 100);
-	return counter;
+static void
+AddSideJobs(StatRows &rows)
+{
+	AddNumber(rows, "PASDRO", CStats::PassengersDroppedOffWithTaxi);
+	AddNumber(rows, "MONTAX", CStats::MoneyMadeWithTaxi);
+	AddNumber(rows, "FEST_LS", CStats::LivesSavedWithAmbulance);
+	AddNumber(rows, "FEST_HA", CStats::HighestLevelAmbulanceMission);
+	AddNumber(rows, "FEST_CC", CStats::CriminalsCaught);
+	AddNumber(rows, "FEST_FE", CStats::FiresExtinguished);
+	AddNumber(rows, "DAYPLC", CTimer::GetTimeInMilliseconds() + 100);
+}
 
-#undef STAT_LINE_1
-#undef STAT_LINE_2
-#undef TEXT_ON_LEFT_GXT
-#undef TEXT_ON_RIGHT
-#undef int_STAT_IS_FLOAT
-#undef float_STAT_IS_FLOAT
+// rowIdx 99999 returns total numbers of rows. otherwise it returns 0.
+int
+CMenuManager::ConstructStatLine(int rowIdx)
+{
+	StatRows rows = { rowIdx, 0 };
+
+	AddProgress(rows);
+	AddViolence(rows);
+	AddRecords(rows);
+	AddHighestScores(rows);
+	AddDistances(rows, m_PrefsLanguage);
+	AddStunts(rows);
+	AddSideJobs(rows);
+
+	return rowIdx >= 0 && rowIdx < rows.count ? 0 : rows.count;
 }
 
 #endif

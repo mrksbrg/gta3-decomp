@@ -728,6 +728,8 @@ It needs the relaxed rule (*Not proven*). For every lane, by the owner's decisio
 **How:** `static const Row aRows[] = { ... };` goes from the body of its function to the place right in front of it, word for word, with the `struct Row { ... };`
 that stands before it, if it has one. Only the indentation changes. Nothing else in the file does.
 
+Since 2 January 2027 (rule V) a table without `static const` may move as well, if nothing ever writes it: it becomes a `static` one in front of its function.
+
 **Not when**
 
 - a value in the table is one that the program has to compute: a variable, a call, a field. A table in a function is filled in when the function first runs, one in
@@ -825,7 +827,7 @@ A case that stays may run on into the next one if that one stays too and still s
 
 ## Recipe AA - Ask for the Group First
 
-It needs the relaxed rule (*Not proven*). By the owner's decisions of 31 December 2026 and 1 January 2027, **in six files only**: `CarCtrlChooseModel.cpp`, `ControllerTextKeyboard.cpp`, `src/skel/events.cpp`, `PlayerProcessStates.cpp`, `PedSetEntityObjective.cpp` and `CameraCutscene.cpp`. Write what stays as `if(IsOneOf(...)) { ... } else switch(...) { ... }`.
+It needs the relaxed rule (*Not proven*). By the owner's decisions of 31 December 2026, 1 January and 2 January 2027 (rule U), **in nine files only**: `CarCtrlChooseModel.cpp`, `ControllerTextKeyboard.cpp`, `src/skel/events.cpp`, `PlayerProcessStates.cpp`, `PedSetEntityObjective.cpp`, `CameraCutscene.cpp`, `AudioLogicScriptOneShot.cpp`, `CameraTrainNodes.cpp` and `SpecialFXLights.cpp`. Write what stays as `if(IsOneOf(...)) { ... } else switch(...) { ... }`.
 
 **Use when:** many labels of a `switch` do the same thing and the rest is its `default`.
 
@@ -852,6 +854,49 @@ It needs the relaxed rule (*Not proven*). By the owner's decision of 1 January 2
 Two functions that differ only in which function they call may share one body, which gets that function as its last argument. Each old function stays and only hands on its parameters and the function. `handed.py` reads the shared body once for each of them and has to find the old words again.
 
 **The check:** `handed.py`. **What it proves:** with its function put in, the shared body has the words of each old function.
+
+## Recipe DD - Compared by a Program
+
+By the owner's decision of 2 January 2027 (rules R, S and T). It needs the relaxed rule (*Not proven*).
+
+**Use when:** no other recipe can show the change: near-twins that become one function (R), a hard function that is drawn anew (S), or a switch or chain of questions that is asked another way (T). Not for `AudioLogicScriptPlaces.cpp`, whose answer changes without `FIX_BUGS`.
+
+**How:** two commits. First the program, `docs/refactoring/compare/<name of the .cpp file>.cpp`, by itself. It holds the old functions in `namespace Old` and the new ones in `namespace New`, word for word, gives both the same inputs and compares everything they do, in order. For T it tries every input. Then the step. `compared.py` says at its top which lines the program may have.
+
+**What is asked, all of it:**
+1. every function of the step stands in the program, word for word;
+2. the program is built and run on Windows, in every setting that it names, and finds no difference;
+3. it notices at least 85 of 100 planted faults. Each fault that it misses needs a line `// missed:` with the reason, and **that line doesn't take the fault out of the count**;
+4. somebody who did not draw the step reads both functions in full and is named with `--read-by-eye "..."`;
+5. all test games play as before.
+
+A file without such a program stays a draft. So does code that only the PS2 build has, unless its program brings stand-ins for what it calls. A computer without Windows checks the texts only; the round runs the program.
+
+## Recipe EE - The Form with the Vector Holds the Code
+
+By the owner's decision of 2 January 2027 (rule U).
+
+A function has two forms of one name: one takes loose numbers and holds the code, the other takes a vector and hands its parts on. The step turns this round. No call changes.
+
+**Score the header too.** If the old form goes into the header, the header gets its long list of arguments. In `WaterLevelFind.cpp`, `WorldGround.cpp` and `PhysicalForces.cpp` the header loses as much as the file wins, or more, so none of them gets this step.
+
+**The check:** `vectorform.py`. **What it proves:** with the vector read as the old numbers, old and new body are the same, word for word.
+
+## Recipe FF - One Struct for a Family of Functions
+
+By the owner's decision of 2 January 2027 (rule U).
+
+Recipe A for functions that can only change together: a virtual function in all its classes, or all functions whose addresses stand in one table. They change in one step, and the family has to be complete.
+
+**The check:** `familystruct.py`. **What it proves:** with the struct written out again, each file is the old one, word for word.
+
+## Recipe GG - A Block That No Path Reaches
+
+By the owner's decision of 2 January 2027 (rule V).
+
+An `if(!ok){ ... }` may go when each way to it has just asked the same and left.
+
+**The check:** `deadblock.py`. Empty cases of a switch stay: that was not part of the decision.
 
 ## Recipe V - Shared Values
 
@@ -1582,3 +1627,9 @@ And later that morning: a struct of Recipe R or V may be made right behind an `#
 | 2027-01-02 07:18 | win | Repair: `cppscan.functions` reads a function whose header runs over several lines and has its `{` at the end of the last one. Before, no check saw such a function. In `src` it was one, `FrontendScreenAdd`. | `test_cppscan_ends.py`; over all 1,420 source files the reading changes for that function only. All 1,376 tool tests pass. |
 | 2027-01-02 07:45 | win | **New check, `nomember.py`:** `step.py` refuses a step that writes `p->NAME` or `p.NAME` where no class has a member `NAME`. `logic.py` reads `this->x` as `x`, so a helper that wrote `card->icon_one` for the global `icon_one` was the same to it, and only a PS2 compiler would have said no. | `test_nomember.py`; found the three places in a draft of this lane. Asked of all 1,127 changed files against the source before the campaign: only the known `CHANNEL_PLAYER_VEHICLE_ENGINE`. |
 | 2027-01-02 07:45 | win | Repair: with the relaxed rule for a moved `return`, `trial.py` reads `return(0);` as `return 0;`. | `test_trial.py`, with five wrong values. All tool tests pass. |
+| 2027-01-02 11:00 | win | **The owner's rules R, S, T, U, V and W are on**: Recipes DD, EE, FF and GG, three more files for AA, Recipe F for a local table that nobody writes, and an address through a cast into a call. `repairs.csv` names the two repairs of rule W. `step.py` asks for a second reader of every step that a program has compared. | 92 planted faults refused (34 in filetable, 20 in deadblock, 19 in familystruct, 18 in vectorform, 1 in the programs, which need 85 of 100 themselves), and 5 wrong rows for rule W. All tool tests pass. |
+| 2027-01-02 12:10 | win | **Faster checks, and the round asks for the machine code of a repair.** The settings of one question share their copies of `src/` (only `config.h` differs); old source folders are cleared by one process, at most once an hour; `gate.py` compares the played code of each commit in `repairs.csv`. | Every question copied the whole source for each setting, and seven questions at a time deleted the same thousands of files. All 1,392 tool tests pass, in 8 minutes instead of 15 to 23. A fault planted in a repair is found. |
+| 2027-01-02 14:35 | win | `compared.py` gives every run of a comparing program 1 GB of memory at most; one that takes more counts as noticed, like one that hangs | planted faults made the log of a program grow without end, five at a time, and the computer stood still for an hour |
+| 2027-01-02 15:38 | win | `members.py` lets the heads of a whole family pass that get one struct (Recipe FF, rule U), if `familystruct.py` finds nothing else changed in any file | it took the changed virtual functions of `custompipes.h` for new ones and refused the step. 9 planted faults refused, 1,395 tool tests pass |
+| 2027-01-02 15:51 | win | `compared.py` keeps the answer of a program when Windows still holds its .exe for a moment; the folder goes later | one of 26 questions broke off with "access is denied", and in a round that would have stopped the whole round |
+| 2027-01-02 16:32 | win | `compared.py` asks a planted fault with one setting after the other until one shows it, and not with the rest | a program with five settings took over four minutes, and now one; the same faults are found |

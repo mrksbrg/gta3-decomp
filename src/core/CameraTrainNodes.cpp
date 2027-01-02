@@ -32,6 +32,7 @@
 #include "GenericGameStorage.h"
 #include "MemoryCard.h"
 #include "Camera.h"
+#include "OneOf.h"
 
 static void
 ClearTrainCamNodes(CCamera *camera)
@@ -146,16 +147,11 @@ CCamera::LoadTrainCamNodes(char const *name)
 
 	while(bufpos <= len){
 		c = buf[bufpos];
-		switch(c){
-		case '-':
-		case '.':
-		case '0': case '1': case '2': case '3': case '4':
-		case '5': case '6': case '7': case '8': case '9':
+		if(IsOneOf(c, '-', '.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9')){
 //		case '10': case '11': case '12': case '13':	// ahem...
 			token[tokpos++] = c;
 			bufpos++;
-			break;
-
+		}else switch(c){
 		case ',':
 		case ';':	// game has the code for this duplicated but we handle both under the same case
 			StoreTrainCamValue(this, (field+14)%14, token);

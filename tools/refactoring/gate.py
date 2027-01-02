@@ -51,6 +51,7 @@ import drawn  # noqa: E402
 import gamefiles  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
+import leftout  # noqa: E402
 import machine  # noqa: E402
 import members  # noqa: E402
 import putback  # noqa: E402
@@ -650,6 +651,13 @@ def check_texts(lane, commits):
         if why:
             bad.append((c, why))
             commits.remove(c)
+    for c in [c for c in commits if leftout.is_repair(c)]:  # rule W: the other checks have nothing to say about it
+        why = leftout.repair_problem(c)
+        if why:
+            bad.append((c, why))
+            commits.remove(c)
+        else:
+            note(lane, c, one_line(c).split(" ", 1)[1], "a repair in code that is left out (repairs.csv), with identical code", "passed, if its replay does")
     asked = {c for c in slow if c in commits and unplayed.of_commit(c)}  # unproven.py has just taken these
     for c, why in each_alone(trial.of_commit, [c for c in commits if trial.kinds_in(identical.message(c))]).items():
         if why:

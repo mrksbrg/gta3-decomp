@@ -30,7 +30,7 @@ from commandtable import Refused, closing, split  # noqa: E402
 RECIPE = "F"
 NAME = re.compile(r"[A-Za-z_]\w*$")
 NUMBER = re.compile(r"(?:\d[\w.]*|'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\")$")
-LOCAL = False  # may a table without `static const`, which nothing writes, become a static one in front of its function? The owner's decision is still to come
+LOCAL = True  # may a table without `static const`, which nothing writes, become a static one in front of its function? Rule V, the owner's decision of 2 January 2027
 FIXED = {"nil", "NULL", "nullptr", "true", "false", "TRUE", "FALSE"}
 
 

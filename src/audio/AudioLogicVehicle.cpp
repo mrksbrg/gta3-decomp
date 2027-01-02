@@ -125,12 +125,22 @@ LoadBankOfPlayersVehicle(CPlayerPed *playerPed)
 }
 #endif
 
+static uint32
+FindPlayerEngineChannel(cAudioManager *manager)
+{
+#ifdef GTA_PS2
+	return CHANNEL_PLAYER_VEHICLE_ENGINE;
+#else
+	return manager->CHANNEL_PLAYER_VEHICLE_ENGINE;
+#endif
+}
+
 static void
 UpdatePlayersVehicleSound(cAudioManager *self, CPlayerPed *playerPed)
 {
 	if (playerPed) {
 		if(IsOnFootOutsideCar(playerPed))
-			SampleManager.StopChannel(self->CHANNEL_PLAYER_VEHICLE_ENGINE);
+			SampleManager.StopChannel(FindPlayerEngineChannel(self));
 #ifdef GTA_PS2
 		else {
 			LoadBankOfPlayersVehicle(playerPed);

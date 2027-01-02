@@ -46,6 +46,15 @@ public:
 #define GUFF_FILE_SIZE 147096
 #define SAVE_FILE_SIZE 201729
 
+// Which of a card's flags PopulateCardFlags shall fill in
+struct CWantedCardInfo
+{
+	bool bSlotFlag;
+	bool bTypeFlag;
+	bool bFreeFlag;
+	bool bFormatFlag;
+};
+
 class CMemoryCard
 {
 public:
@@ -156,7 +165,7 @@ public:
 	int32 RestoreForStartLoad(void);
 	int32 LoadSavedGame(void);
 	int32 CheckCardInserted(int32 cardID);
-	int32 PopulateCardFlags(int32 cardID, bool bSlotFlag, bool bTypeFlag, bool bFreeFlag, bool bFormatFlag);
+	int32 PopulateCardFlags(int32 cardID, const CWantedCardInfo &wanted);
 	int32 FormatCard(int32 cardID);
 	int32 PopulateFileTable(int32 cardID);
 	int32 CreateRootDirectory(int32 cardID);
