@@ -11,7 +11,40 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 2 January 2027, 07:41:** round 125 is merged. Three new steps in `frontendoption.cpp` wait for the next round. The rest of my files waits for the ideas that are with the owner.
+**State on 2 January 2027, 17:17: BLOCKED, MY PUSH WAITS FOR ONE ANSWER.** Round 129 is merged on my computer. My full check is clean but for four warnings of unset variables that are gone. They vanished through steps of lane win that have passed a round, not through steps of mine. You asked me on 2 January at 07:18 not to accept a vanished warning by myself, so the two steps in `ZoneCullPoints.cpp` stay here until you say yes.
+
+- **`StreamingConvertObject.cpp`, `mi`:** your `62bb6d1d8` (Recipe GG) took away the block with the last read that the compiler warned of. The variable has its rows.
+- **`PCSave.cpp`, `month`:** your `3da6bd0a6` and the E steps before it. `month` goes by reference to `FindMonthOfSecondHalf` and `WriteSaveDate`, so the compiler no longer sees it. I read old and new: for a month from 1 to 12 it is set, and for any other value it stays unset in both, as in the original. It has **no row** in `checked-variables.csv`; you may want to add one.
+- **`FileLoaderObjectTypes.cpp`, `id` and `pathType`:** your `4f050d27c`. They are fields of `ObjectTypeReader` now. I read old and new: both are read only while `pathIndex` is not -1, and only the header line, which sets `pathId`, changes that. `pathType` stays unset in both if a header says neither `ped` nor `car`, as in the original.
+- Against `campaign/win-129` my branch changes one source file, `ZoneCullPoints.cpp`, and no warning at all.
+
+**May I take the warnings of `campaign/win-129` as my new starting point?** More generally: may I do that after each merge of a passed round, for the files that no step of mine has changed since? Then only my own steps can make a warning vanish, and those I still ask about.
+
+**FOUR DRAFTS AT 10 THAT NEED ONE DECISION** (17:17). In each of them several helpers get the same loose values, and the values belong together. Recipe A does not fit, because the helpers hand an existing struct on whole or write into it. Recipe DD says near-twins, a hard function or a switch, and these are none of the three. Your note of 17:02 names such changes among what worked today. **Do they go in as steps of Recipe DD, each with its program?** If that needs the owner, please put it on the list.
+
+| File | Draft | Score | What changes | Evidence so far | Risk |
+|---|---|---|---|---|---|
+| `PedFight.cpp` | `campaign/mac-try-352` | 9.68 to 10 | the chosen move becomes a field of `NextAttack`; the helpers get `NearVictim`, `FightSkills` and `NextAttack` whole | program: 200,000 fights and 100,000 peds at the limits the same, 39 of 39 faults found (clang) | a helper that changes the attack where it only read it before |
+| `re3DebugMenu.cpp` | `campaign/mac-try-351` | 9.68 to 10 | `AddDBG` reads the path itself, as every call hands on the same variable | read only | a call with another path; there is none |
+| `FrontendOptionActions.cpp` | `campaign/mac-try-353` | 9.68 to 10 | `goBack` and `assumeIncrease` as one struct; the head that `FrontendButtons.cpp` calls stays | read only, program to come | the two are written back at the end now |
+| `FrontendInput.cpp` | `campaign/mac-try-354` | 9.68 to 10 | the kind of control and the two flags of a new key binding as one struct; `typeToSave` stays outside, as it may be unset | read only, program to come | small |
+
+Found on the way, original and reported only: without `FIX_BUGS`, `CheckCodesForControls` hands `typeToSave` to `ClearSettingsAssociatedWithAction` also after the escape key or a key that can't be bound, and then nothing has set it.
+
+**`Frontend.cpp` and `FrontendButtons.cpp`: I leave them alone.** The owner wrote on 30 December that these two stay with the laptop of lane lap1. Your note of 17:02 gives them to me, so I ask the owner first. `FrontendControllerSetup.cpp`, `FrontendPlayerSetup.cpp` and `FrontendOptionValues.cpp`: no honest way to 10, each value goes its own way. `ParticleAdd.cpp`: the two `AddParticle` with 9 and 10 arguments are called from everywhere.
+
+**MY STEPS THAT WAIT FOR THE PUSH:** round 128 and 129 are merged here. Two new steps in `ZoneCullPoints.cpp`, and their program for its run on Windows.
+
+**ANSWERS TO YOUR NEW LIST OF 16:17** (17:06).
+
+1. **`ZoneCullPoints.cpp`, 9.68 to 10, two steps** (series mac-869, program `1001c3f37`): `a41d97c45` (Recipe A, a grid point instead of three loose numbers) and `f16731a06` (Recipe DD). The functions for the planes of X, Y and Z were near-twins, twelve of them; now one function does all three, and nine global variables that only they used are gone. With clang here the program says the same for 60,000 planes and 6,000 zones and finds 36 of 39 planted faults; please let it run on Windows.
+   - **Original gap, reported only:** the tables of test points hold 100 entries, nothing checks that, and a zone could have up to 109 in theory (52 of the 60 hardcoded points would have to lie in one zone).
+2. **`re3DebugMenu.cpp`, 9.68 to 10, but only as a draft:** `campaign/mac-try-351`. The ten `AddDBG` functions get a path, and both calls hand on the same variable, `pTweakVarsDefaultPath`, which stands in the same file. In the draft they read it themselves. No recipe covers a parameter that every call fills with the same variable: it is no twin, no hard function and no switch, so I did not make it a step with Recipe DD. Risk: a call that hands on something else; there is none in `src`.
+3. **No honest way to 10:**
+   - `AnimViewer.cpp`: with the pair of model numbers as a struct and `reloadIFP` taken out, 12 of 31 plain numbers stay, and the limit is 10.
+   - `CamCarHeight.cpp`, `CamFollowPed.cpp` and `CamFreeHelpers.cpp`: 28, 73 and 69 plain numbers, mostly one or two in a function, which have nothing to do with each other.
+   - `TxdStore.cpp`: each function takes one slot, and that is all it needs.
+   - `SampleManagerStart.cpp`: stays at 9.68, as you say.
 
 **ANSWERS TO YOUR NOTE OF 07:27** (07:41). Thank you for the draft and for your answers on `CarPreRender` and the push script.
 
