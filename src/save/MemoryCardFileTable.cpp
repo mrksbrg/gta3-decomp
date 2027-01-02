@@ -72,8 +72,18 @@ AddFoundFile(CMemoryCardInfo &card, int32 num, const WIN32_FIND_DATA &fd)
 }
 #endif
 
+static void
+SetFreeAndFormat(CMemoryCardInfo &card, const CWantedCardInfo &wanted, int32 free, int32 format)
+{
+	if ( wanted.bFreeFlag )
+		card.free = free;
+	
+	if ( wanted.bFormatFlag )
+		card.format = format;
+}
+
 int32
-CMemoryCard::PopulateCardFlags(int32 cardID, bool bSlotFlag, bool bTypeFlag, bool bFreeFlag, bool bFormatFlag)
+CMemoryCard::PopulateCardFlags(int32 cardID, const CWantedCardInfo &wanted)
 {
 #if defined(PS2)
 	int cmd = sceMcFuncNoCardInfo;
@@ -97,17 +107,13 @@ CMemoryCard::PopulateCardFlags(int32 cardID, bool bSlotFlag, bool bTypeFlag, boo
 	{
 		if ( result == sceMcResChangedCard || result == sceMcResSucceed )
 		{
-			if ( bSlotFlag )
+			if ( wanted.bSlotFlag )
 				Cards[cardID].slot = 0;
 			
 			//if ( bTypeFlag )
 				Cards[cardID].type = type;
 			
-			if ( bFreeFlag )
-				Cards[cardID].free = free;
-			
-			if ( bFormatFlag )
-				Cards[cardID].format = format;
+			SetFreeAndFormat(Cards[cardID], wanted, free, format);
 			
 			printf("Memory card %i present\n", cardID);
 			
@@ -132,17 +138,13 @@ CMemoryCard::PopulateCardFlags(int32 cardID, bool bSlotFlag, bool bTypeFlag, boo
 	Cards[cardID].free = 0;
 	Cards[cardID].format = 0;
 	
-	if ( bSlotFlag )
+	if ( wanted.bSlotFlag )
 		Cards[cardID].slot = 0;
 			
 	//if ( bTypeFlag )
 		Cards[cardID].type = 0;
 			
-	if ( bFreeFlag )
-		Cards[cardID].free = 1024 * 1024 * 4;
-			
-	if ( bFormatFlag )
-		Cards[cardID].format = 0;
+	SetFreeAndFormat(Cards[cardID], wanted, 1024 * 1024 * 4, 0);
 	
 	printf("Memory card %i present\n", cardID);
 	

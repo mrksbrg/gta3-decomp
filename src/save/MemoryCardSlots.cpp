@@ -138,6 +138,28 @@ IsNameOfSlot(const char *entryname, int32 slot)
 	return !strncmp(slotname, entryname, 1);
 }
 
+// A file in the table of the card, and the slot it may belong to
+struct CSaveOnCard
+{
+	int32 slot;
+	int32 entry;
+	const char *entryname;
+};
+
+static void
+ShowIfNamed(CMemoryCard *card, const CSaveOnCard &save, bool &bFound)
+{
+	if ( IsNameOfSlot(save.entryname, save.slot) )
+	{
+		bFound = true;
+
+		card->Slots[save.slot] = CMemoryCard::SLOT_PRESENT;							
+		AsciiToUnicode(save.entryname, card->SlotFileName[save.slot]);
+		
+		SetSaveDate(card, save.slot, save.entry);
+	}
+}
+
 static void
 ShowSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
 {
@@ -150,15 +172,7 @@ ShowSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
 	for ( int32 i = 0; i < ARRAY_SIZE(card->Cards[cardID].table) && !bFound; i++ )
 #endif
 	{
-		if ( IsNameOfSlot(entryname, slot) )
-		{
-			bFound = true;
-
-			card->Slots[slot] = CMemoryCard::SLOT_PRESENT;							
-			AsciiToUnicode(entryname, card->SlotFileName[slot]);
-			
-			SetSaveDate(card, slot, entry);
-		}
+		ShowIfNamed(card, { slot, entry, entryname }, bFound);
 	}
 }
 
@@ -228,7 +242,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 	for ( int32 i = 0; i < MAX_SLOTS; i++ )
 		ClearSlot(this, i);
 	
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	TheMemoryCard.PopulateCardFlags(cardID, { false, false, true, true });
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return;

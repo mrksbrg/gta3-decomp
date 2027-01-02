@@ -45,7 +45,7 @@
 static bool
 IsRoomForSaveMissing(CMemoryCard *card, int32 cardID)
 {
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	TheMemoryCard.PopulateCardFlags(cardID, { false, false, true, true });
 	return card->Cards[card->CurrentCard].free < 200;
 }
 
@@ -79,7 +79,7 @@ StateWithoutGameDirectory(CMemoryCard *card, int32 cardID)
 	if ( card->nError == CMemoryCard::ERR_NONE )
 		return CMemoryCard::MCSTATE_NOCARD;
 	
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	TheMemoryCard.PopulateCardFlags(cardID, { false, false, true, true });
 	if ( card->nError == CMemoryCard::ERR_NONE )
 		return CMemoryCard::MCSTATE_NOCARD;
 	
