@@ -239,6 +239,27 @@ FailsToReadDirectory(CMemoryCard *card, int32 cardID)
 	return false;
 }
 
+#if defined(PS2)
+// One of the icon files isn't in the directory
+static bool
+MissesAnIcon(int32 cardID)
+{
+	if ( !HasFile(cardID, "icon.sys") )
+		return true;
+	
+	if ( !HasFile(cardID, icon_one) )
+		return true;
+	
+	if ( !HasFile(cardID, icon_two) )
+		return true;
+	
+	if ( !HasFile(cardID, icon_three) )
+		return true;
+	
+	return false;
+}
+#endif
+
 bool
 CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 {
@@ -246,16 +267,7 @@ CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 		return false;
 	
 #if defined(PS2)
-	if ( !HasFile(cardID, "icon.sys") )
-		return false;
-	
-	if ( !HasFile(cardID, icon_one) )
-		return false;
-	
-	if ( !HasFile(cardID, icon_two) )
-		return false;
-	
-	if ( !HasFile(cardID, icon_three) )
+	if ( MissesAnIcon(cardID) )
 		return false;
 #endif
 	
