@@ -518,6 +518,30 @@ CloseSemaphoresOfAllChannels(void)
 }
 #endif
 
+static void
+ReadForChannel(int32 channel)
+{
+	CdReadInfo *pChannel = &gpReadInfo[channel];
+	ASSERT( pChannel != nil );
+
+	// spurious wakeup or we sent interrupt signal for flushing
+	if(pChannel->nSectorsToRead == 0)
+		return;
+
+	pChannel->bReading = true;
+
+	RaiseThreadPriority(channel);
+	ReadSectors(pChannel);
+
+#ifndef ONE_THREAD_PER_CHANNEL
+	RemoveFirstInQueue(&gChannelRequestQ);
+#endif
+
+	pChannel->nSectorsToRead = 0;
+	UnlockChannel(pChannel);
+	pChannel->bReading = false;
+}
+
 void *CdStreamThread(void *param)
 {
 	debug("Created cdstream thread\n");
@@ -537,25 +561,7 @@ void *CdStreamThread(void *param)
 		sem_wait(gpReadInfo[channel].pStartSemaphore);
 #endif
 
-		CdReadInfo *pChannel = &gpReadInfo[channel];
-		ASSERT( pChannel != nil );
-
-		// spurious wakeup or we sent interrupt signal for flushing
-		if(pChannel->nSectorsToRead == 0)
-			continue;
-
-		pChannel->bReading = true;
-
-		RaiseThreadPriority(channel);
-		ReadSectors(pChannel);
-
-#ifndef ONE_THREAD_PER_CHANNEL
-		RemoveFirstInQueue(&gChannelRequestQ);
-#endif
-
-		pChannel->nSectorsToRead = 0;
-		UnlockChannel(pChannel);
-		pChannel->bReading = false;
+		ReadForChannel(channel);
 	}
 	char semName[20];
 #ifndef ONE_THREAD_PER_CHANNEL

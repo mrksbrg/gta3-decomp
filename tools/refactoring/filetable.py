@@ -30,6 +30,7 @@ from commandtable import Refused, closing, split  # noqa: E402
 RECIPE = "F"
 NAME = re.compile(r"[A-Za-z_]\w*$")
 NUMBER = re.compile(r"(?:\d[\w.]*|'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\")$")
+LOCAL = False  # may a table without `static const`, which nothing writes, become a static one in front of its function? The owner's decision is still to come
 FIXED = {"nil", "NULL", "nullptr", "true", "false", "TRUE", "FALSE"}
 
 
@@ -55,8 +56,11 @@ def moved(before, after):
     block = [l.strip() for _, l in filled("\n".join(B[a:b]))]
     was, now = filled("\n".join(A[a:f.end])), [l for _, l in filled("\n".join(B[b:g.end]))]
     size = len(block)
+    plain = [re.sub(r"^static (?!const\b)", "", l) if n == 0 or LOCAL and block[n - 1] == "};" else l for n, l in enumerate(block)] if LOCAL else block
     for i in range(1, len(was) - size):
-        if [l.strip() for _, l in was[i:i + size]] == block and [l for _, l in was[:i] + was[i + size:]] == now:
+        if [l.strip() for _, l in was[i:i + size]] in (block, plain) and [l for _, l in was[:i] + was[i + size:]] == now:
+            if LOCAL and plain == block and any(re.match(r"(?!static\b|struct\b)[A-Za-z_][\w: *]*\[[^\]]*\]\s*=", l) for l in block):
+                raise Refused("the table in front of %s has to be static" % f.name)
             return f, "\n".join(l for _, l in was[i:i + size]), "\n".join(l for _, l in was[:i])
     raise Refused("the lines in front of %s are not the ones that are missing in it, word for word" % f.name)
 
@@ -102,6 +106,8 @@ def declarations(t):
             continue
         at = t.index("=", i) if "=" in t[i:] else 0
         head = t[i:at]
+        if LOCAL and head and head[0] not in ("static", "const", "struct", "extern", "register"):
+            head = ["static", "const"] + head
         if head[:2] != ["static", "const"] or t[at + 1:at + 2] != ["{"] or "[" not in head:
             raise Refused("only `static const` tables move, not: " + " ".join(t[i:i + 8]))
         end = closing(t, at + 1)
@@ -183,6 +189,14 @@ def always_there(piece, find):
     raise Refused("no plain constant and no address: " + " ".join(piece[:12]))
 
 
+def written(name, code):
+    """Does the function do more with the table than to ask for its size and to read a value into a variable?"""
+    code = cppscan.blank(code)
+    code = re.sub(r"\bARRAY_SIZE\s*\(\s*%s\s*\)" % name, "0", code)
+    code = re.sub(r"(?m)^(\s*[\w \t*]*\b\w+\s*=\s*)%s\s*\[\s*\w+\s*\]\s*;" % name, r"\g<1>0;", code)
+    return re.search(r"\b%s\b" % name, code) is not None
+
+
 def compare(f, before, after, tip=None, grep=splits.grep, taken=splits.name_is_taken):
     """What has moved, or Refused"""
     g, block, front = moved(before, after)
@@ -197,6 +211,11 @@ def compare(f, before, after, tip=None, grep=splits.grep, taken=splits.name_is_t
     if not re.search(r"[;{}]\s*$", re.sub(r"(?m)^\s*#.*$", "", code)):
         raise Refused("the table stands in the middle of a statement")
     names, values, others = declarations(split(plain_code(block)))
+    if LOCAL:
+        for n in names:
+            head = re.search(r"(?m)^[ \t]*(?!static|struct)[\w:][\w: \t*]*\b%s[ \t]*\[" % re.escape(n), cppscan.blank(block))
+            if head and written(n, g.text.replace(block, "")):
+                raise Refused("%s is not `static const`, and the function may write it" % n)
     used = {w for v in values for w in v if NAME.match(w)} | others
     if re.match(r"\s*template\b", g.text):
         raise Refused("%s is a template" % g.name)
