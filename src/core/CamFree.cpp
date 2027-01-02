@@ -298,6 +298,15 @@ AddAlphaSpeed(CCam *cam, const CarCamMovement &movement, float alphaSpeedFromSti
 	return alphaWithSpeedAccounted;
 }
 
+static void
+LowerCarCam(CCam *cam, CVehicle *car, bool isCar, uint8 camSetArrPos, const CarCamMovement &movement, float carPosChange, float newDistance, float &alphaSpeedFromStickY)
+{
+	if (ShouldLowerCarCam(camSetArrPos, { movement.targetAlpha, cam->Alpha }, carPosChange, newDistance) &&
+	    IsCarOnWheels(car, isCar))
+		// || isBike && GetMysteriousWheelRelatedThingBike(car) > 1)
+		alphaSpeedFromStickY += (movement.targetAlpha - cam->Alpha) * 0.075f;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -440,10 +449,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	Beta = WrapToPositiveAngle(Beta);
 
-	if (ShouldLowerCarCam(camSetArrPos, { movement.targetAlpha, Alpha }, carPosChange, newDistance) &&
-	    IsCarOnWheels(car, isCar))
-		// || isBike && GetMysteriousWheelRelatedThingBike(car) > 1)
-		alphaSpeedFromStickY += (movement.targetAlpha - Alpha) * 0.075f;
+	LowerCarCam(this, car, isCar, camSetArrPos, movement, carPosChange, newDistance, alphaSpeedFromStickY);
 
 	UpdateCarAlphaSpeed(this, alphaSpeedFromStickY, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
