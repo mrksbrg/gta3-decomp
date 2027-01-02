@@ -72,6 +72,16 @@ AddFoundFile(CMemoryCardInfo &card, int32 num, const WIN32_FIND_DATA &fd)
 }
 #endif
 
+static void
+SetFreeAndFormat(CMemoryCardInfo &card, const CWantedCardInfo &wanted, int32 free, int32 format)
+{
+	if ( wanted.bFreeFlag )
+		card.free = free;
+	
+	if ( wanted.bFormatFlag )
+		card.format = format;
+}
+
 int32
 CMemoryCard::PopulateCardFlags(int32 cardID, const CWantedCardInfo &wanted)
 {
@@ -103,11 +113,7 @@ CMemoryCard::PopulateCardFlags(int32 cardID, const CWantedCardInfo &wanted)
 			//if ( bTypeFlag )
 				Cards[cardID].type = type;
 			
-			if ( wanted.bFreeFlag )
-				Cards[cardID].free = free;
-			
-			if ( wanted.bFormatFlag )
-				Cards[cardID].format = format;
+			SetFreeAndFormat(Cards[cardID], wanted, free, format);
 			
 			printf("Memory card %i present\n", cardID);
 			
@@ -138,11 +144,7 @@ CMemoryCard::PopulateCardFlags(int32 cardID, const CWantedCardInfo &wanted)
 	//if ( bTypeFlag )
 		Cards[cardID].type = 0;
 			
-	if ( wanted.bFreeFlag )
-		Cards[cardID].free = 1024 * 1024 * 4;
-			
-	if ( wanted.bFormatFlag )
-		Cards[cardID].format = 0;
+	SetFreeAndFormat(Cards[cardID], wanted, 1024 * 1024 * 4, 0);
 	
 	printf("Memory card %i present\n", cardID);
 	
