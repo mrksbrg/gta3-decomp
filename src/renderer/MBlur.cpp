@@ -271,20 +271,20 @@ CMBlur::MotionBlurRender(RwCamera *cam, uint32 red, uint32 green, uint32 blue, u
 	RwRGBA color = { (RwUInt8)red, (RwUInt8)green, (RwUInt8)blue, (RwUInt8)blur };
 #ifdef GTA_PS2
 	if( pFrontBuffer )
-		OverlayRender(cam, pFrontBuffer, color, type, bluralpha);
+		OverlayRender(cam, pFrontBuffer, { color, type, (int32)bluralpha });
 #else
 	if(BlurOn){
 		if(pFrontBuffer){
 			if(ms_bJustInitialised)
 				ms_bJustInitialised = false;
 			else
-				OverlayRender(cam, pFrontBuffer, color, type, bluralpha);
+				OverlayRender(cam, pFrontBuffer, { color, type, (int32)bluralpha });
 		}
 		RwRasterPushContext(pFrontBuffer);
 		RwRasterRenderFast(RwCameraGetRaster(cam), 0, 0);
 		RwRasterPopContext();
 	}else{
-		OverlayRender(cam, nil, color, type, bluralpha);
+		OverlayRender(cam, nil, { color, type, (int32)bluralpha });
 	}
 #endif
 	POP_RENDERGROUP();
@@ -338,24 +338,24 @@ ChooseBlurColor(int32 type, const CBlurColor &color)
 }
 
 void
-CMBlur::OverlayRender(RwCamera *cam, RwRaster *raster, RwRGBA color, int32 type, int32 bluralpha)
+CMBlur::OverlayRender(RwCamera *cam, RwRaster *raster, const COverlayLook &look)
 {
 	int r, g, b, a;
 
-	r = color.red;
-	g = color.green;
-	b = color.blue;
-	a = color.alpha;
+	r = look.color.red;
+	g = look.color.green;
+	b = look.color.blue;
+	a = look.color.alpha;
 
 	DefinedState();
 
-	ChooseBlurColor(type, { &r, &g, &b, &a });
+	ChooseBlurColor(look.type, { &r, &g, &b, &a });
 
 	if(!BlurOn){
 		r = Min(r*0.6f, 255.0f);
 		g = Min(g*0.6f, 255.0f);
 		b = Min(b*0.6f, 255.0f);
-		if(type != MOTION_BLUR_SNIPER)
+		if(look.type != MOTION_BLUR_SNIPER)
 			a = Min(a*0.6f, 255.0f);
 		// game clamps to 255 here, but why?
 	}
@@ -375,7 +375,7 @@ CMBlur::OverlayRender(RwCamera *cam, RwRaster *raster, RwRGBA color, int32 type,
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 	RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, Vertex, 4, Index, 6);
 
-	a = bluralpha/2;
+	a = look.bluralpha/2;
 	if(a < 30)
 		a = 30;
 

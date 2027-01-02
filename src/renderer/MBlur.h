@@ -1,6 +1,14 @@
 #ifndef __GTA_MBLUR_H__
 #define __GTA_MBLUR_H__
 
+// How the last picture is laid over the new one
+struct COverlayLook
+{
+	RwRGBA color;
+	int32 type;
+	int32 bluralpha;
+};
+
 class CMBlur
 {
 public:
@@ -14,7 +22,7 @@ public:
 	static RwBool MotionBlurClose(void);
 	static void CreateImmediateModeData(RwCamera *cam, RwRect *rect);
 	static void MotionBlurRender(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha);
-	static void OverlayRender(RwCamera *cam, RwRaster *raster, RwRGBA color, int32 type, int32 bluralpha);
+	static void OverlayRender(RwCamera *cam, RwRaster *raster, const COverlayLook &look);
 };
 
 #endif // __GTA_MBLUR_H__
