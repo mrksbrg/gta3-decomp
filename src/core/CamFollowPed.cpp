@@ -599,23 +599,35 @@ FindClearAngleBehind(CCam *cam, const CVector &TargetCoors, const CPedCamBehind 
 	}
 }
 
+// How far the camera looks for buildings, and what it finds
+struct CPedCamClearing
+{
+	float CenterDist;
+	float LateralDist;
+	float RealGroundDist;
+	float BetaOffset;
+	bool PreviouslyObscured;
+	float *Center;
+	bool *BuildingCheckObscured;
+};
+
 static void
-TurnFromBuildings(CCam *cam, const CVector &TargetCoors, float CenterDist, float LateralDist, float RealGroundDist, float BetaOffsetAvoidBuildings, bool PreviouslyObscured, float &Center, float &AngleToGoTo, bool &BuildingCheckObscured)
+TurnFromBuildings(CCam *cam, const CVector &TargetCoors, const CPedCamClearing &clearing, float &AngleToGoTo)
 {
 	float LateralLeft = 0.0f;
 	float LateralRight = 0.0f;
 
-	Center = cam->GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, { true, false, false, true, false });
-	if(MustCheckForBuildings(cam, PreviouslyObscured, Center)){
-		if(Center != 0.0f){
-			AngleToGoTo = Center;
+	*clearing.Center = cam->GetPedBetaAngleForClearView(TargetCoors, clearing.CenterDist * clearing.RealGroundDist, 0.0f, { true, false, false, true, false });
+	if(MustCheckForBuildings(cam, clearing.PreviouslyObscured, *clearing.Center)){
+		if(*clearing.Center != 0.0f){
+			AngleToGoTo = *clearing.Center;
 		}else{
-			LateralLeft = cam->GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetAvoidBuildings, { true, false, false, true, false });
-			LateralRight = cam->GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetAvoidBuildings, { true, false, false, true, false });
+			LateralLeft = cam->GetPedBetaAngleForClearView(TargetCoors, clearing.LateralDist * clearing.RealGroundDist, clearing.BetaOffset, { true, false, false, true, false });
+			LateralRight = cam->GetPedBetaAngleForClearView(TargetCoors, clearing.LateralDist * clearing.RealGroundDist, -clearing.BetaOffset, { true, false, false, true, false });
 			AngleToGoTo = TurnFromBuildingAtSide(cam, AngleToGoTo, LateralLeft, LateralRight);
 		}
-		if(IsAnyDirectionBlocked(LateralLeft, LateralRight, Center))
-			BuildingCheckObscured = true;
+		if(IsAnyDirectionBlocked(LateralLeft, LateralRight, *clearing.Center))
+			*clearing.BuildingCheckObscured = true;
 	}
 }
 
@@ -706,7 +718,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 		TargetCoors.z -= 0.1f;
 
-		TurnFromBuildings(this, TargetCoors, CenterDist, LateralDist, RealGroundDist, BetaOffsetAvoidBuildings, PreviouslyObscured, Center, AngleToGoTo, BuildingCheckObscured);
+		TurnFromBuildings(this, TargetCoors, { CenterDist, LateralDist, RealGroundDist, BetaOffsetAvoidBuildings, PreviouslyObscured, &Center, &BuildingCheckObscured }, AngleToGoTo);
 
 		TargetCoors.z += 0.1f;
 	}
