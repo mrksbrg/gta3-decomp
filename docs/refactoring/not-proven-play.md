@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1846 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1858 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -50,6 +50,8 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 16: `DoRWStuffStartOfFrame_Horizon`, `Idle`, `RenderGame` in `mainEvents.cpp`, 565d730eb8
 - risk 16: `DoRWStuffStartOfFrame_Horizon`, `Idle`, `RenderGame` in `mainPS2.cpp`, 565d730eb8
 - risk 16: `TheGame`, `ClearScreenBehindMenu` in `mainPS2.cpp`, 92b5e90d76
+- risk 15: `FindPathType`, `LoadPathNode`, `FindSection`, `CFileLoader::LoadObjectTypes` in `FileLoaderObjectTypes.cpp`, 4f050d27ca, compared only by eye
+- risk 15: `DeleteFarAwayRwObjectsInColumn`, `DeleteFarAwayRwObjectsInRow`, `DeleteRwObjectsLeftInTheEast`, `DeleteRwObjectsLeftInTheNorth` in `StreamingDelete.cpp`, ec2ac2b1b4, compared only by eye
 - risk 15: `DeleteRowByRow`, `DeleteBehindCameraRowByRow`, `DeleteNotInFrustumRowByRow`, `DeleteFromFarthestColumn` in `StreamingDeleteByView.cpp`, 64e84df9ff, compared only by eye
 - risk 15: `Idle`, `FrontendIdle`, `ClearScreen` in `main.cpp`, b2ddee5d8f
 - risk 13: `CStreaming::ConvertBufferToObject`, `TryAgainWithTxd` in `StreamingConvertObject.cpp`, 42bb054656
@@ -107,6 +109,7 @@ Look at smoke, steam, sparks, blood, rain, skid marks and flying paper, by day a
 - risk 17: `SplashRaindrop` in `ParticleUpdate.cpp`, 6b12227e0c
 - risk 16: `CTrafficLights::DisplayActualLight`, `CBrightLights::RegisterOne`, `ShineHeadlights`, `RegisterBrightTailLights` in `SpecialFXLights.cpp`, a479f81c89
 - risk 16: `CParticle::AddParticle`, `FindGroundForBump` in `ParticleAdd.cpp`, 8789a411a9, compared only by eye
+- risk 15: `FindBrightLightColour`, `AddBrightLight`, `FindPartOfColour`, `StoreCornerOfLight` in `SpecialFXLights.cpp`, 35260302cd, compared only by eye
 - risk 12: `RenderLowClouds`, `RenderParticleScreenTrail`, `RenderParticleSpeedTrail`, `RenderParticle` in `ParticleRender.cpp`, 44a56d5053
 - risk 10: `AddBrightLight`, `FindBrightLightColour` in `SpecialFXLights.cpp`, 522ca97aa8
 - risk 3: `CParticle::Update`, `UpdateParticle` in `ParticleUpdate.cpp`, f4c95695ea
@@ -214,6 +217,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 15: `ProcessPedOneShot`, `SetSoundOfFightMove`, `SetSoundOnFoot`, `SetSoundOfReload` in `AudioLogicPed.cpp`, 03d12086cb, compared only by eye
 - risk 15: `cAudioManager::GetCopTalkSfx`, `cAudioManager::GetSwatTalkSfx`, `cAudioManager::GetFBITalkSfx`, `GetPoliceTalkSfx` in `AudioLogicPedTalk.cpp`, 7aa3dec379, compared only by eye
 - risk 15: `cAudioManager::ProcessSawMillLoop`, `cAudioManager::ProcessShopLoop`, `cAudioManager::ProcessPlaceLoop` in `AudioLogicScriptPlaces.cpp`, b3c0a70c89
+- risk 15: `LacksWordsForCar`, `SetWord`, `FindColourWords` in `PolRadioSuspect.cpp`, 07bf586f30, compared only by eye
 - risk 14: `cAudioManager::ProcessSpecial`, `UpdatePlayersVehicleSound` in `AudioLogicVehicle.cpp`, 51c404f644
 - risk 14: `cAudioManager::ProcessBridge`, `PlayBridgeSounds` in `AudioLogicWorld.cpp`, 32de2b4efc
 - risk 14: `cAudioManager::ServicePoliceRadioChannel`, `NoticeStartOfMissionAudio` in `PolRadioChannel.cpp`, 0822e07232
@@ -619,6 +623,7 @@ Knock over lamp posts, bins, boxes, hydrants and fences, push cars, throw grenad
 
 - risk 77: `PreRenderBuilding`, `StoreLampPostShadow`, `CShadows::StoreShadowForPole` in `Entity.cpp`, 54dab20eac, compared only by eye
 - risk 20: `CPhysical::ApplyFriction`, `ApplyFrictionToPed` in `PhysicalForces.cpp`, 824df9c7f1, compared only by eye
+- risk 15: `CPhysical::ApplyCollision`, `IsStillStatic`, `HitStaticByPed`, `HitStaticByBody` in `PhysicalImpact.cpp`, 3bea2f0724, compared only by eye
 - risk 15: `CPhysical::ApplyCollision`, `LetGo` in `PhysicalImpact.cpp`, 970372d60f
 - risk 13: `CPhysical::ProcessShiftSectorList`, `ShiftApart` in `PhysicalShift.cpp`, 83fd48a0da
 - risk 9: `CPhysical::ProcessCollisionSectorList_SimpleCar`, `CollideAndRub` in `PhysicalSimpleCar.cpp`, d9bbe9eca6
@@ -1397,6 +1402,7 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 17: `CCam::Process`, `FindSpeedOfVehicle` in `CamProcess.cpp`, fce474ef4c, compared only by eye
 - risk 16: `CCam::Process_FollowCar_SA`, `KeepCarCamInFrontOfWalls` in `CamFree.cpp`, 5985a0b9fd
 - risk 15: `CCam::WorkOutCamHeightWeeCar`, `KeepUnderRoof` in `CamCarWeeCar.cpp`, b51759405d, compared only by eye
+- risk 15: `ResetCarCam`, `ReadCarCamMovement`, `AddAlphaSpeed`, `LowerCarCam` in `CamFree.cpp`, 7e23f21152, compared only by eye
 - risk 15: `IsCameraModeButton`, `CPad::CycleCameraModeUpJustDown`, `CPad::CycleCameraModeDownJustDown`, `IsZoomButton` in `PadCamera.cpp`, e9835f8c6d, compared only by eye
 - risk 13: `LookAhead` in `CamDebugView.cpp`, 9d89177a6d
 - risk 12: `TurnSniperView`, `CCam::Process_Sniper` in `CamAim.cpp`, 05b04c9973
@@ -2179,10 +2185,13 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/save/MemoryCard.cpp`, 2a40d1ed5b: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/save/MemoryCardSave.cpp`, 17b8729db8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/save/MemoryCardSave.cpp`, 5185ce7c00: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/AudioActive.cpp`, c02fc6ca3a: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/audio/sampman_milesMP3List.cpp`, a151fb1c8b: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/audio/sampman_milesPlay.cpp`, 3da07b81d0: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/audio/sampman_milesStreams.cpp`, 499f030398: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/collision/CollisionModels.cpp`, dc0ef792db: the same in every #if branch, also in those that the played build leaves out (compared.py)
+- `src/collision/CollisionTestLine.cpp`, 9af269a7ea: the same in every #if branch, also in those that the played build leaves out (compared.py)
+- `src/core/ControllerDefaults.cpp`, 12d317d589: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/core/FrontendController.cpp`, 10a535f94d: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/core/FrontendPs2Draw.cpp`, 93bd03206d: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/core/FrontendPs2Draw.cpp`, e15ecfc06e: the same in every #if branch, also in those that the played build leaves out (constants.py)
@@ -2193,8 +2202,11 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/Frontend_PS2.cpp`, d0c676e5e4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, f8e505ef11: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidyModels.cpp`, f085b832e8: the same in every #if branch, also in those that the played build leaves out (compared.py)
+- `src/core/PadRead.cpp`, 9ca90b14e6: the same in every #if branch, also in those that the played build leaves out (compared.py)
+- `src/core/PoolsSaveVehicles.cpp`, ddb534c6ba: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/core/main.cpp`, b2ddee5d8f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/mainPS2.cpp`, c5aa0f2b4b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/PedLineUp.cpp`, 3d8b25e7a9: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/peds/PedWalkAround.cpp`, 061ae29aa3: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedWalkAround.cpp`, 778a88873a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/rw/RwPS2AlphaTest.cpp`, c2228df6e7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
