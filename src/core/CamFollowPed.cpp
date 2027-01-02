@@ -680,6 +680,20 @@ KeepOrPickSide(CCam *cam, const CPedCamSide &side, float &FixedTargetOrientation
 	}
 }
 
+static void
+TurnAroundPed(CCam *cam, const CVector &TargetCoors, float RotDistance, float MaxSpeed, float Acceleration, float &FixedTargetOrientation, bool &PickedASide)
+{
+	if(cam->Rotating){
+		RotateToFixedTarget(cam, FixedTargetOrientation, MaxSpeed, Acceleration);
+
+		cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
+		cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
+
+		// Check if we can stop rotating
+		StopRotationAtTarget(cam, FixedTargetOrientation, PickedASide);
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -790,15 +804,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	float RotDistance = (IdealSource - TargetCoors).Magnitude2D();
 	m_fDistanceBeforeChanges = RotDistance;
 
-	if(Rotating){
-		RotateToFixedTarget(this, FixedTargetOrientation, MaxSpeed, Acceleration);
-
-		Source.x = TargetCoors.x + RotDistance * Cos(Beta);
-		Source.y = TargetCoors.y + RotDistance * Sin(Beta);
-
-		// Check if we can stop rotating
-		StopRotationAtTarget(this, FixedTargetOrientation, PickedASide);
-	}
+	TurnAroundPed(this, TargetCoors, RotDistance, MaxSpeed, Acceleration, FixedTargetOrientation, PickedASide);
 
 
 	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
