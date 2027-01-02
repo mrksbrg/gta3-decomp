@@ -218,22 +218,31 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 	return false;
 }
 
-bool
-CMemoryCard::CheckGameDirectoryThere(int32 cardID)
+static bool
+FailsToReadDirectory(CMemoryCard *card, int32 cardID)
 {
 	TheMemoryCard.PopulateCardFlags(cardID, { false, false, true, true });
 	
-	if ( TheMemoryCard.nError != NO_ERR_SUCCESS )
-		return false;
+	if ( TheMemoryCard.nError != card->NO_ERR_SUCCESS )
+		return true;
 	
-	TheMemoryCard.ChangeDirectory(cardID, Cards[CARD_ONE].dir);
+	TheMemoryCard.ChangeDirectory(cardID, card->Cards[CARD_ONE].dir);
 	
-	if ( TheMemoryCard.nError != NO_ERR_SUCCESS )
-		return false;
+	if ( TheMemoryCard.nError != card->NO_ERR_SUCCESS )
+		return true;
 	
-	PopulateFileTable(cardID);
+	card->PopulateFileTable(cardID);
 	
-	if ( TheMemoryCard.nError != NO_ERR_SUCCESS )
+	if ( TheMemoryCard.nError != card->NO_ERR_SUCCESS )
+		return true;
+	
+	return false;
+}
+
+bool
+CMemoryCard::CheckGameDirectoryThere(int32 cardID)
+{
+	if ( FailsToReadDirectory(this, cardID) )
 		return false;
 	
 #if defined(PS2)
