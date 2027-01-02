@@ -150,16 +150,16 @@ CustomFrontendOptionsPopulate(void)
 	if (fd) {
 #ifdef GRAPHICS_MENU_OPTIONS
 		FrontendOptionSetCursor(MENUPAGE_GRAPHICS_SETTINGS, -3, false);
-		FrontendOptionAddSelect("FED_VPL", vehPipelineNames, ARRAY_SIZE(vehPipelineNames), (int8*)&CustomPipes::VehiclePipeSwitch, false, nil, "Graphics", "VehiclePipeline");
-		FrontendOptionAddSelect("FED_PRM", off_on, 2, (int8*)&CustomPipes::RimlightEnable, false, nil, "Graphics", "NeoRimLight");
-		FrontendOptionAddSelect("FED_WLM", off_on, 2, (int8*)&CustomPipes::LightmapEnable, false, nil, "Graphics", "NeoLightMaps");
-		FrontendOptionAddSelect("FED_RGL", off_on, 2, (int8*)&CustomPipes::GlossEnable, false, nil, "Graphics", "NeoRoadGloss");
+		FrontendOptionAddSelect("FED_VPL", { vehPipelineNames, ARRAY_SIZE(vehPipelineNames), false, nil }, { (int8*)&CustomPipes::VehiclePipeSwitch, "Graphics", "VehiclePipeline" });
+		FrontendOptionAddSelect("FED_PRM", { off_on, 2, false, nil }, { (int8*)&CustomPipes::RimlightEnable, "Graphics", "NeoRimLight" });
+		FrontendOptionAddSelect("FED_WLM", { off_on, 2, false, nil }, { (int8*)&CustomPipes::LightmapEnable, "Graphics", "NeoLightMaps" });
+		FrontendOptionAddSelect("FED_RGL", { off_on, 2, false, nil }, { (int8*)&CustomPipes::GlossEnable, "Graphics", "NeoRoadGloss" });
 #else
 		FrontendOptionSetCursor(MENUPAGE_DISPLAY_SETTINGS, -3, false);
-		FrontendOptionAddSelect("FED_VPL", vehPipelineNames, ARRAY_SIZE(vehPipelineNames), (int8*)&CustomPipes::VehiclePipeSwitch, false, nil, "Graphics", "VehiclePipeline");
-		FrontendOptionAddSelect("FED_PRM", off_on, 2, (int8*)&CustomPipes::RimlightEnable, false, nil, "Graphics", "NeoRimLight");
-		FrontendOptionAddSelect("FED_WLM", off_on, 2, (int8*)&CustomPipes::LightmapEnable, false, nil, "Graphics", "NeoLightMaps");
-		FrontendOptionAddSelect("FED_RGL", off_on, 2, (int8*)&CustomPipes::GlossEnable, false, nil, "Graphics", "NeoRoadGloss");
+		FrontendOptionAddSelect("FED_VPL", { vehPipelineNames, ARRAY_SIZE(vehPipelineNames), false, nil }, { (int8*)&CustomPipes::VehiclePipeSwitch, "Graphics", "VehiclePipeline" });
+		FrontendOptionAddSelect("FED_PRM", { off_on, 2, false, nil }, { (int8*)&CustomPipes::RimlightEnable, "Graphics", "NeoRimLight" });
+		FrontendOptionAddSelect("FED_WLM", { off_on, 2, false, nil }, { (int8*)&CustomPipes::LightmapEnable, "Graphics", "NeoLightMaps" });
+		FrontendOptionAddSelect("FED_RGL", { off_on, 2, false, nil }, { (int8*)&CustomPipes::GlossEnable, "Graphics", "NeoRoadGloss" });
 #endif
 		CFileMgr::CloseFile(fd);
 	}
