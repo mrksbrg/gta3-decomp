@@ -420,11 +420,37 @@ InjectKeys(void)
 	}
 	CPad::TempKeyState = gKeys;
 }
+
+// CPad counts the shaking of a pad down only while a real controller is connected, and has just asked for one.
+// A run must not depend on that, so each frame starts with what the last one left.
+struct Shaking
+{
+	int16 dur;
+	uint8 freq;
+};
+static Shaking gShaking[2];
+
+static void
+KeepShaking(void)
+{
+	for(int32 i = 0; i < ARRAY_SIZE(gShaking); i++)
+		gShaking[i] = { CPad::GetPad(i)->ShakeDur, CPad::GetPad(i)->ShakeFreq };
+}
+
+static void
+PutBackShaking(void)
+{
+	for(int32 i = 0; i < ARRAY_SIZE(gShaking); i++){
+		CPad::GetPad(i)->ShakeDur = gShaking[i].dur;
+		CPad::GetPad(i)->ShakeFreq = gShaking[i].freq;
+	}
+}
 } // namespace harness
 
 void
 CHarness::InjectInput(void)
 {
+	PutBackShaking();
 	CPad *pad = CPad::GetPad(0);
 	CControllerState genPad;
 	CMouseControllerState genMouse;
@@ -712,6 +738,7 @@ CHarness::EndFrame(void)
 	WriteDraws();
 	WriteState();
 	WriteScriptDetail();
+	KeepShaking();
 
 	gFrame++;
 	if(gFrame >= gMaxFrames)
