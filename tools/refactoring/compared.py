@@ -18,6 +18,7 @@ What is asked here:
 import argparse
 import collections
 import concurrent.futures
+import contextlib
 import ctypes
 import os
 import random
@@ -29,6 +30,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import guard  # noqa: E402
+import machine  # noqa: E402
 
 RECIPE = "DD"
 LEAVE = {"AudioLogicScriptPlaces.cpp": "its answer changes without FIX_BUGS",  # not under this rule, by the owner's decision
@@ -216,9 +218,20 @@ def limited(command, cwd, timeout, memory=MEMORY):
             k.CloseHandle(job)
 
 
+@contextlib.contextmanager
+def folder():
+    """A folder for one program. Windows may hold an .exe for a moment after its end: what can't go yet goes with the folder of this
+    process (machine.use_temp), and the answer of the program stands."""
+    d = tempfile.mkdtemp(prefix="compared_")
+    try:
+        yield d
+    finally:
+        machine.remove_tree(d)
+
+
 def run(cl, env, text, settings=(), speed="/O2"):
     """"same: ...", "differs: its last line", "hangs", "crashes: code", or "no build: why" """
-    with tempfile.TemporaryDirectory(prefix="compared_") as d:
+    with folder() as d:
         with open(os.path.join(d, "p.cpp"), "w", encoding="latin-1", newline="") as f:
             f.write(text)
         p = subprocess.run([cl, "/nologo", speed, "/EHsc", "/std:c++14"] + ["/D" + n for n in settings] + ["p.cpp", "/Fep.exe"], cwd=d, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -252,11 +265,15 @@ def judged(results):
 PARTLY = "partly: "
 
 
+def is_shown(said):
+    return not said.startswith(("same: ", "no build"))
+
+
 def outcome(said):
     """What came of one planted fault, from what the program said with each of its settings: found as soon as one setting
     shows it. Where it does not build with one setting and nothing shows with the others, its lines may be switched off
     there: it does not count among the built ones, but still has to be explained."""
-    shown = [r for r in said if not r.startswith(("same: ", "no build"))]
+    shown = [r for r in said if is_shown(r)]
     quiet = [r for r in said if r.startswith("same: ")]
     if shown or not quiet:
         return (shown or said)[0]
@@ -275,21 +292,22 @@ def executed(program, number=FAULTS, tree=None, say=lambda text: None):
     no_crash_reports()
     cl, env = tools(tree)
     ran = []
-    for way in ways(program):
-        said = run(cl, env, program, way)
+    # with each setting once more without optimisation: another order of the arguments, and of two calls in one expression, shows itself there
+    with concurrent.futures.ThreadPoolExecutor(AT_A_TIME) as ex:
+        both = list(ex.map(lambda x: run(cl, env, program, x[0], x[1]), [(way, speed) for way in ways(program) for speed in ("/O2", "/Od")]))
+    for way, said, plain in zip(ways(program), both[::2], both[1::2]):
         say("%s: %s" % (" ".join(way) or "no setting", said))
         if not said.startswith("same: "):
             return ["the program says with %s: %s" % (" ".join(way) or "no setting", said)], ""
         ran.append(said)
-        plain = run(cl, env, program, way, "/Od")  # another order of the arguments, and of two calls in one expression, shows itself here
         if plain != said:
             return ["the program says %s without optimisation and %s with it, with %s" % (plain, said, " ".join(way) or "no setting")], ""
-    plan = [(w, l, t, way) for way in ways(program) for w, l, t in faults(program, number)]
+    together = collections.OrderedDict(((w, l, t), []) for way in ways(program) for w, l, t in faults(program, number))
     with concurrent.futures.ThreadPoolExecutor(AT_A_TIME) as ex:
-        came = list(ex.map(lambda x: run(cl, env, x[2], x[3]), plan))
-    together = collections.OrderedDict()  # a fault in the lines of one setting is found only there
-    for (w, l, t, _), r in zip(plan, came):
-        together.setdefault((w, l, t), []).append(r)
+        for way in ways(program):  # a fault in the lines of one setting is found only there; what one setting has shown needs no other
+            left = [k for k in together if not any(is_shown(r) for r in together[k])]
+            for k, r in zip(left, ex.map(lambda k: run(cl, env, k[2], way), left)):
+                together[k].append(r)
     results = [(w, l, outcome(rs)) for (w, l, t), rs in together.items()]
     bad, missed = judged(results)
     read = [m.strip() for m in MISSED.findall(program)]
