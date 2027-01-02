@@ -295,3 +295,4 @@ win-805,src/renderer/ParticleUpdate.cpp,smell Bumpy Road Ahead,2027-01-02 03:58,
 win-806,src/renderer/WaterLevelVisibility.cpp,smell Bumpy Road Ahead,2027-01-02 05:48,c444597c66,9.84,2,2027-01-02 05:49,ca72e59050,10.0,kept
 win-807,src/save/MemoryCardGameFolder.cpp,smell Complex Method,2027-01-02 09:25,c3036de158,9.39,3,2027-01-02 09:59,7a7c5553f1,9.04,undone
 win-808,src/save/MemoryCardGameFolder.cpp,smell Complex Method,2027-01-02 10:02,372b540b1b,9.39,6,2027-01-02 10:30,a84e762eaf,10.0,kept
+win-809,src/save/PCSave.cpp,function C_PcSave::PopulateSlotInfo,2027-01-02 15:28,7aa3dec379,9.22,,,,,open
