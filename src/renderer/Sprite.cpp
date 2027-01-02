@@ -173,10 +173,10 @@ IsSpriteOffScreen(const float *xs, const float *ys)
 }
 
 void
-CSprite::RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShade shade, float recipz, float rotation)
+CSprite::RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShade shade, const CSpriteTurn &turn)
 {
-	float c = Cos(rotation);
-	float s = Sin(rotation);
+	float c = Cos(turn.rotation);
+	float s = Sin(turn.rotation);
 
 	float xs[4];
 	float ys[4];
@@ -218,10 +218,10 @@ CSprite::RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShad
 		RwIm2DVertexSetScreenY(&verts[i], ys[i]);
 		RwIm2DVertexSetScreenZ(&verts[i], screenz);
 		RwIm2DVertexSetCameraZ(&verts[i], place.z);
-		RwIm2DVertexSetRecipCameraZ(&verts[i], recipz);
+		RwIm2DVertexSetRecipCameraZ(&verts[i], turn.recipz);
 		RwIm2DVertexSetIntRGBA(&verts[i], shade.r*shade.intens>>8, shade.g*shade.intens>>8, shade.b*shade.intens>>8, shade.a);
-		RwIm2DVertexSetU(&verts[i], us[i], recipz);
-		RwIm2DVertexSetV(&verts[i], vs[i], recipz);
+		RwIm2DVertexSetU(&verts[i], us[i], turn.recipz);
+		RwIm2DVertexSetV(&verts[i], vs[i], turn.recipz);
 	}
 	RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, verts, 4);
 }

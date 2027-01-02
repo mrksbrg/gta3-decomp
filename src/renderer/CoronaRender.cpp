@@ -228,7 +228,7 @@ RenderCoronaItself(CRegisteredCorona *corona, CVector &spriteCoors, const Corona
 					(uint8)(corona->red / fogscale), (uint8)(corona->green / fogscale),
 					(uint8)(corona->blue / fogscale), (int16)screen.totalFade, 255
 				},
-				screen.recipz, 20.0f * screen.recipz);
+				{ screen.recipz, 20.0f * screen.recipz });
 		}
 	}
 }
