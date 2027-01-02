@@ -131,8 +131,14 @@ BumpOnGround(CParticle *particle, tParticleSystemData *psystem, CRGBA &color, bo
 	return false;
 }
 
+struct FallOfParticle
+{
+	CVector *moveStep;
+	CRGBA *color;
+};
+
 static bool
-StopsAtGround(CParticle *particle, tParticleSystemData *psystem, CVector &moveStep, CRGBA &color, bool &bRemoveParticle)
+StopsAtGround(CParticle *particle, tParticleSystemData *psystem, const FallOfParticle &fall, bool &bRemoveParticle)
 {
 	if ( psystem->Flags & ZCHECK_FIRST )
 	{
@@ -141,11 +147,11 @@ StopsAtGround(CParticle *particle, tParticleSystemData *psystem, CVector &moveSt
 	}
 	else if ( psystem->Flags & ZCHECK_STEP )
 	{
-		KeepParticleAboveGround(particle, psystem, moveStep);
+		KeepParticleAboveGround(particle, psystem, *fall.moveStep);
 	}
 	else if ( psystem->Flags & ZCHECK_BUMP )
 	{
-		if ( BumpOnGround(particle, psystem, color, bRemoveParticle) )
+		if ( BumpOnGround(particle, psystem, *fall.color, bRemoveParticle) )
 			return true;
 	}
 	return false;
@@ -190,7 +196,7 @@ void CParticle::Update()
 			{
 				PullParticleDown(particle, psystem);
 
-				if ( StopsAtGround(particle, psystem, moveStep, color, bRemoveParticle) )
+				if ( StopsAtGround(particle, psystem, { &moveStep, &color }, bRemoveParticle) )
 					continue;
 			}
 			else
