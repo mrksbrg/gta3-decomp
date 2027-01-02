@@ -599,6 +599,158 @@ FindClearAngleBehind(CCam *cam, const CVector &TargetCoors, const CPedCamBehind 
 	}
 }
 
+// How far the camera looks for buildings, and what it finds
+struct CPedCamClearing
+{
+	float CenterDist;
+	float LateralDist;
+	float RealGroundDist;
+	float BetaOffset;
+	bool PreviouslyObscured;
+	float *Center;
+	bool *BuildingCheckObscured;
+};
+
+static void
+TurnFromBuildings(CCam *cam, const CVector &TargetCoors, const CPedCamClearing &clearing, float &AngleToGoTo)
+{
+	float LateralLeft = 0.0f;
+	float LateralRight = 0.0f;
+
+	*clearing.Center = cam->GetPedBetaAngleForClearView(TargetCoors, clearing.CenterDist * clearing.RealGroundDist, 0.0f, { true, false, false, true, false });
+	if(MustCheckForBuildings(cam, clearing.PreviouslyObscured, *clearing.Center)){
+		if(*clearing.Center != 0.0f){
+			AngleToGoTo = *clearing.Center;
+		}else{
+			LateralLeft = cam->GetPedBetaAngleForClearView(TargetCoors, clearing.LateralDist * clearing.RealGroundDist, clearing.BetaOffset, { true, false, false, true, false });
+			LateralRight = cam->GetPedBetaAngleForClearView(TargetCoors, clearing.LateralDist * clearing.RealGroundDist, -clearing.BetaOffset, { true, false, false, true, false });
+			AngleToGoTo = TurnFromBuildingAtSide(cam, AngleToGoTo, LateralLeft, LateralRight);
+		}
+		if(IsAnyDirectionBlocked(LateralLeft, LateralRight, *clearing.Center))
+			*clearing.BuildingCheckObscured = true;
+	}
+}
+
+// Where the camera wants to turn because something is in its way
+struct CPedCamObstacle
+{
+	float AngleToGoTo;
+	bool Shooting;
+	bool PickedASide;
+	float Center;
+	float CenterDist;
+	float LateralDist;
+	float RealGroundDist;
+};
+
+static void
+TurnFromObstacle(CCam *cam, const CPedCamObstacle &obstacle, bool &Obscured, float &FixedTargetOrientation)
+{
+	if(obstacle.AngleToGoTo != 0.0f){
+		Obscured = true;
+		cam->Rotating = true;
+		SetFixedTarget(cam, { obstacle.AngleToGoTo, obstacle.Shooting, obstacle.PickedASide }, FixedTargetOrientation);
+
+		// This calculation is only really used to figure out how fast to rotate out of collision
+
+		cam->m_fAmountFractionObscured = 1.0f;
+		CVector PlayerPos = FindPlayerPed()->GetPosition();
+		float RotationDist = (obstacle.AngleToGoTo == obstacle.Center ? obstacle.CenterDist : obstacle.LateralDist) * obstacle.RealGroundDist;
+		// What's going on here? - AngleToGoTo?
+		MeasureObscuredFromAngle(cam, obstacle.AngleToGoTo, PlayerPos, RotationDist);
+	}
+}
+
+// How far the camera turns from the direction that the player looks in
+struct CPedCamSide
+{
+	float AngleToGoTo;
+	float TargetOrientation;
+};
+
+static void
+KeepOrPickSide(CCam *cam, const CPedCamSide &side, float &FixedTargetOrientation, bool &PickedASide)
+{
+	if(PickedASide){
+		KeepPickedSide(cam, side.AngleToGoTo, FixedTargetOrientation, side.TargetOrientation);
+	}else{
+		FixedTargetOrientation = side.TargetOrientation + PI + side.AngleToGoTo;
+		cam->Rotating = true;
+		PickedASide = true;
+	}
+}
+
+// The circle around the ped and how fast the camera moves on it
+struct CPedCamTurning
+{
+	float RotDistance;
+	float MaxSpeed;
+	float Acceleration;
+	bool *PickedASide;
+};
+
+static void
+TurnAroundPed(CCam *cam, const CVector &TargetCoors, const CPedCamTurning &turning, float &FixedTargetOrientation)
+{
+	if(cam->Rotating){
+		RotateToFixedTarget(cam, FixedTargetOrientation, turning.MaxSpeed, turning.Acceleration);
+
+		cam->Source.x = TargetCoors.x + turning.RotDistance * Cos(cam->Beta);
+		cam->Source.y = TargetCoors.y + turning.RotDistance * Sin(cam->Beta);
+
+		// Check if we can stop rotating
+		StopRotationAtTarget(cam, FixedTargetOrientation, *turning.PickedASide);
+	}
+}
+
+static void
+PlacePedCam(CCam *cam, const CVector &TargetCoors, const CVector &IdealSource, const CPedCamDirect &direct)
+{
+	if(IsBetaSetDirectly(direct.StandingInTrain, cam->Rotating)){
+		PlaceCamDirectly(cam, TargetCoors, { direct.RotDistance, direct.TargetOrientation, direct.StandingInTrain });
+		// cam->Beta and cam->Source already set in the rotation code
+	}else{
+		cam->Source = IdealSource;
+		cam->BetaSpeed = 0.0f;
+	}
+}
+
+static void
+LowerTargetWithPedClose(CCam *cam, CVector &TargetCoors)
+{
+	if(cam->m_fCloseInPedHeightOffset > 0.00001f)
+		TargetCoors.z -= cam->m_fRoadOffSet;
+}
+
+static void
+RaiseTargetWithPedClose(CCam *cam, CVector &TargetCoors)
+{
+	if(cam->m_fCloseInPedHeightOffset > 0.00001f)
+		TargetCoors.z += cam->m_fRoadOffSet;
+}
+
+// Where the player looks and how far the camera looks for a free way there
+struct CPedCamLookingBehind
+{
+	float TargetOrientation;
+	float CenterDist;
+	float LateralDist;
+	float RealGroundDist;
+	float BetaOffset;
+	float AngleToGoToSpeed;
+};
+
+static void
+FindAngleBehindPlayer(CCam *cam, CVector &TargetCoors, const CPedCamLookingBehind &looking, float &AngleToGoTo)
+{
+	float OriginalBeta = TurnBetaBehindPlayer(cam, TargetCoors, looking.TargetOrientation);
+
+	FindClearAngleBehind(cam, TargetCoors, { looking.CenterDist, looking.LateralDist, looking.RealGroundDist, looking.BetaOffset, looking.AngleToGoToSpeed }, AngleToGoTo);
+
+	TargetCoors.z += 0.1f;
+	cam->Beta = OriginalBeta;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -608,8 +760,6 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	const float GroundDist = 1.85f;
 
 	CVector TargetCoors, IdealSource;
-	float LateralLeft = 0.0f;
-	float LateralRight = 0.0f;
 	float Center = 0.0f;
 	static bool PreviouslyObscured;
 	static bool PickedASide;
@@ -658,8 +808,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	bool Shooting = IsPedShooting((CPed*)CamTargetEntity);
 
 
-	if(m_fCloseInPedHeightOffset > 0.00001f)
-		TargetCoors.z -= m_fRoadOffSet;
+	LowerTargetWithPedClose(this, TargetCoors);
 
 	// Figure out if and where we want to rotate
 
@@ -668,61 +817,26 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		// Center cam behind player
 
 		GoingBehind = true;
-		float OriginalBeta = TurnBetaBehindPlayer(this, TargetCoors, TargetOrientation);
+		FindAngleBehindPlayer(this, TargetCoors, { TargetOrientation, CenterDist, LateralDist, RealGroundDist, BetaOffsetGoingBehind, AngleToGoToSpeed }, AngleToGoTo);
 
-		FindClearAngleBehind(this, TargetCoors, { CenterDist, LateralDist, RealGroundDist, BetaOffsetGoingBehind, AngleToGoToSpeed }, AngleToGoTo);
-
-		TargetCoors.z += 0.1f;
-		Beta = OriginalBeta;
-
-		if(PickedASide){
-			KeepPickedSide(this, AngleToGoTo, FixedTargetOrientation, TargetOrientation);
-		}else{
-			FixedTargetOrientation = TargetOrientation + PI + AngleToGoTo;
-			Rotating = true;
-			PickedASide = true;
-		}
+		KeepOrPickSide(this, { AngleToGoTo, TargetOrientation }, FixedTargetOrientation, PickedASide);
 	}else{
 
 		// Rotate cam to avoid clipping into buildings
 
 		TargetCoors.z -= 0.1f;
 
-		Center = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, { true, false, false, true, false });
-		if(MustCheckForBuildings(this, PreviouslyObscured, Center)){
-			if(Center != 0.0f){
-				AngleToGoTo = Center;
-			}else{
-				LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetAvoidBuildings, { true, false, false, true, false });
-				LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetAvoidBuildings, { true, false, false, true, false });
-				AngleToGoTo = TurnFromBuildingAtSide(this, AngleToGoTo, LateralLeft, LateralRight);
-			}
-			if(IsAnyDirectionBlocked(LateralLeft, LateralRight, Center))
-				BuildingCheckObscured = true;
-		}
+		TurnFromBuildings(this, TargetCoors, { CenterDist, LateralDist, RealGroundDist, BetaOffsetAvoidBuildings, PreviouslyObscured, &Center, &BuildingCheckObscured }, AngleToGoTo);
 
 		TargetCoors.z += 0.1f;
 	}
 
-	if(m_fCloseInPedHeightOffset > 0.00001f)
-		TargetCoors.z += m_fRoadOffSet;
+	RaiseTargetWithPedClose(this, TargetCoors);
 
 
 	// Have to fix to avoid collision
 
-	if(AngleToGoTo != 0.0f){
-		Obscured = true;
-		Rotating = true;
-		SetFixedTarget(this, { AngleToGoTo, Shooting, PickedASide }, FixedTargetOrientation);
-
-		// This calculation is only really used to figure out how fast to rotate out of collision
-
-		m_fAmountFractionObscured = 1.0f;
-		CVector PlayerPos = FindPlayerPed()->GetPosition();
-		float RotationDist = (AngleToGoTo == Center ? CenterDist : LateralDist) * RealGroundDist;
-		// What's going on here? - AngleToGoTo?
-		MeasureObscuredFromAngle(this, AngleToGoTo, PlayerPos, RotationDist);
-	}
+	TurnFromObstacle(this, { AngleToGoTo, Shooting, PickedASide, Center, CenterDist, LateralDist, RealGroundDist }, Obscured, FixedTargetOrientation);
 	LimitObscuredFraction(this);
 
 
@@ -740,24 +854,10 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	float RotDistance = (IdealSource - TargetCoors).Magnitude2D();
 	m_fDistanceBeforeChanges = RotDistance;
 
-	if(Rotating){
-		RotateToFixedTarget(this, FixedTargetOrientation, MaxSpeed, Acceleration);
-
-		Source.x = TargetCoors.x + RotDistance * Cos(Beta);
-		Source.y = TargetCoors.y + RotDistance * Sin(Beta);
-
-		// Check if we can stop rotating
-		StopRotationAtTarget(this, FixedTargetOrientation, PickedASide);
-	}
+	TurnAroundPed(this, TargetCoors, { RotDistance, MaxSpeed, Acceleration, &PickedASide }, FixedTargetOrientation);
 
 
-	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
-		PlaceCamDirectly(this, TargetCoors, { RotDistance, TargetOrientation, StandingInTrain });
-		// Beta and Source already set in the rotation code
-	}else{
-		Source = IdealSource;
-		BetaSpeed = 0.0f;
-	}
+	PlacePedCam(this, TargetCoors, IdealSource, { RotDistance, TargetOrientation, StandingInTrain });
 
 	// Subtract m_fRoadOffSet from both?
 	TargetCoors.z -= m_fRoadOffSet;

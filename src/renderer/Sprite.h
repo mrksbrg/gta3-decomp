@@ -34,6 +34,13 @@ struct CSpriteColourChange
 	uint8 a;
 };
 
+// How far a sprite is turned, and one divided by its depth
+struct CSpriteTurn
+{
+	float recipz;
+	float rotation;
+};
+
 // Where a sprite stands on the screen if it has no depth, and how big it is
 struct CSpritePlace2D
 {
@@ -71,11 +78,11 @@ public:
 	static void InitSpriteBuffer2D(void);
 	static void FlushSpriteBuffer(void);
 	static void RenderOneXLUSprite(const CSpritePlace &place, const CSpriteShade &shade, float recipz);
-	static void RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShade shade, float recipz, float roll);
+	static void RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShade shade, const CSpriteTurn &turn);
 	static void RenderBufferedOneXLUSprite(const CSpritePlace &place, const CSpriteShade &shade, float recipz);
-	static void RenderBufferedOneXLUSprite_Rotate_Dimension(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float roll);
-	static void RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float roll);
-	static void RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, const CSpriteColourChange &change, float recipz, float rotation);
+	static void RenderBufferedOneXLUSprite_Rotate_Dimension(const CSpritePlace &place, const CSpriteShade &shade, const CSpriteTurn &turn);
+	static void RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, const CSpriteShade &shade, const CSpriteTurn &turn);
+	static void RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, const CSpriteColourChange &change, const CSpriteTurn &turn);
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA *colours);
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CVector2D *corners, const CRGBA *colours);
 	static void RenderBufferedOneXLUSprite2D(const CSpritePlace2D &place, const RwRGBA &colour, int16 intens, uint8 alpha);

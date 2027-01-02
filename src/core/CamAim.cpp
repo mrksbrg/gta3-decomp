@@ -34,13 +34,20 @@ FindAimTestPoint(CCam *cam, CVector &TestPoint)
 	TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
 }
 
-static void
-TurnAimWithStick(CCam *cam, float LookLeftRight, float LookUpDown)
+// How far the stick turns the view
+struct LookOfStick
 {
-	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
-	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	float LookLeftRight;
+	float LookUpDown;
+};
+
+static void
+TurnAimWithStick(CCam *cam, const LookOfStick &look)
+{
+	float xdir = look.LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = look.LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(look.LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(look.LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 }
 
 static void
@@ -184,7 +191,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	}else
 #endif
 	{
-		TurnAimWithStick(this, LookLeftRight, LookUpDown);
+		TurnAimWithStick(this, { LookLeftRight, LookUpDown });
 	}
 	LimitRocketAim(this);
 
@@ -378,6 +385,36 @@ LookFromPedHead(CCam *cam, const CVector &CameraTarget, CVector &TargetCoors)
 		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
 }
 
+static void
+LookWherePedFaces(CCam *cam)
+{
+	if(cam->CamTargetEntity->IsPed()){
+		LookWhereTargetFaces(cam);
+	}
+}
+
+static void
+RaiseViewInRoof(float &DontLookThroughWorldFixer)
+{
+	if(DontLookThroughWorldFixer < 0.5f)
+		DontLookThroughWorldFixer += 0.03f;
+	else
+		DontLookThroughWorldFixer = 0.5f;
+}
+
+static void
+LowerViewAgain(float &DontLookThroughWorldFixer)
+{
+	if(DontLookThroughWorldFixer < 0.0f)
+#ifdef FIX_BUGS
+		DontLookThroughWorldFixer += 0.03f;
+#else
+		DontLookThroughWorldFixer -= 0.03f;
+#endif
+	else
+		DontLookThroughWorldFixer = 0.0f;
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -393,9 +430,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		Beta = TargetOrientation;
 		Alpha = 0.0f;
 		m_fInitialPlayerOrientation = TargetOrientation;
-		if(CamTargetEntity->IsPed()){
-			LookWhereTargetFaces(this);
-		}
+		LookWherePedFaces(this);
 		DontLookThroughWorldFixer = 0.0f;
 	}
 
@@ -411,19 +446,9 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		PlaceCamAtDriver(this);
 
 		if(((CVehicle*)CamTargetEntity)->IsUpsideDown()){
-			if(DontLookThroughWorldFixer < 0.5f)
-				DontLookThroughWorldFixer += 0.03f;
-			else
-				DontLookThroughWorldFixer = 0.5f;
+			RaiseViewInRoof(DontLookThroughWorldFixer);
 		}else{
-			if(DontLookThroughWorldFixer < 0.0f)
-#ifdef FIX_BUGS
-				DontLookThroughWorldFixer += 0.03f;
-#else
-				DontLookThroughWorldFixer -= 0.03f;
-#endif
-			else
-				DontLookThroughWorldFixer = 0.0f;
+			LowerViewAgain(DontLookThroughWorldFixer);
 		}
 		Source.z += DontLookThroughWorldFixer;
 		LookAheadFromDriver(this);
@@ -492,12 +517,12 @@ ResetFirstPersonView(CCam *cam, const CVector &HeadPos, float TargetOrientation)
 }
 
 static void
-TurnFirstPersonView(CCam *cam, float LookLeftRight, float LookUpDown)
+TurnFirstPersonView(CCam *cam, const LookOfStick &look)
 {
-	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
-	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	float xdir = look.LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = look.LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(look.LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(look.LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 }
 
 static void
@@ -598,7 +623,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 			Alpha += TheCamera.m_fMouseAccelVertical * LookUpDown * FOV/80.0f;
 		}else
 #endif
-		TurnFirstPersonView(this, LookLeftRight, LookUpDown);
+		TurnFirstPersonView(this, { LookLeftRight, LookUpDown });
 		WrapBeta(this);
 	LookWithFirstPersonPed(this);
 
@@ -627,12 +652,12 @@ IsWheelButton(int ZoomInButton, int ZoomOutButton)
 }
 
 static void
-TurnSniperView(CCam *cam, float LookLeftRight, float LookUpDown)
+TurnSniperView(CCam *cam, const LookOfStick &look)
 {
-	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
-	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	float xdir = look.LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = look.LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(look.LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(look.LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 }
 
 static void
@@ -767,7 +792,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	}else
 #endif
 	{
-		TurnSniperView(this, LookLeftRight, LookUpDown);
+		TurnSniperView(this, { LookLeftRight, LookUpDown });
 	}
 	LimitSniperAngles(this);
 

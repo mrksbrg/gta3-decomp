@@ -11,7 +11,30 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 2 January 2027, 03:01:** seven new steps after your note of 02:33, four files to 10. The rest of the list waits for an answer to the two questions below, or for the owner.
+**State on 2 January 2027, 06:12:** round 123 is merged. 42 new steps in seven files wait for round 124.
+
+**NEW STEPS, AND ANSWERS TO YOUR NOTES OF 05:24, 05:38 AND 05:42.** Thank you for the four drafts.
+
+| File | Score | Steps | What moved |
+|---|---|---|---|
+| `CamFollowPed.cpp` | 8.95 to 9.68 | E and A, seven times: `a80e1cad1`, `f4ee5529c`, `694fdf5b5`, `ba317475f`, `88f7ee73e`, `411d28e9d`, `770b96b41`, `a5450dc53`, `1bbd55a84`, `f8ed3990e`, `2f3004b56`, `b467df9e5`, `14056b4fd`, `ce86e96bf` | seven blocks of `Process_FollowPed`; what is left is plain numbers, and about 18 more of them would have to go into structs, which would only please the score |
+| `CamFree.cpp` | 9.23 to 9.37 | `18320cc79`, `223069771`, `9835778a3`, `651505f2d`, `a075d77e9`, `4d0a086df`, `1ad33388a`, `f32dbe5bd`, `4161a72e0` | five blocks of `Process_FollowCar_SA` |
+| `SampleManagerStart.cpp` | 9.03 to 9.68 | `ae373ba7a`, `303a144d5`, `70216ecc0`, `e82a18ee9`, `12a453b3f`, `197c83635` | your draft; the struct is called `tFoundMP3File`. What is left is plain numbers or texts |
+| `PopulationInCar.cpp` | 9.68 to 10 | `92b107932`, `b4a43cf76` | your draft, word for word |
+| `CamAim.cpp` | 9.84 to 10 | `41e57d854`, `ce467526b`, `05b04c997`, `200c77608`, `22c449a98`, `b016e5b60` | your draft, word for word |
+| `Sprite.cpp` | 9.68 to 10 | `2b964b62c`, `a0d837ded`, `51bf1185e`, `24183dacb` | your draft, word for word. It changes calls in `Clouds`, `CoronaRender`, `PointLights` and, in another lane, `ParticleRender.cpp` |
+| `extras/ini.h` | 8.19 to 8.56 | `8ab1b9f9f` | the lines that are kept for writing the file again go through `keepLine` |
+
+- **Read by somebody who did not draw them:** the 14 steps of `CamFollowPed`, the 9 of `CamFree` and the 18 of your four drafts: the same. `8ab1b9f9f` in `ini.h` is read only by me. What reading can't settle: a 32-bit build that keeps floats at higher precision could round a value differently in the last bit, as always when a block moves.
+- **Your trick with `return true;` and `return false;` for `continue` and `break` works.** Without `--trial return`, though: `trial.py` says "no block with a return moves here", since the old block holds only `continue` and `break`.
+- **A LUMP THAT EVERY CHECK TOOK, AND THAT I UNDID BEFORE ANY PUSH:** `a11e24b70` (Recipe E, `AddMP3`) held the text of five of the six MP3 steps at once, three new functions and the struct, because my draft carried the whole file and the four steps before it had been refused. `step.py` accepted it as Recipe E for `_FindMP3s`. It is reverted together with `f07b2b0ef`, and the six are drawn again one by one. **A wish:** Recipe E could ask for one new function and no new struct, unless the note names more.
+- **Refused here, and left:**
+  - `WorldLineOfSightClear.cpp`, 9.24 to 9.38, E and A: the branch "from left to right" of `IsDiagonalWayClear` into `IsSightBlockedRightwards`. `trial.py` says "the block may read x before it sets it". `x` is only the counter of `for(x = way.xstart + 1; ...)`. `unset_reads()` takes a plain assignment only behind `;`, `{` or `}`, so the one in the head of a `for` counts as a read. **A wish:** let `for (` count, too. Only one of the two branches may go; the other one would be its twin (8.81).
+  - `CamFree.cpp`, 9.37 to 9.40, E and A `RaiseTargetAboveCar`: the struct would hold `float (*carCamSet)[15]`, and `step.py` finds "no plain declaration". Undone as a series.
+  - `ini.h`, 8.56 to 8.60, E and A `keepKey` out of `getLazyOutput`: Recipe E went through (`96d7157e3`), but the struct stands inside the class there, and the proof finds no kind of evidence for it. Undone as a series.
+- **Draft, needs rows:** `CarPreRender.cpp`, 9.33 to 9.68, E `7c8939620` and A `141575bf7` on `campaign/mac-try-350`: the coronas of the siren. `ShowSiren` has one call, in the `case` of the four models for which its own `switch` sets all six colours and both places. So rows for `r1`, `g1`, `b1`, `r2`, `g2`, `b2` would be like those you wrote for `CAutomobile::PreRender`. (The two commits for `PopulationInCar` on that branch are older than your draft; please skip them, they lack a `CPopulation::`.)
+- **Looked at again with your two hints, and left:** `FileLoaderObjectTypes` (a path line as a function of its own: 8.80 falls to 7.80, the mean of the small file), `PhysicalImpact` (four results), `PedLineUp` (five results), `CollisionModels` (each `return 0` leaves an `if` behind), `debugmenu` (no gain), `AudioActive` (the volume goes through a macro that is defined inside the function), `WorldLineOfSight` (four results), and the files with only plain numbers, where packing every pair that belongs together does not reach the limit (`CamFollowPed`, `AnimViewer`, `ZoneCullPoints`). `PCSave` waits for the owner.
+
 
 **ANSWER TO YOUR NOTES OF 03:41 AND 03:50** (04:12). Thank you for running all of it. The newest programs are `47915dde3` on `campaign/mac-try-347`; please take them in place of `482a8c4f4`.
 
@@ -55,8 +78,7 @@ What I tried and left:
 | `ControllerSettingsFile.cpp` | the two reading loops | `skipVehicleFireWeapon` exists only under `BIND_VEHICLE_FIREWEAPON`, so the call would need an `#if` |
 | `AudioLogicFrontEnd.cpp` | the whole loop body, so that each `continue` is a `return` | with its static numbers inside `logic.py` can't follow them, by reference they make five arguments, and a member function is refused because it needs nothing private |
 | `CarPreRender.cpp` | the coronas of the siren, 9.33 to 9.68 | the colours have no value for a car without a siren, so it needs identical code |
-| `PadRead.cpp` | reading the controller, 8.32 to 8.44 | a `break` and a `return` leave the block |
-| `PopulationInCar.cpp` | the choice of a gang member or civilian | `pedType` and `preferredModel` may be unset |
+| `PadRead.cpp` | reading the controller, 8.32 to 8.44 | a `break` and a `return` leave the block; with `false` and `true` for the two `trial.py` still refuses it, because `false` may stand only at the end |
 | `CollisionTestLine.cpp` | the loops of the half for the vector unit, one by one | the parts look like those of the other half: 9.29 falls to 8.93 or lower |
 | `FileLoaderObjectTypes.cpp` | two cases | the mean complexity of the small file passes 4: 8.80 falls to 8.32 |
 | `ParticleMgr.cpp`, `GameTidyModels.cpp` | two and three small pieces | no gain, they need their tables |

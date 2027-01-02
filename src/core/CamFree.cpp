@@ -221,6 +221,126 @@ TurnWithMouse(CCam *cam, CPad *pad, float &stepsLeftToChangeBetaByMouse, CarCamM
 }
 #endif
 
+// The distances of a fresh camera, and the places that it remembers
+struct tFreshCarCam
+{
+	float nextDistance;
+	float newDistance;
+	float zoomModeAlphaOffset;
+	CVector *historyPosOne;
+	CVector *historyPosTwo;
+	int *currentHistoryPoints;
+};
+
+static void
+ResetCarCam(CCam *cam, CVehicle *car, const CVector &TargetCoors, const tFreshCarCam &fresh)
+{
+	if (ShouldResetCarCam(cam)) {
+		PlaceCamBehindCar(cam, car);
+		// }
+
+		*fresh.historyPosOne = TargetCoors - fresh.nextDistance * cam->Front;
+
+		*fresh.historyPosTwo = TargetCoors - fresh.newDistance * cam->Front;
+
+		*fresh.currentHistoryPoints = 0;
+		if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
+			cam->Alpha = -fresh.zoomModeAlphaOffset;
+	}
+}
+
+// What the movement by hand depends on, and where it goes
+struct tCarCamInput
+{
+	bool isCar;
+	uint8 nextDirectionIsForward;
+	uint8 camSetArrPos;
+	float *xMovement;
+	float *yMovement;
+};
+
+static bool
+ReadCarCamMovement(CCam *cam, CPad *pad, CVehicle *car, const tCarCamInput &input)
+{
+	float stickX = -(pad->GetCarGunLeftRight());
+	float stickY = GetStickUpDown(pad);
+
+	*input.xMovement = Abs(stickX) * (cam->FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
+	*input.yMovement = Abs(stickY) * (cam->FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
+
+	bool correctAlpha = ShouldCorrectAlpha(car, input.isCar, *input.xMovement, *input.yMovement);
+	//	} else
+	//		yMovement = 0.0;
+
+	IgnoreMovementUnlessForward(input.nextDirectionIsForward, *input.xMovement, *input.yMovement);
+
+	if (IsCarOrFiretruck(input.camSetArrPos)) {
+		// This is not working on cars as SA
+		// Because III/VC doesn't have any buttons tied to LeftStick if you're not in Classic Configuration, using Dodo or using GInput/Pad, so :shrug:
+		AddSteeringToCamMovement(cam, pad, car, *input.yMovement);
+	}
+
+	SlowDownUpwardMovement(*input.yMovement);
+	return correctAlpha;
+}
+
+static float
+AddAlphaSpeed(CCam *cam, const CarCamMovement &movement, float alphaSpeedFromStickY, float targetAlphaBlendAmount)
+{
+	float alphaWithSpeedAccounted;
+	if (movement.byMouse) {
+		alphaWithSpeedAccounted = alphaSpeedFromStickY + movement.targetAlpha;
+			cam->Alpha += alphaSpeedFromStickY;
+	} else {
+		alphaWithSpeedAccounted = CTimer::GetTimeStep() * cam->AlphaSpeed + movement.targetAlpha;
+		cam->Alpha += targetAlphaBlendAmount;
+	}
+	return alphaWithSpeedAccounted;
+}
+
+// The car and how far it moved away from the camera
+struct tCarBelowCam
+{
+	CVehicle *car;
+	bool isCar;
+	uint8 camSetArrPos;
+	float carPosChange;
+	float newDistance;
+};
+
+static void
+LowerCarCam(CCam *cam, const tCarBelowCam &below, const CarCamMovement &movement, float &alphaSpeedFromStickY)
+{
+	if (ShouldLowerCarCam(below.camSetArrPos, { movement.targetAlpha, cam->Alpha }, below.carPosChange, below.newDistance) &&
+	    IsCarOnWheels(below.car, below.isCar))
+		// || isBike && GetMysteriousWheelRelatedThingBike(car) > 1)
+		alphaSpeedFromStickY += (movement.targetAlpha - cam->Alpha) * 0.075f;
+}
+
+// How far the camera is from the car, and how fast that one was lately
+struct tCarCamDistance
+{
+	float newDistance;
+	float *dontCollideWithCars;
+};
+
+static void
+KeepCarCamOutOfWalls(CCam *cam, CVehicle *car, const CVector &TargetCoors, const tCarCamDistance &distance)
+{
+	// LCS uses exactly the same collision code as FollowPedWithMouse, so we will do so.
+
+	// This is only in LCS!
+	float timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
+	*distance.dontCollideWithCars = (timestepFactor * *distance.dontCollideWithCars) + ((1.0f - timestepFactor) * car->m_vecMoveSpeed.Magnitude());
+
+	KeepCarCamInFrontOfWalls(cam, TargetCoors, distance.newDistance, *distance.dontCollideWithCars);
+
+	// If we're seeing blue hell due to camera intersects some surface, fix it.
+	// SA and LCS have this unrolled.
+
+	MoveCamOutOfWalls(cam, TargetCoors);
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -304,18 +424,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	RequestLookingForward(this, pad);
 
 	// Called when we just entered the car, just started to look behind or returned back from looking left, right or behind
-	if (ShouldResetCarCam(this)) {
-		PlaceCamBehindCar(this, car);
-		// }
-
-		m_aTargetHistoryPosOne = TargetCoors - nextDistance * Front;
-
-		m_aTargetHistoryPosTwo = TargetCoors - newDistance * Front;
-
-		m_nCurrentHistoryPoints = 0;
-		if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
-			Alpha = -zoomModeAlphaOffset;
-	}
+	ResetCarCam(this, car, TargetCoors, { nextDistance, newDistance, zoomModeAlphaOffset, &m_aTargetHistoryPosOne, &m_aTargetHistoryPosTwo, &m_nCurrentHistoryPoints });
 
 	Front = TargetCoors - m_aTargetHistoryPosOne;
 	Front.Normalise();
@@ -344,25 +453,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	targetAlphaBlendAmount = LimitToRange(targetAlphaBlendAmount, -maxAlphaBlendAmount, maxAlphaBlendAmount);
 
 	// Using GetCarGun(LR/UD) will give us same unprocessed RightStick value as SA
-	float stickX = -(pad->GetCarGunLeftRight());
-	float stickY = GetStickUpDown(pad);
-
-	float xMovement = Abs(stickX) * (FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
-	float yMovement = Abs(stickY) * (FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
-
-	bool correctAlpha = ShouldCorrectAlpha(car, isCar, xMovement, yMovement);
-	//	} else
-	//		yMovement = 0.0;
-
-	IgnoreMovementUnlessForward(nextDirectionIsForward, xMovement, yMovement);
-
-	if (IsCarOrFiretruck(camSetArrPos)) {
-		// This is not working on cars as SA
-		// Because III/VC doesn't have any buttons tied to LeftStick if you're not in Classic Configuration, using Dodo or using GInput/Pad, so :shrug:
-		AddSteeringToCamMovement(this, pad, car, yMovement);
-	}
-
-	SlowDownUpwardMovement(yMovement);
+	float xMovement, yMovement;
+	bool correctAlpha = ReadCarCamMovement(this, pad, car, { isCar, nextDirectionIsForward, camSetArrPos, &xMovement, &yMovement });
 
 	CarCamMovement movement = { xMovement, yMovement, targetAlpha, false };
 
@@ -391,21 +483,11 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	Beta = WrapToPositiveAngle(Beta);
 
-	if (ShouldLowerCarCam(camSetArrPos, { movement.targetAlpha, Alpha }, carPosChange, newDistance) &&
-	    IsCarOnWheels(car, isCar))
-		// || isBike && GetMysteriousWheelRelatedThingBike(car) > 1)
-		alphaSpeedFromStickY += (movement.targetAlpha - Alpha) * 0.075f;
+	LowerCarCam(this, { car, isCar, camSetArrPos, carPosChange, newDistance }, movement, alphaSpeedFromStickY);
 
 	UpdateCarAlphaSpeed(this, alphaSpeedFromStickY, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
-		float alphaWithSpeedAccounted;
-		if (movement.byMouse) {
-			alphaWithSpeedAccounted = alphaSpeedFromStickY + movement.targetAlpha;
-				Alpha += alphaSpeedFromStickY;
-		} else {
-			alphaWithSpeedAccounted = CTimer::GetTimeStep() * AlphaSpeed + movement.targetAlpha;
-			Alpha += targetAlphaBlendAmount;
-		}
+	float alphaWithSpeedAccounted = AddAlphaSpeed(this, movement, alphaSpeedFromStickY, targetAlphaBlendAmount);
 
 	LimitCarCamAlpha(this, -CARCAM_SET[camSetArrPos][14], maxAlphaAllowed);
 
@@ -423,18 +505,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	// SA calls SetColVarsVehicle in here
 	if (nextDirectionIsForward) {
 
-		// LCS uses exactly the same collision code as FollowPedWithMouse, so we will do so.
-
-		// This is only in LCS!
-		float timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
-		dontCollideWithCars = (timestepFactor * dontCollideWithCars) + ((1.0f - timestepFactor) * car->m_vecMoveSpeed.Magnitude());
-
-		KeepCarCamInFrontOfWalls(this, TargetCoors, newDistance, dontCollideWithCars);
-
-		// If we're seeing blue hell due to camera intersects some surface, fix it.
-		// SA and LCS have this unrolled.
-
-		MoveCamOutOfWalls(this, TargetCoors);
+		KeepCarCamOutOfWalls(this, car, TargetCoors, { newDistance, &dontCollideWithCars });
 #undef IS_TRAFFIC_LIGHT
 	}
 	TheCamera.m_bCamDirectlyBehind = false;
