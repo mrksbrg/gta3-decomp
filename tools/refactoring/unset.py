@@ -451,7 +451,7 @@ def read_with_helpers(rel, function, name, gs, fresh):
     return False
 
 
-CAST = False  # may the address go through a cast into the call, `Read(file, (char*)&header, n)`? The owner's decision is still to come
+CAST = True  # may the address go through a cast into the call, `Read(file, (char*)&header, n)`? Rule V, the owner's decision of 2 January 2027
 
 
 def has_another_name(body, name):

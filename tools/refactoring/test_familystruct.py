@@ -52,10 +52,10 @@ class FamilyStruct(unittest.TestCase):
         a, b = [t.split("static void\nPrintB")[0] for t in (TABLE, TABLE2)]
         self.assertTrue(why({T: (a + "void Go(char *s)\n{\n\tPrintA(s, 1, true);\n}\n", b + "void Go(char *s)\n{\n\tPrintA(s, { 1, true });\n}\n")}))
 
-    def test_off(self):
+    def test_on(self):
         import own
-        self.assertFalse(familystruct.ON)
-        self.assertNotIn(familystruct.RECIPE, own.RECIPES)
+        self.assertTrue(familystruct.ON)
+        self.assertIn(familystruct.RECIPE, own.RECIPES)
 
 
 if __name__ == "__main__":

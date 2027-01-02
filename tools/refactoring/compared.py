@@ -1,5 +1,5 @@
 """compared.py PROGRAM COMMIT [--texts] [--faults N]   Recipe DD, Compared by a Program: a change that no text check can follow, proven by a
-program that compares the old and the new functions. IT IS OFF (ON): it waits for the owner.
+program that compares the old and the new functions. On since 2 January 2027.
 
 The program is docs/refactoring/compare/<name of the .cpp file>.cpp, and it is on the branch before the step. It builds by itself. It has the
 old functions in `namespace Old` and the new ones in `namespace New`, gives both the same inputs, compares everything that they do in order, and
@@ -18,6 +18,7 @@ What is asked here:
 import argparse
 import collections
 import concurrent.futures
+import ctypes
 import os
 import random
 import re
@@ -30,7 +31,9 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 
 RECIPE = "DD"
-ON = False  # the owner's decision is still to come
+LEAVE = {"AudioLogicScriptPlaces.cpp": "its answer changes without FIX_BUGS",  # not under this rule, by the owner's decision
+         **dict.fromkeys(("VehiclePhysics.cpp", "CamMotion.cpp", "EventList.cpp", "PedTypeLoad.cpp", "debugmenu.cpp"), "its draft is another idea, which is still with the owner")}
+ON = True  # rules R, S and T, the owner's decision of 2 January 2027
 FOLDER = "docs/refactoring/compare/"
 FAULTS, AT_A_TIME, SECONDS = 40, 5, 60
 ENOUGH = 0.85  # of the planted faults that build; the others have to be read one by one
@@ -228,8 +231,16 @@ def outcome(said):
     return quiet[0] if len(quiet) == len(said) else PARTLY + quiet[0]
 
 
+def no_crash_reports():
+    """A planted fault may crash the program; Windows then needn't write a report of it, which fills a slow disk. Programs take this over from the one that starts them."""
+    if os.name == "nt":
+        k = ctypes.windll.kernel32
+        k.SetErrorMode(k.GetErrorMode() | 0x0003)  # SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX
+
+
 def executed(program, number=FAULTS, tree=None, say=lambda text: None):
     """[what the program itself shows against the step], "what it showed" """
+    no_crash_reports()
     cl, env = tools(tree)
     ran = []
     for way in ways(program):
@@ -263,6 +274,9 @@ def executed(program, number=FAULTS, tree=None, say=lambda text: None):
 def check(both, tip=None, root=None):
     """[(file, problem or "", what was compared)] as the other checks give it"""
     code = sorted(f for f in both if f.endswith((".cpp", ".c")))
+    for f in code:
+        if os.path.basename(f) in LEAVE:
+            return [(f, "%s is not under this rule: %s" % (os.path.basename(f), LEAVE[os.path.basename(f)]), "")]
     names = [FOLDER + os.path.splitext(os.path.basename(f))[0] + ".cpp" for f in code]
     have = [(n, t) for n, t in ((n, guard.git("show", "%s:%s" % ((tip + "^") if tip else "HEAD", n))) for n in names) if t]
     if len(have) != 1:

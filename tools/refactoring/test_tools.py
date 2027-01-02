@@ -7459,8 +7459,12 @@ CScript::Locate(int32 command)
         for body in ("Find(&a);", "if(paths.Find({ x, &a, 5 }, { &b, &a }, false)) Go(a);", "while(x && y < 5){ if(P.F({ 1 }, { &s, &a })) C(s); }"):
             self.assertFalse(unset.has_another_name("{ int a; %s }" % body, "a"), body)
         for body in ("int *p = &a;", "int &r = a;", "Place p = { &a, 5 };", "Place p(&a);", "const Place p(x, &a);", "if(x) Place p(&a);", "Place p { &a };", "p = &a;", "x.p = &a;", "q[0] = { &a };",
-                     "int *p = Find(&a);", "p = Find({ &a });", "return Find(&a);", "Find(&a + 1);", "Find(b, (int*)&a);", "auto p = new Place(&a);", "p = b ? &a : 0;", "Place p = Place(&a);"):
+                     "int *p = Find(&a);", "p = Find({ &a });", "return Find(&a);", "Find(&a + 1);", "auto p = new Place(&a);", "p = b ? &a : 0;", "Place p = Place(&a);"):
             self.assertTrue(unset.has_another_name("{ int a; %s }" % body, "a"), body)
+        for body, fine in (("Find(b, (int*)&a);", True), ("int *p = (int*)&a;", False), ("p = (int*)&a;", False), ("int *p = Find((int*)&a);", False), ("Find(b, (int*)&a + 1);", False), ("Find(b, c + (int)&a);", False)):
+            self.assertEqual(not fine, unset.has_another_name("{ int a; %s }" % body, "a"), body)  # rule V: a cast straight into the call
+            with unittest.mock.patch.object(unset, "CAST", False):
+                self.assertTrue(unset.has_another_name("{ int a; %s }" % body, "a"), body)
         old = """bool
 CGen::Park(void)
 {

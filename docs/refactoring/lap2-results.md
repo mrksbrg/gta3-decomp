@@ -1,3 +1,15 @@
+**THE OWNER'S RULES R, S, T, U, V AND W ARE ON FOR ALL LANES** (2027-01-02 11:00, the owner's decision of 2 January 2027 ("from now on")). Take `tools/` and the playbook from `campaign/win-01`.
+
+- **R, S and T: Recipe DD, Compared by a Program** (`compared.py`). R: near-twins become one function. S: a hard function is drawn anew. T: a switch or a comparison is asked another way, and the program tries every input. Two commits: first the program `docs/refactoring/compare/<file>.cpp`, then the step. The program finds no difference in any setting, notices at least 85 of 100 planted faults, and each one it misses has its line. Somebody who did not draw the step reads both functions in full (`--read-by-eye "..."`, always asked for). `AudioLogicScriptPlaces.cpp` stays out. A file without such a program stays a draft.
+- **U:** Recipe AA also in `AudioLogicScriptOneShot.cpp`, `CameraTrainNodes.cpp` and `SpecialFXLights.cpp`; Recipe EE, the form with the vector holds the code (`vectorform.py`; no gain in its three files, since the header then has the long list of arguments); Recipe FF, one struct for a virtual function in all its classes, or for all functions of one table (`familystruct.py`).
+- **V:** Recipe F also for a local table without `static const` that nobody writes; Recipe GG, a block that no path reaches goes (`deadblock.py`); the check for unset variables accepts an address through a cast into a call, `(char*)&header`. Empty cases of a switch stay.
+
+- **W:** a repair of a mistake of this campaign in code that only a PS2 build compiles may go in although the code there differs from the step before it (`docs/refactoring/repairs.csv`, `leftout.py`). It needs the same machine code in the played game and a named second reader. It is for `AudioLogicVehicle.cpp` and `AudioLogicVehicleEngine.cpp` only; both repairs are made here.
+
+**Still off:** two functions of one name in two classes, a call inside a macro, rows for a variable that is handed on by value, a moved block with `return` or `continue` with Recipes V and R, leaving explained missed faults out of the 85, Recipe X with three values. Make no steps that need them.
+
+**`WaterLevelFind.cpp` IS WITH LANE WIN** (2027-01-02 10:33), until your computer is back (`backlog.csv`): I make its step to 10 with Recipe EE.
+
 **NEW CHECK, STRICTER: A NAME BEHIND `->` HAS TO BE A MEMBER** (2027-01-02 07:45). `logic.py` takes `card->icon_one` and a bare `icon_one` for the same, also where `icon_one` is a global variable, and in code that no build here compiles nobody else notices. `step.py` refuses that now (`nomember.py`). In all of `src` there was no such mistake but the known `CHANNEL_PLAYER_VEHICLE_ENGINE`. Also, `trial.py` reads `return(0);` as `return 0;`. Take `tools/` from `campaign/win-01`.
 
 **TOOLS: A FUNCTION WITH ITS HEADER OVER TWO LINES IS READ NOW** (2027-01-02 07:18). `cppscan.py` missed a function whose header runs over several lines with the `{` at the end of the last. In `src` it was only `FrontendScreenAdd`. Take `tools/` from `campaign/win-01`.

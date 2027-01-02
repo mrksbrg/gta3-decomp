@@ -77,7 +77,7 @@ class Own(unittest.TestCase):
             self.assertTrue(r in unproven.RECIPES or r in {m.RECIPE for m in own.LATER}, r)
             self.assertIn(r, own.WHAT)
             self.assertTrue(os.path.exists(os.path.join(machine.REPO, "tools", "refactoring", tool)))
-            self.assertEqual(r == "CC", r in step.MANY_FUNCTIONS)  # CC needs two functions at least, and handed.py refuses a change in any other
+            self.assertEqual(r in ("CC", "DD", "FF"), r in step.MANY_FUNCTIONS)  # CC and FF need two functions at least; with DD every function of the step is in the program
 
     def test_the_same_and_planted_faults(self):
         for r, (old, new, faults) in CASES.items():
@@ -169,6 +169,21 @@ class Own(unittest.TestCase):
             text = f.read()
         self.assertIn("own.problems(a.recipe, files) if may_be_unproven else", text)
         self.assertNotIn("phrases.", text)
+
+
+class EachRecipe(unittest.TestCase):
+    """A recipe that own.py lists without asking its check falls to another one, which refuses right steps and could accept wrong ones"""
+
+    def test_reaches_its_own_check(self):
+        for check in own.LATER:
+            self.assertIn(check.RECIPE, own.RECIPES)
+            with mock.patch.object(own.trial, "texts", lambda *a: ("old", "new")), mock.patch.object(own.handed, "sources", lambda tip: {}), \
+                    mock.patch.object(check, "check", lambda *a, **k: [(FILE, "asked " + check.__name__, "")]):
+                self.assertEqual((["%s: asked %s" % (FILE, check.__name__)], ""), own.compared(check.RECIPE, [FILE], "old", "new"))
+
+    def test_unknown(self):
+        with mock.patch.object(own.trial, "texts", lambda *a: ("old", "new")):
+            self.assertRaises(KeyError, own.compared, "QQ", [FILE], "old", "new")
 
 
 if __name__ == "__main__":

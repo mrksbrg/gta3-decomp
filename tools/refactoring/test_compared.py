@@ -118,8 +118,17 @@ class Faults(unittest.TestCase):
         self.assertEqual((bad, len(missed)), ([], 8), "not counted, but each needs its reason")
         self.assertTrue(compared.judged(r(5, "hangs") + r(8, partly))[0], "too few that build")
 
-    def test_it_is_off(self):
-        self.assertFalse(compared.ON, "the owner has not allowed it yet")
+    def test_it_is_on(self):
+        self.assertTrue(compared.ON)
+
+    def test_a_file_that_stays_out(self):
+        bad = compared.check({"src/audio/AudioLogicScriptPlaces.cpp": ("", "")})[0][1]
+        self.assertIn("is not under this rule", bad)
+
+    def test_no_crash_reports(self):
+        compared.no_crash_reports()
+        if os.name == "nt":
+            self.assertEqual(compared.ctypes.windll.kernel32.GetErrorMode() & 3, 3)
 
 
 if __name__ == "__main__":

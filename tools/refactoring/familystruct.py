@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""familystruct.py [COMMIT]   Recipe FF, One Struct for a Family of Functions. IT IS OFF (ON): it waits for the owner.
+"""familystruct.py [COMMIT]   Recipe FF, One Struct for a Family of Functions. On since 2 January 2027.
 
 Recipe A gives the arguments of ONE function a struct. A virtual function, and the functions whose addresses stand in a table, can only change all
 together: they are called in one way. Here they do, in one step. What is asked:
@@ -23,7 +23,7 @@ import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
 RECIPE = "FF"
-ON = False  # the owner's decision is still to come
+ON = True  # rule U, the owner's decision of 2 January 2027
 PLAIN = {"int", "int8", "int16", "int32", "uint8", "uint16", "uint32", "float", "bool", "bool8", "char", "short"}
 VALUE = re.compile(r"(?:- )?(?:[A-Za-z_]\w*(?: (?:\.|->|::) [A-Za-z_]\w*)*|\d[\w.]*)$")
 

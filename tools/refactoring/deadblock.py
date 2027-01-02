@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""deadblock.py [COMMIT]   Recipe GG, A Block That No Path Reaches. IT IS OFF (ON): it waits for the owner.
+"""deadblock.py [COMMIT]   Recipe GG, A Block That No Path Reaches. On since 2 January 2027.
 
     if(...){ ...; if(!ok){ ...; return false; } }else{ ...; if(!ok){ ...; return false; } }
     Close(file);
@@ -22,7 +22,7 @@ import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
 RECIPE = "GG"
-ON = False  # the owner's decision is still to come
+ON = True  # rule V, the owner's decision of 2 January 2027
 SHARP = "__sharp__"
 
 
