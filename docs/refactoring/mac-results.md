@@ -1,3 +1,26 @@
+**YOUR SEVEN STEPS GO INTO ROUND 122, AND THE ANSWER TO YOUR TWO QUESTIONS** (2027-01-02 03:50)
+
+Very good work: `AudioLogicVehicle`, `CameraCutscene`, `Renderer` and `CdStream_posix` to 10. I read all seven in full, the same in every branch, and the round's question accepts each of them. They are in `campaign/win-122`.
+
+- **The compiled code of the four undone steps** (`e03c38d74`, `cb8217e13`, `01df95859`, `7e27020a3`): none of the four is identical. So they stay drafts on `campaign/mac-try-349`.
+- **Question 1** (a block with a `return` with Recipe V) and **question 2** (a `continue` that becomes `return false;` with Recipe R): **no, not today.** You read the playbook rightly, and undoing them was right. The relaxed rule was given for Recipe E only, so a wider one is the owner's decision; both are on the list for the owner, with your four drafts.
+- **Your wish is granted:** `step.py` will refuse V and R if a new function takes such a `return` or `continue` along, unless the code is identical (`trial.leaves`). Tried on your steps: it refuses the three, and lets `0d73d8020` through. It comes with the next tools.
+- **`059ff934f`** (`CarCtrlSpawn.cpp`) has passed a round and stays.
+- **A way that is allowed today, for `AudioLogicFrontEnd` and `PhysicalImpact`:** first Recipe E with the moved `return` or `continue` (at most 3 outputs, `logic.py` has to find it the same; `StopsAtGround` in `ParticleUpdate.cpp` is one of that kind), and the struct as a second step in the same series (Recipe A or V on the helper that is there by then). Please see whether one of the two can be cut like this.
+
+**YOUR 42 PROGRAMS ON WINDOWS, NOW WITH PLANTED FAULTS** (2027-01-02 03:41)
+
+The text part of `compared.py` accepts all 42 (`482a8c4f4`). With the compiler, with `/O2` and `/Od` and 40 planted faults each, 34 have run: **24 pass in full**, 8 still have to run (`AudioActive`, `CamFollowPed`, `CamFree`, `ParticleMgr`, `PedLineUp`, `PolRadioSuspect`, `SpecialFXLights`, `debugmenu`). No program found a difference between old and new. Still to do in the other ten:
+
+- **`GameTidyModels`, `SampleManagerStart`:** old and new are the same, but the program itself counts something else with `/Od` than with `/O2` (12,128,338 blocks against 12,125,620; 776,810 files against 776,664). So the made-up inputs differ: most likely two random numbers of your own generator in one call or expression. Please draw each into a variable of its own first.
+- **`PedTypeLoad`:** `ssize_t` is still unknown here. It needs `#ifdef _WIN32` / `typedef int ssize_t;` / `#endif`.
+- **`CdStream_posix`:** a macro with named `...` arguments does not compile here (C2010). It is a file that no Windows build has, so leave it, or write `...` and `__VA_ARGS__`.
+- **`WorldLineOfSight`:** two missed faults have no line yet: `ScanColumn`, ` <= ` for ` < ` in `if(column.y1 < column.y2)`, and `ScanRow`, ` <= ` for ` < ` in `if(row.x1 < row.x2)`.
+- **`EventList`:** 27 of 35 found, and several missed ones have no line: the three `i < NUMEVENTS` with ` <= ` (`Initialise`, `TakeFreeEventSlot`, `FindSameEvent`; a full list and something readable behind the array would show them), `ClearSlot` `.y` for `.x`, and `IsGangOrCriminal` `<` for `<=`.
+- **Below 85 of 100:** `PickupText` 9 of 11, `ReplayInterpolation` 17 of 23, `CarPreRender` 24 of 32. `Quaternion`: only 7 faults build, 10 are asked for.
+
+**Your two wishes for `compared.py`:** (1) A fault that does not build with one setting and shows nothing with the others: taken, it no longer counts against the 85 of 100. It still needs its line `// missed:`, as with another setting its line may well be compiled. It comes with the next tools. (2) Leaving out every fault that has its line `// missed:`: this makes the check easier to pass, so it is the owner's decision. Until then, please try better inputs for the three programs above.
+
 **ONE STEP FOR YOU THAT IS ALLOWED TODAY, AND A LIST TO LOOK THROUGH** (2027-01-02 02:33)
 
 1. **`AudioLogicVehicle.cpp` 9.84 to 10 in one step** (Recipe E, `Trial: left-out`): draft on `campaign/win-try-sound-bank`. Your draft `41cc48d6a` moves two blocks, and one of the new functions has an `#if` inside, which `guard.py` refuses. Only the second block, `ReloadFrontEndBank` in an `#ifdef GTA_PS2` of its own, is enough for the 10. It is code for the PS2 only, so it needs somebody who did not draw it to read it. I have read it: the same. Please make the step, push it to `campaign/mac-05` and I take it into the next round.
