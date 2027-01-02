@@ -169,6 +169,23 @@ StopOnError(CMemoryCard *card, uint8 *data)
 }
 #endif
 
+#if defined(PS2)
+// Closes the file of an icon. True if that or the write before it went wrong; the data is freed then
+static bool
+FailsToCloseIcon(CMemoryCard *card, int32 file, uint8 *data)
+{
+	if ( StopOnError(card, data) )
+		return true;
+	
+	card->CloseMemCardFile(file);
+	
+	if ( StopOnError(card, data) )
+		return true;
+	
+	return false;
+}
+#endif
+
 int32
 CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *icon_three)
 {
@@ -207,12 +224,7 @@ CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *i
 	
 	WritetoMemCard(ico1mc, data, size);
 	
-	if ( StopOnError(this, data) )
-		return RES_FAILED;
-	
-	CloseMemCardFile(ico1mc);
-	
-	if ( StopOnError(this, data) )
+	if ( FailsToCloseIcon(this, ico1mc, data) )
 		return RES_FAILED;
 	
 	// ico2 copy
@@ -225,12 +237,7 @@ CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *i
 	
 	WritetoMemCard(ico2mc, data, size);
 	
-	if ( StopOnError(this, data) )
-		return RES_FAILED;
-	
-	CloseMemCardFile(ico2mc);
-	
-	if ( StopOnError(this, data) )
+	if ( FailsToCloseIcon(this, ico2mc, data) )
 		return RES_FAILED;
 	
 	// ico3 copy
@@ -243,12 +250,7 @@ CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *i
 	
 	WritetoMemCard(ico3mc, data, size);
 	
-	if ( StopOnError(this, data) )
-		return RES_FAILED;
-	
-	CloseMemCardFile(ico3mc);
-	
-	if ( StopOnError(this, data) )
+	if ( FailsToCloseIcon(this, ico3mc, data) )
 		return RES_FAILED;
 	
 	delete [] data;
