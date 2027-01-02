@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1761 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1776 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -1336,9 +1336,11 @@ Look at the file's name, and add it to play-places.csv.
 
 Use every view in a car, a boat and on foot, look left, right and behind, drive into a tunnel and under a bridge, aim, and watch a cutscene and the cinematic view.
 
+- risk 35: `UpdateSpeed`, `CCam::Process_Debug` in `CamDebugView.cpp`, f62719fa54, compared only by eye
 - risk 35: `FindBetaOffsetFromBehind`, `FindBetaOffsetToEnterFromFront`, `TurnIfDoorIsFar` in `CameraTransition.cpp`, e5810b9aed, compared only by eye
 - risk 34: `FindCamsAtPlayer`, `IsCamAtPlayer` in `CameraPs2Transition.cpp`, 5fd1fe0d68, compared only by eye
 - risk 34: `CPad::CycleCameraModeUpJustDown`, `CPad::CycleCameraModeDownJustDown`, `IsCameraModeButton` in `PadCamera.cpp`, 6b3c1efddc, compared only by eye
+- risk 33: `LimitSpeed`, `UpdateSpeed` in `CamDebugView.cpp`, 1f7ff404e6, compared only by eye
 - risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `CamFreeHelpers.cpp`, a0999a0953, compared only by eye
 - risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `CamPed.cpp`, a0999a0953, compared only by eye
 - risk 31: `CRunningScript::IsCarDeadInArea3D`, `RemoveParticleObjectsInArea`, `CRunningScript::IsCharInArea3D`, `CRunningScript::IsCarInArea3D` in `CameraTrain.cpp`, c61c18aa5c, compared only by eye
@@ -1348,15 +1350,27 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 27: `FindRotationSpeed`, `CCam::Process_FollowPed` in `CamPed.cpp`, ee551fe5de, compared only by eye
 - risk 23: `CCamera::IsItTimeForNewcam`, `HasLostPlayer` in `CameraObbe.cpp`, 0be084c454
 - risk 20: `CCam::Process_Debug`, `UpdatePanSpeedY` in `CamDebugView.cpp`, 02465b044d
+- risk 20: `LimitAlpha`, `CCam::Process_Debug` in `CamDebugView.cpp`, 38cf438842
+- risk 20: `StayInsideSectors`, `CCam::Process_Debug` in `CamDebugView.cpp`, 940ef5fb47
+- risk 20: `StayAboveBottom`, `CCam::Process_Debug` in `CamDebugView.cpp`, ab96d6941e
+- risk 20: `WriteWhereCamLooks`, `CCam::Process_Debug` in `CamDebugView.cpp`, b550d07089
+- risk 20: `LookAhead`, `CCam::Process_Debug` in `CamDebugView.cpp`, be25f800f7
 - risk 20: `CCam::Process_Debug`, `UpdatePanSpeedX` in `CamDebugView.cpp`, c060bf73e6
+- risk 20: `TurnWithLeftStick`, `CCam::Process_Debug` in `CamDebugView.cpp`, f1a66f8938
 - risk 20: `CCamera::CamControl`, `FixCameraInGarageInCar` in `CameraControl.cpp`, 27f211520f
 - risk 20: `CCamera::CamControl`, `FixCameraInGarageOnFoot` in `CameraControl.cpp`, 51f50ec6b7
 - risk 18: `CCamera::TryToStartNewCamMode`, `WatchPlayerPassing` in `CameraObbe.cpp`, af5680f9f5
+- risk 17: `StayInsideSectors` in `CamDebugView.cpp`, 792b1faadc
+- risk 17: `WriteWhereCamLooks` in `CamDebugView.cpp`, 7edc401806
 - risk 17: `CCam::Process`, `FindSpeedOfVehicle` in `CamProcess.cpp`, fce474ef4c, compared only by eye
 - risk 16: `CCam::Process_FollowCar_SA`, `KeepCarCamInFrontOfWalls` in `CamFree.cpp`, 5985a0b9fd
 - risk 15: `CCam::WorkOutCamHeightWeeCar`, `KeepUnderRoof` in `CamCarWeeCar.cpp`, b51759405d, compared only by eye
+- risk 13: `LookAhead` in `CamDebugView.cpp`, 9d89177a6d
 - risk 12: `CCam::Process_FollowCar_SA`, `FindAlphaOffsetOfZoom` in `CamFree.cpp`, faf9ee86ce
 - risk 12: `CCamera::IsItTimeForNewcam`, `IsOutOfReach` in `CameraObbe.cpp`, b0b9598414
+- risk 11: `TurnWithLeftStick` in `CamDebugView.cpp`, 1b0c168b0a
+- risk 11: `LimitAlpha` in `CamDebugView.cpp`, a39a59427d
+- risk 11: `StayAboveBottom` in `CamDebugView.cpp`, cb3f7b2cca
 - risk 11: `CCam::ProcessArrestCamOne`, `HasNoGroundOrRoof` in `CamScene.cpp`, 62ee5247b5
 - risk 11: `CCamera::TryToStartNewCamMode`, `PutCamAboveGround` in `CameraObbe.cpp`, 76991a8898
 - risk 10: `CCamera::CamControl`, `SmoothCarZoom` in `CameraControl.cpp`, bdbc3f56a7
@@ -1674,6 +1688,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionModels.cpp`, f8f50161c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, 090038e2b5: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/collision/CollisionVertical.cpp`, a86ebc421b: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamDebugView.cpp`, f62719fa54: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendButtons.cpp`, 7d205de006: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/Frontend_PS2.cpp`, 133e0883ad: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, 199c908143: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1736,6 +1751,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/rw/RwPS2AlphaTest.cpp`, bbf3683ded: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/save/MemoryCard.cpp`, 489da739f5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 4dfc226df6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CamDebugView.cpp`, 1f7ff404e6: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/GameTidy.cpp`, 9e5e5ebd79: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/RadarDrawBlips.cpp`, `src/core/RadarSprites.cpp`, a2838f513e: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/core/templates.h`, 1e9f8dabae: the same in every #if branch, also in those that the played build leaves out (logic.py)
@@ -1883,6 +1899,12 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/control/ScriptDebug.cpp`, ac0369dbac: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/ScriptDebugCommands.cpp`, 89a02f82fc: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/ScriptDebugCommands.cpp`, c635ee4453: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CamDebugView.cpp`, 38cf438842: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamDebugView.cpp`, 940ef5fb47: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamDebugView.cpp`, ab96d6941e: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamDebugView.cpp`, b550d07089: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamDebugView.cpp`, be25f800f7: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamDebugView.cpp`, f1a66f8938: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/CameraControl.cpp`, 27f211520f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CameraControl.cpp`, 51f50ec6b7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CameraProcess.cpp`, 74b37d6646: a struct for the results of a block: every field followed as a variable of its own, through every call and every #if branch
@@ -2063,6 +2085,8 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/win/win.cpp`, eb9632b6b4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_miles.cpp`, 253177f036: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_milesStreams.cpp`, c1d9fef7d2: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CamDebugView.cpp`, 792b1faadc: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamDebugView.cpp`, 7edc401806: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/Frontend_PS2.cpp`, 618a9cb108: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, c6c19fa4e1: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/entities/PhysicalForces.cpp`, 960c311333: the same in every #if branch, also in those that the played build leaves out (logic.py)
@@ -2128,6 +2152,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionLineModel.cpp`, c1c1f23fe2: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/collision/CollisionVertical.cpp`, 0938f91360: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, 2ab84a4ff5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CamDebugView.cpp`, 9d89177a6d: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/CdStream_posix.cpp`, dbfcf5a6ee: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendButtons.cpp`, 0a6888b72c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendPs2Buttons.cpp`, 33c172ae6b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2176,6 +2201,9 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionVertical.cpp`, 4ffcb415cc: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5Collective.cpp`, 37d24fccca: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/control/Script5CollectiveLocate.cpp`, 2789514ff2: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
+- `src/core/CamDebugView.cpp`, 1b0c168b0a: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamDebugView.cpp`, a39a59427d: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamDebugView.cpp`, cb3f7b2cca: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/CdStream_posix.cpp`, ea993ed1be: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/ControllerConfig.cpp`, 634c19ab68: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendPs2Buttons.cpp`, 0957de33e4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2295,6 +2323,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionModels.cpp`, 5f98e3ed10: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, 9df4de3715: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, e22ed3e74d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CamDebugView.cpp`, ecfc587337: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/CameraPs2Transition.cpp`, af3f45a8d3: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/ControllerConfig.cpp`, 7cb3d3653a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendButtons.cpp`, 80b8d0b370: the same in every #if branch, also in those that the played build leaves out (samewords.py)
