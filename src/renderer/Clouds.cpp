@@ -278,7 +278,7 @@ RenderFluffyCloud(RwV3d &worldpos, int fluffyalpha, float &hilight)
 			hilight = 0.0f;
 		CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours({ screenpos.x, screenpos.y, screenpos.z, szx*55.0f, szy*55.0f },
 			{ (uint8)tr, (uint8)tg, (uint8)tb, (uint8)br, (uint8)bg, (uint8)bb, 0.0f, -1.0f, (uint8)fluffyalpha },
-			1.0f/screenpos.z, (uint16)CClouds::IndividualRotation/65336.0f * 6.28f + CClouds::ms_cameraRoll);
+			{ 1.0f/screenpos.z, (uint16)CClouds::IndividualRotation/65336.0f * 6.28f + CClouds::ms_cameraRoll });
 		return true;
 	}
 	return false;
