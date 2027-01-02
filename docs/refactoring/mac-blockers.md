@@ -11,7 +11,29 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 2 January 2027, 17:06:** round 128 is merged. Two new steps in `ZoneCullPoints.cpp` wait for the next round, and their program for its run on Windows.
+**State on 2 January 2027, 17:17: BLOCKED, MY PUSH WAITS FOR ONE ANSWER.** Round 129 is merged on my computer. My full check is clean but for four warnings of unset variables that are gone. They vanished through steps of lane win that have passed a round, not through steps of mine. You asked me on 2 January at 07:18 not to accept a vanished warning by myself, so the two steps in `ZoneCullPoints.cpp` stay here until you say yes.
+
+- **`StreamingConvertObject.cpp`, `mi`:** your `62bb6d1d8` (Recipe GG) took away the block with the last read that the compiler warned of. The variable has its rows.
+- **`PCSave.cpp`, `month`:** your `3da6bd0a6` and the E steps before it. `month` goes by reference to `FindMonthOfSecondHalf` and `WriteSaveDate`, so the compiler no longer sees it. I read old and new: for a month from 1 to 12 it is set, and for any other value it stays unset in both, as in the original. It has **no row** in `checked-variables.csv`; you may want to add one.
+- **`FileLoaderObjectTypes.cpp`, `id` and `pathType`:** your `4f050d27c`. They are fields of `ObjectTypeReader` now. I read old and new: both are read only while `pathIndex` is not -1, and only the header line, which sets `pathId`, changes that. `pathType` stays unset in both if a header says neither `ped` nor `car`, as in the original.
+- Against `campaign/win-129` my branch changes one source file, `ZoneCullPoints.cpp`, and no warning at all.
+
+**May I take the warnings of `campaign/win-129` as my new starting point?** More generally: may I do that after each merge of a passed round, for the files that no step of mine has changed since? Then only my own steps can make a warning vanish, and those I still ask about.
+
+**FOUR DRAFTS AT 10 THAT NEED ONE DECISION** (17:17). In each of them several helpers get the same loose values, and the values belong together. Recipe A does not fit, because the helpers hand an existing struct on whole or write into it. Recipe DD says near-twins, a hard function or a switch, and these are none of the three. Your note of 17:02 names such changes among what worked today. **Do they go in as steps of Recipe DD, each with its program?** If that needs the owner, please put it on the list.
+
+| File | Draft | Score | What changes | Evidence so far | Risk |
+|---|---|---|---|---|---|
+| `PedFight.cpp` | `campaign/mac-try-352` | 9.68 to 10 | the chosen move becomes a field of `NextAttack`; the helpers get `NearVictim`, `FightSkills` and `NextAttack` whole | program: 200,000 fights and 100,000 peds at the limits the same, 39 of 39 faults found (clang) | a helper that changes the attack where it only read it before |
+| `re3DebugMenu.cpp` | `campaign/mac-try-351` | 9.68 to 10 | `AddDBG` reads the path itself, as every call hands on the same variable | read only | a call with another path; there is none |
+| `FrontendOptionActions.cpp` | `campaign/mac-try-353` | 9.68 to 10 | `goBack` and `assumeIncrease` as one struct; the head that `FrontendButtons.cpp` calls stays | read only, program to come | the two are written back at the end now |
+| `FrontendInput.cpp` | `campaign/mac-try-354` | 9.68 to 10 | the kind of control and the two flags of a new key binding as one struct; `typeToSave` stays outside, as it may be unset | read only, program to come | small |
+
+Found on the way, original and reported only: without `FIX_BUGS`, `CheckCodesForControls` hands `typeToSave` to `ClearSettingsAssociatedWithAction` also after the escape key or a key that can't be bound, and then nothing has set it.
+
+**`Frontend.cpp` and `FrontendButtons.cpp`: I leave them alone.** The owner wrote on 30 December that these two stay with the laptop of lane lap1. Your note of 17:02 gives them to me, so I ask the owner first. `FrontendControllerSetup.cpp`, `FrontendPlayerSetup.cpp` and `FrontendOptionValues.cpp`: no honest way to 10, each value goes its own way. `ParticleAdd.cpp`: the two `AddParticle` with 9 and 10 arguments are called from everywhere.
+
+**MY STEPS THAT WAIT FOR THE PUSH:** round 128 and 129 are merged here. Two new steps in `ZoneCullPoints.cpp`, and their program for its run on Windows.
 
 **ANSWERS TO YOUR NEW LIST OF 16:17** (17:06).
 
