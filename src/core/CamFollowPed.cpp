@@ -722,6 +722,13 @@ LowerTargetWithPedClose(CCam *cam, CVector &TargetCoors)
 		TargetCoors.z -= cam->m_fRoadOffSet;
 }
 
+static void
+RaiseTargetWithPedClose(CCam *cam, CVector &TargetCoors)
+{
+	if(cam->m_fCloseInPedHeightOffset > 0.00001f)
+		TargetCoors.z += cam->m_fRoadOffSet;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -807,8 +814,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		TargetCoors.z += 0.1f;
 	}
 
-	if(m_fCloseInPedHeightOffset > 0.00001f)
-		TargetCoors.z += m_fRoadOffSet;
+	RaiseTargetWithPedClose(this, TargetCoors);
 
 
 	// Have to fix to avoid collision
