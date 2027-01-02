@@ -622,6 +622,24 @@ AppendMP3(const WIN32_FIND_DATA &fd, char *filepath, size_t filepathlen, bool8 &
 	return true;
 }
 
+static bool
+BeginWithMP3(const WIN32_FIND_DATA &fd, char *filepath, size_t filepathlen, bool8 &bShortcut, int &total_ms, tMP3Entry *&pList, bool8 &bInitFirstEntry)
+{
+	if (!(filepathlen > 0))
+		return false;
+	if (!ResolveFirstLink(filepath, filepathlen, bShortcut))
+		return true;
+	if ( !MeasureMP3(filepath, total_ms) )
+		return true;
+	if ( !StartMP3List(fd, filepath, total_ms, bShortcut) )
+		return false;
+
+	pList = _pMP3List;
+
+	bInitFirstEntry = FALSE;
+	return true;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -659,18 +677,8 @@ _FindMP3s(void)
 
 		if ( bInitFirstEntry )
 		{
-			if (!(filepathlen > 0))
+			if ( !BeginWithMP3(fd, filepath, filepathlen, bShortcut, total_ms, pList, bInitFirstEntry) )
 				break;
-			if (!ResolveFirstLink(filepath, filepathlen, bShortcut))
-				continue;
-			if ( !MeasureMP3(filepath, total_ms) )
-				continue;
-			if ( !StartMP3List(fd, filepath, total_ms, bShortcut) )
-				break;
-
-			pList = _pMP3List;
-
-			bInitFirstEntry = FALSE;
 		}
 		else
 		{
