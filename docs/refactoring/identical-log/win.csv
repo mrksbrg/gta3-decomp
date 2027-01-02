@@ -936,3 +936,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,DD,_FindMP3s,src/audio/sampman_milesMP3List.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/sampman_milesMP3List.cpp:359 is outside functions and no plain declaration: struct FoundFile
 2027-01-02,,DD,DoMineEffects,src/control/PickupEffects.cpp,refused,19.44.35215,d06a7ceb3560,src/control/PickupEffects.cpp:153 is outside functions and no plain declaration: struct tGlowOfPickup
 2027-01-02,,DD,PlayMP3s,src/audio/sampman_milesStreams.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: PlayMP3s differs; PlayMP3s is new; TryNextMP3 is new
+2027-01-02,,DD,ProcessPedOneShot,src/audio/AudioLogicPed.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/AudioLogicPed.cpp:425 is outside functions and no plain declaration: struct tFightSound
