@@ -243,7 +243,7 @@ HighlightFluffyClouds(const RwV3d &campos, const CCloudRotation &rotation, const
 			if(hilight > 0.0f){
 				CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect({ screenpos.x, screenpos.y, screenpos.z, szx*30.0f, szy*30.0f },
 					{ (uint8)(200*hilight), 0, 0, 255, 255 },
-					1.0f/screenpos.z, 1.7f - CGeneral::GetATanOfXY(screenpos.x-CCoronas::SunScreenX, screenpos.y-CCoronas::SunScreenY) + CClouds::ms_cameraRoll);
+					{ 1.0f/screenpos.z, 1.7f - CGeneral::GetATanOfXY(screenpos.x-CCoronas::SunScreenX, screenpos.y-CCoronas::SunScreenY) + CClouds::ms_cameraRoll });
 			}
 		}
 	}

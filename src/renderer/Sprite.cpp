@@ -343,11 +343,11 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(const CSpritePlace &place, 
 }
 
 void
-CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float rotation)
+CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, const CSpriteShade &shade, const CSpriteTurn &turn)
 {
 	m_bFlushSpriteBufferSwitchZTest = 0;
-	float c = Cos(rotation);
-	float s = Sin(rotation);
+	float c = Cos(turn.rotation);
+	float s = Sin(turn.rotation);
 
 	float xs[4];
 	float ys[4];
@@ -371,7 +371,7 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, con
 		(place.z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
 		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*place.z);
 
-	AddSpriteToBuffer({ xs, ys, us, vs, screenz, place.z, recipz }, { shade.r, shade.g, shade.b, shade.intens, shade.a });
+	AddSpriteToBuffer({ xs, ys, us, vs, screenz, place.z, turn.recipz }, { shade.r, shade.g, shade.b, shade.intens, shade.a });
 }
 
 void
