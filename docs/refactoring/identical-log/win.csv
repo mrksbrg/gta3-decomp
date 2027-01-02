@@ -961,3 +961,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,E,C_PcSave::PopulateSlotInfo,src/save/PCSave.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/save/PCSave.cpp: ??_C@_0BA@DALNKFMP@SetSlotSaveDate@ is new; ??_C@_0BL@GKMDHGDL@C_PcSave?3?3PopulateSlotInfo@ is gone; C_PcSave::PopulateSlotInfo differs
 2027-01-02,,D,C_PcSave::PopulateSlotInfo,src/save/PCSave.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/save/PCSave.cpp: MarkSlotCorrupted is new; C_PcSave::PopulateSlotInfo differs
 2027-01-02,,E,C_PcSave::PopulateSlotInfo,src/save/PCSave.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/save/PCSave.cpp: C_PcSave::PopulateSlotInfo differs; ShowSaveDate is new
+2027-01-02,,E,SetSlotSaveDate,src/save/PCSave.cpp,refused,19.44.35215,d06a7ceb3560,"src/save/PCSave.cpp SetSlotSaveDate: `month` may be unset where WriteSaveDate() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2027-01-02,,E,SetSlotSaveDate,src/save/PCSave.cpp,identical,19.44.35215,d06a7ceb3560,
