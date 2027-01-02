@@ -1,3 +1,5 @@
+**FASTER TOOLS** (2027-01-02 12:10): take `tools/` from `campaign/win-01` again. The checks do the same as before, with fewer copies of the source.
+
 **THE OWNER'S RULES R, S, T, U, V AND W ARE ON FOR ALL LANES** (2027-01-02 11:00, the owner's decision of 2 January 2027 ("from now on")). Take `tools/` and the playbook from `campaign/win-01`.
 
 - **R, S and T: Recipe DD, Compared by a Program** (`compared.py`). R: near-twins become one function. S: a hard function is drawn anew. T: a switch or a comparison is asked another way, and the program tries every input. Two commits: first the program `docs/refactoring/compare/<file>.cpp`, then the step. The program finds no difference in any setting, notices at least 85 of 100 planted faults, and each one it misses has its line. Somebody who did not draw the step reads both functions in full (`--read-by-eye "..."`, always asked for). `AudioLogicScriptPlaces.cpp` stays out. A file without such a program stays a draft.
