@@ -27,7 +27,6 @@
 #include "MemoryHeap.h"
 
 #define isLine3(l, a, b, c) ((l[0] == a) && (l[1] == b) && (l[2] == c))
-#define isLine4(l, a, b, c, d) ((l[0] == a) && (l[1] == b) && (l[2] == c) && (l[3] == d))
 
 enum {
 	NONE,
@@ -59,99 +58,124 @@ SetupBigBuildings()
 	}
 }
 
-static void
-FindPathType(const char *pathTypeStr, int &pathType)
+// How far the reading of a file of object types has come
+struct ObjectTypeReader
 {
+	const char *line;
+	int section;
+	int mlo;
+	int pathIndex;	// -1: the next line is the header of a path
+	int pathId, pathType;	// set by the header
+};
+
+static void
+LoadPathHeaderLine(ObjectTypeReader &reader)
+{
+	char pathTypeStr[20];
+	reader.pathId = CFileLoader::LoadPathHeader(reader.line, pathTypeStr);
 	if(strcmp(pathTypeStr, "ped") == 0)
-		pathType = 1;
+		reader.pathType = 1;
 	else if(strcmp(pathTypeStr, "car") == 0)
-		pathType = 0;
+		reader.pathType = 0;
+	reader.pathIndex = 0;
 }
 
 static void
-LoadPathNode(const char *line, int id, int pathType, int &pathIndex)
+LoadPathNode(ObjectTypeReader &reader)
 {
-	if(pathType == 1)
-		CFileLoader::LoadPedPathNode(line, id, pathIndex);
-	else if(pathType == 0)
-		CFileLoader::LoadCarPathNode(line, id, pathIndex);
-	pathIndex++;
-	if(pathIndex == 12)
-		pathIndex = -1;
+	if(reader.pathType == 1)
+		CFileLoader::LoadPedPathNode(reader.line, reader.pathId, reader.pathIndex);
+	else if(reader.pathType == 0)
+		CFileLoader::LoadCarPathNode(reader.line, reader.pathId, reader.pathIndex);
+	reader.pathIndex++;
+	if(reader.pathIndex == 12)
+		reader.pathIndex = -1;
+}
+
+struct ObjectTypeSection
+{
+	const char *name;
+	int section;
+	void (*loadLine)(const char *line);	// nil: see LoadLineOfSection
+};
+
+static const ObjectTypeSection aSections[] = {
+	{ "objs", OBJS, nil },
+	{ "tobj", TOBJ, CFileLoader::LoadTimeObject },
+	{ "hier", HIER, CFileLoader::LoadClumpObject },
+	{ "cars", CARS, CFileLoader::LoadVehicleObject },
+	{ "peds", PEDS, CFileLoader::LoadPedObject },
+	{ "path", PATH, nil },
+	{ "2dfx", TWODFX, CFileLoader::Load2dEffect },
+};
+
+static void
+FindSection(ObjectTypeReader &reader)
+{
+	for(const ObjectTypeSection &row : aSections)
+		if(strncmp(reader.line, row.name, 4) == 0)
+			reader.section = row.section;
 }
 
 static void
-FindSection(const char *line, int &section)
+LoadLineOfTable(const ObjectTypeReader &reader)
 {
-	if(isLine4(line, 'o','b','j','s')) section = OBJS;
-	else if(isLine4(line, 't','o','b','j')) section = TOBJ;
-	else if(isLine4(line, 'h','i','e','r')) section = HIER;
-	else if(isLine4(line, 'c','a','r','s')) section = CARS;
-	else if(isLine4(line, 'p','e','d','s')) section = PEDS;
-	else if(isLine4(line, 'p','a','t','h')) section = PATH;
-	else if(isLine4(line, '2','d','f','x')) section = TWODFX;
+	for(const ObjectTypeSection &row : aSections)
+		if(row.section == reader.section)
+			row.loadLine(reader.line);
+}
+
+static void
+LoadLineOfSection(ObjectTypeReader &reader)
+{
+	switch(reader.section){
+	case OBJS:
+		if(isLine3(reader.line, 's','t','a'))
+			reader.mlo = CFileLoader::LoadMLO(reader.line);
+		else
+			CFileLoader::LoadObject(reader.line);
+		break;
+	case MLO:
+		CFileLoader::LoadMLOInstance(reader.mlo, reader.line);
+		break;
+	case PATH:
+		if(reader.pathIndex == -1)
+			LoadPathHeaderLine(reader);
+		else
+			LoadPathNode(reader);
+		break;
+	default:
+		LoadLineOfTable(reader);
+		break;
+	}
+}
+
+static void
+ReadObjectTypeLine(ObjectTypeReader &reader)
+{
+	if(reader.section == NONE)
+		FindSection(reader);
+	else if(isLine3(reader.line, 'e','n','d'))
+		reader.section = reader.section == MLO ? OBJS : NONE;
+	else
+		LoadLineOfSection(reader);
 }
 
 void
 CFileLoader::LoadObjectTypes(const char *filename)
 {
-	char *line;
 	int fd;
-	int section;
-	int pathIndex;
-	char pathTypeStr[20];
-	int id, pathType;
-	int mlo;
+	ObjectTypeReader reader;
 
-	section = NONE;
-	pathIndex = -1;
-	mlo = 0;
+	reader.section = NONE;
+	reader.pathIndex = -1;
+	reader.mlo = 0;
 	debug("Loading object types from %s...\n", filename);
 
 	fd = CFileMgr::OpenFile(filename, "rb");
-	for(line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)){
-		if(IsLineSkipped(line))
-			continue;
-
-		if(section == NONE){
-			FindSection(line, section);
-		}else if(isLine3(line, 'e','n','d')){
-			section = section == MLO ? OBJS : NONE;
-		}else switch(section){
-		case OBJS:
-			if(isLine3(line, 's','t','a'))
-				mlo = LoadMLO(line);
-			else
-				LoadObject(line);
-			break;
-		case MLO:
-			LoadMLOInstance(mlo, line);
-			break;
-		case TOBJ:
-			LoadTimeObject(line);
-			break;
-		case HIER:
-			LoadClumpObject(line);
-			break;
-		case CARS:
-			LoadVehicleObject(line);
-			break;
-		case PEDS:
-			LoadPedObject(line);
-			break;
-		case PATH:
-			if(pathIndex == -1){
-				id = LoadPathHeader(line, pathTypeStr);
-				FindPathType(pathTypeStr, pathType);
-				pathIndex = 0;
-			}else{
-				LoadPathNode(line, id, pathType, pathIndex);
-			}
-			break;
-		case TWODFX:
-			Load2dEffect(line);
-			break;
-		}
+	while((reader.line = CFileLoader::LoadLine(fd)) != nil){
+		if(!IsLineSkipped(reader.line))
+			ReadObjectTypeLine(reader);
 	}
 	CFileMgr::CloseFile(fd);
 

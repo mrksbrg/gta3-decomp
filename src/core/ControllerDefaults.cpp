@@ -176,6 +176,83 @@ void CControllerConfigManager::InitDefaultControlConfigMouse(CMouseControllerSta
 	}
 }
 
+// Which action belongs to which button, from the last button to the first
+struct ActionOfJoyButton
+{
+	uint32 button;
+	e_ControllerAction action;
+};
+
+// GIC USB Joystick, PS2 Gamepad ?
+static const ActionOfJoyButton aActionsOfPS2Gamepad[] = {
+	{ 16, GO_LEFT },
+	{ 15, GO_BACK },
+	{ 14, GO_RIGHT },
+	{ 13, GO_FORWARD },
+	{ 11, PED_LOOKBEHIND },
+	{ 11, TOGGLE_SUBMISSIONS },
+	{ 10, VEHICLE_HORN },
+	{ 9, CAMERA_CHANGE_VIEW_ALL_SITUATIONS },
+	{ 8, VEHICLE_HANDBRAKE },
+	{ 8, PED_LOCK_TARGET },
+	{ 7, PED_CENTER_CAMERA_BEHIND_PLAYER },
+	{ 7, VEHICLE_CHANGE_RADIO_STATION },
+	{ 6, PED_CYCLE_WEAPON_RIGHT },
+	{ 6, VEHICLE_LOOKRIGHT },
+	{ 5, PED_CYCLE_WEAPON_LEFT },
+	{ 5, VEHICLE_LOOKLEFT },
+	{ 4, VEHICLE_BRAKE },
+	{ 4, PED_JUMPING },
+	{ 4, PED_SNIPER_ZOOM_IN },
+	{ 3, VEHICLE_ACCELERATE },
+	{ 3, PED_SPRINT },
+	{ 3, PED_SNIPER_ZOOM_OUT },
+	{ 2, PED_FIREWEAPON },
+#ifdef BIND_VEHICLE_FIREWEAPON
+	{ 2, VEHICLE_FIREWEAPON },
+#endif
+	{ 1, VEHICLE_ENTER_EXIT },
+};
+
+static const ActionOfJoyButton aActionsOfJoypad[] = {
+	{ 16, GO_LEFT },
+	{ 15, GO_BACK },
+	{ 14, GO_RIGHT },
+	{ 13, GO_FORWARD },
+	{ 11, PED_LOOKBEHIND },
+	{ 11, TOGGLE_SUBMISSIONS },
+	{ 10, VEHICLE_HORN },
+	{ 9, CAMERA_CHANGE_VIEW_ALL_SITUATIONS },
+	{ 8, VEHICLE_HANDBRAKE },
+	{ 8, PED_LOCK_TARGET },
+	{ 7, PED_CENTER_CAMERA_BEHIND_PLAYER },
+	{ 7, VEHICLE_CHANGE_RADIO_STATION },
+	{ 6, PED_CYCLE_WEAPON_RIGHT },
+	{ 6, VEHICLE_LOOKRIGHT },
+	{ 5, PED_CYCLE_WEAPON_LEFT },
+	{ 5, VEHICLE_LOOKLEFT },
+	{ 4, VEHICLE_ENTER_EXIT },
+	{ 3, VEHICLE_BRAKE },
+	{ 3, PED_JUMPING },
+	{ 3, PED_SNIPER_ZOOM_IN },
+	{ 2, VEHICLE_ACCELERATE },
+	{ 2, PED_SPRINT },
+	{ 2, PED_SNIPER_ZOOM_OUT },
+	{ 1, PED_FIREWEAPON },
+#ifdef BIND_VEHICLE_FIREWEAPON
+	{ 1, VEHICLE_FIREWEAPON },
+#endif
+};
+
+static void
+BindJoyButtons(CControllerConfigManager *manager, const ActionOfJoyButton (&actions)[ARRAY_SIZE(aActionsOfJoypad)], uint32 above, uint32 last)
+{
+	for (uint32 i = 0; i < ARRAY_SIZE(actions); i++) {
+		if (actions[i].button > above && actions[i].button <= last)
+			manager->SetControllerKeyAssociatedWithAction(actions[i].action, actions[i].button, JOYSTICK);
+	}
+}
+
 void CControllerConfigManager::InitDefaultControlConfigJoyPad(uint32 buttons)
 {
 #ifdef XINPUT
@@ -196,13 +273,8 @@ void CControllerConfigManager::InitDefaultControlConfigJoyPad(uint32 buttons)
 
 	ms_padButtonsInited = btn;
 
-	#define IF_BTN_IN_RANGE(n) \
-		case n: \
-		if (n <= buttonMin) \
-			return;
 #else
-	#define IF_BTN_IN_RANGE(n) \
-		case n:
+	uint32 buttonMin = 0;
 #endif
 
 	// Now we use SDL Game Controller DB
@@ -213,107 +285,11 @@ void CControllerConfigManager::InitDefaultControlConfigJoyPad(uint32 buttons)
 	if (0)
 #endif
 	{
-		//GIC USB Joystick, PS2 Gamepad ?
-
-		switch (btn)
-		{
-		IF_BTN_IN_RANGE(16)
-			SetControllerKeyAssociatedWithAction(GO_LEFT,                           16, JOYSTICK);
-		IF_BTN_IN_RANGE(15)											                        
-			SetControllerKeyAssociatedWithAction(GO_BACK,                           15, JOYSTICK);
-		IF_BTN_IN_RANGE(14)											                        
-			SetControllerKeyAssociatedWithAction(GO_RIGHT,                          14, JOYSTICK);
-		IF_BTN_IN_RANGE(13)											                        
-			SetControllerKeyAssociatedWithAction(GO_FORWARD,                        13, JOYSTICK);
-		IF_BTN_IN_RANGE(12)													                
-		IF_BTN_IN_RANGE(11)													                
-			SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND,                    11, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS,                11, JOYSTICK);
-		IF_BTN_IN_RANGE(10)
-			SetControllerKeyAssociatedWithAction(VEHICLE_HORN,                      10, JOYSTICK);
-		IF_BTN_IN_RANGE(9)
-			SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS,  9, JOYSTICK);
-		IF_BTN_IN_RANGE(8)
-			SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE,                  8, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET,                    8, JOYSTICK);
-		IF_BTN_IN_RANGE(7)
-			SetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER,    7, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(VEHICLE_CHANGE_RADIO_STATION,       7, JOYSTICK);
-		IF_BTN_IN_RANGE(6)
-			SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT,             6, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT,                  6, JOYSTICK);
-		IF_BTN_IN_RANGE(5)
-			SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT,              5, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT,                   5, JOYSTICK);
-		/*******************************************************************************************/
-		IF_BTN_IN_RANGE(4)
-			SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE,                      4, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_JUMPING,                        4, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN,                 4, JOYSTICK);
-		IF_BTN_IN_RANGE(3)
-			SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE,                 3, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_SPRINT,                         3, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT,                3, JOYSTICK);
-		IF_BTN_IN_RANGE(2)
-			SetControllerKeyAssociatedWithAction(PED_FIREWEAPON,                     2, JOYSTICK);
-#ifdef BIND_VEHICLE_FIREWEAPON	
-			SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON,                 2, JOYSTICK);
-#endif
-		IF_BTN_IN_RANGE(1)
-			SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT,                 1, JOYSTICK);
-		/*******************************************************************************************/
-		}
+		BindJoyButtons(this, aActionsOfPS2Gamepad, buttonMin, btn);
 	}
 	else
 	{
-		switch (btn)
-		{
-		IF_BTN_IN_RANGE(16)
-			SetControllerKeyAssociatedWithAction(GO_LEFT,                           16, JOYSTICK);
-		IF_BTN_IN_RANGE(15)
-			SetControllerKeyAssociatedWithAction(GO_BACK,                           15, JOYSTICK);
-		IF_BTN_IN_RANGE(14)
-			SetControllerKeyAssociatedWithAction(GO_RIGHT,                          14, JOYSTICK);
-		IF_BTN_IN_RANGE(13)
-			SetControllerKeyAssociatedWithAction(GO_FORWARD,                        13, JOYSTICK);
-		IF_BTN_IN_RANGE(12)
-		IF_BTN_IN_RANGE(11)
-			SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND,                    11, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS,                11, JOYSTICK);
-		IF_BTN_IN_RANGE(10)
-			SetControllerKeyAssociatedWithAction(VEHICLE_HORN,                      10, JOYSTICK);
-		IF_BTN_IN_RANGE(9)
-			SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS,  9, JOYSTICK);
-		IF_BTN_IN_RANGE(8)
-			SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE,                  8, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET,                    8, JOYSTICK);
-		IF_BTN_IN_RANGE(7)
-			SetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER,    7, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(VEHICLE_CHANGE_RADIO_STATION,       7, JOYSTICK);
-		IF_BTN_IN_RANGE(6)
-			SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT,             6, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT,                  6, JOYSTICK);
-		IF_BTN_IN_RANGE(5)
-			SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT,              5, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT,                   5, JOYSTICK);
-		/*******************************************************************************************/
-		IF_BTN_IN_RANGE(4)
-			SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT,                 4, JOYSTICK);
-		IF_BTN_IN_RANGE(3)
-			SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE,                      3, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_JUMPING,                        3, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN,                 3, JOYSTICK);
-		IF_BTN_IN_RANGE(2)
-			SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE,                 2, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_SPRINT,                         2, JOYSTICK);
-			SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT,                2, JOYSTICK);
-		IF_BTN_IN_RANGE(1)
-			SetControllerKeyAssociatedWithAction(PED_FIREWEAPON,                     1, JOYSTICK);
-#ifdef BIND_VEHICLE_FIREWEAPON
-			SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON,                 1, JOYSTICK);
-#endif
-		/*******************************************************************************************/
-		}
+		BindJoyButtons(this, aActionsOfJoypad, buttonMin, btn);
 	}
 }
 

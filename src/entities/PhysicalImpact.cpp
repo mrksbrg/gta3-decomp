@@ -260,12 +260,89 @@ KeepMoving(CPhysical *B)
 		B->AddToMovingList();
 }
 
+// What becomes of a hit against a body that stands still
+enum eHitOfStatic
+{
+	HIT_MISSES,
+	HIT_IS_DONE,
+	HIT_MOVES_IT,
+};
+
+struct ImpulsesOfHit
+{
+	float *impulseA;
+	float *impulseB;
+};
+
+static eHitOfStatic
+IsStillStatic(CPhysical *B)
+{
+	return B->GetIsStatic() ? HIT_MISSES : HIT_MOVES_IT;
+}
+
+static eHitOfStatic
+HitStaticByPed(CPhysical *A, CPhysical *B, CColPoint &colpoint, const ImpulsesOfHit &impulses)
+{
+	float speedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
+	if(!(speedA < 0.0f))
+		return IsStillStatic(B);
+
+	if(B->IsObject()){
+		*impulses.impulseA = -speedA * A->m_fMass;
+		*impulses.impulseB = *impulses.impulseA;
+		if(!(*impulses.impulseA > ((CObject*)B)->m_fUprootLimit)){
+			TouchObject(A, B, colpoint, *impulses.impulseA);
+			return HIT_IS_DONE;
+		}
+		BreakOrMove(A, B, colpoint, *impulses.impulseA);
+	}else
+		LetGo(B);
+
+	if(B->bInfiniteMass){
+		*impulses.impulseA = -speedA * A->m_fMass;
+		*impulses.impulseB = 0.0f;
+		BounceOff(A, colpoint, *impulses.impulseA);
+		return HIT_IS_DONE;
+	}
+	return IsStillStatic(B);
+}
+
+static eHitOfStatic
+HitStaticByBody(CPhysical *A, CPhysical *B, CColPoint &colpoint, const ImpulsesOfHit &impulses)
+{
+	CObject *Bobj = (CObject*)B;
+	CVector pointposA = colpoint.point - A->GetPosition();
+	float speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
+	if(!(speedA < 0.0f))
+		return IsStillStatic(B);
+
+	if(B->IsObject()){
+		float eA = GetBounce(A);
+		*impulses.impulseA = eA * speedA * A->GetMass(pointposA, colpoint.normal);
+		*impulses.impulseB = *impulses.impulseA;
+
+		if(BreaksAtImpact({ A, B, Bobj, impulses.impulseA }, colpoint, pointposA))
+			return HIT_MISSES;
+
+		if(StaysInPlace({ A, B, Bobj, impulses.impulseA }, colpoint, pointposA))
+			return HIT_IS_DONE;
+	}else
+		LetGo(B);
+	return IsStillStatic(B);
+}
+
+static eHitOfStatic
+HitStatic(CPhysical *A, CPhysical *B, CColPoint &colpoint, const ImpulsesOfHit &impulses)
+{
+	if(A->bPedPhysics)
+		return HitStaticByPed(A, B, colpoint, impulses);
+	return HitStaticByBody(A, B, colpoint, impulses);
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
-	float eA, eB;
 	CPhysical *A = this;
-	CObject *Bobj = (CObject*)B;
 
 	bool ispedcontactA = false;
 	bool ispedcontactB = false;
@@ -276,51 +353,10 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 	float massFactorB;
 	massFactorB = GetMassFactorOfHitBody(A, B, ispedcontactB);
 
-	float speedA, speedB;
 	if(B->GetIsStatic()){
-		if(A->bPedPhysics){
-			speedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
-			if(speedA < 0.0f){
-				if(B->IsObject()){
-					impulseA = -speedA * A->m_fMass;
-					impulseB = impulseA;
-					if(impulseA > Bobj->m_fUprootLimit){
-						BreakOrMove(A, B, colpoint, impulseA);
-					}else{
-						TouchObject(A, B, colpoint, impulseA);
-						return true;
-					}
-				}else
-					LetGo(B);
-	
-				if(B->bInfiniteMass){
-					impulseA = -speedA * A->m_fMass;
-					impulseB = 0.0f;
-					BounceOff(A, colpoint, impulseA);
-					return true;
-				}
-			}
-		}else{
-			CVector pointposA = colpoint.point - A->GetPosition();
-			speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
-			if(speedA < 0.0f){
-				if(B->IsObject()){
-					eA = GetBounce(A);
-					impulseA = eA * speedA * A->GetMass(pointposA, colpoint.normal);
-					impulseB = impulseA;
-
-					if(BreaksAtImpact({ A, B, Bobj, &impulseA }, colpoint, pointposA))
-						return false;
-
-					if(StaysInPlace({ A, B, Bobj, &impulseA }, colpoint, pointposA))
-						return true;
-				}else
-					LetGo(B);
-			}
-		}
-	
-		if(B->GetIsStatic())
-			return false;
+		eHitOfStatic result = HitStatic(A, B, colpoint, { &impulseA, &impulseB });
+		if(result != HIT_MOVES_IT)
+			return result == HIT_IS_DONE;
 		KeepMoving(B);
 	}
 

@@ -102,139 +102,185 @@ RememberHorn(CPad *controller)
 	controller->bHornHistory[controller->iCurrHornHistory] = controller->GetHorn();
 }
 
+#ifdef GTA_PS2
+static void
+RecogniseController(CPad *pPad, int16 pad, int16 state)
+{
+	if (state != scePadStateStable && state != scePadStateFindCTP1)
+		return;
+	int16 id = scePadInfoMode(pad, 0, InfoModeCurID, 0);
+	if (id==0) return;
+
+	int16 ext_id = scePadInfoMode(pad, 0, InfoModeCurExID, 0);
+	if (ext_id>0) id = ext_id;
+
+	ChoosePhaseByController(pPad, id);
+}
+
+// Request Lock analog mode (asynchronous)
+static void
+RequestLock(CPad *pPad, int16 pad)
+{
+	if (scePadSetMainMode(pad, 0, 1, 3)==1) pPad->Phase++;
+}
+
+// Analog Contoller check valid (otherwise fail phase)
+static void
+CheckAndRequestLock(CPad *pPad, int16 pad)
+{
+	if (scePadInfoMode(pad, 0, InfoModeIdTable, -1)==0)
+	{
+		pPad->Phase = 99;
+		return;
+	}
+	pPad->Phase++;
+	RequestLock(pPad, pad);
+}
+
+// true: the controller was in one of these phases
+static bool
+LockAnalogMode(CPad *pPad, int16 pad)
+{
+	switch(pPad->Phase)
+	{
+	case 40: // Analog Controller (old dualshock)
+	case 50: // DualShock 2 Controller
+		CheckAndRequestLock(pPad, pad);
+		return true;
+	case 41:
+	case 51:
+		RequestLock(pPad, pad);
+		return true;
+	case 42: // Analog controller: Check state of previous request
+		FinishLockRequest(pPad, pad, 0);
+		return true;
+	case 52: // Analog controller: Check state of previous request
+		FinishLockRequest(pPad, pad, 70);
+		return true;
+	default:
+		return false;
+	}
+}
+
+static void
+ChoosePhaseByPressure(CPad *pPad, int16 pad)
+{
+	pPad->Phase = scePadInfoPressMode(pad, 0)==1 ? 76 : 99;
+}
+
+static void
+RequestPressure(CPad *pPad, int16 pad)
+{
+	if (scePadEnterPressMode(pad, 0)==1) pPad->Phase++;
+}
+
+// true: the controller was in one of these phases
+static bool
+SetUpPressureAndMotors(CPad *pPad, int16 pad)
+{
+	switch(pPad->Phase)
+	{
+	case 70: // DualShock 2 check pressure sensitive possible
+		ChoosePhaseByPressure(pPad, pad);
+		return true;
+	case 76: // DualShock2 enable pressure sensitive mode (asynchronous function)
+		RequestPressure(pPad, pad);
+		return true;
+	case 77: // Dualshock2 check status of request pressure sensitive mode
+		FinishPressureRequest(pPad, pad);
+		return true;
+	case 80: // Set motors
+		AlignMotors(pPad, pad);
+		return true;
+	case 81:
+		FinishSettingMotors(pPad, pad);
+		return true;
+	default:
+		return false;
+	}
+}
+
+// false: what was read is no good, and the update ends here
+static bool
+ReadReadyController(CPad *pPad, int16 pad, int16 state)
+{
+	unsigned char rdata[32];
+
+	if ( state != scePadStateStable && state != scePadStateFindCTP1 )
+		return true;
+
+	UpdateShake(pPad, pad);
+
+	if (scePadRead( pad, 0, rdata )==0)
+	{
+		pPad->NewState.Clear();
+		return true;
+	}
+
+	if ((rdata[0] == 0))
+	{
+		ReadController(pPad, pad, rdata);
+
+		if ( pPad->NewState.IsAnyButtonPressed() )
+			pPad->LastTimeTouched = CTimer::GetTimeInMilliseconds();
+
+		return true;
+	}
+
+	RememberHorn(pPad);
+	pPad->NewState.Clear();
+	return false;
+}
+
+static bool
+PassPhase(CPad *pPad, int16 pad, int16 state)
+{
+	if (pPad->Phase == 0)
+	{
+		RecogniseController(pPad, pad, state);
+		return true;
+	}
+	if (LockAnalogMode(pPad, pad) || SetUpPressureAndMotors(pPad, pad))
+		return true;
+	return ReadReadyController(pPad, pad, state);
+}
+
+static void
+EndDemoMode(void)
+{
+	if ( !CPad::bDisplayNoControllerMessage )
+		CGame::bDemoMode = false;
+}
+
+// false: the update ends here
+static bool
+UpdateFromPS2Controller(CPad *pPad, int16 pad)
+{
+	if(pad != 0)
+		CPad::bObsoleteControllerMessage = false;
+
+	int16 state = scePadGetState(pad, 0);
+
+	if (!PassPhase(pPad, pad, state))
+		return false;
+
+	if ( pad == 0 )
+		UpdateNoControllerMessage(pPad, state);
+
+	RememberHorn(pPad);
+
+	EndDemoMode();
+	return true;
+}
+#endif
+
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
 
 #ifdef GTA_PS2
-	if(pad != 0)
-		bObsoleteControllerMessage = false;
-
-	//int iPressureBtn;
-	int i;
-	int16 id;
-	int16 ext_id=0;
-	int16 state;
-	unsigned short tpad;
-	unsigned char rdata[32];
-
-	state = scePadGetState(pad, 0);
-
-	switch(Phase)
-	{
-	case 0:
-		if (state != scePadStateStable && state != scePadStateFindCTP1)
-			break;
-		id = scePadInfoMode(pad, 0, InfoModeCurID, 0);
-		if (id==0) break;
-
-		ext_id = scePadInfoMode(pad, 0, InfoModeCurExID, 0);
-		if (ext_id>0) id = ext_id;
-
-		ChoosePhaseByController(this, id);
-		break;
-
-		// Analog Controller (old dualshock)
-	case 40: // Analog Contoller check valid (otherwise fail phase)
-		if (scePadInfoMode(pad, 0, InfoModeIdTable, -1)==0)
-		{
-			Phase = 99;
-			break;
-		}
-		Phase++;
-
-	case 41: // Analog controller: Request Lock analog mode (asynchronous)
-		if (scePadSetMainMode(pad, 0, 1, 3)==1) Phase++;
-		break;
-
-	case 42: // Analog controller: Check state of previous request
-		FinishLockRequest(this, pad, 0);
-		break;
-
-		// DualShock 2 Controller
-	case 50: // Analog Contoller check valid (otherwise fail phase)
-		if (scePadInfoMode(pad, 0, InfoModeIdTable, -1)==0)
-		{
-			Phase = 99;
-			break;
-		}
-		Phase++;
-
-	case 51: // Analog controller: Request Lock analog mode (asynchronous)
-		if (scePadSetMainMode(pad, 0, 1, 3)==1) Phase++;
-		break;
-
-	case 52: // Analog controller: Check state of previous request
-		FinishLockRequest(this, pad, 70);
-		break;
-
-	case 70: // DualShock 2 check pressure sensitive possible
-		if (scePadInfoPressMode(pad, 0)==1)
-		{
-			Phase = 76;
-			break;
-		}
-		Phase = 99;
-		break;
-
-	case 76: // DualShock2 enable pressure sensitive mode (asynchronous function)
-		if (scePadEnterPressMode(pad, 0)==1) Phase++;
-		break;
-
-	case 77: // Dualshock2 check status of request pressure sensitive mode
-		FinishPressureRequest(this, pad);
-		break;
-
-		// DualShock 2 Controller
-	case 80: // Set motors
-		AlignMotors(this, pad);
-		break;
-
-
-	case 81:
-		FinishSettingMotors(this, pad);
-
-		break;
-
-	default:
-		if ( state == scePadStateError ) break;
-
-		if ( state == scePadStateStable || state == scePadStateFindCTP1 )
-		{
-			UpdateShake(this, pad);
-
-			if (scePadRead( pad, 0, rdata )==0)
-			{
-				NewState.Clear();
-				break;
-			}
-
-			if ((rdata[0] == 0))
-			{
-				ReadController(this, pad, rdata);
-
-				if ( NewState.IsAnyButtonPressed() )
-					LastTimeTouched = CTimer::GetTimeInMilliseconds();
-
-				break;
-			}
-
-			RememberHorn(this);
-			NewState.Clear();
-			return;
-		}
-		break;
-	}
-
-	if ( pad == 0 )
-	{
-		UpdateNoControllerMessage(this, state);
-	}
-
-	RememberHorn(this);
-
-	if ( !bDisplayNoControllerMessage )
-		CGame::bDemoMode = false;
+	if (!UpdateFromPS2Controller(this, pad))
+		return;
 #endif
 
 #ifdef GTA_PC_CONTROLS
