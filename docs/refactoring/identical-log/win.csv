@@ -967,3 +967,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,FF,ReadTweakValueLine,src/extras/custompipes.cpp src/extras/custompipes.h,refused,19.44.35215,d06a7ceb3560,src/extras/custompipes.h:31 is outside functions and no plain declaration: struct TweakPlace
 2027-01-02,,DD,LacksWordsForCar,src/audio/PolRadioSuspect.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/PolRadioSuspect.cpp:216 is outside functions and no plain declaration: #ifdef FIX_BUGS
 2027-01-02,,DD,AddBrightLight,src/renderer/SpecialFXLights.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/SpecialFXLights.cpp:130 is outside functions and no plain declaration: #define FLICKER (-1)
+2027-01-02,,DD,CCollision::TestLineOfSight,src/collision/CollisionTestLine.cpp,refused,19.44.35215,d06a7ceb3560,src/collision/CollisionTestLine.cpp:62 is outside functions and no plain declaration: #ifndef VU_COLLISION
