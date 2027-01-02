@@ -139,6 +139,16 @@ UpdatePlayersVehicleSound(cAudioManager *self, CPlayerPed *playerPed)
 	}
 }
 
+#ifdef GTA_PS2
+static void
+ReloadFrontEndBank(void)
+{
+	int8 isBankLoaded = SampleManager.IsSampleBankLoaded(SFX_BANK_FRONT_END_MENU);
+	if (isBankLoaded != -1 && isBankLoaded == LOADING_STATUS_NOT_LOADED) // what a useless -1 check
+		SampleManager.LoadSampleBank(SFX_BANK_FRONT_END_MENU);
+}
+#endif
+
 void
 cAudioManager::ProcessSpecial()
 {
@@ -155,9 +165,7 @@ cAudioManager::ProcessSpecial()
 		}
 #ifdef GTA_PS2
 		else {
-			int8 isBankLoaded = SampleManager.IsSampleBankLoaded(SFX_BANK_FRONT_END_MENU);
-			if (isBankLoaded != -1 && isBankLoaded == LOADING_STATUS_NOT_LOADED) // what a useless -1 check
-				SampleManager.LoadSampleBank(SFX_BANK_FRONT_END_MENU);
+			ReloadFrontEndBank();
 		}
 #endif
 	} else {
