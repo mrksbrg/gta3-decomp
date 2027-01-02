@@ -855,4 +855,4 @@ mac-853,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:37,66703f0823,9.
 mac-854,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:39,53afe47534,9.27,2,2027-01-02 05:41,651505f2d6,9.31,kept,
 mac-855,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:42,a075d77e95,9.35,2,2027-01-02 05:44,1ad33388ae,9.36,kept,
 mac-856,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:44,8f6b0d20e4,9.36,2,2027-01-02 05:46,4161a72e09,9.37,kept,
-mac-857,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:47,0c5f9fde43,9.37,,,,,open,
+mac-857,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:47,0c5f9fde43,9.37,1,2027-01-02 05:49,65e6b35d96,8.83,undone,
