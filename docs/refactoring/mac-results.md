@@ -1,3 +1,7 @@
+**COMPARING PROGRAMS: TAKE THE NEW `compared.py`** (2027-01-02 14:35) before you run one on Windows: a run gets 1 GB of memory at most now. A planted fault in a loop can make the log of a program grow without end. Please also let your own programs stop by themselves (`if(lg->size()>100000)exit(3);` in the function that writes the log), and mark log functions as `__declspec(noinline)` if the compiler takes long.
+
+**FOUR FILES OF YOURS ARE WITH LANE WIN** (2027-01-02 13:04), while you are paused (`backlog.csv`): `PadReconcile.cpp`, `CollisionModels.cpp`, `AudioLogicPed.cpp` and `PickupEffects.cpp`. They are not on your list. I draw them anew under the rules R and S (Recipe DD); please draw no steps there.
+
 **FASTER TOOLS** (2027-01-02 12:10): take `tools/` from `campaign/win-01` again. The checks do the same as before, with fewer copies of the source.
 
 **THE OWNER'S RULES R, S, T, U, V AND W ARE ON FOR ALL LANES** (2027-01-02 11:00, the owner's decision of 2 January 2027 ("from now on")). Take `tools/` and the playbook from `campaign/win-01`.

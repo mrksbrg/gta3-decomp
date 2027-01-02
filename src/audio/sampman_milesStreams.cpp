@@ -266,42 +266,47 @@ struct StartOfMP3s
 	uint8 nStream;
 };
 
+// Both return FALSE if there is no song at all
+static bool8
+TryCurrentMP3(const StartOfMP3s &start, uint32 &position, bool8 &bPlays)
+{
+	tMP3Entry *e;
+	if ( !FindCurrentMP3(start.nPos, position, e) )
+		return FALSE;
+
+	bPlays = ResumeMP3(start.filename, e, start.nStream, position);
+	return TRUE;
+}
+
+static bool8
+TryNextMP3(const StartOfMP3s &start, bool8 &bPlays)
+{
+	tMP3Entry *mp3;
+	if ( !FindNextMP3(mp3) )
+		return FALSE;
+
+	bPlays = PlayMP3FromStart(start.filename, mp3, start.nStream);
+	return TRUE;
+}
+
 static bool8
 PlayMP3s(const StartOfMP3s &start, uint32 &position, uint8 &nFile)
 {
-	uint32 i = 0;
+	// Just switched to MP3 player: resume, and if that fails, start playing from another song
+	bool8 bPlays = FALSE;
+	bool8 bFound = _bIsMp3Active ? TryNextMP3(start, bPlays) : TryCurrentMP3(start, position, bPlays);
 
-	do
+	for ( uint32 i = 1; bFound && !bPlays && i < nNumMP3s; i++ )
 	{
-		// Just switched to MP3 player
-		if ( !_bIsMp3Active && i == 0 )
-		{
-			tMP3Entry *e;
-			if ( !FindCurrentMP3(start.nPos, position, e) )
-			{
-				nFile = 0;
-				return FALSE;
-			}
-			
-			if ( ResumeMP3(start.filename, e, start.nStream, position) )
-				return TRUE;
-			// fall through, start playing from another song
-		} else {
-			tMP3Entry *mp3;
-			if ( !FindNextMP3(mp3) )
-			{
-				nFile = 0;
-				_bIsMp3Active = FALSE;
-				return FALSE;
-			}
-			if ( PlayMP3FromStart(start.filename, mp3, start.nStream) )
-				return TRUE;
-
-		}
 		_bIsMp3Active = FALSE;
+		bFound = TryNextMP3(start, bPlays);
 	}
-	while ( ++i < nNumMP3s );
-	position = 0;
+	if ( bPlays )
+		return TRUE;
+
+	_bIsMp3Active = FALSE;
+	if ( bFound )
+		position = 0;
 	nFile = 0;
 	return FALSE;
 }

@@ -1,5 +1,6 @@
 """compared.py: a program that compares the old and the new functions as a proof. No compiler is needed here."""
 import os
+import subprocess
 import sys
 import unittest
 
@@ -124,6 +125,20 @@ class Faults(unittest.TestCase):
     def test_a_file_that_stays_out(self):
         bad = compared.check({"src/audio/AudioLogicScriptPlaces.cpp": ("", "")})[0][1]
         self.assertIn("is not under this rule", bad)
+
+    def test_a_limit_for_the_memory(self):
+        """Takes twice what it may have, and no more, so that it does no harm if the limit fails"""
+        take = lambda n: [sys.executable, "-c", "x = bytearray(%d << 20); print('same: all of it')" % n]  # noqa: E731
+        enough = compared.limited(take(20), ".", 60, 300 << 20)
+        self.assertEqual((enough.returncode, enough.stdout.strip()), (0, b"same: all of it"))
+        if os.name == "nt":
+            r = compared.limited(take(600), ".", 60, 300 << 20)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertNotIn(b"same", r.stdout)
+
+    def test_a_limit_for_the_time(self):
+        with self.assertRaises(subprocess.TimeoutExpired):
+            compared.limited([sys.executable, "-c", "import time; time.sleep(30)"], ".", 1)
 
     def test_no_crash_reports(self):
         compared.no_crash_reports()
