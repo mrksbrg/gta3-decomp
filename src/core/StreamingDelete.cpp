@@ -49,127 +49,36 @@ DeleteFarAwayRwObjectsInSector(int x, int y)
 	CStreaming::DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
 }
 
-static void
-DeleteFarAwayRwObjectsInColumn(int x, int r)
+static bool
+IsSectorOnMap(int x, int y)
 {
-	int y, i;
-
-	for(i = -r; i <= r; i++){
-		y = CStreaming::ms_oldSectorY + i;
-		if(y < 0)
-			continue;
-		if(y >= NUMSECTORS_Y)
-			break;
-
-		DeleteFarAwayRwObjectsInSector(x, y);
-	}
+	return x >= 0 && x < NUMSECTORS_X && y >= 0 && y < NUMSECTORS_Y;
 }
 
+// side is 1 for the sectors in the east or north of the old one, and -1 for those in the west or south
 static void
-DeleteFarAwayRwObjectsInRow(int y, int r)
+DeleteRwObjectsLeftBehind(bool alongX, int side)
 {
-	int x, i;
-
-	for(i = -r; i <= r; i++){
-		x = CStreaming::ms_oldSectorX + i;
-		if(x < 0)
-			continue;
-		if(x >= NUMSECTORS_X)
-			break;
-
-		DeleteFarAwayRwObjectsInSector(x, y);
-	}
-}
-
-static void
-DeleteRwObjectsLeftInTheEast()
-{
-	int r, x;
+	int r, i;
+	int x, y;
 
 	for(r = 2; r <= 10; r++){
-		x = CStreaming::ms_oldSectorX + r;
-		if(x < 0)
-			continue;
-		if(x >= NUMSECTORS_X)
-			break;
-
-		DeleteFarAwayRwObjectsInColumn(x, r);
-	}
-}
-
-static void
-DeleteRwObjectsLeftInTheNorth()
-{
-	int r, y;
-
-	for(r = 2; r <= 10; r++){
-		y = CStreaming::ms_oldSectorY + r;
-		if(y < 0)
-			continue;
-		if(y >= NUMSECTORS_Y)
-			break;
-
-		DeleteFarAwayRwObjectsInRow(y, r);
-	}
-}
-
-static void
-DeleteRwObjectsLeftInTheWest()
-{
-	int r, x;
-
-	for(r = 2; r <= 10; r++){
-		x = CStreaming::ms_oldSectorX - r;
-		if(x < 0)
-			break;
-		if(x >= NUMSECTORS_X)
-			continue;
-
-		DeleteFarAwayRwObjectsInColumn(x, r);
-	}
-}
-
-static void
-DeleteRwObjectsLeftInTheSouth()
-{
-	int r, y;
-
-	for(r = 2; r <= 10; r++){
-		y = CStreaming::ms_oldSectorY - r;
-		if(y < 0)
-			break;
-		if(y >= NUMSECTORS_Y)
-			continue;
-
-		DeleteFarAwayRwObjectsInRow(y, r);
-	}
-}
-
-static void
-MoveOldSectorEastOrWest(int posx)
-{
-	while(posx != CStreaming::ms_oldSectorX){
-		if(posx < CStreaming::ms_oldSectorX){
-			DeleteRwObjectsLeftInTheEast();
-			CStreaming::ms_oldSectorX--;
-		}else{
-			DeleteRwObjectsLeftInTheWest();
-			CStreaming::ms_oldSectorX++;
+		for(i = -r; i <= r; i++){
+			x = CStreaming::ms_oldSectorX + (alongX ? side*r : i);
+			y = CStreaming::ms_oldSectorY + (alongX ? i : side*r);
+			if(IsSectorOnMap(x, y))
+				DeleteFarAwayRwObjectsInSector(x, y);
 		}
 	}
 }
 
 static void
-MoveOldSectorNorthOrSouth(int posy)
+MoveOldSector(int32 &oldSector, int pos, bool alongX)
 {
-	while(posy != CStreaming::ms_oldSectorY){
-		if(posy < CStreaming::ms_oldSectorY){
-			DeleteRwObjectsLeftInTheNorth();
-			CStreaming::ms_oldSectorY--;
-		}else{
-			DeleteRwObjectsLeftInTheSouth();
-			CStreaming::ms_oldSectorY++;
-		}
+	while(pos != oldSector){
+		int step = pos < oldSector ? -1 : 1;
+		DeleteRwObjectsLeftBehind(alongX, -step);
+		oldSector += step;
 	}
 }
 
@@ -194,9 +103,9 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 	//          X X
 	//            X
 
-	MoveOldSectorEastOrWest(posx);
+	MoveOldSector(ms_oldSectorX, posx, true);
 
-	MoveOldSectorNorthOrSouth(posy);
+	MoveOldSector(ms_oldSectorY, posy, false);
 }
 
 static void
@@ -227,7 +136,6 @@ CStreaming::DeleteRwObjectsAfterDeath(const CVector &pos)
 {
 	int ix, iy;
 	int x, y;
-	CSector *sect;
 
 	ix = CWorld::GetSectorIndexX(pos.x);
 	iy = CWorld::GetSectorIndexY(pos.y);
@@ -236,13 +144,7 @@ CStreaming::DeleteRwObjectsAfterDeath(const CVector &pos)
 		for(y = 0; y < NUMSECTORS_Y; y++)
 			if(Abs(ix - x) > 3.0f &&
 			   Abs(iy - y) > 3.0f){
-				sect = CWorld::GetSector(x, y);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_OBJECTS_OVERLAP]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
-				DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES_OVERLAP]);
+				DeleteAllRwObjectsInSector(x, y);
 			}
 }
 
