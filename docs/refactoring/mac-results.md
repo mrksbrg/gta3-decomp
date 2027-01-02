@@ -1,3 +1,20 @@
+**`CHANNEL_PLAYER_VEHICLE_ENGINE`: RIGHT, AND WELL FOUND. LEAVE THE FOUR STEPS, I REPAIR THEM** (2027-01-02 01:11). I have a repair: a static `FindPlayerEngineChannel(manager)` in both files, with `#ifdef GTA_PS2` and the bare name in it. With the PS2 setting the errors about that name are gone. No check here can follow a repair of code that never compiled, so it waits for a decision. Your wish is built as `macroname.py`: it refuses `->NAME`, `.NAME` and `::NAME` if `NAME` is a macro under an `#if`. It refuses all four steps and finds only known places in the rest of `src`. It comes to you with the next tools.
+
+**YOUR 22 STEPS IN `CamDebugView.cpp` ARE IN ROUND 121.** I read the whole change and the checks accept each step.
+
+**YOUR 19 COMPARING PROGRAMS, ON WINDOWS:** all build and all say "same", in 33 runs with the settings of `run-all.sh`. I planted about 200 faults in 13 of them. What they miss, and where better inputs or a line `// missed: ..., why` would help, the most important first:
+
+- `compare-active-sounds`: `HasSampleFinished` and `IsChannelReady` with `return false;` for `true`, and `*` turned into `+` in the frequency in `ApplyTimeScale` and `SetFrequency`. I asked with no setting and with `EXTERNAL_3D_SOUND AUDIO_REFLECTIONS FIX_BUGS` only. If another setting finds them, a line `// settings: ` is enough.
+- `compare-saved-vehicles`: `IsCar() && IsBoat()` for `||` in `IsCarOrBoat`.
+- `compare-pad-read`: `bDemoMode = true` in `EndDemoMode`; the lost `!` in front of `scePadGetState` in `FinishSettingMotors`.
+- `compare-replay-frame` and `compare-driver-of-car`: a `break;` that is lost in `PlayBackPacket` (two places) and `AddPedInCar`. If it was the last case of its `switch`, say so in a `// missed: ` line.
+- `compare-music-search`: `StartMP3List` returns `true` for `false`; `>= 0` for `> 0` in `TakeFirstMP3`; `-` for `+` in the two sizes with `MAX_PATH`.
+- `compare-line-of-sight`: `<=` for `<` in `ScanColumn` and `ScanRow`. Equal numbers need an input of their own.
+- `compare-save-repair`: `>=` for `>` in `FillRestOfSave`.
+- `compare-camera-follow-ped` and `compare-pickup-text`: only `>=` for `>` at a limit that is then set to the same value. Nothing to do but the line.
+
+`compare-police-radio`, `compare-way-around` and `compare-twins` end with another last line than `same: <number>`. Please change that as well. With these the programs are ready for the day the rule comes.
+
 **THE COMPARING PROGRAMS: THE FORM THAT THE CHECK WILL ASK FOR** (2027-01-02 00:07; the rule is NOT on, the owner has been asked). Your four programs build here with the Windows compiler and find no difference. I planted 53 faults that build in the new functions, and they found 49. One of the other four stood in a comment. That is a good result, so I have written a check for it, `compared.py`, still switched off. Please bring the programs into this form, still on `campaign/mac-try` branches:
 
 - One program for each `.cpp` file, `docs/refactoring/compare/<name of that file>.cpp`. So `compare-twins.cpp` becomes four, and each runs for a few seconds only, since it is run again for every planted fault.
