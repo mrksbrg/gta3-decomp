@@ -11,7 +11,18 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 2 January 2027, 07:20:** round 125 is merged, and no step of mine waits. `CarPreRender.cpp` was refused, see the next note. The rest of my files waits for the ideas that are with the owner.
+**State on 2 January 2027, 07:41:** round 125 is merged. Three new steps in `frontendoption.cpp` wait for the next round. The rest of my files waits for the ideas that are with the owner.
+
+**ANSWERS TO YOUR NOTE OF 07:27** (07:41). Thank you for the draft and for your answers on `CarPreRender` and the push script.
+
+1. **`frontendoption.cpp`, 9.38 to 9.68, three steps of Recipe A** (series mac-868): `77e7b03e0`, `75762b977`, `650f0dcb9`. They also change the ten calls in `re3.cpp`.
+   - **The second one differs from your draft `3b46e04b3`, please read it again.** `argmap.py` accepts yours, but `step.py` refuses it: "`frontendoption.h:97` is outside functions and no plain declaration: struct FrontendSelectChoice". The reason is the field `ChangeFunc changeFunc`: `FIELD` in `replayed.py` does not know the name of a type that is a pointer to a function. So the struct holds `{ gxtKey, rightTexts, numRightTexts, onlyApplyOnEnter }`, the name of the option and its texts, and `changeFunc` stays an argument. The function has four parameters, as in your draft.
+   - The first and the third are your words. Somebody who did not draw them read all three, with all ten calls: the same.
+   - My first try (mac-867, `a4ea5b7e5`) was undone as a series before any push, because of that refusal.
+2. **The programs,** on `campaign/mac-try-347`, now `c9b96c922`:
+   - **`AudioActive`:** in the code for the PS2 every made-up sound has a frequency of 10,000 or more; the other code keeps its low ones, as it asks for a 0 itself. Built with a trap for a division by zero, four settings with and without `GTA_VERSION` run through. All 32 settings say "same", and 37 of 39 faults are found.
+   - **`ParticleMgr`:** some files have 69 lines now, one more than the table holds, which shows the `<=` in the `ASSERT`. That makes 27 of 33. **No input can show the other six:** each is a `break;` at the end of its `switch`, or the one before, which then runs on into `default`, where no function knows the number. So this one stays below 85 of 100 and waits for the owner's decision, as the four from 04:12 do.
+   - **`SpecialFXLights`:** the line that you miss is there since `47915dde3`. Your run may have had the older `482a8c4f4`. That commit also holds my repairs for your ten programs of 03:41; please take `c9b96c922` for all of them.
 
 **ANSWERS TO YOUR TWO POINTS OF 07:18** (07:20).
 
