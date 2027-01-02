@@ -131,6 +131,13 @@ SetSlotSaveDate(int i, const SYSTEMTIME &saveDateTime)
 	AsciiToUnicode(date, SlotSaveDate[i]);
 }
 
+static void
+MarkSlotCorrupted(int i)
+{
+	CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), i + 1, -1, -1, -1, -1, -1, SlotFileName[i]);
+	Slots[i + 1] = SLOT_CORRUPTED;
+}
+
 void
 C_PcSave::PopulateSlotInfo()
 {
@@ -164,16 +171,14 @@ C_PcSave::PopulateSlotInfo()
 if (CheckDataNotCorrupt(i, savename)) {
 #ifdef FIX_INCOMPATIBLE_SAVES
 			if (!FixSave(i, GetSaveType(savename))) {
-				CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), i + 1, -1, -1, -1, -1, -1, SlotFileName[i]);
-				Slots[i + 1] = SLOT_CORRUPTED;
+				MarkSlotCorrupted(i);
 				continue;
 			}
 #endif
 			SetSlotSaveDate(i, header.SaveDateTime);
 
 		} else {
-			CMessages::InsertNumberInString(TheText.Get("FEC_SLC"), i + 1, -1, -1, -1, -1, -1, SlotFileName[i]);
-			Slots[i + 1] = SLOT_CORRUPTED;
+			MarkSlotCorrupted(i);
 		}
 	}
 }
