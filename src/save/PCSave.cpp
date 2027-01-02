@@ -138,6 +138,23 @@ MarkSlotCorrupted(int i)
 	Slots[i + 1] = SLOT_CORRUPTED;
 }
 
+static void
+ShowSaveDate(int i, char *savename, const SYSTEMTIME &saveDateTime)
+{
+	if (CheckDataNotCorrupt(i, savename)) {
+#ifdef FIX_INCOMPATIBLE_SAVES
+		if (!FixSave(i, GetSaveType(savename))) {
+			MarkSlotCorrupted(i);
+			return;
+		}
+#endif
+		SetSlotSaveDate(i, saveDateTime);
+
+	} else {
+		MarkSlotCorrupted(i);
+	}
+}
+
 void
 C_PcSave::PopulateSlotInfo()
 {
@@ -168,17 +185,6 @@ C_PcSave::PopulateSlotInfo()
 		if(!(Slots[i + 1] == SLOT_OK))
 			continue;
 
-if (CheckDataNotCorrupt(i, savename)) {
-#ifdef FIX_INCOMPATIBLE_SAVES
-			if (!FixSave(i, GetSaveType(savename))) {
-				MarkSlotCorrupted(i);
-				continue;
-			}
-#endif
-			SetSlotSaveDate(i, header.SaveDateTime);
-
-		} else {
-			MarkSlotCorrupted(i);
-		}
+		ShowSaveDate(i, savename, header.SaveDateTime);
 	}
 }
