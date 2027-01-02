@@ -1,6 +1,10 @@
 // The old and the new TestLineOfSight side by side: same models, and every test that they ask for compared. -DVU_COLLISION: the half for the vector unit
 // settings: FIX_BUGS, VU_COLLISION
 // drawn: src/collision/CollisionTestLine.cpp a8da82ee6 80a1f1f8a
+// missed: CCollision::TestLineOfSight: `+` for `*` in `CColLine newline(matTransform * line.p0, matTransform * line.p1);`, it builds in no setting that holds this line
+// missed: TestLineAgainstTriangles: `+` for `*` in `LineToTriangleCollisionCompressed(*(CVuVector*)&newline.p0, *(CVuVector*)&newline.p1, vutri);`, it builds in no setting that holds this line
+// missed: UnpackTriangle: `+` for `*` in `CColTriangle *tri = &model.triangles[i];`, it builds in no setting that holds this line
+// missed: CCollision::TestLineOfSight: `+` for `*` in `const CColLine &newline = *(CColLine*)ends;`, it builds in no setting that holds this line
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

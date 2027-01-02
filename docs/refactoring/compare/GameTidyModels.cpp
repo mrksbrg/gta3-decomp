@@ -1,5 +1,7 @@
 // The old and the new mover of model memory side by side: every block that is moved, in order, also when only one may move
 // settings: GTA_VERSION
+// not compared under: USE_CUSTOM_ALLOCATOR, without it the file holds none of these functions
+// not compared under: THIS_IS_COMPATIBLE_WITH_GTA3_RW31, without it MoveArraysOfGeometry is not there, and the other changed functions do not ask for it
 // drawn: src/core/GameTidyModels.cpp c4e241ee7 7f8576277
 #include <cstdio>
 #include <cstdint>

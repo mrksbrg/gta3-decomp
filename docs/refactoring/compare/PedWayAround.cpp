@@ -1,5 +1,7 @@
 // The old and the new ways of a ped around an object side by side: every state of the four corners, with the doors and the angles at the edges
 // drawn: src/peds/PedWayAround.cpp a8da82ee6 af4f3ed61
+// missed: IsAtRightSide: `<` for `<=` in `return (side.angleDiffBtwObjCenterAndForward <= 0.0f || side.objUpsideDown) && (side.angleDiffBtwObjCenterAndForward < 0.0f || !side.objUpsideDown);`, at an angle of 0 the other side is the front, and that is asked for before
+// missed: IsAtRightSide: ` <= ` for ` < ` in `return (side.angleDiffBtwObjCenterAndForward <= 0.0f || side.objUpsideDown) && (side.angleDiffBtwObjCenterAndForward < 0.0f || !side.objUpsideDown);`, at an angle of 0 the other side is the front, and that is asked for before
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -62,18 +64,7 @@ IsRightDoor(uint32 door)
 	return door == CAR_DOOR_RF || door == CAR_DOOR_RR;
 }
 
-static bool
-IsBackDoor(uint32 door)
-{
-	return door == CAR_DOOR_LR || door == CAR_DOOR_RR;
-}
 
-static bool
-IsWayAround(CPed *ped, float angleToFaceObjCenter, int walkAroundType, int otherType)
-{
-	return ped->m_walkAroundType == walkAroundType || ped->m_walkAroundType == otherType
-		|| !ped->m_walkAroundType && CGeneral::LimitRadianAngle(ped->m_fRotationDest - angleToFaceObjCenter) > 0.0f;
-}
 
 static bool
 IsBlockedAt(int entityOnCorner, int entityOnOther1, int entityOnOther2)
@@ -175,51 +166,10 @@ ChooseWayAround(CPed *ped, const PedAtObject &side)
 	}
 }
 
-static void
-HeadPastRightCorner(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
-{
-	ped->m_fRotationDest = CGeneral::LimitRadianAngle(front.dirToSet - HALFPI);
-	localPosToHead.x = front.adjustedColMax.x;
-	localPosToHead.z = 0.0f;
-	localPosToHead.y = front.adjustedColMax.y;
-}
 
-static void
-HeadPastLeftCorner(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
-{
-	ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + front.dirToSet);
-	localPosToHead.x = front.adjustedColMin.x;
-	localPosToHead.z = 0.0f;
-	localPosToHead.y = front.adjustedColMax.y;
-}
 
-static bool
-IsRightDoorReachable(CPed *ped, const FrontOfObject &front)
-{
-	return !IsLeftDoor(ped->m_vehDoor) && (!front.entityOnTopRightOfObj || front.entityOnTopLeftOfObj);
-}
 
-static bool
-IsGoingToFrontOfCar(CPed *ped, const FrontOfObject &front)
-{
-	return front.goingToEnterCar && (!front.goingToEnterCarAndItsVan || !IsBackDoor(ped->m_vehDoor));
-}
 
-void
-HeadPastFront(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
-{
-	if (IsGoingToFrontOfCar(ped, front)) {
-		if (IsRightDoorReachable(ped, front)) {
-			HeadPastRightCorner(ped, front, localPosToHead);
-		} else {
-			HeadPastLeftCorner(ped, front, localPosToHead);
-		}
-	} else if (IsWayAround(ped, front.angleToFaceObjCenter, 2, 3)) {
-		HeadPastRightCorner(ped, front, localPosToHead);
-	} else {
-		HeadPastLeftCorner(ped, front, localPosToHead);
-	}
-}
 }
 namespace New {
 
@@ -267,18 +217,7 @@ IsRightDoor(uint32 door)
 	return door == CAR_DOOR_RF || door == CAR_DOOR_RR;
 }
 
-static bool
-IsBackDoor(uint32 door)
-{
-	return door == CAR_DOOR_LR || door == CAR_DOOR_RR;
-}
 
-static bool
-IsWayAround(CPed *ped, float angleToFaceObjCenter, int walkAroundType, int otherType)
-{
-	return ped->m_walkAroundType == walkAroundType || ped->m_walkAroundType == otherType
-		|| !ped->m_walkAroundType && CGeneral::LimitRadianAngle(ped->m_fRotationDest - angleToFaceObjCenter) > 0.0f;
-}
 
 static bool
 IsBlockedAt(int entityOnCorner, int entityOnOther1, int entityOnOther2)
@@ -367,51 +306,10 @@ ChooseWayAround(CPed *ped, const PedAtObject &side)
 	}
 }
 
-static void
-HeadPastRightCorner(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
-{
-	ped->m_fRotationDest = CGeneral::LimitRadianAngle(front.dirToSet - HALFPI);
-	localPosToHead.x = front.adjustedColMax.x;
-	localPosToHead.z = 0.0f;
-	localPosToHead.y = front.adjustedColMax.y;
-}
 
-static void
-HeadPastLeftCorner(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
-{
-	ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + front.dirToSet);
-	localPosToHead.x = front.adjustedColMin.x;
-	localPosToHead.z = 0.0f;
-	localPosToHead.y = front.adjustedColMax.y;
-}
 
-static bool
-IsRightDoorReachable(CPed *ped, const FrontOfObject &front)
-{
-	return !IsLeftDoor(ped->m_vehDoor) && (!front.entityOnTopRightOfObj || front.entityOnTopLeftOfObj);
-}
 
-static bool
-IsGoingToFrontOfCar(CPed *ped, const FrontOfObject &front)
-{
-	return front.goingToEnterCar && (!front.goingToEnterCarAndItsVan || !IsBackDoor(ped->m_vehDoor));
-}
 
-void
-HeadPastFront(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
-{
-	if (IsGoingToFrontOfCar(ped, front)) {
-		if (IsRightDoorReachable(ped, front)) {
-			HeadPastRightCorner(ped, front, localPosToHead);
-		} else {
-			HeadPastLeftCorner(ped, front, localPosToHead);
-		}
-	} else if (IsWayAround(ped, front.angleToFaceObjCenter, 2, 3)) {
-		HeadPastRightCorner(ped, front, localPosToHead);
-	} else {
-		HeadPastLeftCorner(ped, front, localPosToHead);
-	}
-}
 }
 // END OF NEW
 int main(){int n=0;float an[]={-3,-2,-1.5f,-.5f,0,.5f,1.5f,2,3};

@@ -1,8 +1,10 @@
 // The old and the new CPad::Update side by side: every phase of the controller, answers of the library by chance, every call and all that is kept compared. Needs -DGTA_PS2 for the phases; try it with and without GTA_PC_CONTROLS and FIX_BUGS
 // settings: FIX_BUGS, GTA_PC_CONTROLS, GTA_PS2
 // drawn: src/core/PadRead.cpp a8da82ee6 a1912adb4
-// missed: PadRead.cpp:475 `EndDemoMode();` -> `nothing` EndDemoMode();, CPad::Update does the same at its end
-// missed: PadRead.cpp:455 `false` -> `true` CGame::bDemoMode = false;, CPad::Update does the same at its end
+// missed: PadRead.cpp:477 `EndDemoMode();` -> `nothing` EndDemoMode();, CPad::Update does the same at its end
+// missed: PadRead.cpp:457 `false` -> `true` CGame::bDemoMode = false;, CPad::Update does the same at its end
+// missed: EndDemoMode: `true` for `false` in `CGame::bDemoMode = false;`, CPad::Update does the same at its end
+// missed: FinishSettingMotors: `` for `!` in `if ( scePadGetState(pad, 0) != scePadStateExecCmd )`, it builds in no setting that holds this line
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

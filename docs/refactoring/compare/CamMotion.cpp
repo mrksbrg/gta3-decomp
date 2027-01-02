@@ -1,7 +1,9 @@
 // The old and the new WellBufferMe and KeepTrackOfTheSpeed side by side, bit by bit, with the speed kept over many pictures
 // drawn: src/core/CamMotion.cpp c4e241ee7 7f8576277
-// missed: CamMotion.cpp:124 `<` -> `<=` if(TargetSpeed < 0.0f && *Current.Speed < TargetSpeed), equal numbers give the same
-// missed: CamMotion.cpp:126 `>` -> `>=` else if(TargetSpeed > 0.0f && *Current.Speed > TargetSpeed), equal numbers give the same
+// missed: CamMotion.cpp:126 `<` -> `<=` if(TargetSpeed < 0.0f && *Current.Speed < TargetSpeed), equal numbers give the same
+// missed: CamMotion.cpp:128 `>` -> `>=` else if(TargetSpeed > 0.0f && *Current.Speed > TargetSpeed), equal numbers give the same
+// missed: WellBufferMe: ` <= ` for ` < ` in `if(TargetSpeed < 0.0f && *Current.Speed < TargetSpeed)`, equal numbers give the same
+// missed: WellBufferMe: ` >= ` for ` > ` in `else if(TargetSpeed > 0.0f && *Current.Speed > TargetSpeed)`, equal numbers give the same
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

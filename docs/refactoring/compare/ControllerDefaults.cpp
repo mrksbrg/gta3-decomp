@@ -1,8 +1,11 @@
 // The old and the new buttons of a joypad side by side: every number of buttons, with those that were set before, for both kinds of joypads
 // settings: XINPUT, LOAD_INI_SETTINGS, RW_D3D9, RWLIBS, BIND_VEHICLE_FIREWEAPON
+// not compared under: GTA_PC_CONTROLS, without it the file holds none of these functions
 // drawn: src/core/ControllerDefaults.cpp a8da82ee6 78db202b4
-// missed: ControllerDefaults.cpp:260 `>=` -> `>` if (buttonMin >= btn), with equal numbers no button is left
-// missed: ControllerDefaults.cpp:255 `>` -> `>=` if (buttons > 16), 16 gives 16
+// missed: ControllerDefaults.cpp:263 `>=` -> `>` if (buttonMin >= btn), with equal numbers no button is left
+// missed: ControllerDefaults.cpp:258 `>` -> `>=` if (buttons > 16), 16 gives 16
+// missed: CControllerConfigManager::InitDefaultControlConfigJoyPad: ` >= ` for ` > ` in `if (buttons > 16)`, 16 gives 16
+// missed: CControllerConfigManager::InitDefaultControlConfigJoyPad: `>` for `>=` in `if (buttonMin >= btn)`, with equal numbers no button is left
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

@@ -1,15 +1,22 @@
 // The old and the new _FindMP3s side by side: folders with files, shortcuts, broken files and long names by chance; every text that is written and the whole list compared
+// not compared under: AUDIO_OAL, without it the file holds none of these functions
 // drawn: src/audio/SampleManagerStart.cpp a8da82ee6 ce279045a
-// missed: SampleManagerStart.cpp:429 `true` -> `false` return true;, the path is never empty
-// missed: SampleManagerStart.cpp:428 `>` -> `>=` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:428 `0` -> `1` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:415 `false` -> `true` return false;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:489 `break;` -> `nothing` break;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:409 `false` -> `true` return false;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:408 `0` -> `1` if (!(filepathlen > 0)), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:408 `>` -> `>=` if (!(filepathlen > 0)), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:441 `false` -> `true` return false;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:382 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:436 `true` -> `false` return true;, the path is never empty
+// missed: SampleManagerStart.cpp:435 `>` -> `>=` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:435 `0` -> `1` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:422 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:496 `break;` -> `nothing` break;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:416 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:415 `0` -> `1` if (!(filepathlen > 0)), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:415 `>` -> `>=` if (!(filepathlen > 0)), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:448 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:389 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: TakeFirstMP3: ` >= ` for ` > ` in `if (!(filepathlen > 0))`, the path begins with the folder and is never empty
+// missed: StartMP3List: `true` for `false` in `return false;`, only without memory, and then new does not come back
+// missed: TakeNextMP3: `true` for `false` in `return false;`, only without memory, and then new does not come back
+// missed: _FindMP3s: `;` for `break;` in `break;`, only without memory, and then new does not come back
+// missed: TakeNextMP3: ` >= ` for ` > ` in `if ( !(strlen(filepath) > 0) )`, the path begins with the folder and is never empty
+// missed: TakeFirstMP3: `true` for `false` in `return false;`, only without memory, and then new does not come back
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -494,6 +501,6 @@ _FindMP3s(void)
 
 }
 // END OF NEW
-int main(){const int n=400000;int files=0;std::vector<uint32>a,b;for(int k=0;k<n;k++){noFolder=R(60)==0;folder=std::string(1+R(53),'d');dir.clear();int c=R(9);for(int i=0;i<c;i++){File f;int w=R(12);f.name=w==0?".":w==1?"..":std::string(1+R(30),'a'+R(26));if(R(3)==0)f.link=std::string(1+R(70),'A'+R(26));f.ms=R(4)?1+R(99999):0;dir.push_back(f);}bool none=R(20)==0;aStream[0]=none?nil:&strm;
+int main(){const int n=400000;int files=0;std::vector<uint32>a,b;for(int k=0;k<n;k++){noFolder=R(60)==0;folder=std::string(1+R(60),'d');dir.clear();int c=R(9);for(int i=0;i<c;i++){File f;int w=R(12);f.name=w==0?".":w==1?"..":std::string(1+R(30),'a'+R(26));if(R(3)==0)f.link=std::string(1+R(70),'A'+R(26));f.ms=R(4)?1+R(99999):0;dir.push_back(f);}bool none=R(20)==0;aStream[0]=none?nil:&strm;
  for(int i=0;i<2;i++){std::vector<uint32>&l=i?b:a;l.clear();lg=&l;_pMP3List=nil;nNumMP3s=0;i?New::_FindMP3s():Old::_FindMP3s();L(nNumMP3s);if(!i)files+=nNumMP3s;for(tMP3Entry*e=_pMP3List;e;){S(e->aFilename);L(e->nTrackLength);L(e->pLinkPath!=nil);if(e->pLinkPath)S(e->pLinkPath);tMP3Entry*x=e->pNext;delete[]e->pLinkPath;delete e;e=x;}}
  if(a!=b){printf("differs at folder %d\n",k);return 1;}}printf("same: %d folders, %d files taken\n",n,files);}

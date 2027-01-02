@@ -1,5 +1,6 @@
 // The old and the new operators of CQuaternion side by side, bit by bit
 // With GTA_PS2 the operator += is written for the processor of the PS2 and builds on no other machine; the code of both halves is the same there but for the operator that is compared here
+// not compared under: GTA_PS2, its halves are assembler of the PS2 and build on no other machine, so somebody has to read them
 // drawn: src/math/Quaternion.cpp a8da82ee6 39382b89d
 #include <cstdio>
 #include <cstdint>

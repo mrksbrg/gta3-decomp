@@ -1,6 +1,10 @@
 // The old and the new thread that reads from the disc side by side. There are no real threads here: what the other thread could do happens inside sem_wait, by chance but the same for both
 // settings: ONE_THREAD_PER_CHANNEL
-// drawn: src/core/CdStream_posix.cpp 2830a876c^ 2830a876c
+// not compared under: _WIN32, with it the file is empty
+// not compared under: GTA_PC, without it the file holds none of these functions
+// drawn: src/core/CdStream_posix.cpp 611b4d828 2830a876c
+// missed: RemoveFirstInQueue: `;` for `return;` in `return;`, the thread calls it only with a channel in the queue
+// missed: CdStreamThread: `+` for `*` in `int channel = *((int*)param);`, it builds in no setting that holds this line
 #include <cstdio>
 #include <cstdint>
 #include <cstdlib>

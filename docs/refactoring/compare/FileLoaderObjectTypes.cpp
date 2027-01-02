@@ -1,10 +1,11 @@
 // The old and the new CFileLoader::LoadObjectTypes side by side: made-up files of sections, paths and broken lines; every line handed on is compared, in order
 // drawn: src/core/FileLoaderObjectTypes.cpp a8da82ee6 293626563
-// missed: FileLoaderObjectTypes.cpp:292 `break;` -> `nothing` break;, the last case, or the section MLO that no line ever sets
-// missed: FileLoaderObjectTypes.cpp:315 `0` -> `1` reader.mlo = 0;, no line ever sets the section MLO
-// missed: FileLoaderObjectTypes.cpp:282 `CFileLoader::LoadMLOInstance(reader.mlo, reader.line);` -> `nothing` CFileLoader::LoadMLOInstance(reader.mlo, reader.line);, no line ever sets the section MLO
-// missed: FileLoaderObjectTypes.cpp:315 `reader.mlo = 0;` -> `nothing` reader.mlo = 0;, no line ever sets the section MLO
-// missed: FileLoaderObjectTypes.cpp:283 `break;` -> `nothing` break;, the last case, or the section MLO that no line ever sets
+// missed: FileLoaderObjectTypes.cpp:293 `break;` -> `nothing` break;, the last case, or the section MLO that no line ever sets
+// missed: FileLoaderObjectTypes.cpp:316 `0` -> `1` reader.mlo = 0;, no line ever sets the section MLO
+// missed: FileLoaderObjectTypes.cpp:283 `CFileLoader::LoadMLOInstance(reader.mlo, reader.line);` -> `nothing` CFileLoader::LoadMLOInstance(reader.mlo, reader.line);, no line ever sets the section MLO
+// missed: FileLoaderObjectTypes.cpp:316 `reader.mlo = 0;` -> `nothing` reader.mlo = 0;, no line ever sets the section MLO
+// missed: FileLoaderObjectTypes.cpp:284 `break;` -> `nothing` break;, the last case, or the section MLO that no line ever sets
+// missed: LoadLineOfSection: `;` for `break;` in `break;`, the last case, or the section MLO that no line ever sets
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

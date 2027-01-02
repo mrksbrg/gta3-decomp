@@ -1,5 +1,7 @@
 // The old and the new debug menu side by side: a menu with numbers of all ten types is filled, and then keys, the mouse and its wheel are used by chance. Drawing writes down every text and its place
+// not compared under: DEBUGMENU, without it the file holds none of these functions
 // drawn: src/extras/debugmenu.cpp 6d4469f73 636b50940
+// missed: Menu::changeSelection: `;` for `break;` in `break;`, an entry stands in the list once
 #include <cinttypes>
 #include <cstdio>
 #include <cstdint>
@@ -1023,26 +1025,7 @@ DebugMenuEntrySetWrap(MenuEntry *e, bool wrap)
 		((MenuEntry_Var*)e)->wrapAround = wrap;
 }
 
-void
-DebugMenuEntrySetStrings(MenuEntry *e, const char **strings)
-{
-	if(e && e->type == MENUVAR_INT)
-		((MenuEntry_Int*)e)->setStrings(strings);
-}
 
-void
-DebugMenuEntrySetAddress(MenuEntry *e, void *addr)
-{
-	if(e && e->type == MENUVAR){
-		MenuEntry_Var *ev = (MenuEntry_Var*)e;
-		// HACK - we know the variable field is at the same address
-		// for all int/float classes. let's hope it stays that way.
-		if(ev->vartype = MENUVAR_INT)
-			((MenuEntry_Int32*)e)->variable = (int32*)addr;
-		else if(ev->vartype = MENUVAR_FLOAT)
-			((MenuEntry_Float32*)e)->variable = (float*)addr;
-	}
-}
 }
 namespace New {
 typedef void (*TriggerFunc)(void); struct Menu;
@@ -2091,26 +2074,7 @@ DebugMenuEntrySetWrap(MenuEntry *e, bool wrap)
 		((MenuEntry_Var*)e)->wrapAround = wrap;
 }
 
-void
-DebugMenuEntrySetStrings(MenuEntry *e, const char **strings)
-{
-	if(e && e->type == MENUVAR_INT)
-		((MenuEntry_Int*)e)->setStrings(strings);
-}
 
-void
-DebugMenuEntrySetAddress(MenuEntry *e, void *addr)
-{
-	if(e && e->type == MENUVAR){
-		MenuEntry_Var *ev = (MenuEntry_Var*)e;
-		// HACK - we know the variable field is at the same address
-		// for all int/float classes. let's hope it stays that way.
-		if(ev->vartype = MENUVAR_INT)
-			((MenuEntry_Int32*)e)->variable = (int32*)addr;
-		else if(ev->vartype = MENUVAR_FLOAT)
-			((MenuEntry_Float32*)e)->variable = (float*)addr;
-	}
-}
 }
 // END OF NEW
 // not compared: a signed number of 32 or 64 bits that leaves its type, which C++ does not define

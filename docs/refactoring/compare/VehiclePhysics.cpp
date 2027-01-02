@@ -1,6 +1,10 @@
 // The old and the new CVehicle::ProcessWheel side by side: one car after the other, since the function remembers three answers; every force and every random number compared
 // settings: FIX_BUGS, FIX_SIGNIFICANT_BUGS
 // drawn: src/vehicles/VehiclePhysics.cpp a8da82ee6 761d7b4fb
+// missed: KeepBelow: ` >= ` for ` > ` in `if(force > limit)`, with equal numbers both ways give the same
+// missed: KeepWithinLimit: ` >= ` for ` > ` in `if(force > 0.0f)`, at the limit and at 0 both ways give the same
+// missed: KeepWithinLimit: ` <= ` for ` < ` in `else if(force < -limit)`, at the limit and at 0 both ways give the same
+// missed: CVehicle::ProcessWheelRotation: `;` for `break;` in `break;`, the last case of the switch
 #include <cmath>
 #include <cstdio>
 #include <cstdint>

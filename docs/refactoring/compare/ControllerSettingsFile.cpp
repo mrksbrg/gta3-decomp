@@ -1,7 +1,9 @@
 // The old and the new LoadSettings of the controls side by side, with made-up files of every length
 // settings: BIND_VEHICLE_FIREWEAPON
-// drawn: src/core/ControllerSettingsFile.cpp 46e9061d9^ 46e9061d9
-// missed: ControllerSettingsFile.cpp:258 `false` -> `true` ReadBinds(file, false);, without the setting nobody reads the parameter
+// not compared under: GTA_PC_CONTROLS, without it the file holds none of these functions
+// drawn: src/core/ControllerSettingsFile.cpp 3b0d2fe18 46e9061d9
+// missed: ControllerSettingsFile.cpp:260 `false` -> `true` ReadBinds(file, false);, without the setting nobody reads the parameter
+// missed: CControllerConfigManager::LoadSettings: `true` for `false` in `ReadBinds(file, false);`, without the setting nobody reads the parameter
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

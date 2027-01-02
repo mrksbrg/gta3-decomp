@@ -1,6 +1,8 @@
 // The old and the new ProcessActiveQueues side by side: same queues, and every call of the sampler and all that is kept compared
 // settings: AUDIO_REFLECTIONS, EXTERNAL_3D_SOUND, GTA_PS2, GTA_VERSION, USE_TIME_SCALE_FOR_AUDIO
 // drawn: src/audio/AudioActive.cpp a8da82ee6 311b44371
+// missed: SetXFromPan: `>` for `>=` in `else if (offset >= 63)`, 63 was asked for in the line above
+// missed: cAudioManager::ClearActiveSamples: ` <= ` for ` < ` in `#if GTA_VERSION < GTA3_PC_10`, it builds in no setting that holds this line
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

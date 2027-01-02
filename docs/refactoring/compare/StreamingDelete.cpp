@@ -1,8 +1,9 @@
 // The old and the new deletion of models far away side by side: a map with 30000 objects, the old sector moved to another one by chance; every object deleted compared, in order
 // drawn: src/core/StreamingDelete.cpp a8da82ee6 bf5b05bb4
-// missed: StreamingDelete.cpp:333 `<` -> `<=` int step = pos < oldSector ? -1 : 1;, both are never equal in this loop
-// missed: StreamingDelete.cpp:399 `3.0f` -> `3.5f` if(Abs(ix - x) > 3.0f &&, both sides are whole numbers
-// missed: StreamingDelete.cpp:400 `3.0f` -> `3.5f` Abs(iy - y) > 3.0f){, both sides are whole numbers
+// missed: StreamingDelete.cpp:334 `<` -> `<=` int step = pos < oldSector ? -1 : 1;, both are never equal in this loop
+// missed: StreamingDelete.cpp:400 `3.0f` -> `3.5f` if(Abs(ix - x) > 3.0f &&, both sides are whole numbers
+// missed: StreamingDelete.cpp:401 `3.0f` -> `3.5f` Abs(iy - y) > 3.0f){, both sides are whole numbers
+// missed: MoveOldSector: ` <= ` for ` < ` in `int step = pos < oldSector ? -1 : 1;`, both are never equal in this loop
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

@@ -1,6 +1,7 @@
 // The old and the new words of the police radio for a suspect side by side: every model of a car with every colour, every sample put into the queue compared
 // settings: FIX_BUGS
 // drawn: src/audio/PolRadioSuspect.cpp a8da82ee6 623ee55ff
+// missed: FindColourWords: `;` for `return;` in `return;`, each model stands in the table once
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

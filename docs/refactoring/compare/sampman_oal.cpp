@@ -1,6 +1,8 @@
 // The old and the new PlayMP3s side by side: lists of up to five songs, songs that do not open, links, and a player that was on or off
 // settings: FIX_BUGS
-// drawn: src/audio/sampman_oal.cpp 826d20716^ 826d20716
+// not compared under: AUDIO_OAL, without it the file holds none of these functions
+// drawn: src/audio/sampman_oal.cpp 41cc48d6a 826d20716
+// missed: _GetMP3EntryByIndex: ` <= ` for ` < ` in `uint32 n = ( idx < nNumMP3s ) ? idx : 0;`, one song too far is no song, and then the caller takes the first one, as here
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -96,14 +98,6 @@ StartStreamAt(uint8 nStream, uint32 position)
 	_bIsMp3Active = TRUE;
 }
 
-static void
-StartFromPosition(CStream *stream, uint32 position)
-{
-	if (position != 0)
-		stream->SetPosMS(position);
-
-	stream->Start();
-}
 
 static void
 MoveToNextMP3()
@@ -299,14 +293,6 @@ StartStreamAt(uint8 nStream, uint32 position)
 	_bIsMp3Active = TRUE;
 }
 
-static void
-StartFromPosition(CStream *stream, uint32 position)
-{
-	if (position != 0)
-		stream->SetPosMS(position);
-
-	stream->Start();
-}
 
 static void
 MoveToNextMP3()

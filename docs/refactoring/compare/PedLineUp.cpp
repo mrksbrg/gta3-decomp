@@ -1,6 +1,8 @@
 // The old and the new CPed::LineUpPedWithCar side by side: peds at every door with every animation, in every phase, at times and heights by chance; every call and all that is kept compared, bit by bit
 // settings: VC_PED_PORTS
 // drawn: src/peds/PedLineUp.cpp a8da82ee6 9925ca9ac
+// missed: StopSeeking: `.x` for `.y` in `ped->m_vecOffsetSeek.y = 0.0f;`, it is called only when the time is over, and its caller runs only while there is time left
+// missed: TurnGraduallyToDest: `<` for `<=` in `if (timeUntilStateChange <= 0.0f) {`, its caller runs only while there is time left
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

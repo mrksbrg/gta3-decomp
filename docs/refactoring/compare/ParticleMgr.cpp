@@ -1,7 +1,11 @@
 // The old and the new reader of PARTICLE.CFG side by side: made-up files, and every byte of every particle compared
 // drawn: src/renderer/ParticleMgr.cpp c4e241ee7 7f8576277
-// missed: ParticleMgr.cpp:772 `break;` -> `nothing` break;, the last case of the switch
-// missed: ParticleMgr.cpp:769 `break;` -> `nothing` break;, the last case of the switch
+// missed: ParticleMgr.cpp:777 `break;` -> `nothing` break;, the last case of the switch
+// missed: ParticleMgr.cpp:774 `break;` -> `nothing` break;, the last case of the switch
+// missed: cParticleSystemMgr::FillParticleColour: `;` for `break;` in `break;`, the last case of the switch
+// missed: cParticleSystemMgr::FillParticle: ` <= ` for ` < ` in `ASSERT(type < MAX_PARTICLES);`, no file here has one line more than the table holds
+// missed: cParticleSystemMgr::FillParticleFadeColour: `;` for `break;` in `break;`, the last case of the switch
+// missed: cParticleSystemMgr::FillParticle: `;` for `break;` in `break;`, the last case of the switch
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -15,8 +19,9 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32; typedef i
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);} void S(const char*s){uint32 h=5;for(;*s;s++)h=h*33+*s;L(h);}
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
 #include <cstdlib>
+#include <new>
 #define BIT(n) (1<<(n))
-#define ASSERT(x)
+#define ASSERT(x) do{if(!(x))L(999);}while(0)
 #define VALIDATE_SIZE(a,b)
 #define SQR(x) ((x)*(x))
 enum tParticleType{PARTICLE_FIRST};enum{MAX_PARTICLES=68};struct RwRGBA{uint8 red,green,blue,alpha;};struct RwRaster;struct CParticle;char work_buff[55000];char text[55000];struct CFileMgr{static void SetDir(const char*s){L(1);S(s);}static void LoadFile(const char*n,void*b,int c,const char*){L(2);S(n);L(c);memcpy(b,text,sizeof text);}};
@@ -855,5 +860,5 @@ void cParticleSystemMgr::LoadParticleLine(char *line, tParticleSystemData *&entr
 }
 }
 // END OF NEW
-int main(){const int n=4000;static Old::cParticleSystemMgr o;static New::cParticleSystemMgr w;std::vector<uint32>a,b;long v=0;for(int k=0;k<n;k++){char*t=text;int lines=R(60);for(int i=0;i<lines;i++){if(R(5)==0)t+=sprintf(t,";a comment");else{t+=sprintf(t,"NAME%d",i);int c=R(20)?37:(int)R(37);for(int j=0;j<c;j++,v++){t+=sprintf(t,R(2)?"\t":"  ");switch(R(4)){case 0:t+=sprintf(t,"%d",(int)R(200000)-100000);break;case 1:t+=sprintf(t,"%d",(int)R(300));break;case 2:t+=sprintf(t,"-%d.%05d",(int)R(99),(int)R(99999));break;default:t+=sprintf(t,"%d.%03d",(int)R(2000),(int)R(999));}}}*t++='\n';}strcpy(t,";the end\n");
- memset((void*)&o,0x5A,sizeof o);memset((void*)&w,0x5A,sizeof w);a.clear();b.clear();lg=&a;o.Initialise();lg=&b;w.Initialise();if(a!=b||sizeof o!=sizeof w||memcmp((void*)&o,(void*)&w,sizeof o)){printf("differs at file %d\n",k);return 1;}}printf("same: %d files with %ld numbers\n",n,v);}
+int main(){const int n=4000;static struct{Old::cParticleSystemMgr m;char behind[512];}oo;static struct{New::cParticleSystemMgr m;char behind[512];}ww;auto&o=oo.m;auto&w=ww.m;std::vector<uint32>a,b;long v=0;for(int k=0;k<n;k++){char*t=text;int lines=R(60);for(int i=0;i<lines;i++){if(R(5)==0)t+=sprintf(t,";a comment");else{t+=sprintf(t,"NAME%d",i);int c=R(20)?37:(int)R(37);for(int j=0;j<c;j++,v++){t+=sprintf(t,R(2)?"\t":"  ");switch(R(4)){case 0:t+=sprintf(t,"%d",(int)R(200000)-100000);break;case 1:t+=sprintf(t,"%d",(int)R(300));break;case 2:t+=sprintf(t,"-%d.%05d",(int)R(99),(int)R(99999));break;default:t+=sprintf(t,"%d.%03d",(int)R(2000),(int)R(999));}}}*t++='\n';}strcpy(t,";the end\n");
+ memset((void*)&oo,0x5A,sizeof oo);memset((void*)&ww,0x5A,sizeof ww);if(k%2){new((void*)&o)Old::cParticleSystemMgr;new((void*)&w)New::cParticleSystemMgr;}a.clear();b.clear();lg=&a;o.Initialise();lg=&b;w.Initialise();if(a!=b||sizeof o!=sizeof w||memcmp((void*)&oo,(void*)&ww,sizeof oo)){printf("differs at file %d\n",k);return 1;}}printf("same: %d files with %ld numbers\n",n,v);}

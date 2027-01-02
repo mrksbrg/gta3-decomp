@@ -1,13 +1,18 @@
 // The old and the new PlayBackThisFrameInterpolation side by side: rows of packets by chance, and every call and every place in the buffer compared. Try it with and without FIX_REPLAY_BUGS
 // settings: FIX_REPLAY_BUGS
+// not compared under: GTA_REPLAY, without it the file holds none of these functions
 // drawn: src/control/ReplayInterpolation.cpp a8da82ee6 349b4f30d
-// missed: ReplayInterpolation.cpp:161 `assert(false);` -> `nothing` assert(false);, the loop ends before it hands on this packet
-// missed: ReplayInterpolation.cpp:161 `false` -> `true` assert(false);, the loop ends before it hands on this packet
-// missed: ReplayInterpolation.cpp:203 `break;` -> `nothing` break;, what follows does nothing for this packet
-// missed: ReplayInterpolation.cpp:207 `break;` -> `nothing` break;, what follows does nothing for this packet
-// missed: ReplayInterpolation.cpp:163 `break;` -> `nothing` break;, what follows does nothing for this packet
-// missed: ReplayInterpolation.cpp:177 `break;` -> `nothing` break;, what follows does nothing for this packet
-// missed: ReplayInterpolation.cpp:162 `++` -> `--` packet.buffer->m_nOffset++;, the loop ends before it hands on this packet
+// missed: ReplayInterpolation.cpp:166 `assert(false);` -> `nothing` assert(false);, the loop ends before it hands on this packet
+// missed: ReplayInterpolation.cpp:166 `false` -> `true` assert(false);, the loop ends before it hands on this packet
+// missed: ReplayInterpolation.cpp:208 `break;` -> `nothing` break;, what follows does nothing for this packet
+// missed: ReplayInterpolation.cpp:212 `break;` -> `nothing` break;, what follows does nothing for this packet
+// missed: ReplayInterpolation.cpp:168 `break;` -> `nothing` break;, what follows does nothing for this packet
+// missed: ReplayInterpolation.cpp:182 `break;` -> `nothing` break;, what follows does nothing for this packet
+// missed: ReplayInterpolation.cpp:167 `++` -> `--` packet.buffer->m_nOffset++;, the loop ends before it hands on this packet
+// missed: CReplay::PlayBackPacket: `;` for `break;` in `break;`, what follows does nothing for this packet
+// missed: CReplay::PlayBackSurroundings: `true` for `false` in `assert(false);`, the loop ends before it hands on this packet
+// missed: CReplay::PlayBackSurroundings: `;` for `break;` in `break;`, what follows does nothing for this packet
+// missed: CReplay::PlayBackSurroundings: `--` for `++` in `packet.buffer->m_nOffset++;`, the loop ends before it hands on this packet
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

@@ -1,7 +1,8 @@
 // The old and the new cAudioManager::ProcessPornCinema side by side: every sound of the scripts, at every distance
 // settings: FIX_BUGS, GTA_PS2
-// drawn: src/audio/AudioLogicScriptPlaces.cpp 93c58257c^ 93c58257c
-// missed: AudioLogicScriptPlaces.cpp:124 `<` -> `<=` for (uint32 i = 0; i < ARRAY_SIZE(aPornCinemas); i++) {, it looks one row too far, and nothing that stands there matches
+// drawn: src/audio/AudioLogicScriptPlaces.cpp e36a0118a 93c58257c
+// missed: AudioLogicScriptPlaces.cpp:125 `<` -> `<=` for (uint32 i = 0; i < ARRAY_SIZE(aPornCinemas); i++) {, it looks one row too far, and nothing that stands there matches
+// missed: FindPornCinema: ` <= ` for ` < ` in `for (uint32 i = 0; i < ARRAY_SIZE(aPornCinemas); i++) {`, it looks one row too far, and nothing that stands there matches
 #include <cmath>
 #include <cstdio>
 #include <cstdint>

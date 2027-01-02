@@ -1,8 +1,9 @@
 // The old and the new CCamera::LoadPathSplines side by side: texts of numbers by chance; every value and every read compared
 // settings: FIX_BUGS
 // drawn: src/core/CameraCutscene.cpp a8da82ee6 7057199a9
-// missed: CameraCutscene.cpp:122 `32` -> `33` void StartToken(void) { memset(token, 0, 32); n = 0; }, n follows the text and is set to 0 next
-// missed: CameraCutscene.cpp:122 `0` -> `1` void StartToken(void) { memset(token, 0, 32); n = 0; }, n follows the text and is set to 0 next
+// missed: CameraCutscene.cpp:123 `32` -> `33` void StartToken(void) { memset(token, 0, 32); n = 0; }, n follows the text and is set to 0 next
+// missed: CameraCutscene.cpp:123 `0` -> `1` void StartToken(void) { memset(token, 0, 32); n = 0; }, n follows the text and is set to 0 next
+// missed: ClearPathSplines: ` <= ` for ` < ` in `for(j = 0; j < CCamPathSplines::MAXPATHLENGTH; j++)`, one place too far is the first of the next row, and behind the last row stands a value that is set later
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -175,6 +176,11 @@ CCamera::LoadPathSplines(int file)
 
 }
 // END OF NEW
-template<class C>void run(){static C c;for(int i=0;i<4;i++)for(int j=0;j<60;j++)c.m_arrPathArray[i].m_arr_PathData[j]=7;c.m_bStartingSpline=true;at=0;c.LoadPathSplines(3);L((uint32)at);L(c.m_bStartingSpline);for(int i=0;i<4;i++)for(int j=0;j<60;j++)F(c.m_arrPathArray[i].m_arr_PathData[j]);}
-int main(){const int n=200000;std::vector<uint32>a,b;const char al[]="0123456789+-.eE,,,,; \nxf";for(int k=0;k<n;k++){in="";int run_=0,ends=0,row=0,len=R(200);for(int i=0;i<len;i++){char c=al[R(24)];if(c==';'&&++ends>3)c=' ';if(c==','&&++row>58)c=' ';if(c==',')run_=0;else if(c==';')run_=row=0;else if(++run_>31)c=' ';in+=c;}
+#ifdef FIX_BUGS
+enum{ENDS=5,ROWS=70}; // what doesn't fit is left out with FIX_BUGS only
+#else
+enum{ENDS=3,ROWS=58};
+#endif
+template<class C>void run(){static struct{C c;float behind[200];}all;C&c=all.c;for(float&f:all.behind)f=7;for(int i=0;i<4;i++)for(int j=0;j<60;j++)c.m_arrPathArray[i].m_arr_PathData[j]=7;c.m_bStartingSpline=true;at=0;c.LoadPathSplines(3);L((uint32)at);L(c.m_bStartingSpline);for(int i=0;i<4;i++)for(int j=0;j<60;j++)F(c.m_arrPathArray[i].m_arr_PathData[j]);for(float f:all.behind)F(f);}
+int main(){const int n=200000;std::vector<uint32>a,b;const char al[]="0123456789+-.eE,,,,; \nxf";for(int k=0;k<n;k++){in="";int run_=0,ends=0,row=0,len=R(R(4)?200:700);bool few=R(4)==0;if(few)len=300+R(500);for(int i=0;i<len;i++){char c=al[R(24)];if(c==';'&&few&&R(20))c=',';if(c==';'&&++ends>ENDS)c=' ';if(c==','&&++row>ROWS)c=' ';if(c==',')run_=0;else if(c==';')run_=row=0;else if(++run_>31)c=' ';in+=c;}
  a.clear();lg=&a;run<Old::CCamera>();b.clear();lg=&b;run<New::CCamera>();if(a!=b){printf("differs at text %d: %s\n",k,in.c_str());return 1;}}printf("same: %d texts\n",n);}

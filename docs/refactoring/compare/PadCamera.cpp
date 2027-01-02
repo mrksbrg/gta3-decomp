@@ -1,11 +1,14 @@
 // The old and the new camera buttons of a pad side by side: every mode with every state of the buttons, and every position of the stick
 // settings: FIX_BUGS, INVERT_LOOK_FOR_PAD, DETECT_PAD_INPUT_SWITCH
 // drawn: src/core/PadCamera.cpp a8da82ee6 ad0d295b9
-// missed: PadCamera.cpp:378 `>` -> `>=` return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) ), the size of axis is above the dead zone here, so it is never 0
-// missed: PadCamera.cpp:382 `0` -> `1` return (int16) ( (axis + ( ( axis > 0 ) ? -mouseDeadZone : mouseDeadZone) ), the size of axis is above the dead zone here, so it is never 0
-// missed: PadCamera.cpp:378 `0` -> `1` return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) ), the size of axis is above the dead zone here, so it is never 0
-// missed: PadCamera.cpp:381 `>` -> `>=` else if ( TheCamera.Cams[0].Using3rdPersonMouseCam() && Abs(axis) > mouseDeadZone ), at the edge both answers are 0
-// missed: PadCamera.cpp:382 `>` -> `>=` return (int16) ( (axis + ( ( axis > 0 ) ? -mouseDeadZone : mouseDeadZone) ), the size of axis is above the dead zone here, so it is never 0
+// missed: PadCamera.cpp:381 `>` -> `>=` return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) ), the size of axis is above the dead zone here, so it is never 0
+// missed: PadCamera.cpp:385 `0` -> `1` return (int16) ( (axis + ( ( axis > 0 ) ? -mouseDeadZone : mouseDeadZone) ), the size of axis is above the dead zone here, so it is never 0
+// missed: PadCamera.cpp:381 `0` -> `1` return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) ), the size of axis is above the dead zone here, so it is never 0
+// missed: PadCamera.cpp:384 `>` -> `>=` else if ( TheCamera.Cams[0].Using3rdPersonMouseCam() && Abs(axis) > mouseDeadZone ), at the edge both answers are 0
+// missed: PadCamera.cpp:385 `>` -> `>=` return (int16) ( (axis + ( ( axis > 0 ) ? -mouseDeadZone : mouseDeadZone) ), the size of axis is above the dead zone here, so it is never 0
+// missed: LookAroundWithStick: ` >= ` for ` > ` in `return (int16) ( (axis + ( ( axis > 0 ) ? -mouseDeadZone : mouseDeadZone) )`, the size of axis is above the dead zone here, so it is never 0
+// missed: CPad::ForceCameraBehindPlayer: `;` for `break;` in `break;`, it stands behind a return
+// missed: LookAroundWithStick: ` >= ` for ` > ` in `return (int16) ( (axis + ( ( axis > 0 ) ? -85 : 85) )`, the size of axis is above the dead zone here, so it is never 0
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

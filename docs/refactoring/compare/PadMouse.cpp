@@ -1,5 +1,8 @@
 // The old and the new reading of the buttons of a mouse side by side: every number of buttons up to 100000, and numbers by chance
-// The function is there only with GTA_PC_CONTROLS and one of RW_D3D9 and RWLIBS, so both are set here
+// The helper is there only with GTA_PC_CONTROLS and one of RW_D3D9 and RWLIBS; without them the other half asks for the mouse of glfw
+// settings: RW_D3D9
+// not compared under: GTA_PC_CONTROLS, without it the file holds none of these functions
+// not compared under: RWLIBS, it chooses the same lines as RW_D3D9
 // drawn: src/core/PadMouse.cpp a8da82ee6 60c808397
 #include <cstdio>
 #include <cstdint>
@@ -14,10 +17,10 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32; typedef i
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);} void S(const char*s){uint32 h=5;for(;*s;s++)h=h*33+*s;L(h);}
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
 #define GTA_PC_CONTROLS
-#define RW_D3D9
 typedef uint32 DWORD;struct DIDEVCAPS{DWORD dwSize,dwButtons,dwAxes;};uint32 buttons,axes;bool hasMouse;
 struct Mouse{void GetCapabilities(DIDEVCAPS*c){L(c->dwSize);c->dwButtons=buttons;c->dwAxes=axes;}}theMouse,*ps_mouse;
 #define PSGLOBAL(v) ps_##v
+void*ps_window;void glfwGetCursorPos(void*,double*x,double*y){L(9);*x=hasMouse?5:0;*y=1;}
 void _InputInitialiseMouse(){L(1);if(hasMouse)ps_mouse=&theMouse;}
 namespace Old {
 class CMouseControllerState{public:bool LMB,RMB,MMB,WHEELUP,WHEELDN;CMouseControllerState(){LMB=RMB=MMB=WHEELUP=WHEELDN=false;}};class CMousePointerStateHelper{public:CMouseControllerState GetMouseSetUp();};

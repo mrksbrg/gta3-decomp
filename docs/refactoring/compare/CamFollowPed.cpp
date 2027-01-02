@@ -1,15 +1,19 @@
 // The old and the new Process_FollowPed side by side: long rows of pictures with everything that is kept between them, and every call and every value of the camera compared
 // drawn: src/core/CamFollowPed.cpp a8da82ee6 17acd6798
-// missed: CamFollowPed.cpp:1562 `0` -> `1` static int TimeIndicatedWantedToGoDown = 0;, it is set before it is read
-// missed: CamFollowPed.cpp:1535 `room.RealGroundDist = 0.0f;` -> `nothing` room.RealGroundDist = 0.0f;, it is set again before it is read
-// missed: CamFollowPed.cpp:1558 `0.0f` -> `0.5f` static float FixedTargetOrientation = 0.0f;, the first picture resets it
-// missed: CamFollowPed.cpp:1467 `0.0f` -> `0.5f` float LateralLeft = 0.0f;, read only together with a Center that is not 0
-// missed: CamFollowPed.cpp:1445 `0.0f` -> `0.5f` float AngleToGoTo = 0.0f;, it is set again before it is read
-// missed: CamFollowPed.cpp:1563 `false` -> `true` static bool StartedCountingForGoDown = false;, the first picture resets it
-// missed: CamFollowPed.cpp:1535 `0.0f` -> `0.5f` room.RealGroundDist = 0.0f;, it is set again before it is read
-// missed: CamFollowPed.cpp:1561 `false` -> `true` bool StandingInTrain = false;, it is set again before it is read
-// missed: CamFollowPed.cpp:1488 `1.0f` -> `1.5f` cam->m_fAmountFractionObscured = 1.0f;, it is limited to 1 later
-// missed: CamFollowPed.cpp:1468 `0.0f` -> `0.5f` float LateralRight = 0.0f;, read only together with a Center that is not 0
+// missed: CamFollowPed.cpp:1566 `0` -> `1` static int TimeIndicatedWantedToGoDown = 0;, it is set before it is read
+// missed: CamFollowPed.cpp:1539 `room.RealGroundDist = 0.0f;` -> `nothing` room.RealGroundDist = 0.0f;, it is set again before it is read
+// missed: CamFollowPed.cpp:1562 `0.0f` -> `0.5f` static float FixedTargetOrientation = 0.0f;, the first picture resets it
+// missed: CamFollowPed.cpp:1471 `0.0f` -> `0.5f` float LateralLeft = 0.0f;, read only together with a Center that is not 0
+// missed: CamFollowPed.cpp:1449 `0.0f` -> `0.5f` float AngleToGoTo = 0.0f;, it is set again before it is read
+// missed: CamFollowPed.cpp:1567 `false` -> `true` static bool StartedCountingForGoDown = false;, the first picture resets it
+// missed: CamFollowPed.cpp:1539 `0.0f` -> `0.5f` room.RealGroundDist = 0.0f;, it is set again before it is read
+// missed: CamFollowPed.cpp:1565 `false` -> `true` bool StandingInTrain = false;, it is set again before it is read
+// missed: CamFollowPed.cpp:1492 `1.0f` -> `1.5f` cam->m_fAmountFractionObscured = 1.0f;, it is limited to 1 later
+// missed: CamFollowPed.cpp:1472 `0.0f` -> `0.5f` float LateralRight = 0.0f;, read only together with a Center that is not 0
+// missed: LimitObscuredFraction: ` >= ` for ` > ` in `if(cam->m_fAmountFractionObscured > 1.0f) cam->m_fAmountFractionObscured = 1.0f;`, with equal numbers both ways give the same
+// missed: LimitRotationSpeed: ` >= ` for ` > ` in `if(MaxSpeed > MaxSpeedLimit) MaxSpeed = MaxSpeedLimit;`, with equal numbers both ways give the same
+// missed: MeasureObscuredFraction: ` + ` for ` - ` in `if((PlayerPos - RotatedSource).Magnitude() != 0.0f)`, the camera and the character are never at the same place in these pictures; the draft leaves the function alone
+// missed: ResetRealGroundDist: `!=` for `==` in `if(TheCamera.PedZoomIndicator == CAM_ZOOM_1) cam->m_fRealGroundDist = 2.090556f;`, the value is set again before it is read
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

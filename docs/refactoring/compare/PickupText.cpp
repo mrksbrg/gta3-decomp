@@ -1,5 +1,7 @@
 // The old and the new RenderPickUpText side by side: same messages, and every call of the font compared
 // drawn: src/control/PickupText.cpp a8da82ee6 5e6ae4aa7
+// missed: SetFontOfPickupMessage: ` >= ` for ` > ` in `if (fScaleX > MAX_SCALE) fScaleX = MAX_SCALE;`, with equal numbers both ways give the same
+// missed: SetFontOfPickupMessage: ` >= ` for ` > ` in `if (fScaleY > MAX_SCALE) fScaleY = MAX_SCALE;`, with equal numbers both ways give the same
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

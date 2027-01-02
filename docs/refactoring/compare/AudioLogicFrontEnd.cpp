@@ -1,6 +1,6 @@
 // The old and the new cAudioManager::ProcessFrontEnd side by side, one queue of sounds after the other; what is queued is written down with everything it gets
 // settings: GTA_PS2
-// drawn: src/audio/AudioLogicFrontEnd.cpp 3b0d2fe18^ 3b0d2fe18
+// drawn: src/audio/AudioLogicFrontEnd.cpp 93c58257c 3b0d2fe18
 #include <cstdio>
 #include <cstdint>
 #include <vector>

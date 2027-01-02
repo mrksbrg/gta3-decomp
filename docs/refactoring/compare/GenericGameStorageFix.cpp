@@ -1,10 +1,11 @@
 // The old and the new FixSave side by side: save files of blocks by chance, every kind of save, every write that may fail; every read, write and repair compared
 // Only with FIX_INCOMPATIBLE_SAVES, so it is set here
+// not compared under: FIX_INCOMPATIBLE_SAVES, without it the file holds none of these functions
 // drawn: src/save/GenericGameStorageFix.cpp a8da82ee6 694621946
-// missed: GenericGameStorageFix.cpp:363 `>` -> `>=` if (size > sizeof(work_buff)), equal sizes give the same
-// missed: GenericGameStorageFix.cpp:326 `0` -> `1` reserved = 0;, nobody reads it
-// missed: GenericGameStorageFix.cpp:365 `4` -> `5` if (size > 4 && !WriteBlock(out, work_buff, size)), the sizes are multiples of 4
-// missed: GenericGameStorageFix.cpp:326 `reserved = 0;` -> `nothing` reserved = 0;, nobody reads it
+// missed: GenericGameStorageFix.cpp:364 `>` -> `>=` if (size > sizeof(work_buff)), equal sizes give the same
+// missed: GenericGameStorageFix.cpp:327 `0` -> `1` reserved = 0;, nobody reads it
+// missed: GenericGameStorageFix.cpp:366 `4` -> `5` if (size > 4 && !WriteBlock(out, work_buff, size)), the sizes are multiples of 4
+// missed: GenericGameStorageFix.cpp:327 `reserved = 0;` -> `nothing` reserved = 0;, nobody reads it
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

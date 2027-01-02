@@ -1,13 +1,20 @@
-// The old and the new CAutomobile::PreRender side by side: cars of every kind with their sirens, and the rain on their roofs; every call compared, in order
-// drawn: src/vehicles/CarPreRender.cpp a8da82ee6 176dbce45
-// missed: CarPreRender.cpp:428 `<` -> `<=` tSirenLight light = t < 512 ? siren.light1 : siren.light2;, at 512 the light is dimmed to 0
-// missed: CarPreRender.cpp:434 `100` -> `101` if(t < 100), at 100 the factor is 1
-// missed: CarPreRender.cpp:428 `512` -> `513` tSirenLight light = t < 512 ? siren.light1 : siren.light2;, at 512 the light is dimmed to 0
-// missed: CarPreRender.cpp:466 `break;` -> `nothing` break;, the last case of the switch
-// missed: CarPreRender.cpp:436 `100` -> `101` else if(t > (512-100)), at 412 the factor is 1
-// missed: CarPreRender.cpp:434 `<` -> `<=` if(t < 100), at 100 the factor is 1
-// missed: CarPreRender.cpp:411 `<` -> `<=` while(i < ARRAY_SIZE(aSirens)-1 && aSirens[i].modelIndex != modelIndex), the last row is the answer for every other model
-// missed: CarPreRender.cpp:436 `>` -> `>=` else if(t > (512-100)), at 412 the factor is 1
+// The old and the new ShowSirenOrSign of CarPreRender.cpp side by side: cars of every kind with their sirens and signs; every call compared, in order
+// drawn: src/vehicles/CarPreRender.cpp a8da82ee6 19dee8c8f
+// missed: CarPreRender.cpp:342 `<` -> `<=` tSirenLight light = t < 512 ? siren.light1 : siren.light2;, at 512 the light is dimmed to 0
+// missed: CarPreRender.cpp:348 `100` -> `101` if(t < 100), at 100 the factor is 1
+// missed: CarPreRender.cpp:342 `512` -> `513` tSirenLight light = t < 512 ? siren.light1 : siren.light2;, at 512 the light is dimmed to 0
+// missed: CarPreRender.cpp:380 `break;` -> `nothing` break;, the last case of the switch
+// missed: CarPreRender.cpp:350 `100` -> `101` else if(t > (512-100)), at 412 the factor is 1
+// missed: CarPreRender.cpp:348 `<` -> `<=` if(t < 100), at 100 the factor is 1
+// missed: CarPreRender.cpp:325 `<` -> `<=` while(i < ARRAY_SIZE(aSirens)-1 && aSirens[i].modelIndex != modelIndex), the last row is the answer for every other model
+// missed: CarPreRender.cpp:350 `>` -> `>=` else if(t > (512-100)), at 412 the factor is 1
+// missed: FindSirenLightNow: ` <= ` for ` < ` in `if(t < 100)`, at 100 the factor is 1
+// missed: ShowSignOnRoof: `;` for `break;` in `break;`, the last case of the switch
+// missed: ShowSirenOrSign: `;` for `break;` in `break;`, the last case of the switch
+// missed: FindSirenLightNow: ` >= ` for ` > ` in `else if(t > (512-100))`, at 412 the factor is 1
+// missed: FindSirenOfModel: ` <= ` for ` < ` in `while(i < ARRAY_SIZE(aSirens)-1 && aSirens[i].modelIndex != modelIndex)`, the last row is the answer for every other model
+// missed: FindSirenLightNow: ` <= ` for ` < ` in `tSirenLight light = t < 512 ? siren.light1 : siren.light2;`, at 512 the light is dimmed to 0
+// missed: ShowSirenCorona: `;` for `break;` in `break;`, the last case of the switch
 
 #include <cstdio>
 #include <cstdint>
@@ -44,19 +51,7 @@ struct CShadows{static void StoreShadowForCar(CAutomobile*){L(26);}};void SmokeF
 struct tSirenLight;void ShineWithSiren(CAutomobile*,CVector&pos,const tSirenLight&l);
 
 
-static bool
-HasCarLights(CAutomobile *car)
-{
-	return car->GetModelIndex() != MI_RCBANDIT && car->GetModelIndex() != MI_DODO &&
-	       car->GetModelIndex() != MI_RHINO;
-}
 
-static bool
-ShouldAddRainOnCar(float fwdSpeed)
-{
-	return !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() &&
-	       Abs(fwdSpeed) < 20.0f && CWeather::Rain > 0.02f;
-}
 
 
 
@@ -255,75 +250,6 @@ ShowSirenOrSign(CAutomobile *car)
 
 
 
-void
-CAutomobile::PreRender(void)
-{
-	int i, j, n;
-	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-
-	if(GetModelIndex() == MI_RCBANDIT){
-		CVector pos = GetMatrix() * CVector(0.218f, -0.444f, 0.391f);
-		CAntennas::RegisterOne((uintptr)this, GetUp(), pos, 1.0f);
-	}
-
-	float fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward())*180.0f;
-
-
-	// Wheel particles
-
-	SmokeFromWheels(this, fwdSpeed);
-
-	if(m_aCarNodes[CAR_WHEEL_RM]){
-		// assume middle wheels are two units before rear ones
-		CVector offset = GetForward()*2.0f;
-
-		SmokeFromMiddleWheel(this, CARWHEEL_REAR_LEFT, 5, offset);
-		SmokeFromMiddleWheel(this, CARWHEEL_REAR_RIGHT, 6, offset);
-	}
-
-
-	// Rain on roof
-	if(ShouldAddRainOnCar(fwdSpeed)){
-		CColModel *colModel = GetColModel();
-
-		for(i = 0; i < colModel->numTriangles; i++){
-			CVector p1, p2, p3, c;
-
-			colModel->GetTrianglePoint(p1, colModel->triangles[i].a);
-			p1 = GetMatrix() * p1;
-			colModel->GetTrianglePoint(p2, colModel->triangles[i].b);
-			p2 = GetMatrix() * p2;
-			colModel->GetTrianglePoint(p3, colModel->triangles[i].c);
-			p3 = GetMatrix() * p3;
-			c = (p1 + p2 + p3)/3.0f;
-
-			n = 6.0f*CWeather::Rain;
-			for(j = 0; j <= n; j++)
-				CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
-					c + CVector(CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), 0.0f),
-					CVector(0.0f, 0.0f, 0.0f),
-					nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1);
-		}
-	}
-
-	AddDamagedVehicleParticles();
-
-	// Exhaust smoke
-	if(bEngineOn && fwdSpeed < 90.0f){
-		SmokeFromExhaust(this, mi, fwdSpeed);
-	}
-
-
-	// Siren and taxi lights
-	ShowSirenOrSign(this);
-
-	if(HasCarLights(this)) {
-	ShowLights(this, mi);
-	// end of lights
-	}
-
-	CShadows::StoreShadowForCar(this);
-}
 }
 namespace New {
 struct CAutomobile{int m;Mat t;CVector m_vecMoveSpeed;void*m_aCarNodes[6];bool m_bSirenOrAlarm,bTaxiLight,bEngineOn;uint32 id;int GetModelIndex(){return m;}Mat&GetMatrix(){return t;}CVector GetPosition(){return t.p;}CVector GetUp(){return t.c;}CVector GetForward(){return t.b;}CColModel*GetColModel(){L(24);return&col;}void AddDamagedVehicleParticles(){L(25);}void PreRender(void);};
@@ -332,19 +258,7 @@ struct tSirenLight;void ShineWithSiren(CAutomobile*,CVector&pos,const tSirenLigh
 // NEW CODE: above stand the stand-ins, below the words of the draft
 
 
-static bool
-HasCarLights(CAutomobile *car)
-{
-	return car->GetModelIndex() != MI_RCBANDIT && car->GetModelIndex() != MI_DODO &&
-	       car->GetModelIndex() != MI_RHINO;
-}
 
-static bool
-ShouldAddRainOnCar(float fwdSpeed)
-{
-	return !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() &&
-	       Abs(fwdSpeed) < 20.0f && CWeather::Rain > 0.02f;
-}
 
 
 
@@ -545,87 +459,11 @@ ShowSirenOrSign(CAutomobile *car)
 
 
 
-static void
-SplashOnTriangle(CAutomobile *car, CColModel *colModel, int triangle)
-{
-	int j, n;
-	CVector p1, p2, p3, c;
-
-	colModel->GetTrianglePoint(p1, colModel->triangles[triangle].a);
-	p1 = car->GetMatrix() * p1;
-	colModel->GetTrianglePoint(p2, colModel->triangles[triangle].b);
-	p2 = car->GetMatrix() * p2;
-	colModel->GetTrianglePoint(p3, colModel->triangles[triangle].c);
-	p3 = car->GetMatrix() * p3;
-	c = (p1 + p2 + p3)/3.0f;
-
-	n = 6.0f*CWeather::Rain;
-	for(j = 0; j <= n; j++)
-		CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
-			c + CVector(CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), 0.0f),
-			CVector(0.0f, 0.0f, 0.0f),
-			nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1);
-}
-
-void
-CAutomobile::PreRender(void)
-{
-	int i;
-	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-
-	if(GetModelIndex() == MI_RCBANDIT){
-		CVector pos = GetMatrix() * CVector(0.218f, -0.444f, 0.391f);
-		CAntennas::RegisterOne((uintptr)this, GetUp(), pos, 1.0f);
-	}
-
-	float fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward())*180.0f;
-
-
-	// Wheel particles
-
-	SmokeFromWheels(this, fwdSpeed);
-
-	if(m_aCarNodes[CAR_WHEEL_RM]){
-		// assume middle wheels are two units before rear ones
-		CVector offset = GetForward()*2.0f;
-
-		SmokeFromMiddleWheel(this, CARWHEEL_REAR_LEFT, 5, offset);
-		SmokeFromMiddleWheel(this, CARWHEEL_REAR_RIGHT, 6, offset);
-	}
-
-
-	// Rain on roof
-	if(ShouldAddRainOnCar(fwdSpeed)){
-		CColModel *colModel = GetColModel();
-
-		for(i = 0; i < colModel->numTriangles; i++){
-			SplashOnTriangle(this, colModel, i);
-		}
-	}
-
-	AddDamagedVehicleParticles();
-
-	// Exhaust smoke
-	if(bEngineOn && fwdSpeed < 90.0f){
-		SmokeFromExhaust(this, mi, fwdSpeed);
-	}
-
-
-	// Siren and taxi lights
-	ShowSirenOrSign(this);
-
-	if(HasCarLights(this)) {
-	ShowLights(this, mi);
-	// end of lights
-	}
-
-	CShadows::StoreShadowForCar(this);
-}
 }
 // END OF NEW
 #define REST(NS) namespace NS{void ShineWithSiren(CAutomobile*,CVector&pos,const tSirenLight&l){L(33);V(pos);L(l.r);L(l.g);L(l.b);}}
 REST(Old) REST(New)
 struct CarData{int m;Mat t;CVector v;bool node,siren,taxi,engine;};alignas(16) char room[1024];
-template<class A>void run(const CarData&d){static_assert(sizeof(A)<=sizeof room,"");A&c=*(A*)room;memset(room,0,sizeof room);c.m=d.m;c.t=d.t;c.m_vecMoveSpeed=d.v;c.m_aCarNodes[CAR_WHEEL_RM]=d.node?room:nil;c.m_bSirenOrAlarm=d.siren;c.bTaxiLight=d.taxi;c.bEngineOn=d.engine;c.PreRender();}
+template<class A>void run(const CarData&d,void(*show)(A*)){static_assert(sizeof(A)<=sizeof room,"");A&c=*(A*)room;memset(room,0,sizeof room);c.m=d.m;c.t=d.t;c.m_vecMoveSpeed=d.v;c.m_aCarNodes[CAR_WHEEL_RM]=d.node?room:nil;c.m_bSirenOrAlarm=d.siren;c.bTaxiLight=d.taxi;c.bEngineOn=d.engine;show(&c);}
 int main(){const int n=1000000;std::vector<uint32>a,b;for(int k=0;k<n;k++){CarData d={models[R(12)],{rv(),rv(),rv(),rv()},rv(),R(2)!=0,R(4)!=0,R(2)!=0,R(2)!=0};d.v=d.v*(R(3)?.002f:.05f);if(R(40)==0){d.t.b=CVector(0,1,0);d.v=CVector(0,.5f,0);}now=k<262144?k/2:sd;CWeather::Rain=R(3)?0:R(101)*.01f;dry1=R(8)==0;dry2=R(8)==0;col.numTriangles=R(7);for(auto&q:col.triangles)q={(uint16)R(8),(uint16)R(8),(uint16)R(8)};for(auto&q:col.v)q=rv();if(k<262144)d.siren=true,d.m=k&1?models[R(2)]:models[4+R(2)];uint32 r0=sd;
- a.clear();lg=&a;rs=r0;run<Old::CAutomobile>(d);b.clear();lg=&b;rs=r0;run<New::CAutomobile>(d);if(a!=b){printf("differs at car %d, model %d, time %u\n",k,d.m,now);return 1;}}printf("same: %d cars\n",n);}
+ a.clear();lg=&a;rs=r0;run<Old::CAutomobile>(d,Old::ShowSirenOrSign);b.clear();lg=&b;rs=r0;run<New::CAutomobile>(d,New::ShowSirenOrSign);if(a!=b){printf("differs at car %d, model %d, time %u\n",k,d.m,now);return 1;}}printf("same: %d cars\n",n);}
