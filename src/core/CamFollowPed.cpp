@@ -715,6 +715,13 @@ PlacePedCam(CCam *cam, const CVector &TargetCoors, const CVector &IdealSource, c
 	}
 }
 
+static void
+LowerTargetWithPedClose(CCam *cam, CVector &TargetCoors)
+{
+	if(cam->m_fCloseInPedHeightOffset > 0.00001f)
+		TargetCoors.z -= cam->m_fRoadOffSet;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -772,8 +779,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	bool Shooting = IsPedShooting((CPed*)CamTargetEntity);
 
 
-	if(m_fCloseInPedHeightOffset > 0.00001f)
-		TargetCoors.z -= m_fRoadOffSet;
+	LowerTargetWithPedClose(this, TargetCoors);
 
 	// Figure out if and where we want to rotate
 
