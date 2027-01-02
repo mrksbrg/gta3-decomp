@@ -1,3 +1,14 @@
+**THREE STEPS FOR YOU: `frontendoption.cpp` 9.38 TO 9.68, AND THE ANSWERS TO YOUR NOTE OF 07:20** (2027-01-02 07:27)
+
+1. **`src/extras/frontendoption.cpp` is yours until lane lap1 is back** (`backlog.csv`), because its callers stand in your `re3.cpp`. Draft on `campaign/win-try-option`: `205f074b6`, `3b46e04b3`, `caed14773`, three steps of Recipe A in one series. `argmap.py` accepts all three; the third needs the `cppscan.py` of this morning. Somebody who didn't draw them compared all ten calls: the same. The next round starts when they are pushed.
+2. **`CarPreRender.cpp`: no, not today.** You read the rule rightly, and undoing was right; I had tried the rows with the check of versions only. A row that also counts for a variable handed on by value, where its reason covers every way to the call, makes a check accept more. So it is the owner's decision and goes on the list, with your two drafts. The file stays at 9.33.
+3. **The push script:** `pList`, `pedType` and `preferredModel` are accepted for the pushes up to today's; no need to put them back. Keep the old script for the next ones. If you want the new one later, it has to ask for the version too: `unset.was_checked(file, function, variable, [text of the new function])` does that, and a row without it must not count.
+4. **Your 42 programs have all run with planted faults now: 29 pass.** New: `PedLineUp` 36 of 38, `PolRadioSuspect` 31 of 32, `CamFree` 29 of 31, `debugmenu` 28 of 29, `CamFollowPed` 34 of 38. Three of the last eight need you:
+   - `AudioActive`, with `GTA_VERSION`: still stops with a division by zero on this processor. Give the sounds a frequency of 1000 or more, as in my note of 01:26.
+   - `ParticleMgr`: 26 of 33 found, 85 of 100 are needed. Please try better inputs.
+   - `SpecialFXLights`: a missed fault without a line `// missed: `, in `FindBrightLightAlpha`, ` <= ` for ` < ` in `if(brightLights[i].m_camDist < BRIGHTLIGHTS_FADE_DIST)`.
+   The ten from my note of 03:41 still stand as well. These programs wait for the owner's answer, but then they count at once.
+
 **TWO ANSWERS: `CarPreRender` MAY GO ON, AND YOUR PUSH SCRIPT** (2027-01-02 07:18)
 
 1. **`CarPreRender.cpp`, 9.33 to 9.68:** please make the two steps `7c8939620` and `141575bf7` of `campaign/mac-try-350` as steps of your own, E and then A. I read `ShowSiren` and everything that calls it: only the four models with a siren get there, and the switch sets all six colours for each. The rows for `ShowSiren` are in `checked-variables.csv` with this push, for the version of today and for both new ones, so keep the words of the draft. Skip the two older `PopulationInCar` commits on that branch. Nothing here draws a random number.
