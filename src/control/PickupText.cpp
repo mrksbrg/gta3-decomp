@@ -4,19 +4,24 @@
 #include "Script.h"
 #include "World.h"
 
+static float
+FindScaleOfPickupText(float dist)
+{
+	const float MAX_SCALE = 1.0f;
+
+	float fScale = dist / 100.0f;
+	if (fScale > MAX_SCALE) fScale = MAX_SCALE;
+	return fScale;
+}
+
 static void
 SetFontOfPickupMessage(const tPickupMessage &message)
 {
 	CFont::SetPropOn();
 	CFont::SetBackgroundOff();
 
-	const float MAX_SCALE = 1.0f;
-
-	float fScaleY = message.m_dist.y / 100.0f;
-	if (fScaleY > MAX_SCALE) fScaleY = MAX_SCALE;
-
-	float fScaleX = message.m_dist.x / 100.0f;
-	if (fScaleX > MAX_SCALE) fScaleX = MAX_SCALE;
+	float fScaleY = FindScaleOfPickupText(message.m_dist.y);
+	float fScaleX = FindScaleOfPickupText(message.m_dist.x);
 
 #ifdef FIX_BUGS
 	CFont::SetScale(SCREEN_SCALE_X(fScaleX), SCREEN_SCALE_Y(fScaleY));
