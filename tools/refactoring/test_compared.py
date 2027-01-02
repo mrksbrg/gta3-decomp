@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 import unittest
+import unittest.mock as mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compared  # noqa: E402
@@ -139,6 +140,25 @@ class Faults(unittest.TestCase):
     def test_a_limit_for_the_time(self):
         with self.assertRaises(subprocess.TimeoutExpired):
             compared.limited([sys.executable, "-c", "import time; time.sleep(30)"], ".", 1)
+
+    def test_a_found_fault_needs_no_other_setting(self):
+        """Each fault is asked with one setting after the other until one shows it, and never again; the count is the same"""
+        kinds = {"a": ("differs: x", "same: 1"), "b": ("same: 1", "differs: x"), "c": ("same: 1", "same: 1"), "d": ("no build: x", "crashes: 0x1")}
+        names = [k + str(n) for n in range(4) for k in "abd"] + ["c0"]
+        asked = []
+
+        def run(cl, env, text, way=(), speed="/O2"):
+            if text == PROGRAM:
+                return "same: 1"
+            asked.append((text, way))
+            return kinds[text[0]][bool(way)]
+        PROGRAM = "// settings: X\n// missed: c0 in `l`, it changes nothing here\n"
+        with mock.patch.object(compared, "run", run), mock.patch.object(compared, "tools", lambda tree: ("cl", {})), \
+                mock.patch.object(compared, "faults", lambda program, number: [(n, "l", n) for n in names]):
+            bad, said = compared.executed(PROGRAM)
+        self.assertEqual(bad, [])
+        self.assertIn("found 12 of 13 planted faults", said)
+        self.assertEqual(sorted(asked), sorted([(n, ()) for n in names] + [(n, ("X",)) for n in names if n[0] != "a"]))
 
     def test_a_file_that_is_still_held(self):
         """It may stay for a while, and is no error; an error inside the folder is still one"""
