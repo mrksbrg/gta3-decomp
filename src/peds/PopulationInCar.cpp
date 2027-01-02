@@ -109,15 +109,24 @@ FindDriverOfServiceCar(int16 carModel)
 	return nil;
 }
 
-static void
-ChoosePedForCar(CVehicle *car, int gangOfPed, const CZoneInfo &zoneInfo, int defaultModel, int &preferredModel, int &pedType)
+// The car without a driver, whose gang it is of, and where it stands
+struct CCarWithoutDriver
 {
-	if (gangOfPed < NUM_GANGS) {
-		pedType = gangOfPed + PEDTYPE_GANG1;
-		preferredModel = ChooseGangOccupation(gangOfPed);
-	} else if (gangOfPed == NUM_GANGS) {
-	    CVehicleModelInfo *carModelInfo = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex()));
-		ChooseCivilianForCar(carModelInfo, defaultModel, zoneInfo, preferredModel);
+	CVehicle *car;
+	int gangOfPed;
+	const CZoneInfo *zoneInfo;
+	int defaultModel;
+};
+
+static void
+ChoosePedForCar(const CCarWithoutDriver &without, int &preferredModel, int &pedType)
+{
+	if (without.gangOfPed < NUM_GANGS) {
+		pedType = without.gangOfPed + PEDTYPE_GANG1;
+		preferredModel = ChooseGangOccupation(without.gangOfPed);
+	} else if (without.gangOfPed == NUM_GANGS) {
+	    CVehicleModelInfo *carModelInfo = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(without.car->GetModelIndex()));
+		ChooseCivilianForCar(carModelInfo, without.defaultModel, *without.zoneInfo, preferredModel);
 
 		pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_pedType;
 	}
@@ -160,7 +169,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 
 			FindGangOfCar(car, gangOfPed);
 
-			ChoosePedForCar(car, gangOfPed, zoneInfo, defaultModel, preferredModel, pedType);
+			ChoosePedForCar({ car, gangOfPed, &zoneInfo, defaultModel }, preferredModel, pedType);
 			break;
 	}
 	if (IsModelMissing(imSureThatModelIsLoaded, preferredModel)) {
