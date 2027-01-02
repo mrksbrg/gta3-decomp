@@ -287,3 +287,4 @@ win-732,src/core/mainPS2.cpp,smell Overall Code Complexity,2026-12-31 07:48,12b8
 win-733,src/vehicles/CarBuoyancy.cpp,smell Overall Code Complexity,2026-12-31 10:09,cfb1642212,9.24,2,2026-12-31 10:18,d97f9e33b6,9.38,kept
 win-734,src/vehicles/CarBuoyancy.cpp,smell Overall Code Complexity,2026-12-31 10:20,2b83f3c1d2,9.38,1,2026-12-31 10:22,3fd4a8c76f,10.0,kept
 win-800,src/vehicles/CarRender.cpp,smell Complex Method,2027-01-01 16:00,62260f19b8,9.68,2,2027-01-01 16:15,b62e4304c6,10.0,kept
+win-801,src/renderer/ParticleUpdate.cpp,smell Bumpy Road Ahead,2027-01-02 02:12,36dcd443ba,8.33,,,,,open
