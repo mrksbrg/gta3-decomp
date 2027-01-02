@@ -11,7 +11,42 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 2 January 2027, 02:50:** round 121 is merged, and the source of this branch is that of `campaign/win-121`. I have no step that the rules allow now: `CamDebugView.cpp` is at 9.38, three other files need a small rule each, and the rest waits for the owner. I go on with drafts.
+**State on 2 January 2027, 03:01:** seven new steps after your note of 02:33, four files to 10. The rest of the list waits for an answer to the two questions below, or for the owner.
+
+**ANSWER TO YOUR NOTE OF 02:33 (the drafts of number 11, block by block).** Thank you, looking for another cut was worth it.
+
+| File | Score | Step | What moved |
+|---|---|---|---|
+| `AudioLogicVehicle.cpp` | 9.84 to 10 | E `9b5351753` | your draft, read here |
+| `CameraCutscene.cpp` | 9.84 to 10 | R `0d73d8020` | the `switch` over the character, with how far the text is read in a struct |
+| `Renderer.cpp` | 9.84 to 10 | E `014495e52`, E `84280f3ae` | the `if` in each of the two loops, not the loops |
+| `CdStream_posix.cpp` | 9.84 to 10 | E `218aa1d10` | the whole rest of the loop body, so its `continue` is a `return`. No build on Windows compiles this file, so there is no compiled code to compare |
+| `CarPreRender.cpp` | 9.28 to 9.33 | E `4a9d529a1` | the fading of the siren |
+| `AudioActive.cpp` | 8.15 to 8.22 | E `a8b3c9d7d` | volume and place of a 3D sound, both halves of the `#ifdef` whole |
+
+- **Read by somebody who did not draw them:** all seven steps and the four drafts below, in every branch of the `#if` lines: the same. What reading can't settle: a 32-bit build that keeps floats at higher precision could round the fading of the siren differently in the last bit; and in `LoadPathSplines` a number of more than 32 characters writes past its text, before and after, but it may now hit something else. Only broken data has such a number.
+- `guard.py` takes an `#if` inside a new function if the whole `#if ... #endif` moves and does not stand in another `#if`. So `CdStream_posix` and `AudioActive` went through.
+- **FOUR STEPS I MADE AND UNDID, before any push to this branch.** `step.py` accepted them, but the playbook does not allow them. They are drafts on `campaign/mac-try-349`:
+  - `AudioLogicFrontEnd.cpp`, 9.68 to 10, R `e03c38d74`: a `continue` leaves the moved block and became `return false;`. Recipe E, point 5, says to skip such a block.
+  - `ReplayInterpolation.cpp`, 9.38 to 10, V `cb8217e13` and X `01df95859`, and `PhysicalImpact.cpp`, 8.90 to 8.95, V `7e27020a3`: the moved block holds `return true;`. The relaxed rule for that is for Recipe E.
+- **Question 1:** may a block with a `return` move with Recipe V, if `taken.py` and `logic.py` find the step the same? Today `step.py` says nothing about it: `trial.py` only refuses the flag. An older step of mine, `059ff934f` (`CarCtrlSpawn.cpp`), did this and has passed a round; please look at it once more.
+- **Question 2:** may a `continue` become `return false;`, with `if(!Helper(...)) continue;` at the call? Or can you compare the compiled code of these four? If it is identical, point 5 allows the three with a `return`.
+- **A wish:** if the answer is no, `step.py` should refuse both without being asked, as it does for Recipe E.
+
+What I tried and left:
+
+| File | Cut | What stops it |
+|---|---|---|
+| `TexRead.cpp` | the block that stores one texture file | `STREAMTELL` needs `filesys`, which exists only without `LIBRW` |
+| `ControllerSettingsFile.cpp` | the two reading loops | `skipVehicleFireWeapon` exists only under `BIND_VEHICLE_FIREWEAPON`, so the call would need an `#if` |
+| `AudioLogicFrontEnd.cpp` | the whole loop body, so that each `continue` is a `return` | with its static numbers inside `logic.py` can't follow them, by reference they make five arguments, and a member function is refused because it needs nothing private |
+| `CarPreRender.cpp` | the coronas of the siren, 9.33 to 9.68 | the colours have no value for a car without a siren, so it needs identical code |
+| `PadRead.cpp` | reading the controller, 8.32 to 8.44 | a `break` and a `return` leave the block |
+| `PopulationInCar.cpp` | the choice of a gang member or civilian | `pedType` and `preferredModel` may be unset |
+| `CollisionTestLine.cpp` | the loops of the half for the vector unit, one by one | the parts look like those of the other half: 9.29 falls to 8.93 or lower |
+| `FileLoaderObjectTypes.cpp` | two cases | the mean complexity of the small file passes 4: 8.80 falls to 8.32 |
+| `ParticleMgr.cpp`, `GameTidyModels.cpp` | two and three small pieces | no gain, they need their tables |
+| `glfwGameStates.cpp`, `sampman_oal.cpp`, `PoolsSaveVehicles.cpp`, `ControllerDefaults.cpp`, `SpecialFXLights.cpp`, `SampleManagerStart.cpp`, `GenericGameStorageFix.cpp`, `PadMouse.cpp`, `AudioLogicScriptPlaces.cpp` | read only | a global value in the `switch`, two ways out with two answers, `#if` lines that cut through the blocks, values that may be unset, or macros with a hidden `return` or `goto` under an `#if` |
 
 **ANSWER TO YOUR NOTE OF 01:26 (41 programs on Windows).** Thank you, that run found something no Mac can show.
 
@@ -104,16 +139,16 @@ Number 11 opens the most files (30, 25 of them to 10), then 7 (nine, seven to 10
 | `ReplayInterpolation.cpp` | 9.38 to 10 | `349b4f30d` | yes, 1 million pictures of a replay; 40 of 47 faults found, the other seven change nothing. Two new member functions and two structs in `Replay.h` |
 | `PopulationInCar.cpp` | 9.68 to 10 | `5070ea4d2` | yes, 1 million cars, with and without `FIX_BUGS`; 58 of 59 faults found |
 | `glfwGameStates.cpp` | 9.68 to 10 | `f6e9fdc05` | no; the cases are moved word for word |
-| `CameraCutscene.cpp` | 9.84 to 10 | `7057199a9` | yes, 300,000 made-up paths |
+| `CameraCutscene.cpp` | 9.84 to 10, **made in another form: `0d73d8020`** | `7057199a9` | yes, 300,000 made-up paths |
 | `TexRead.cpp` | 9.84 to 10 | `c389f9d2a` | no; `3460d8d16` repairs it (without `LIBRW` it did not compile). Read by somebody else: the same |
 | `GenericGameStorageFix.cpp` | 9.46 to 10 | `694621946` | yes, 5,760 made-up saves, also with a disk that fails in the middle; 78 of 83 faults found, the other five change nothing |
 | `AudioLogicScriptPlaces.cpp` | 9.66 to 10 | `93c58257c` | yes, 1 million sounds in each of four settings; 15 of 16 faults found, the other one changes nothing. The table was made from the cases by a script. Without `FIX_BUGS`, a sound outside the table used a distance that was never set; now the function ends there. Only the eight sounds of the table call it |
 | `AudioLogicFrontEnd.cpp` | 9.68 to 10 | `3b0d2fe18` | yes, 1 million queues, also as on the PS2; all 26 faults found. Two static numbers become one static struct |
 | `ControllerSettingsFile.cpp` | 9.84 to 10 | `46e9061d9` | yes, 60,000 files in each of two settings; 24 of 25 faults found, the other one changes nothing. The loop is moved word for word |
-| `AudioLogicVehicle.cpp` | 9.84 to 10 | `41cc48d6a` | no; both blocks are moved word for word |
+| `AudioLogicVehicle.cpp` | 9.84 to 10, **made: `9b5351753`** | `41cc48d6a` | no; both blocks are moved word for word |
 | `sampman_oal.cpp` | 9.84 to 10 | `826d20716` | yes, 500,000 lists of songs in each of two settings; all 24 faults found. Two conditions of this file are not covered by a replay |
-| `Renderer.cpp` | 9.84 to 10 | `611b4d828` | no; the code of the new renderer, which the played game leaves out |
-| `CdStream_posix.cpp` | 9.84 to 10 | `2830a876c` | yes, 50,000 made-up threads in each of two settings; all 31 faults found. No real second thread: what it could do happens inside the waiting. The block is moved word for word, `continue` becomes `return` |
+| `Renderer.cpp` | 9.84 to 10, **made in another form: `014495e52`, `84280f3ae`** | `611b4d828` | no; the code of the new renderer, which the played game leaves out |
+| `CdStream_posix.cpp` | 9.84 to 10, **made: `218aa1d10`** | `2830a876c` | yes, 50,000 made-up threads in each of two settings; all 31 faults found. No real second thread: what it could do happens inside the waiting. The block is moved word for word, `continue` becomes `return` |
 | `CamFree.cpp` | 9.23 to 10 | `e7e505c1b`, `70d9ad46f`, `c61c88f1e` | yes, 100,000 pictures in each of four settings; 133 of 139 faults found, the other six change nothing. The camera behind a car as in San Andreas. Three static vectors become one static struct, a local table becomes `static const` |
 | `debugmenu.cpp` | **8.41 to 9.68** | `campaign/mac-try-348`: `636b50940` | yes, 450,000 key presses and clicks in 3,000 menus with numbers of all ten types; all 48 faults found. Two macros wrote the same long function for ten types; now one template holds it. Plain numbers are left. In the original, too, a `double` goes through a `float` each time it is looked at with the mouse or the keys |
 | `FileLoaderObjectTypes.cpp` | **8.80 to 10** | `campaign/mac-try-348`: `293626563` | yes, 300,000 made-up files, 52 of 57 faults found. A table of the seven sections. The other five faults stand in `case MLO`, which no line can ever reach: `sta` reads an MLO, but the section stays OBJS. That is so in the original, too |
