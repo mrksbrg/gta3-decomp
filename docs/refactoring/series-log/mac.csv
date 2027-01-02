@@ -835,3 +835,4 @@ mac-833,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2027-0
 mac-834,src/core/CamDebugView.cpp,smell Complex Method,2027-01-01 23:34,f6300dbf38,9.05,22,2027-01-01 23:50,9d89177a6d,9.38,kept,9.3
 mac-835,src/text/MessageInsertNumber.cpp,smell Excess Number of Function Arguments,2027-01-01 23:51,6d7ed0719f,9.68,0,2027-01-01 23:51,01de4467b6,9.68,undone,9.9
 mac-836,src/renderer/Renderer.cpp,smell Bumpy Road Ahead,2027-01-02 02:43,e03c38d744,9.84,0,2027-01-02 02:43,88262e01c0,9.84,undone,
+mac-837,src/renderer/Renderer.cpp,smell Bumpy Road Ahead,2027-01-02 02:44,7e7e9d69e2,9.84,,,,,open,
