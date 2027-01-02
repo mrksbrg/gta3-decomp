@@ -95,7 +95,7 @@ cAudioManager::GetFBITalkSfx(uint16 sound)
 }
 }
 namespace New {
-struct tPoliceVoices;struct cAudioManager{struct{int32 m_nEntityIndex;}m_sQueueSample;uint32 GetGenericMaleTalkSfx(uint16 s){L(2);L(s);return s*3;}void GetPhrase(uint32&p,uint32&q,uint32 s,uint32 n){L(3);L(q);L(s);L(n);uint32 r=s+(q*7+m_sQueueSample.m_nEntityIndex/60)%n;if(r==q)r=s+(r+1-s)%n;p=q=r;}uint32 GetCopTalkSfx(uint16);uint32 GetSwatTalkSfx(uint16);uint32 GetFBITalkSfx(uint16);uint32 GetPoliceTalkSfx(uint16,const tPoliceVoices&,uint32&);};
+struct tPoliceVoices;struct cAudioManager{struct{int32 m_nEntityIndex;}m_sQueueSample;uint32 GetGenericMaleTalkSfx(uint16 s){L(2);L(s);return s*3;}void GetPhrase(uint32&p,uint32&q,uint32 s,uint32 n){L(3);L(q);L(s);L(n);uint32 r=s+(q*7+m_sQueueSample.m_nEntityIndex/60)%n;if(r==q)r=s+(r+1-s)%n;p=q=r;}uint32 GetCopTalkSfx(uint16);uint32 GetSwatTalkSfx(uint16);uint32 GetFBITalkSfx(uint16);};
 // NEW CODE: above stand the stand-ins, below the words of the draft
 static bool
 IsArrestedOrDead(PedState pedState)
