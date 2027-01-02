@@ -1,7 +1,7 @@
 // The old and the new SelectOptionOfScreen side by side: every screen, layer and option with every answer of what they call; each call, both flags and the answer compared, and their order
 // not compared under: PS2_MENU, it leaves the whole file out, old and new alike
 // missed: PickInListScreen: `;` for `break;` in `break;`, it is the last statement of its switch
-// missed: CMenuManager::DoActionOfOption: `;` for `break;` in `break;`, the next case but one sets the same flag, or the end of the switch follows
+// missed: CMenuManager::DoActionOfOption: `;` for `break;` in `break;`, the next case sets the same flag, or the end of the switch follows
 #include <cstdio>
 #include <cstdint>
 #include <cstdlib>
