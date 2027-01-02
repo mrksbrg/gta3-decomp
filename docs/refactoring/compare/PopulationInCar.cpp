@@ -1,6 +1,7 @@
 // The old and the new AddPedInCar side by side: every model of car, chances of the game by a row of answers, and every call and the ped that comes out compared
 // drawn: src/peds/PopulationInCar.cpp a8da82ee6 5070ea4d2
-// missed: PopulationInCar.cpp:328 `break;` -> `nothing` break;, the last case of the switch
+// missed: PopulationInCar.cpp:329 `break;` -> `nothing` break;, the last case of the switch
+// missed: CPopulation::AddPedInCar: `;` for `break;` in `break;`, the last case of the switch
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

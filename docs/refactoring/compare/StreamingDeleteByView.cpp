@@ -1,12 +1,13 @@
 // The old and the new deletion of models that the camera does not see side by side: a map with 30000 objects, the camera and the memory by chance; every call compared, in order
 // drawn: src/core/StreamingDeleteByView.cpp a8da82ee6 23522344a
-// missed: StreamingDeleteByView.cpp:394 `<=` -> `<` assert(min <= max);, it always holds
-// missed: StreamingDeleteByView.cpp:419 `-` -> `+` to = Min(view.along - 10, view.numAlong - 1);, the first of the two numbers is always the smaller one
-// missed: StreamingDeleteByView.cpp:421 `inc = -1;` -> `nothing` inc = -1;, the block before set the same value
-// missed: StreamingDeleteByView.cpp:416 `inc = 1;` -> `nothing` inc = 1;, the block before set the same value
-// missed: StreamingDeleteByView.cpp:394 `assert(min <= max);` -> `nothing` assert(min <= max);, it always holds
-// missed: StreamingDeleteByView.cpp:414 `0` -> `1` to = Max(view.along + 10, 0);, along is never below 0
-// missed: StreamingDeleteByView.cpp:419 `1` -> `2` to = Min(view.along - 10, view.numAlong - 1);, the first of the two numbers is always the smaller one
+// missed: StreamingDeleteByView.cpp:395 `<=` -> `<` assert(min <= max);, it always holds
+// missed: StreamingDeleteByView.cpp:420 `-` -> `+` to = Min(view.along - 10, view.numAlong - 1);, the first of the two numbers is always the smaller one
+// missed: StreamingDeleteByView.cpp:422 `inc = -1;` -> `nothing` inc = -1;, the block before set the same value
+// missed: StreamingDeleteByView.cpp:417 `inc = 1;` -> `nothing` inc = 1;, the block before set the same value
+// missed: StreamingDeleteByView.cpp:395 `assert(min <= max);` -> `nothing` assert(min <= max);, it always holds
+// missed: StreamingDeleteByView.cpp:415 `0` -> `1` to = Max(view.along + 10, 0);, along is never below 0
+// missed: StreamingDeleteByView.cpp:420 `1` -> `2` to = Min(view.along - 10, view.numAlong - 1);, the first of the two numbers is always the smaller one
+// missed: DeleteRwObjectsAlongAxis: `<` for `<=` in `assert(min <= max);`, it always holds
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

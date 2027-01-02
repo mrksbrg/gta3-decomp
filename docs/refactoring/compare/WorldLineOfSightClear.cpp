@@ -1,7 +1,9 @@
 // The old and the new CWorld::GetIsLineOfSightClear side by side: lines by chance; every sector asked compared, in order, with sectors that end the search
 // drawn: src/core/WorldLineOfSightClear.cpp a8da82ee6 ade6db908
-// missed: WorldLineOfSightClear.cpp:333 `<` -> `<=` int step = point1.x < point2.x ? 1 : -1;, lines with equal x never come here
-// missed: WorldLineOfSightClear.cpp:334 `<` -> `<=` int edge = point1.x < point2.x ? 1 : 0; // the side of a sector where the way leaves it, lines with equal x never come here
+// missed: WorldLineOfSightClear.cpp:335 `<` -> `<=` int step = point1.x < point2.x ? 1 : -1;, lines with equal x never come here
+// missed: WorldLineOfSightClear.cpp:336 `<` -> `<=` int edge = point1.x < point2.x ? 1 : 0; // the side of a sector where the way leaves it, lines with equal x never come here
+// missed: IsColumnClear: ` <= ` for ` < ` in `if(column.y1 < column.y2)`, with equal numbers both ways visit the same one sector
+// missed: IsRowClear: ` <= ` for ` < ` in `if(row.x1 < row.x2) {`, with equal numbers both ways visit the same one sector
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

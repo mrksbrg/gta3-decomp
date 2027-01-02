@@ -1,16 +1,16 @@
 // The old and the new _FindMP3s side by side: folders with files, shortcuts, broken files and long names by chance; every text that is written and the whole list compared
 // not compared under: AUDIO_OAL, without it the file holds none of these functions
 // drawn: src/audio/SampleManagerStart.cpp a8da82ee6 ce279045a
-// missed: SampleManagerStart.cpp:436 `true` -> `false` return true;, the path is never empty
-// missed: SampleManagerStart.cpp:435 `>` -> `>=` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:435 `0` -> `1` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:422 `false` -> `true` return false;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:496 `break;` -> `nothing` break;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:416 `false` -> `true` return false;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:415 `0` -> `1` if (!(filepathlen > 0)), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:415 `>` -> `>=` if (!(filepathlen > 0)), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:448 `false` -> `true` return false;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:389 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:437 `true` -> `false` return true;, the path is never empty
+// missed: SampleManagerStart.cpp:436 `>` -> `>=` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:436 `0` -> `1` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:423 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:497 `break;` -> `nothing` break;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:417 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:416 `0` -> `1` if (!(filepathlen > 0)), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:416 `>` -> `>=` if (!(filepathlen > 0)), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:449 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:391 `false` -> `true` return false;, only without memory, and then new does not come back
 // missed: TakeFirstMP3: ` >= ` for ` > ` in `if (!(filepathlen > 0))`, the path begins with the folder and is never empty
 // missed: StartMP3List: `true` for `false` in `return false;`, only without memory, and then new does not come back
 // missed: TakeNextMP3: `true` for `false` in `return false;`, only without memory, and then new does not come back
@@ -35,7 +35,7 @@ uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*26544
 #define FALSE 0
 #define MAX_PATH 64
 #define INVALID_HANDLE_VALUE nil
-typedef void*HANDLE;struct WIN32_FIND_DATA{char cFileName[40];};struct tMP3Entry{char aFilename[40];uint32 nTrackLength;tMP3Entry*pNext;char*pLinkPath;};
+typedef void*HANDLE;struct WIN32_FIND_DATA{char cFileName[80];};struct tMP3Entry{char aFilename[40];uint32 nTrackLength;tMP3Entry*pNext;char*pLinkPath;};
 struct File{std::string name,link;int ms;};std::vector<File>dir;size_t at;std::string folder;bool noFolder;tMP3Entry*_pMP3List;uint32 nNumMP3s;char _mp3DirectoryPath[MAX_PATH+40];
 void OutputDebugString(const char*s){L(1);S(s);}char*getcwd(char*p,int n){if(noFolder)return nil;strcpy(p,folder.c_str());return p;}void perror_(const char*s){L(2);S(s);}
 #define perror perror_
@@ -44,6 +44,7 @@ bool give(WIN32_FIND_DATA*d){if(at>=dir.size())return false;strcpy(d->cFileName,
 HANDLE FindFirstFile(const char*p,WIN32_FIND_DATA*d){L(4);S(p);at=0;return give(d)?&at:nil;}bool FindNextFile(HANDLE,WIN32_FIND_DATA*d){L(5);at++;return give(d);}void FindClose(HANDLE){L(6);}
 bool _ResolveLink(const char*p,char*o){L(7);S(p);if(dir[at].link.empty())return false;strcpy(o,dir[at].link.c_str());return true;}
 struct Stream{bool Open(const char*p){L(8);S(p);return dir[at].ms>0;}uint32 GetLengthMS(){L(9);return dir[at].ms;}void Close(){L(10);}}strm;Stream*aStream[1]={&strm};
+#define printf(...) L(77) // the warning about a path that is too long
 namespace Old {
 static void
 SetLinkPath(tMP3Entry *e, bool8 bShortcut, WIN32_FIND_DATA fd, char *filepath)
@@ -501,6 +502,7 @@ _FindMP3s(void)
 
 }
 // END OF NEW
+#undef printf
 int main(){const int n=400000;int files=0;std::vector<uint32>a,b;for(int k=0;k<n;k++){noFolder=R(60)==0;folder=std::string(1+R(60),'d');dir.clear();int c=R(9);for(int i=0;i<c;i++){File f;int w=R(12);f.name=w==0?".":w==1?"..":std::string(1+R(30),'a'+R(26));if(R(3)==0)f.link=std::string(1+R(70),'A'+R(26));f.ms=R(4)?1+R(99999):0;dir.push_back(f);}bool none=R(20)==0;aStream[0]=none?nil:&strm;
  for(int i=0;i<2;i++){std::vector<uint32>&l=i?b:a;l.clear();lg=&l;_pMP3List=nil;nNumMP3s=0;i?New::_FindMP3s():Old::_FindMP3s();L(nNumMP3s);if(!i)files+=nNumMP3s;for(tMP3Entry*e=_pMP3List;e;){S(e->aFilename);L(e->nTrackLength);L(e->pLinkPath!=nil);if(e->pLinkPath)S(e->pLinkPath);tMP3Entry*x=e->pNext;delete[]e->pLinkPath;delete e;e=x;}}
  if(a!=b){printf("differs at folder %d\n",k);return 1;}}printf("same: %d folders, %d files taken\n",n,files);}

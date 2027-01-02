@@ -2,10 +2,11 @@
 // Only with FIX_INCOMPATIBLE_SAVES, so it is set here
 // not compared under: FIX_INCOMPATIBLE_SAVES, without it the file holds none of these functions
 // drawn: src/save/GenericGameStorageFix.cpp a8da82ee6 694621946
-// missed: GenericGameStorageFix.cpp:364 `>` -> `>=` if (size > sizeof(work_buff)), equal sizes give the same
-// missed: GenericGameStorageFix.cpp:327 `0` -> `1` reserved = 0;, nobody reads it
-// missed: GenericGameStorageFix.cpp:366 `4` -> `5` if (size > 4 && !WriteBlock(out, work_buff, size)), the sizes are multiples of 4
-// missed: GenericGameStorageFix.cpp:327 `reserved = 0;` -> `nothing` reserved = 0;, nobody reads it
+// missed: GenericGameStorageFix.cpp:365 `>` -> `>=` if (size > sizeof(work_buff)), equal sizes give the same
+// missed: GenericGameStorageFix.cpp:328 `0` -> `1` reserved = 0;, nobody reads it
+// missed: GenericGameStorageFix.cpp:367 `4` -> `5` if (size > 4 && !WriteBlock(out, work_buff, size)), the sizes are multiples of 4
+// missed: GenericGameStorageFix.cpp:328 `reserved = 0;` -> `nothing` reserved = 0;, nobody reads it
+// missed: FillRestOfSave: ` >= ` for ` > ` in `if (size > sizeof(work_buff))`, equal sizes give the same
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

@@ -2,12 +2,14 @@
 // settings: GTA_PC_CONTROLS, INVERT_LOOK_FOR_PAD
 // not compared under: FREE_CAM, without it the file holds none of these functions
 // drawn: src/core/CamFree.cpp a8da82ee6 c61c88f1e
-// missed: CamFree.cpp:671 `2` -> `3` return isHeli ? 2 : 0;, isHeli is always false
-// missed: CamFree.cpp:696 `TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;` -> `nothing` TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;, isHeli is always false
-// missed: CamFree.cpp:863 `history.m_nCurrentHistoryPoints = 0;` -> `nothing` history.m_nCurrentHistoryPoints = 0;, nobody reads it
-// missed: CamFree.cpp:871 `history.m_aTargetHistoryPosThree = history.m_aTargetHistoryP` -> `nothing` history.m_aTargetHistoryPosThree = history.m_aTargetHistoryPosOne;, nobody reads it
-// missed: CamFree.cpp:863 `0` -> `1` history.m_nCurrentHistoryPoints = 0;, nobody reads it
-// missed: CamFree.cpp:696 `0.6f` -> `1.1f` TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;, isHeli is always false
+// missed: CamFree.cpp:673 `2` -> `3` return isHeli ? 2 : 0;, isHeli is always false
+// missed: CamFree.cpp:698 `TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;` -> `nothing` TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;, isHeli is always false
+// missed: CamFree.cpp:865 `history.m_nCurrentHistoryPoints = 0;` -> `nothing` history.m_nCurrentHistoryPoints = 0;, nobody reads it
+// missed: CamFree.cpp:873 `history.m_aTargetHistoryPosThree = history.m_aTargetHistoryP` -> `nothing` history.m_aTargetHistoryPosThree = history.m_aTargetHistoryPosOne;, nobody reads it
+// missed: CamFree.cpp:865 `0` -> `1` history.m_nCurrentHistoryPoints = 0;, nobody reads it
+// missed: CamFree.cpp:698 `0.6f` -> `1.1f` TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;, isHeli is always false
+// missed: IsCamAimedAboveRoof: `!=` for `==` in `return !isHeli || car->GetStatus() == STATUS_PLAYER_REMOTE;`, isHeli is always false
+// missed: KeepDistToMovingCar: ` <= ` for ` < ` in `if (carPosChange < newDistance && newDistance > minDistForThisCar) {`, with equal numbers both ways give the same
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
