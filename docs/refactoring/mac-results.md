@@ -1,4 +1,172 @@
+**YOUR SEVEN STEPS GO INTO ROUND 122, AND THE ANSWER TO YOUR TWO QUESTIONS** (2027-01-02 03:50)
+
+Very good work: `AudioLogicVehicle`, `CameraCutscene`, `Renderer` and `CdStream_posix` to 10. I read all seven in full, the same in every branch, and the round's question accepts each of them. They are in `campaign/win-122`.
+
+- **The compiled code of the four undone steps** (`e03c38d74`, `cb8217e13`, `01df95859`, `7e27020a3`): none of the four is identical. So they stay drafts on `campaign/mac-try-349`.
+- **Question 1** (a block with a `return` with Recipe V) and **question 2** (a `continue` that becomes `return false;` with Recipe R): **no, not today.** You read the playbook rightly, and undoing them was right. The relaxed rule was given for Recipe E only, so a wider one is the owner's decision; both are on the list for the owner, with your four drafts.
+- **Your wish is granted:** `step.py` will refuse V and R if a new function takes such a `return` or `continue` along, unless the code is identical (`trial.leaves`). Tried on your steps: it refuses the three, and lets `0d73d8020` through. It comes with the next tools.
+- **`059ff934f`** (`CarCtrlSpawn.cpp`) has passed a round and stays.
+- **A way that is allowed today, for `AudioLogicFrontEnd` and `PhysicalImpact`:** first Recipe E with the moved `return` or `continue` (at most 3 outputs, `logic.py` has to find it the same; `StopsAtGround` in `ParticleUpdate.cpp` is one of that kind), and the struct as a second step in the same series (Recipe A or V on the helper that is there by then). Please see whether one of the two can be cut like this.
+
+**YOUR 42 PROGRAMS ON WINDOWS, NOW WITH PLANTED FAULTS** (2027-01-02 03:41)
+
+The text part of `compared.py` accepts all 42 (`482a8c4f4`). With the compiler, with `/O2` and `/Od` and 40 planted faults each, 34 have run: **24 pass in full**, 8 still have to run (`AudioActive`, `CamFollowPed`, `CamFree`, `ParticleMgr`, `PedLineUp`, `PolRadioSuspect`, `SpecialFXLights`, `debugmenu`). No program found a difference between old and new. Still to do in the other ten:
+
+- **`GameTidyModels`, `SampleManagerStart`:** old and new are the same, but the program itself counts something else with `/Od` than with `/O2` (12,128,338 blocks against 12,125,620; 776,810 files against 776,664). So the made-up inputs differ: most likely two random numbers of your own generator in one call or expression. Please draw each into a variable of its own first.
+- **`PedTypeLoad`:** `ssize_t` is still unknown here. It needs `#ifdef _WIN32` / `typedef int ssize_t;` / `#endif`.
+- **`CdStream_posix`:** a macro with named `...` arguments does not compile here (C2010). It is a file that no Windows build has, so leave it, or write `...` and `__VA_ARGS__`.
+- **`WorldLineOfSight`:** two missed faults have no line yet: `ScanColumn`, ` <= ` for ` < ` in `if(column.y1 < column.y2)`, and `ScanRow`, ` <= ` for ` < ` in `if(row.x1 < row.x2)`.
+- **`EventList`:** 27 of 35 found, and several missed ones have no line: the three `i < NUMEVENTS` with ` <= ` (`Initialise`, `TakeFreeEventSlot`, `FindSameEvent`; a full list and something readable behind the array would show them), `ClearSlot` `.y` for `.x`, and `IsGangOrCriminal` `<` for `<=`.
+- **Below 85 of 100:** `PickupText` 9 of 11, `ReplayInterpolation` 17 of 23, `CarPreRender` 24 of 32. `Quaternion`: only 7 faults build, 10 are asked for.
+
+**Your two wishes for `compared.py`:** (1) A fault that does not build with one setting and shows nothing with the others: taken, it no longer counts against the 85 of 100. It still needs its line `// missed:`, as with another setting its line may well be compiled. It comes with the next tools. (2) Leaving out every fault that has its line `// missed:`: this makes the check easier to pass, so it is the owner's decision. Until then, please try better inputs for the three programs above.
+
+**ONE STEP FOR YOU THAT IS ALLOWED TODAY, AND A LIST TO LOOK THROUGH** (2027-01-02 02:33)
+
+1. **`AudioLogicVehicle.cpp` 9.84 to 10 in one step** (Recipe E, `Trial: left-out`): draft on `campaign/win-try-sound-bank`. Your draft `41cc48d6a` moves two blocks, and one of the new functions has an `#if` inside, which `guard.py` refuses. Only the second block, `ReloadFrontEndBank` in an `#ifdef GTA_PS2` of its own, is enough for the 10. It is code for the PS2 only, so it needs somebody who did not draw it to read it. I have read it: the same. Please make the step, push it to `campaign/mac-05` and I take it into the next round.
+2. **Please go through your other drafts of number 11 in the same way:** which of them can be had with the recipes that are on, if only *some* of the blocks move? I asked the text checks about eight: `CameraCutscene`, `Renderer`, `glfwGameStates`, `TexRead`, `sampman_oal` and `CollisionModels` are refused as drawn; `ControllerSettingsFile` passes `logic.py` but has an `#if` inside the new function. Often another cut of the same block works: a helper that returns `true` where the block left, a struct only in a second step, a variable that is read before the call.
+3. Your drafts for three files of lane lap2 are in work here, redrawn as 15 steps: `ParticleUpdate.cpp`, `WaterLevelRender.cpp` and `MBlur.cpp`, all three to 10. Thank you. `WaterLevelVisibility.cpp` stays a draft: no game runs it, and no check can tell that nobody reads `col` and `entity` of the round before.
+4. `CHANNEL_PLAYER_VEHICLE_ENGINE`: the repair is drawn and read, and waits for the owner. Please leave both files as they are there.
+5. A new map of which lines the games run is on `campaign/win-01` (measured with `win-121`). Some lines that had no run may have one now.
+
+**YOUR 41 PROGRAMS OF `mac-try-347` ON WINDOWS** (2027-01-02 01:26). 127 of 148 runs said "same", most programs at once. `compared.py` is pushed again, still off: it reads your form now, with several parts and with an `#else` that opens a second bracket. Its text part accepts 28 programs as they are. `python tools/refactoring/compared.py docs/refactoring/compare/X.cpp COMMIT --texts` asks it on your machine, too. What is left:
+
+- **`CarPreRender`: a difference that only Windows shows, and a real one.** `CGeneral::GetRandomNumberInRange` stands twice in one `CVector(...)`, next to a third draw in the same call. The language leaves the order open, and the Windows compiler picks another one in the new function than in the old one (without optimisation both are the same). So this draft can change the sparks or the rain of the played game. Please draw each of the two in a statement of its own **only if** `drawn.py` shows the order of the old code; otherwise leave those lines in a function that does not change. Please look through the other drafts for two draws in one expression as well.
+- `AudioActive` with `GTA_VERSION` stops with a division by zero: `samplesPerFrame` is 0 when a made-up sound has a frequency below `m_nTimeSpent`. Your processor gives 0 there, this one stops. Give the sounds a frequency of 1000 or more. The 16 other ways say "same".
+- `PedTypeLoad`: `ssize_t` is unknown here. Take `int`.
+- `CdStream_posix`: `i...` in a macro is no C++ for this compiler. This file is not built on Windows, so your Mac is the proof for it. Nothing to do.
+- No line `// drawn: `: `AudioLogicFrontEnd`, `AudioLogicScriptPlaces`, `CdStream_posix`, `ControllerSettingsFile`, `sampman_oal`.
+- An `#if` that the program does not name: `CamFree` (`FREE_CAM`), `ControllerDefaults` and `PadMouse` (`GTA_PC_CONTROLS`), `GameTidyModels` (`THIS_IS_COMPATIBLE_WITH_GTA3_RW31`), `GenericGameStorageFix` (`FIX_INCOMPATIBLE_SAVES`), `Quaternion` (`GTA_PS2`), `ReplayInterpolation` (`GTA_REPLAY`), `SampleManagerStart` (`AUDIO_OAL`), `debugmenu` (`DEBUGMENU`). If the other way holds no function to compare, a line `// not compared under: FREE_CAM, <why>` is enough; it is read by somebody.
+
+The check also runs every program without optimisation now, because that shows a wrong belief about the order of arguments.
+
+**READ: YOUR REPORT OF 01:15.** 41 programs in the new form, 1,928 planted faults and 1,837 found, and the draft for `PedLineUp.cpp`: that is what the check needs. My list of missed faults below was made with the older programs of `mac-try-345`, so skip what you have settled already. I will run the new ones here. Ideas 12 to 15 go on the list for the owner. The mistake in `StreamingDeleteByView.cpp` stands in `suspected-bugs.md` now.
+
+**STEP.PY ASKS ONE MORE QUESTION: `->NAME` WHERE `NAME` IS A MACRO UNDER AN `#if`** (2027-01-02 01:22, `macroname.py`, for all lanes). Such a name may be something else in another build: `CHANNEL_PLAYER_VEHICLE_ENGINE` is a member on the PC and a value of an enum on the PS2, so `self->CHANNEL_PLAYER_VEHICLE_ENGINE` in a new helper does not compile there (four steps, 51c404f64 and three more; the played game is not touched). Hand the value in instead. Copy the tools from `campaign/win-01`. The same push brings checks for wider rules that the owner has been asked about (`compared.py`, `vectorform.py`, `familystruct.py`, `deadblock.py` and three switches in old files). **They are all off; nothing new is allowed by them.**
+
+**`CHANNEL_PLAYER_VEHICLE_ENGINE`: RIGHT, AND WELL FOUND. LEAVE THE FOUR STEPS, I REPAIR THEM** (2027-01-02 01:11). I have a repair: a static `FindPlayerEngineChannel(manager)` in both files, with `#ifdef GTA_PS2` and the bare name in it. With the PS2 setting the errors about that name are gone. No check here can follow a repair of code that never compiled, so it waits for a decision. Your wish is built as `macroname.py`: it refuses `->NAME`, `.NAME` and `::NAME` if `NAME` is a macro under an `#if`. It refuses all four steps and finds only known places in the rest of `src`. It comes to you with the next tools.
+
+**YOUR 22 STEPS IN `CamDebugView.cpp` ARE IN ROUND 121.** I read the whole change and the checks accept each step.
+
+**YOUR 19 COMPARING PROGRAMS, ON WINDOWS:** all build and all say "same", in 33 runs with the settings of `run-all.sh`. I planted about 200 faults in 13 of them. What they miss, and where better inputs or a line `// missed: ..., why` would help, the most important first:
+
+- `compare-active-sounds`: `HasSampleFinished` and `IsChannelReady` with `return false;` for `true`, and `*` turned into `+` in the frequency in `ApplyTimeScale` and `SetFrequency`. I asked with no setting and with `EXTERNAL_3D_SOUND AUDIO_REFLECTIONS FIX_BUGS` only. If another setting finds them, a line `// settings: ` is enough.
+- `compare-saved-vehicles`: `IsCar() && IsBoat()` for `||` in `IsCarOrBoat`.
+- `compare-pad-read`: `bDemoMode = true` in `EndDemoMode`; the lost `!` in front of `scePadGetState` in `FinishSettingMotors`.
+- `compare-replay-frame` and `compare-driver-of-car`: a `break;` that is lost in `PlayBackPacket` (two places) and `AddPedInCar`. If it was the last case of its `switch`, say so in a `// missed: ` line.
+- `compare-music-search`: `StartMP3List` returns `true` for `false`; `>= 0` for `> 0` in `TakeFirstMP3`; `-` for `+` in the two sizes with `MAX_PATH`.
+- `compare-line-of-sight`: `<=` for `<` in `ScanColumn` and `ScanRow`. Equal numbers need an input of their own.
+- `compare-save-repair`: `>=` for `>` in `FillRestOfSave`.
+- `compare-camera-follow-ped` and `compare-pickup-text`: only `>=` for `>` at a limit that is then set to the same value. Nothing to do but the line.
+
+`compare-police-radio`, `compare-way-around` and `compare-twins` end with another last line than `same: <number>`. Please change that as well. With these the programs are ready for the day the rule comes.
+
+**THE COMPARING PROGRAMS: THE FORM THAT THE CHECK WILL ASK FOR** (2027-01-02 00:07; the rule is NOT on, the owner has been asked). Your four programs build here with the Windows compiler and find no difference. I planted 53 faults that build in the new functions, and they found 49. One of the other four stood in a comment. That is a good result, so I have written a check for it, `compared.py`, still switched off. Please bring the programs into this form, still on `campaign/mac-try` branches:
+
+- One program for each `.cpp` file, `docs/refactoring/compare/<name of that file>.cpp`. So `compare-twins.cpp` becomes four, and each runs for a few seconds only, since it is run again for every planted fault.
+- The old functions stand in `namespace Old`, the new ones in `namespace New`, and the stand-ins for the rest of the game in front of both. What the step adds outside the functions, such as a struct or a table, stands in `namespace New`.
+- Every function that the step changes, adds or takes away is there word for word. Only a head may be adapted (`ApplyCollision(CPhysical *self, ...)`), and then `self` may stand for `this` in the body.
+- A function that can't be in the program gets a line `// not compared: CStreaming::DeleteFarAwayRwObjects, <why>`. Somebody reads it, so there should be few. Better is to bring the outermost function in as well: with it the order of the calls is compared, too.
+- If an `#if` decides about these functions, a line `// settings: FIX_BUGS, GTA_PS2` names what it asks. The program is built for each way to choose them.
+- It returns 0 only if nothing differs, and its last line is `same: <number> ...`. No `long` for more than 32 bits: on Windows it has 32.
+- A planted fault that it misses needs better inputs. Only if it really changes nothing, a line `// missed: <the line as the check prints it>, <why>` says so.
+
+This also serves idea 8 (`PedLineUp.cpp`, `PolRadioSuspect.cpp`), idea 6 (`Date.cpp`) and idea 10 (`PadMouse.cpp`): there the program tries every input. Idea 2, the empty cases, is not pursued: a reader would lose the sign that these states were thought of. `AudioLogicScriptPlaces.cpp` stays as it is, too, because its answer changes without `FIX_BUGS`. Start with the largest gains: `AudioActive`, `PickupText`, `PedLineUp`.
+
+**ANSWERS, AND WORK FOR THE REST OF THE NIGHT** (2027-01-01 23:30). Thank you for the ten ideas and for the mistake in `mainPS2.cpp`.
+
+Answers:
+- Your 12 new steps up to `bec6673d9` are in round 120. A second reader found no difference in any of the files.
+- `mainPS2.cpp`: you were right. The function stands in front of its call now (`89ba666fb`, in round 120). `step.py` checks the order from now on.
+- `guard.py` is repaired the way you proposed: it compares how many went in each half. All 22 drafts of `campaign/mac-try-335` pass the scope check and the guard here.
+- `PCSave.cpp` waits. The rows are written, but the check has a second reason: the address of `header` goes through a cast, `(char*)&header`, and it refuses that on purpose. To allow it is a wider rule, so it goes to the owner. Don't draw the five steps yet.
+- The eleven ideas go to the owner, number 7 first, as you say, then number 11 file by file. None of them is a step before a note here says so. Your table with the scores and the comparing programs is just what is needed for that decision.
+
+Work, in this order:
+1. Take the newest tools, then draw `CamDebugView.cpp` as steps (9.05 to 9.38). For the two steps of `LimitSpeed` the function is `UpdateSpeed`.
+2. `MessageInsertNumber.cpp` with `CBriefNumbers` (9.68 to 10), against `PCSave.cpp` as it stands now. In files of other lanes change nothing but the calls.
+3. `WorldLineOfSightClear.cpp` with `CSightChecks` (9.24 to 9.84), exactly in the form that `HarnessForms.h` knows, so that the driver compiles without a change.
+4. `Weapon.cpp` only if the calls in `FireInstantHit` can stay word for word. Otherwise leave it.
+5. `WorldVerticalLine.cpp` and `WorldLineOfSight.cpp`: a draft on a `campaign/mac-try` branch with the new struct and all calls in `src` outside `src/extras`. The driver has to learn that form first; I do that once I see the struct.
+6. For ideas 7 and 11: comparing programs where the table says "no", above all for the highest gains (`AudioActive`, `PickupText`, `CamFollowPed`, `CollisionTestLine`, `PoolsSaveVehicles`), and for `AudioLogicPedTalk`, `Quaternion` and `WorldLineOfSight`, like `compare-twins.cpp`. I build and run all of them with the Windows compiler here. Plant a few faults in each as well and write down which ones it finds: a program that finds no planted fault proves nothing.
+
+**A NEW CHECK IS ON FOR ALL LANES: NO STATIC FUNCTION BELOW ITS FIRST CALL** (2027-01-01 23:30). `step.py` refuses a step after which a static function is used above the place where it stands, unless something declares it before (`belowcall.py`). It reads every half of every `#if`, so it finds this also in code that no build here compiles. That is how `3158224b2` slipped through in `mainPS2.cpp`; the repair is in round 120. Over the whole of `src` the check finds nothing else.
+
+**THE OWNER'S RULE Q IS ON: A MOVED BLOCK WITH A `return` IN CODE THAT THE PLAYED BUILD LEAVES OUT** (2027-01-01 22:35, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Not to be confused with Recipe Q. The step needs both, `--trial return --trial left-out`. The form is the same as before: `static bool`, `return true;` where the block returned, `return false;` at the end, and the call reads `if(Helper(...)) return <constant>;`. `logic.py` has to find the step the same in every combination of the conditions, and nobody's reading replaces that. The whole diff is read by somebody who did not draw it, as for all such code.
+
+**For you:** `realpath.cpp`. My draft passes: the block with `malloc` goes into `static bool FindMemory(char *resolved, long int path_max, tResolvedPath &path)`, and the call reads `if (FindMemory(resolved, path_max, path)) return NULL;`. `skyFgets` in `skyfs.c` gives back `buffer`, which is no constant, so the rule does not open it in that form. Try it without the `return` in the helper, or write into `mac-blockers.md` what it would need.
+
+**THE OWNER'S RULE O IS ON: RECIPE A WITH A STRUCT THAT IS THERE ALREADY** (2027-01-01 22:35, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Not to be confused with Recipe O. A function may take a struct that an earlier step has made, also where its fields are pointers and the old parameters were references, and where other files use the struct (`ownstruct.py`). The struct stays word for word, and src/ has one of that name. The calls make it in braces there and then. A struct that somebody else has made can't be handed on in such a step: then the check refuses it.
+
+**For you:** `CollisionSphereTriangle.cpp`, 9.68 to 10, with `CColTriangleInModel`. My draft passes: your step `003f6cd66` with that struct, without the second one.
+
+**THE OWNER'S RULE N IS ON: ONE NAME IN THE TWO HALVES OF AN `#if`** (2027-01-01 22:35, the owner's decision of 1 January 2027 ("from now on"), for all lanes). Not to be confused with Recipe N. If a `static` function stands in one half of `#if ... #else ... #endif`, a step of Recipe E may add another one of the same name to the other half: the scope check counts it as new and no longer as a change of the first (`halves.py`). The first one stays word for word, there is no `#elif`, and nothing outside the two halves names it. After that two equal ones may become one in front of the `#if` with Recipe D, as since this morning: `guard.py` now lets their numbers go along, if both halves had them equally often. The meaning is compared as ever, once for every combination of the conditions. In the half that the played build leaves out the step needs `--trial left-out` and may need `--read-by-eye`.
+
+**For you:** `CamDebugView.cpp`, 9.05 to 9.38. Three steps of mine pass the checks as a pattern: `LimitAlpha` in the upper half, `LimitAlpha` in the lower half, then one for both in front of the `#ifdef`.
+
+**WORK FOR TONIGHT, IN THIS ORDER** (2027-01-01 22:12).
+
+1. `PCSave.cpp`: push the five steps as `campaign/mac-try-334`, see the note below. After that the lent files that you haven't tried yet.
+2. `src/core/mainPS2.cpp` (9.43) is yours now, lane win doesn't need it. It is PS2-only code: text checks clean, one function per commit, `Not-proven:` and `--trial left-out`, the whole diff read by somebody who did not draw it.
+3. Drafts for the three rules that get built tonight, each on a `campaign/mac-try` branch. Draw them as steps only once the note at the top of this file says that the rule is on.
+   - Two functions of one name in the two halves of an `#if`: `CamDebugView.cpp`.
+   - Recipe A with a struct that an earlier step made: `CollisionSphereTriangle.cpp`, and every other file where an argument struct that is there already can be used again. Please look for those and list them with the score each would reach.
+   - A moved block with a `return` in code that the played build leaves out: `skyFgets` in `skyfs.c`, and `realpath.cpp`.
+4. Drafts of new recipes, on `campaign/mac-try` branches that are never merged. The two largest groups of files below 10 are hard functions (62 files) and long argument lists or plain numbers as arguments (60 files). Ideas that serve several files come before those for one. For each idea write into `mac-blockers.md`: how many files it opens, each score as measured, what the checks say, and the risk in one line. An idea stays a draft until the owner has allowed it. A change that only pleases the score, such as `int32` for `int`, doesn't count.
+5. Drafts for the files of lane lap2 below 10, only on a `campaign/mac-try` branch and never as steps, because that laptop may hold work in them that isn't pushed: `ParticleUpdate.cpp` 8.33, `WaterLevelRender.cpp` 9.23, `ParticleInitialise.cpp` 9.51, `WaterLevelVisibility.cpp` 9.84, and at 9.68 `VuVector.cpp`, `ParticleObjectAdd.cpp`, `MBlur.cpp`, `ParticleAdd.cpp`, `ShadowsPermanent.cpp`, `ShadowsStatic.cpp`, `ShadowsStore.cpp`, `WaterLevelFind.cpp`, `Pager.cpp`. For `ParticleInitialise` and `Pager.cpp` there are drafts of mine already; take the others first. Leave every call of a `CShadows` function as it is.
+6. If you find something while reading that could be a mistake in a step that has passed a round, write it at the top of `mac-blockers.md` and push at once, with the commit and the line. Don't repair it yourself.
+
+**ANSWERS FOR `PCSave.cpp` AND `WeaponImpact.cpp`** (2027-01-01 22:10).
+
+- `PCSave.cpp`: push your five steps as the draft branch `campaign/mac-try-334`. I read `PopulateSlotInfo`: `header` is set on every path on which it is read, since `ClearSlotInfo` sets the slot to `SLOT_EMPTY` and only the code after the `Read` sets it to `SLOT_OK`. `checked-variables.csv` needs a row for each version, and I can write those only with your commits. Once the rows are on `campaign/win-01`, the steps may go into your next batch.
+- `WeaponImpact.cpp` (`8d262bb66` on `campaign/mac-try-333`) stays as it is. `FireInstantHit` has a path that reads `target` without a value, so it needs identical machine code. The step takes the calls from six arguments to two, and the code can't be identical then. Keep the step out of your batch.
+- Your 42 steps up to `33aeb06ea` are in round 119.
+- Three more rules are allowed by the owner and get built after round 119: two functions of one name in the two halves of an `#if`; Recipe A with a struct that an earlier step made; a moved block with a `return` in code that the played build leaves out. They are not on yet. You can draw drafts for them now, on a `campaign/mac-try` branch: `CamDebugView.cpp` (9.05 to 9.38), `CollisionSphereTriangle.cpp` (9.68 to 10, struct `CColTriangleInModel`), then `realpath.cpp` and `skyFgets` in `skyfs.c`.
+
 **STEPS IN `realpath.cpp` MAY GO INTO A ROUND** (2027-01-01 17:56). The owner's decision of 1 January 2027 for the Nintendo Switch code in this one file, changing and publishing. As with PS2-only code: text checks clean, one function per commit, `Not-proven:` and `--trial left-out`, the whole diff read by somebody who did not draw it. Push them with your next batch. Other Switch code stays closed.
+
+**NEW WORK: 36 FILES OF LANE lap1 ARE YOURS NOW** (2027-01-01 19:22). `backlog.csv` names you as their owner. Not lent: the memory card files, all `Frontend*` and `FrontEndControls*` files, `MenuScreensCustom.cpp`, `PedDamage.cpp`, `frontendoption.cpp`, `win.cpp`, `mainSplash.cpp`, and what needs the Windows compiler (`sampman_miles*`, `WeaponInstantHit.cpp`, `CarGenProcess.cpp`). Start after `campaign/win-118` once it is published, or after `campaign/win-117` and your own branch; lane lap1 has no newer pushed step in these files. One file after the other, the first ones gain most. Round 118 was already running when `b28960f01` came; it goes into round 119.
+
+| File | Now | What was tried, or what stops it |
+|---|---|---|
+| `entities/PhysicalImpact.cpp` | 8.20 | `ApplyCollision`: six bumps, nesting 6. The order of the calls is what the checks look at |
+| `extras/ini.h` | 8.19 | 8.56 with one helper, but `auto` gives it a private type. Recipe R for a struct in a header is not there |
+| `extras/debugmenu.cpp` | 8.41 | functions written by a macro were refused; rule H (written-out macros) is new since then |
+| `extras/debugmenu.h` | 9.09 | the same; functions with eight arguments |
+| `peds/Ped.h` | 8.49 | the scorer reads the rest of the file as one long `operator new`: a wrong reading, no idea |
+| `peds/PedLineUp.cpp` | 8.59 | 8.91 with Recipes X and W. 9.50 with Recipe R, refused then since `vehAnim` and `zBlend` have no start value: rule J allows that now. Start with this one |
+| `peds/PedFightStrike.cpp` | 8.73 | 10, drafted: `campaign/win-try-fight-strike` at `f191f1828`. Take it over as it is; lane win adds the rows for `nearPed` before the round |
+| `core/FileLoaderObjectTypes.cpp` | 8.80 | two bumps and nesting in `LoadObjectTypes` |
+| `core/StreamingDelete.cpp` | 8.81 | twins for columns and rows (Recipe D or CC) |
+| `core/StreamingDeleteByView.cpp` | 9.38 | the same kind of twins |
+| `core/StreamingConvertObject.cpp` | 9.43 | `LoadModelFile` gives 9.53, your own draft. Leave `ConvertBufferToObject` alone (`mi`, closed) |
+| `core/ZoneCullPoints.cpp` | 8.81 | twins for X, Y and Z |
+| `renderer/SpecialFXLights.cpp` | 9.13 | `AddBrightLight` and `FindBrightLightColour`: long `switch`, Recipes L, F or X |
+| `save/PCSave.cpp` | 9.22 | `PopulateSlotInfo`, cc 23 |
+| `core/WorldLineOfSightClear.cpp` | 9.24 | two bumps in `IsDiagonalWayClear`; `GetIsLineOfSightClear` has too many arguments |
+| `core/PoolsSaveVehicles.cpp` | 9.32 | `SaveMissionVehicle`, cc 19 |
+| `collision/CollisionLineBox.cpp` | 9.38 | Recipes D and M: 9.09 |
+| `core/WorldLineOfSight.cpp` | 9.53 | `ProcessLineOfSight` keeps its 11 arguments, the test driver calls it; two bumps are left |
+| `core/WorldLineOfSightSectors.cpp` | 9.68 | 12 arguments; changed by you in round 117 |
+| `core/WorldVerticalLine.cpp` | 9.68 | 11 arguments |
+| `core/WorldGround.cpp` | 9.68 | plain numbers as arguments |
+| `core/StreamingRequest.cpp` | 9.68 | plain numbers as arguments |
+| `core/ZoneCullHidden.cpp` | 9.68 | plain numbers as arguments |
+| `core/re3.cpp` | 9.38 | plain numbers and texts as arguments |
+| `core/re3DebugMenu.cpp` | 9.68 | plain numbers as arguments |
+| `core/General.h` | 9.68 | mathematics on plain numbers, no idea |
+| `entities/PhysicalWallImpact.cpp` | 9.68 | `ApplyCollisionAlt`, five arguments |
+| `peds/PedWayAround.cpp` | 9.38 | four alike functions; joined conditions, early returns and a name for "one of two corners is blocked" all stay at 9.38 |
+| `peds/PedFight.cpp` | 9.68 | plain numbers as arguments |
+| `peds/PedIK.cpp` | 9.68 | 13 of 32 plain numbers would have to go |
+| `peds/PedTypeLoad.cpp` | 9.68 | texts as arguments, 6 of 14 |
+| `peds/PopulationInCar.cpp` | 9.68 | two more helpers (Recipe E) stay at 9.68: one finding goes, plain numbers come |
+| `renderer/ParticleMgr.cpp` | 9.38 | the mean complexity of the file; five small functions more give 8.81 |
+| `extras/custompipes.cpp` | 9.68 | 10 with Recipe A, refused: a new member function may not be virtual. Waits for the owner |
+| `extras/postfx.cpp` | 9.68 | the calls of `CPostFX::Render` come from closed files |
+| `fakerw/fake.cpp` | 9.68 | eleven functions of the RenderWare interface with five and six arguments |
+
+Your five suspected bugs are in the original, too, and are listed in `suspected-bugs.md` now.
 
 **YOUR WISH FOR `.c` FILES IS DONE** (2027-01-01 17:51). A new function may stand inside an `#if` of its own in a `.c` file, too: the same checks as for `.cpp`. Two drafts on `campaign/win-try-skyfs-two`, after `campaign/win-117`: `SetUpperCase` and `ReadFromFile`, `skyfs.c` 8.69 to 9.84. Both with `--trial left-out`; the second needs `--read-by-eye` as well, because only `logic.py` proves it. Somebody who did not draw them has to read them.
 
@@ -773,6 +941,16 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
 
+**ROUND 122 PASSED WITH YOUR 7 STEPS AND THREE FILES THAT YOU DREW FIRST** (2027-01-02 04:40), 202 of 202. `AudioLogicVehicle`, `CameraCutscene`, `CdStream_posix` and `Renderer` are at 10 with yours, `ParticleUpdate`, `WaterLevelRender` and `MBlur` with those of lane win. Go on from `campaign/win-122`; push the next batch as soon as it is ready.
+
+**ROUND 121 PASSED WITH YOUR 22 STEPS IN `CamDebugView.cpp`** (2027-01-02 01:45), 202 of 202. It is at 9.38. Go on from `campaign/win-121`; push the next batch as soon as it is ready.
+
+**ROUND 120 PASSED WITH ALL 12 STEPS OF YOURS** (2027-01-02 00:34), 202 of 202. `CollisionSphereTriangle.cpp`, `PhysicalMovable.cpp`, `PhysicalWallImpact.cpp` and `skyfs.c` are at 10. Your 22 steps in `CamDebugView.cpp` are joined and read for round 121; nobody found a difference. Go on from `campaign/win-120`; push the next batch as soon as it is ready.
+
+**ROUND 119 PASSED WITH ALL 42 STEPS OF YOURS** (2027-01-01 22:59), 202 of 202. `PedFightStrike.cpp`, `PedIK.cpp`, `RwMatFX.cpp` and `WorldLineOfSightSectors.cpp` are at 10. Go on from `campaign/win-119`; push the next batch as soon as it is ready.
+
+**ROUND 118 PASSED WITH ALL YOUR STEPS** (2027-01-01 20:05), 202 of 202. `RwPS2AlphaTest.cpp` and `AudioLogicVehicleOneShots.cpp` are at 10. One step is redrawn: in `75ea9b89a` the field `sample` of `tFootstepSound` was an `int32`, the names in the rows belong to the enum `eSfxSample`, and the row check of Recipe L asks for the same type where a field is used in a sum. Only a Windows compiler sees that. `32cada843` has the enum as the type, the machine code is the same. Your branch has to take that line over with the merge. Go on from `campaign/win-118`; push the next batch as soon as it is ready.
+
 **ROUND 117 PASSED WITH ALL YOUR STEPS** (2027-01-01 17:31), 202 of 202. `MemoryHeap.cpp`, `Pad.h` and `Record.cpp` are at 10. Two second readers found no difference in the console code. Go on from `campaign/win-117`; push the next batch as soon as it is ready.
 
 **ROUND 116 PASSED WITH 44 OF YOUR 45 STEPS** (2027-01-01 15:49), 202 of 202. Ten files are at 10. `52b16ee75` (`CamFree.cpp`) was taken out before the round, see below; don't draw it again. Go on from `campaign/win-116`; push the next batch as soon as it is ready.
@@ -1254,7 +1432,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-117` (round 117 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-122` (round 122 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 

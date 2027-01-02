@@ -131,6 +131,83 @@ BumpOnGround(CParticle *particle, tParticleSystemData *psystem, CRGBA &color, bo
 	return false;
 }
 
+struct FallOfParticle
+{
+	CVector *moveStep;
+	CRGBA *color;
+};
+
+static bool
+StopsAtGround(CParticle *particle, tParticleSystemData *psystem, const FallOfParticle &fall, bool &bRemoveParticle)
+{
+	if ( psystem->Flags & ZCHECK_FIRST )
+	{
+		return EndsOnGround(particle, psystem, bRemoveParticle);
+	}
+	else if ( psystem->Flags & ZCHECK_STEP )
+	{
+		KeepParticleAboveGround(particle, psystem, *fall.moveStep);
+	}
+	else if ( psystem->Flags & ZCHECK_BUMP )
+	{
+		return BumpOnGround(particle, psystem, *fall.color, bRemoveParticle);
+	}
+	return false;
+}
+
+static bool
+LosesColor(CParticle *particle, tParticleSystemData *psystem, bool &bRemoveParticle)
+{
+	FadeParticleToBlack(particle, psystem);
+
+	if ( FadesAway(particle, psystem, bRemoveParticle) )
+		return true;
+
+	return false;
+}
+
+// How much slower things get in this frame, and the color of what a shell leaves behind
+struct FrameOfParticles
+{
+	float fFricDeccel50;
+	float fFricDeccel80;
+	float fFricDeccel90;
+	float fFricDeccel95;
+	float fFricDeccel96;
+	float fFricDeccel99;
+	CRGBA *color;
+};
+
+static void
+UpdateParticle(CParticle *particle, tParticleSystemData *psystem, const FrameOfParticles &frame, bool &bRemoveParticle)
+{
+	CVector moveStep = particle->m_vecPosition + ( particle->m_vecVelocity * CTimer::GetTimeStep() );
+	
+	if ( IsParticleGone(particle, psystem, bRemoveParticle) )
+		return;
+	SlowParticleDown(particle, psystem, { frame.fFricDeccel50, frame.fFricDeccel80, frame.fFricDeccel90, frame.fFricDeccel95, frame.fFricDeccel96, frame.fFricDeccel99 });
+	if ( psystem->m_fGravitationalAcceleration > 0.0f )
+	{
+		PullParticleDown(particle, psystem);
+
+		if ( StopsAtGround(particle, psystem, { &moveStep, frame.color }, bRemoveParticle) )
+			return;
+	}
+	else
+	{
+		if ( RisesAsSteam(particle, psystem, moveStep, bRemoveParticle) )
+			return;
+	}
+
+	if ( LosesColor(particle, psystem, bRemoveParticle) )
+		return;
+	AnimateParticle(particle, psystem);
+	
+	MoveAroundCentre(particle, moveStep);
+	
+	particle->m_vecPosition = moveStep;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -161,45 +238,7 @@ void CParticle::Update()
 		{
 			bRemoveParticle = false;
 
-			CVector moveStep = particle->m_vecPosition + ( particle->m_vecVelocity * CTimer::GetTimeStep() );
-			
-			if ( IsParticleGone(particle, psystem, bRemoveParticle) )
-				continue;
-			SlowParticleDown(particle, psystem, { fFricDeccel50, fFricDeccel80, fFricDeccel90, fFricDeccel95, fFricDeccel96, fFricDeccel99 });
-			if ( psystem->m_fGravitationalAcceleration > 0.0f )
-			{
-				PullParticleDown(particle, psystem);
-
-				if ( psystem->Flags & ZCHECK_FIRST )
-				{
-					if ( EndsOnGround(particle, psystem, bRemoveParticle) )
-						continue;
-				}
-				else if ( psystem->Flags & ZCHECK_STEP )
-				{
-					KeepParticleAboveGround(particle, psystem, moveStep);
-				}
-				else if ( psystem->Flags & ZCHECK_BUMP )
-				{
-					if ( BumpOnGround(particle, psystem, color, bRemoveParticle) )
-						continue;
-				}
-			}
-			else
-			{
-				if ( RisesAsSteam(particle, psystem, moveStep, bRemoveParticle) )
-					continue;
-			}
-
-			FadeParticleToBlack(particle, psystem);
-
-			if ( FadesAway(particle, psystem, bRemoveParticle) )
-				continue;
-			AnimateParticle(particle, psystem);
-			
-			MoveAroundCentre(particle, moveStep);
-			
-			particle->m_vecPosition = moveStep;
+			UpdateParticle(particle, psystem, { fFricDeccel50, fFricDeccel80, fFricDeccel90, fFricDeccel95, fFricDeccel96, fFricDeccel99, &color }, bRemoveParticle);
 		}
 	}
 }

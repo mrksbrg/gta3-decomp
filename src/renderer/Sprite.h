@@ -34,6 +34,30 @@ struct CSpriteColourChange
 	uint8 a;
 };
 
+// Where a sprite stands on the screen if it has no depth, and how big it is
+struct CSpritePlace2D
+{
+	float x;
+	float y;
+	float w;
+	float h;
+};
+
+// The colour of a sprite without depth, how strong it is and how much shines through
+struct CSpriteShade2D
+{
+	const RwRGBA *colour;
+	int16 intens;
+	uint8 alpha;
+};
+
+// Where to put how big a thing is on the screen
+struct CSpriteSize
+{
+	float *outw;
+	float *outh;
+};
+
 class CSprite
 {
 	static float m_f2DNearScreenZ;
@@ -42,20 +66,20 @@ class CSprite
 	static int32 m_bFlushSpriteBufferSwitchZTest;
 public:
 	static float CalcHorizonCoors(void);
-	static bool CalcScreenCoors(const RwV3d &in, RwV3d *out, float *outw, float *outh, bool farclip);
+	static bool CalcScreenCoors(const RwV3d &in, RwV3d *out, const CSpriteSize &size, bool farclip);
 	static void InitSpriteBuffer(void);
 	static void InitSpriteBuffer2D(void);
 	static void FlushSpriteBuffer(void);
 	static void RenderOneXLUSprite(const CSpritePlace &place, const CSpriteShade &shade, float recipz);
 	static void RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShade shade, float recipz, float roll);
-	static void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a);
-	static void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, float roll, uint8 a);
+	static void RenderBufferedOneXLUSprite(const CSpritePlace &place, const CSpriteShade &shade, float recipz);
+	static void RenderBufferedOneXLUSprite_Rotate_Dimension(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float roll);
 	static void RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float roll);
 	static void RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, const CSpriteColourChange &change, float recipz, float rotation);
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA *colours);
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CVector2D *corners, const CRGBA *colours);
-	static void RenderBufferedOneXLUSprite2D(float x, float y, float w, float h, const RwRGBA &colour, int16 intens, uint8 alpha);
-	static void RenderBufferedOneXLUSprite2D_Rotate_Dimension(float x, float y, float w, float h, const RwRGBA &colour, int16 intens, float rotation, uint8 alpha);
+	static void RenderBufferedOneXLUSprite2D(const CSpritePlace2D &place, const RwRGBA &colour, int16 intens, uint8 alpha);
+	static void RenderBufferedOneXLUSprite2D_Rotate_Dimension(const CSpritePlace2D &place, const CSpriteShade2D &shade, float rotation);
 
 };
 

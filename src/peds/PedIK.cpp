@@ -121,7 +121,7 @@ CPedIK::RotateTorso(AnimBlendFrameData *node, LimbOrientation *limb, bool change
 			forwardVector.z = s * mat->at.x - c * mat->at.y;
 
 			float curYaw, curPitch;
-			ExtractYawAndPitchWorld(mat, &curYaw, &curPitch);
+			ExtractYawAndPitchWorld(mat, { &curYaw, &curPitch });
 			RwMatrixRotate(RwFrameGetMatrix(f), &rightVector, RADTODEG(limb->pitch), rwCOMBINEPOSTCONCAT);
 			RwMatrixRotate(RwFrameGetMatrix(f), &upVector, RADTODEG(limb->yaw - (curYaw - m_ped->m_fRotationCur)), rwCOMBINEPOSTCONCAT);
 			RwMatrixRotate(RwFrameGetMatrix(f), &forwardVector, RADTODEG(alpha), rwCOMBINEPOSTCONCAT);
@@ -175,10 +175,16 @@ CPedIK::GetWorldMatrix(RwFrame *source, RwMatrix *destination)
 	return destination;
 }
 
-static bool
-IsOutOfRange(float angle, float min, float max)
+struct AngleRange
 {
-	return angle > max || angle < min;
+	float min;
+	float max;
+};
+
+static bool
+IsOutOfRange(float angle, const AngleRange &range)
+{
+	return angle > range.max || angle < range.min;
 }
 
 static void
@@ -205,7 +211,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 		result = ANGLES_SET_EXACTLY;
 	}
 
-	if (IsOutOfRange(limb.yaw, moveInfo.minYaw, moveInfo.maxYaw)) {
+	if (IsOutOfRange(limb.yaw, { moveInfo.minYaw, moveInfo.maxYaw })) {
 		limb.yaw = Clamp(limb.yaw, moveInfo.minYaw, moveInfo.maxYaw);
 		result = ANGLES_SET_TO_MAX;
 	}
@@ -219,7 +225,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 	else
 		result = ONE_ANGLE_COULDNT_BE_SET_EXACTLY;
 
-	if (IsOutOfRange(limb.pitch, moveInfo.minPitch, moveInfo.maxPitch)) {
+	if (IsOutOfRange(limb.pitch, { moveInfo.minPitch, moveInfo.maxPitch })) {
 		limb.pitch = Clamp(limb.pitch, moveInfo.minPitch, moveInfo.maxPitch);
 		result = ANGLES_SET_TO_MAX;
 	}
@@ -256,7 +262,7 @@ TakeOverHead(CPedIK *ik, RwMatrix *frameMat)
 
 #ifdef PED_SKIN
 static bool
-LookInDirectionSkinned(CPedIK *ik, float targetYaw, float targetPitch, bool &success)
+LookInDirectionSkinned(CPedIK *ik, const LimbTarget &target, bool &success)
 {
 	float yaw, pitch;
 	if (!(ik->m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION)) {
@@ -266,16 +272,16 @@ LookInDirectionSkinned(CPedIK *ik, float targetYaw, float targetPitch, bool &suc
 
 	// parent of head is torso
 	RwMatrix worldMat = *GetBoneMatrix(ik->m_ped, BONE_torso);
-	ik->ExtractYawAndPitchWorld(&worldMat, &yaw, &pitch);
+	ik->ExtractYawAndPitchWorld(&worldMat, { &yaw, &pitch });
 
-	LimbMoveStatus headStatus = ik->MoveLimb(ik->m_headOrient, CGeneral::LimitRadianAngle(targetYaw - yaw),
+	LimbMoveStatus headStatus = ik->MoveLimb(ik->m_headOrient, CGeneral::LimitRadianAngle(target.targetYaw - yaw),
 		CGeneral::LimitRadianAngle(DEGTORAD(10.0f)), ik->ms_headInfo);
 	if (headStatus == ANGLES_SET_TO_MAX)
 		success = false;
 
 	if (headStatus != ANGLES_SET_EXACTLY){
 		if (!(ik->m_flags & CPedIK::LOOKAROUND_HEAD_ONLY)){
-			if (ik->MoveLimb(ik->m_torsoOrient, CGeneral::LimitRadianAngle(targetYaw), targetPitch, ik->ms_torsoInfo))
+			if (ik->MoveLimb(ik->m_torsoOrient, CGeneral::LimitRadianAngle(target.targetYaw), target.targetPitch, ik->ms_torsoInfo))
 				success = true;
 		}else{
 			ik->RotateHead();
@@ -297,7 +303,7 @@ CPedIK::LookInDirection(float targetYaw, float targetPitch)
 	float yaw, pitch;
 #ifdef PED_SKIN
 	if(IsClumpSkinned(m_ped->GetClump())){
-		return LookInDirectionSkinned(this, targetYaw, targetPitch, success);
+		return LookInDirectionSkinned(this, { targetYaw, targetPitch }, success);
 	}else
 #endif
 	{
@@ -309,7 +315,7 @@ CPedIK::LookInDirection(float targetYaw, float targetPitch)
 		RwMatrix *worldMat = RwMatrixCreate();
 		worldMat = GetWorldMatrix(RwFrameGetParent(frame), worldMat);
 
-		ExtractYawAndPitchWorld(worldMat, &yaw, &pitch);
+		ExtractYawAndPitchWorld(worldMat, { &yaw, &pitch });
 		RwMatrixDestroy(worldMat);
 
 		yaw += m_torsoOrient.yaw;
@@ -373,22 +379,22 @@ MeasureUpperArm(CPedIK *ik)
 	if(IsClumpSkinned(ik->m_ped->GetClump())){
 		matrix = RwMatrixCreate();
 		*matrix = *GetComponentMatrix(ik->m_ped, PED_UPPERARMR);
-		ik->ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		ik->ExtractYawAndPitchWorld(matrix, { &yaw, &pitch });
 		RwMatrixDestroy(matrix);
 	}else
 #endif
 	{
 		matrix = CPedIK::GetWorldMatrix(RwFrameGetParent(ik->m_ped->m_pFrames[PED_UPPERARMR]->frame), RwMatrixCreate());
-		ik->ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		ik->ExtractYawAndPitchWorld(matrix, { &yaw, &pitch });
 		RwMatrixDestroy(matrix);
 	}
 	//
 }
 
 static void
-TurnTorsoToAim(CPedIK *ik, float angle, float targetPitch, bool &result)
+TurnTorsoToAim(CPedIK *ik, const LimbTarget &target, bool &result)
 {
-	LimbMoveStatus status = ik->MoveLimb(ik->m_torsoOrient, angle, targetPitch, ik->ms_torsoInfo);
+	LimbMoveStatus status = ik->MoveLimb(ik->m_torsoOrient, target.targetYaw, target.targetPitch, ik->ms_torsoInfo);
 	if (status == ANGLES_SET_TO_MAX)
 		result = false;
 	else if (status == ANGLES_SET_EXACTLY)
@@ -396,15 +402,15 @@ TurnTorsoToAim(CPedIK *ik, float angle, float targetPitch, bool &result)
 }
 
 bool
-CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
+CPedIK::PointGunInDirection(const LimbTarget &target)
 {
 	bool result = true;
 	bool armPointedToGun = false;
-	float angle = CGeneral::LimitRadianAngle(targetYaw - m_ped->m_fRotationCur);
+	float angle = CGeneral::LimitRadianAngle(target.targetYaw - m_ped->m_fRotationCur);
 	m_flags &= (~GUN_POINTED_SUCCESSFULLY);
 	m_flags |= LOOKAROUND_HEAD_ONLY;
 	if (m_flags & AIMS_WITH_ARM) {
-		armPointedToGun = PointGunInDirectionUsingArm(angle, targetPitch);
+		armPointedToGun = PointGunInDirectionUsingArm({ angle, target.targetPitch });
 		angle = CGeneral::LimitRadianAngle(angle - m_upperArmOrient.yaw);
 	}
 	if (armPointedToGun) {
@@ -414,7 +420,7 @@ CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 		// Unused code
 		MeasureUpperArm(this);
 
-		TurnTorsoToAim(this, angle, targetPitch, result);
+		TurnTorsoToAim(this, { angle, target.targetPitch }, result);
 	}
 	RotateTorsoToAim(this);
 	return result;
@@ -450,7 +456,7 @@ TurnUpperArm(CPedIK *ik, RwV3d &rightVector, RwV3d &upVector)
 }
 
 bool
-CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
+CPedIK::PointGunInDirectionUsingArm(const LimbTarget &target)
 {
 	bool result = false;
 
@@ -461,7 +467,7 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 	if(IsClumpSkinned(m_ped->GetClump())){
 		matrix = RwMatrixCreate();
 		*matrix = *GetComponentMatrix(m_ped, PED_UPPERARMR);
-		ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		ExtractYawAndPitchWorld(matrix, { &yaw, &pitch });
 		RwMatrixDestroy(matrix);
 	}else
 #endif
@@ -474,7 +480,7 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 		upVector.y = matrix->up.z;
 		upVector.z = matrix->at.z;
 
-		ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		ExtractYawAndPitchWorld(matrix, { &yaw, &pitch });
 		RwMatrixDestroy(matrix);
 	}
 
@@ -484,13 +490,13 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 	float uaYaw, uaPitch;
 #ifdef PED_SKIN
 	if(IsClumpSkinned(m_ped->GetClump())){
-		uaYaw = targetYaw;
-		uaPitch = targetPitch + DEGTORAD(10.0f);
+		uaYaw = target.targetYaw;
+		uaPitch = target.targetPitch + DEGTORAD(10.0f);
 	}else
 #endif
 	{
-		uaYaw = targetYaw - m_torsoOrient.yaw - DEGTORAD(15.0f);
-		uaPitch = CGeneral::LimitRadianAngle(targetPitch - pitch);
+		uaYaw = target.targetYaw - m_torsoOrient.yaw - DEGTORAD(15.0f);
+		uaPitch = CGeneral::LimitRadianAngle(target.targetPitch - pitch);
 	}
 	LimbMoveStatus uaStatus = MoveLimb(m_upperArmOrient, uaYaw, uaPitch, ms_upperArmInfo);
 	if (uaStatus == ANGLES_SET_EXACTLY) {
@@ -532,11 +538,10 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 bool
 CPedIK::PointGunAtPosition(CVector const& position)
 {
-	return PointGunInDirection(
-		CGeneral::GetRadianAngleBetweenPoints(position.x, position.y, m_ped->GetPosition().x, m_ped->GetPosition().y),
+	return PointGunInDirection({ CGeneral::GetRadianAngleBetweenPoints(position.x, position.y, m_ped->GetPosition().x, m_ped->GetPosition().y),
 		CGeneral::GetRadianAngleBetweenPoints(position.z, Distance2D(m_ped->GetPosition(), position.x, position.y),
 		m_ped->GetPosition().z,
-		0.0f));
+		0.0f) });
 }
 
 static void
@@ -599,15 +604,15 @@ CPedIK::RestoreLookAt(void)
 }
 
 void
-CPedIK::ExtractYawAndPitchWorld(RwMatrix *mat, float *yaw, float *pitch)
+CPedIK::ExtractYawAndPitchWorld(RwMatrix *mat, const LimbAngles &angles)
 {
 	float f = Clamp(DotProduct(mat->up, CVector(0.0f, 1.0f, 0.0f)), -1.0f, 1.0f);
-	*yaw = Acos(f);
-	if (mat->up.x > 0.0f) *yaw = -*yaw;
+	*angles.yaw = Acos(f);
+	if (mat->up.x > 0.0f) *angles.yaw = -*angles.yaw;
 
 	f = Clamp(DotProduct(mat->right, CVector(0.0f, 0.0f, 1.0f)), -1.0f, 1.0f);
-	*pitch = Acos(f);
-	if (mat->up.z > 0.0f) *pitch = -*pitch;
+	*angles.pitch = Acos(f);
+	if (mat->up.z > 0.0f) *angles.pitch = -*angles.pitch;
 }
 
 void

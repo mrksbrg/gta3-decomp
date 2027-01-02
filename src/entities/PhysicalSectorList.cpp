@@ -388,7 +388,7 @@ static void
 HitFixedAgain(const FixedContact &contact, float &impulseA, FixedHits &hits)
 {
 	for(int i = 0; i < contact.numCollisions; i++){
-		if(!contact.A->ApplyCollisionAlt(contact.B, contact.colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
+		if(!contact.A->ApplyCollisionAlt(contact.B, contact.colpoints[i], impulseA, { &hits.moveSpeed, &hits.turnSpeed }))
 			continue;
 
 		hits.numResponses++;
@@ -401,7 +401,7 @@ static void
 HitAndRubFixed(const FixedContact &contact, float &impulseA, FixedHits &hits)
 {
 	for(int i = 0; i < contact.numCollisions; i++){
-		if(!contact.A->ApplyCollisionAlt(contact.B, contact.colpoints[i], impulseA, hits.moveSpeed, hits.turnSpeed))
+		if(!contact.A->ApplyCollisionAlt(contact.B, contact.colpoints[i], impulseA, { &hits.moveSpeed, &hits.turnSpeed }))
 			continue;
 
 		hits.numResponses++;
@@ -445,7 +445,7 @@ CollideWithLoose(CPhysical *A, CPhysical *B, CColPoint *colpoints, float &impuls
 	if(numCollisions <= 0)
 		return false;
 
-	CollideWithMovable(A, B, colpoints, numCollisions, impulseA, impulseB);
+	CollideWithMovable(A, B, { colpoints, numCollisions, &impulseA, &impulseB });
 
 	LeaveSimplePhysics(B);
 

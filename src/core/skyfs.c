@@ -486,6 +486,27 @@ ReadFromFile(skyFile *fp, void *addr, size_t numBytesLeft)
 }
 #endif
 
+static int
+ReadInParts(skyFile *fp, void *addr, size_t numBytesToRead, int bytesRead)
+{
+	int bytesRead2;
+
+	while (numBytesToRead - bytesRead > 0) {
+		bytesRead2 = numBytesToRead - bytesRead;
+		if(CanReadDirectly(fp, addr, bytesRead2)) {
+			bytesRead2 = ReadDirectly(fp, addr, bytesRead2);
+		} else {
+			bytesRead2 = ReadNextPart(fp, addr, bytesRead2);
+		}
+
+		addr = (void *) ((RwUInt8 *) addr + bytesRead2);
+		fp->POS += bytesRead2;
+		bytesRead += bytesRead2;
+	}
+
+	return bytesRead;
+}
+
 static size_t
 skyFread(void *addr, size_t size, size_t count, void *fptr)
 {
@@ -527,18 +548,7 @@ skyFread(void *addr, size_t size, size_t count, void *fptr)
 	} else
 #endif
 	{
-		while (numBytesToRead - bytesRead > 0) {
-			bytesRead2 = numBytesToRead - bytesRead;
-			if(CanReadDirectly(fp, addr, bytesRead2)) {
-				bytesRead2 = ReadDirectly(fp, addr, bytesRead2);
-			} else {
-				bytesRead2 = ReadNextPart(fp, addr, bytesRead2);
-			}
-
-			addr = (void *) ((RwUInt8 *) addr + bytesRead2);
-			fp->POS += bytesRead2;
-			bytesRead += bytesRead2;
-		}
+		bytesRead = ReadInParts(fp, addr, numBytesToRead, bytesRead);
 	}
 
 	return (bytesRead / size);
@@ -670,6 +680,18 @@ IsNextNewLine(const RwChar *buffer, RwInt32 i, RwInt32 numBytesRead)
 	return (i < (numBytesRead - 1)) && (buffer[i + 1] == '\n');
 }
 
+static RwInt32
+TakeOutReturn(RwChar *buffer, RwInt32 *i, RwInt32 numBytesRead)
+{
+	if (IsNextNewLine(buffer, *i, numBytesRead)) {
+		memcpy(&buffer[*i], &buffer[*i + 1],
+		       (numBytesRead - *i - 1));
+		numBytesRead--;
+	} else
+		(*i)++;
+	return numBytesRead;
+}
+
 static RwChar      *
 skyFgets(RwChar * buffer, int maxLen, void *fptr)
 {
@@ -703,12 +725,7 @@ skyFgets(RwChar * buffer, int maxLen, void *fptr)
 
 			return (buffer);
 		} else if (buffer[i] == 0x0D) {
-			if (IsNextNewLine(buffer, i, numBytesRead)) {
-				memcpy(&buffer[i], &buffer[i + 1],
-				       (numBytesRead - i - 1));
-				numBytesRead--;
-			} else
-				i++;
+			numBytesRead = TakeOutReturn(buffer, &i, numBytesRead);
 		} else
 			i++;
 	}

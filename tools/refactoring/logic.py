@@ -625,7 +625,7 @@ def put(tree, places):
             g = places.get(x)
             if g is None:
                 out.append(x)
-            elif len(g) == 1 or all(re.match(r"\w|->|\.|::", y) for y in g) or tree[i - 1:i] in (["("], [","]) and tree[i + 1:i + 2] in ([")"], [","]):
+            elif len(g) == 1 or all(re.match(r"\w|->|\.|::", y) for y in g) or tree[i - 1:i] in (["("], [","], ["{"]) and tree[i + 1:i + 2] in ([")"], [","], ["}"]):
                 out += g
             else:
                 out += ["("] + g + [")"]

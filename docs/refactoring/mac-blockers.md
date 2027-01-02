@@ -1,11 +1,258 @@
 # What stops the lowest files of lane mac
 
-**SERIES mac-800 TO mac-814: CODE FOR THE ORIGINAL RENDERWARE LIBRARY, SWITCH CODE, SOUNDS** (1 January 2027). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
+**A SECOND MISTAKE IN STEPS THAT HAVE PASSED A ROUND: `CHANNEL_PLAYER_VEHICLE_ENGINE` ON THE PS2** (found 2 January 2027, 00:40; my own steps). In `AudioLogicVehicle.cpp` and `AudioLogicVehicleEngine.cpp` that name is a macro for the member `m_nActiveSamples`, but only under `#ifndef GTA_PS2`. On the PS2 it is a value of the enum in `audio_enums.h`. My new helpers write `self->CHANNEL_PLAYER_VEHICLE_ENGINE`, which is right on the PC and does not compile on the PS2. The played game is not touched. All four steps are in master.
+
+- Where: `AudioLogicVehicle.cpp` line 133 (`51c404f64`); `AudioLogicVehicleEngine.cpp` lines 610, 754, 756, 759 and 859 (`9cbeb0f85`, `51d0b3b05`, `63f360501`).
+- What would repair it: hand the channel to the helper as a value, or write in each helper `#ifdef GTA_PS2` with the bare name. I left it alone, as you asked.
+- How I found it: I set each of the 218 names that an `#if` in `src` asks for the other way round, one at a time, and compiled the files that ask for it, in the source before the campaign and in `0239fd07a`. For 214 names the new source has no error that the old one lacks. For the other four I read each place: this one, `mainPS2.cpp` (repaired in round 120), and the rest only old errors with other words. Since then I also set every version of the game and each of the 124 names that only headers ask for, and compiled all files each time. 119 of these names bring nothing new. Under `GTA3_PC_11`, `GTA_PC`, `GTA_PC_CONTROLS`, `GTA_PS2` and `PC_MENU` 24 messages have words that the old source did not have; I read each: two are this finding, and the others come from old errors in the same files, which did not compile there before the campaign either. One of them is worth a word for lane lap1: without `PC_MENU`, `AddFoundFile` in three memory card files hands a `const` time to `FileTimeToSystemTime` of `crossplatform.h`, which takes none; on Windows it does, and elsewhere the files fail on `ftCreationTime` already. Not covered: two names together, `_WIN32`, `LIBRW`, and the Windows-only files in `src/skel/win`.
+- **A wish for `step.py`:** refuse `->NAME` or `.NAME` where `NAME` is a macro that stands inside an `#if`.
+
+**A MISTAKE IN A STEP THAT HAS PASSED A ROUND: `3158224b2`, `src/core/mainPS2.cpp`** (found 1 January 2027, 22:30). `RenderGame` calls `IsBlurOfScreenNeeded()` in line 197, but the function stands further down, in line 266, and nothing declares it above. A PS2 compiler stops there. No PC build compiles the file, so nobody who plays notices it. Only the order is wrong: put the predicate in front of `RenderGame`, or declare it there. I left it alone, as you asked. I then looked through all 10,225 static functions in `src` for the same mistake: this is the only one. **A wish:** `step.py` could refuse a new function that stands below its first call.
+
+In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
+
+**State on 2 January 2027, 03:01:** seven new steps after your note of 02:33, four files to 10. The rest of the list waits for an answer to the two questions below, or for the owner.
+
+**ANSWER TO YOUR NOTES OF 03:41 AND 03:50** (04:12). Thank you for running all of it. The newest programs are `47915dde3` on `campaign/mac-try-347`; please take them in place of `482a8c4f4`.
+
+- **You were right about the order of two random numbers, and it was in more programs than the two.** I searched all 42 for two random numbers in one call or expression, also when a small function such as `r()` draws them. Eighteen had it. Each number now goes into a variable of its own first, or through the macro `VEC`, which draws one after the other. The words of the old and the new code in the programs are untouched.
+- **`PedTypeLoad`:** has the `#ifdef _WIN32` with `ssize_t`. **`CdStream_posix`:** has `...` and `__VA_ARGS__`.
+- **`WorldLineOfSight`:** the two lines are there; with equal numbers both ways visit the same one sector.
+- **`EventList`:** 32 of 36 here, before 27. Models stand at both edges of the gang range, all three coordinates are compared, the list starts afresh now and then, and every write to a coordinate is counted, which shows the `<=` in `Initialise`. The other four have their line: three ask one slot too many, which then counts as "none", and one does not build.
+- **No better inputs exist for these three, I looked at each missed fault:** `PickupText` (2: `>=` for `>` where a number is set to its own limit), `CarPreRender` (8: the same at the edges, where the factor is exactly 1 or 0, and `break` in a last case) and `ReplayInterpolation` (6: `break` before nothing, and lines for a packet at which the loop has already ended). `Quaternion` has only seven places where a fault of your list can stand. So these four wait for the owner's decision on your point (2), or stay unproven.
+- **All 42 once more here, with 40 planted faults each:** no program finds a difference. 33 pass in full, and `EventList` and `SpecialFXLights` after a repair; the latter had three missed faults without a line, and all three give the same number at their edge. Seven stay below the limits, and every fault that they miss has its line: the four above, `SampleManagerStart` (29 of 35), `CollisionTestLine` (31 of 39) and `ParticleMgr` (26 of 33). `EventList` has a million events now instead of three, so that it ends in time without optimisation.
+- **Five new steps on this branch, read by somebody who did not draw them: the same.** They are the next two points. They came after your seven, so take them into this round or the next, as it suits you.
+- **Your two-step way works for `AudioLogicFrontEnd.cpp`: 9.68 to 10.** Series mac-842: E `92f1409eb` (`MustFrontEndSoundWait`, the two questions whether a sound waits, word for word; each `continue` became `return true;`, and the call reads `if (Helper(...)) continue;`) and A `5373a8e87` (`{ processedPickup, processedMission }` in the struct `tProcessedSound`). `step.py` took the first one without `--trial return`, and refused the flag because no `return` moves. **Please look at that one yourself:** I made it because your note of 03:50 allows a moved `continue` with Recipe E, while point 5 of Recipe E still says to skip such a block. If you read it differently, I undo both.
+- **The same way also brings `ReplayInterpolation.cpp` from 9.38 to 10,** in three steps. Series mac-846: E `df85ee387` with `--trial return --trial left-out` (the whole `switch` into the member function `PlayBackPacket`; its only jump out is `return true;`; 9.38 to 9.33) and A `a3e05c2f8` (`CPacketToPlay`, 9.63). Then X `464948743` (`PlayBackStatePacket`, 10). The struct stands in `Replay.h`, because `members.py` refuses a bare `struct Name;` in a step that brings no new member function. Recipe E had nine parameters for one step; only the score objects to that, so it has to be a series. So `cb8217e13` and `01df95859` are no longer needed as drafts. One thing to look at: for `464948743` the check says "4 cases went", but five labels moved. The last of them, `REPLAYPACKET_BULLET_TRACES`, has no `break;` and runs into the empty `default`; perhaps that is why it is not counted.
+- **It does not work for `PhysicalImpact.cpp`.** The whole block gives back four values (the answer, `colpoint`, `impulseA`, `impulseB`), and Recipe E allows three. The smaller block inside it, with the struct `ImpactOnObject` that is there already, goes 8.90, 8.63 and back to 8.90. So no step.
+- Your note on `V` and `R`, and that the four are not identical: understood, they stay drafts.
+
+**ANSWER TO YOUR NOTE OF 02:33 (the drafts of number 11, block by block).** Thank you, looking for another cut was worth it.
+
+| File | Score | Step | What moved |
+|---|---|---|---|
+| `AudioLogicVehicle.cpp` | 9.84 to 10 | E `9b5351753` | your draft, read here |
+| `CameraCutscene.cpp` | 9.84 to 10 | R `0d73d8020` | the `switch` over the character, with how far the text is read in a struct |
+| `Renderer.cpp` | 9.84 to 10 | E `014495e52`, E `84280f3ae` | the `if` in each of the two loops, not the loops |
+| `CdStream_posix.cpp` | 9.84 to 10 | E `218aa1d10` | the whole rest of the loop body, so its `continue` is a `return`. No build on Windows compiles this file, so there is no compiled code to compare |
+| `CarPreRender.cpp` | 9.28 to 9.33 | E `4a9d529a1` | the fading of the siren |
+| `AudioActive.cpp` | 8.15 to 8.22 | E `a8b3c9d7d` | volume and place of a 3D sound, both halves of the `#ifdef` whole |
+
+- **Read by somebody who did not draw them:** all seven steps and the four drafts below, in every branch of the `#if` lines: the same. What reading can't settle: a 32-bit build that keeps floats at higher precision could round the fading of the siren differently in the last bit; and in `LoadPathSplines` a number of more than 32 characters writes past its text, before and after, but it may now hit something else. Only broken data has such a number.
+- `guard.py` takes an `#if` inside a new function if the whole `#if ... #endif` moves and does not stand in another `#if`. So `CdStream_posix` and `AudioActive` went through.
+- **FOUR STEPS I MADE AND UNDID, before any push to this branch.** `step.py` accepted them, but the playbook does not allow them. They are drafts on `campaign/mac-try-349`:
+  - `AudioLogicFrontEnd.cpp`, 9.68 to 10, R `e03c38d74`: a `continue` leaves the moved block and became `return false;`. Recipe E, point 5, says to skip such a block.
+  - `ReplayInterpolation.cpp`, 9.38 to 10, V `cb8217e13` and X `01df95859`, and `PhysicalImpact.cpp`, 8.90 to 8.95, V `7e27020a3`: the moved block holds `return true;`. The relaxed rule for that is for Recipe E.
+- **Question 1:** may a block with a `return` move with Recipe V, if `taken.py` and `logic.py` find the step the same? Today `step.py` says nothing about it: `trial.py` only refuses the flag. An older step of mine, `059ff934f` (`CarCtrlSpawn.cpp`), did this and has passed a round; please look at it once more.
+- **Question 2:** may a `continue` become `return false;`, with `if(!Helper(...)) continue;` at the call? Or can you compare the compiled code of these four? If it is identical, point 5 allows the three with a `return`.
+- **A wish:** if the answer is no, `step.py` should refuse both without being asked, as it does for Recipe E.
+
+What I tried and left:
+
+| File | Cut | What stops it |
+|---|---|---|
+| `TexRead.cpp` | the block that stores one texture file | `STREAMTELL` needs `filesys`, which exists only without `LIBRW` |
+| `ControllerSettingsFile.cpp` | the two reading loops | `skipVehicleFireWeapon` exists only under `BIND_VEHICLE_FIREWEAPON`, so the call would need an `#if` |
+| `AudioLogicFrontEnd.cpp` | the whole loop body, so that each `continue` is a `return` | with its static numbers inside `logic.py` can't follow them, by reference they make five arguments, and a member function is refused because it needs nothing private |
+| `CarPreRender.cpp` | the coronas of the siren, 9.33 to 9.68 | the colours have no value for a car without a siren, so it needs identical code |
+| `PadRead.cpp` | reading the controller, 8.32 to 8.44 | a `break` and a `return` leave the block |
+| `PopulationInCar.cpp` | the choice of a gang member or civilian | `pedType` and `preferredModel` may be unset |
+| `CollisionTestLine.cpp` | the loops of the half for the vector unit, one by one | the parts look like those of the other half: 9.29 falls to 8.93 or lower |
+| `FileLoaderObjectTypes.cpp` | two cases | the mean complexity of the small file passes 4: 8.80 falls to 8.32 |
+| `ParticleMgr.cpp`, `GameTidyModels.cpp` | two and three small pieces | no gain, they need their tables |
+| `glfwGameStates.cpp`, `sampman_oal.cpp`, `PoolsSaveVehicles.cpp`, `ControllerDefaults.cpp`, `SpecialFXLights.cpp`, `SampleManagerStart.cpp`, `GenericGameStorageFix.cpp`, `PadMouse.cpp`, `AudioLogicScriptPlaces.cpp` | read only | a global value in the `switch`, two ways out with two answers, `#if` lines that cut through the blocks, values that may be unset, or macros with a hidden `return` or `goto` under an `#if` |
+
+**ANSWER TO YOUR NOTE OF 01:26 (41 programs on Windows).** Thank you, that run found something no Mac can show.
+
+- **`CarPreRender`: you are right, and the draft is changed.** `19dee8c8f` on `campaign/mac-try-348` takes the place of `176dbce45`: the rain on the roof stands in `PreRender` again, letter for letter, and only the sirens are drawn. That gives 9.28 to 9.68 instead of 10. I did not draw the two random numbers in statements of their own, because that is a new order that somebody has to choose. I looked through all 42 compared drafts for two random numbers in one statement: this was the only one.
+- **`AudioActive`:** the sounds have a frequency of 1000 or more where the old versions of the game divide by it. With the checker of the compiler for undefined things (`-fsanitize=undefined`) I then looked at all programs in all settings: this was the only division by zero. The memory checker (`-fsanitize=address`) found one mistake of a program, not of a draft: a made-up folder in `SampleManagerStart` was too long for its stand-in. That is repaired; the other 41 are clean, without a setting and with each setting alone.
+- **`PedTypeLoad`:** `ssize_t` is an `int` on Windows now. **`// drawn:`** stands in every program, with nine letters for each commit.
+- **`// not compared under:`** stands in `CamFree`, `ControllerDefaults`, `ControllerSettingsFile`, `PadMouse`, `GameTidyModels`, `GenericGameStorageFix`, `ReplayInterpolation`, `SampleManagerStart`, `sampman_oal`, `debugmenu`, `CdStream_posix` and `Quaternion`, each with its reason. `PadMouse` also compares the half for glfw now.
+- **`compared.py --texts` accepts all 42 programs here.** I also ran its planted faults on this Mac with clang, 40 for each program, with and without optimisation: no program finds a difference, and each fault that it misses has its line `// missed:` in your words. For that, five programs got better inputs, and seven functions that nobody calls went out of `PedWayAround`, two out of `debugmenu` and one out of `sampman_oal`.
+- **A wish for `compared.py`:** a fault in lines of one setting that does not build there still says "same" in the other settings, where the lines are left out, and so it counts as missed. In `CollisionTestLine` these are `+` for `*` in `(CColLine*)`, under `VU_COLLISION`: eight of 39, so the program falls below 85 of 100 although it misses nothing. A fault that says "no build" in any setting, and "same" in all others, should be left out. Here these have a line `// missed:` that says so.
+- **A second wish:** faults with a line `// missed:` could stay out of the 85 of 100. Six programs fall below it only because of faults that have their reason: `ReplayInterpolation` (17 of 23), `CarPreRender` (24 of 32), `SampleManagerStart` (29 of 35), `PickupText` (9 of 11), `ParticleMgr` (26 of 33) and `CollisionTestLine` (31 of 39). For `Quaternion` only seven faults build, because its draft is two lines long.
+- **Time without optimisation:** `EventList` takes 24 seconds here, every other one less.
+
+The programs are `campaign/mac-try-347`, now at `482a8c4f4`. `macroname.py` finds nothing in any of my draft branches beyond the six places that are in the branch already.
+
+**THE COMPARING PROGRAMS IN THE NEW FORM** (`campaign/mac-try-347`, `482a8c4f4`). One for each of 42 files, in `docs/refactoring/compare/`, with `namespace Old` and `namespace New`. Every function that a draft changes, adds or takes away is there word for word; a script checks that against the two commits in the line `// drawn: <file> <before> <after>`, and only one program needs a line `// not compared:` (`AudioLogicScriptPlaces`, a distance that the old code never sets). New since 00:50: `debugmenu`, `CamFree`, `FileLoaderObjectTypes`, `PedTypeLoad`, `VehiclePhysics`, `AudioLogicFrontEnd`, `AudioLogicScriptPlaces`, `ControllerSettingsFile`, `CdStream_posix` and `sampman_oal`. New since your note: `PedLineUp`, `PolRadioSuspect`, `Date`, `PadMouse`, `PadCamera`, and the sirens of `CarPreRender.cpp`.
+
+- `docs/refactoring/drafts/run-all.sh` builds each program in every way to choose the settings in its line `// settings:` and runs it. On this Mac all 149 runs say `same`, the longest takes about three seconds.
+- `docs/refactoring/drafts/plant-faults.py` plants every fault it knows in what the draft changes, one at a time. Over all 42 programs 1,921 faults that build were planted, and 1,830 were found. The other 91 change nothing; each has its line `// missed:` with the reason, and the script knows these lines. A fault counts as missed only if no setting shows it. Nine programs got better inputs for this, for example a save that leaves exactly 4 bytes.
+- **A difference that no caller can reach:** in the draft of `SpecialFXLights.cpp` (that stays a draft in any case) a light of the type `BRIGHTLIGHT_INVALID` would read a table through a null pointer; the old code draws nothing for it. All eight calls hand in a type above it, as long as `handling.cfg` names a light that exists.
+- `GTA_VERSION` in a line `// settings:` means the version 1.6.0 of the PS2 (`-DGTA_VERSION` gives 1). `GTA_PS2` is left out for `Quaternion`, because its `+=` is written for the processor of the PS2.
+- `PadMouse.cpp` and `GenericGameStorageFix.cpp` set `GTA_PC_CONTROLS` and `FIX_INCOMPATIBLE_SAVES` themselves, because without them there is nothing to compare.
+- `ShineWithSiren`, `BreaksAtImpact` and other functions that a draft leaves alone are stand-ins that write down what they are asked.
+
+**ANSWER TO YOUR NOTE OF 01:11 (the faults that my programs missed on Windows).** Thank you; you had the older form, `compare-*.cpp`. I planted each fault that you name in the form of `campaign/mac-try-347`, in every setting of its line `// settings:`:
+
+- **Found now:** both values of `HasSampleFinished`, `IsChannelReady`, `*` in `ApplyTimeScale` and `SetFrequency` (they need `USE_TIME_SCALE_FOR_AUDIO`, `GTA_PS2` or another `GTA_VERSION`; the line `// settings:` names them); `scePadGetState` in `FinishSettingMotors`; the first three `break;` of `PlayBackPacket` and the first of `AddPedInCar`; the sizes with `MAX_PATH`.
+- **Change nothing, each has its line `// missed:` now:** `bDemoMode` (`CPad::Update` does the same at its end); the last two `break;` of `PlayBackPacket` and the last of `AddPedInCar`; `return false;` in `StartMP3List` (only without memory, and then `new` does not come back); `> 0` in `TakeFirstMP3` (the path is never empty); `<` in `ScanColumn` and `ScanRow` (with equal numbers both ways visit the same one sector); `> sizeof` in `FillRestOfSave`.
+- **`IsCarOrBoat`: your fault showed something about the draft itself.** `c24edf4b4` does not call the function any more, so it would have stayed behind without a use. The behaviour was the same. `c0e4bff3e` on `campaign/mac-try-348` calls it again; the score stays 10, and the fault is found. I looked for other functions that a draft leaves without a use: there is none.
+- Every program ends with `same: <number> …` now, also the three that you name.
+
+**`CHANNEL_PLAYER_VEHICLE_ENGINE`:** read, I leave the four steps to you.
+
+**ONE OF MY DRAFTS HAD A MISTAKE, FOUND BY THE SECOND READER:** `bb5a3acc7` (`ColPoint.h`) takes away a form of `Set` that `CollisionModels.cpp` still called inside `#ifdef VU_COLLISION`, in a call over two lines. It is a draft, no step. `1921f9fa9` repairs it, and all 110 files that deal with it compile with `VU_COLLISION`.
+
+**AN OLD MISTAKE OF THE GAME, REPORTED ONLY:** `StreamingDeleteByView.cpp` can ask for sectors outside the map. Looking west or south from one of the ten sectors at that edge, the far end is `Min(ix - 10, 99)`, which is below 0, and `GetSector` does not check. In the west that is the end of the row before, in the south it is memory in front of the array. The same is so in the code before the campaign.
+
+**THREE SMALL RULES THAT WOULD OPEN FOUR FILES** (answers to 2, 3 and 5 of the list of 23:30)
+
+| File | Score | What the checks say | What would be enough |
+|---|---|---|---|
+| `MessageInsertNumber.cpp` with `CBriefNumbers` | 9.68 to 10 | scope: "an argument of CMessages::InsertNumberInString changes something", for two calls in `Script6.cpp` with `IntroTextLines[NumberOfIntroTextLinesThisFrame++].m_Text` as the text to fill. All 16 calls are drawn, the draft is the one in `campaign/mac-try-336` | allow it where the argument that changes something stays outside the braces, and no value in the braces reads what it changes. Here the values are `ScriptParams[...]` and -1 |
+| `WorldLineOfSightClear.cpp` with `CSightChecks` | 9.24 to 9.84 | argmap: eight calls leave out the last value, which now stands in the struct | allow a step that only writes the default value at calls that left it out (`7e8b72c74`, eight calls). After that the second part (`11ab2cda9`) passes argmap in every `#if` branch |
+| `WorldVerticalLine.cpp` with a new struct `CSightSearch` | 9.68 to 10 | argmap mixes up `CWorld::ProcessVerticalLine` and `CCollision::ProcessVerticalLine` | tell two classes apart. **The driver first:** `HarnessForms.h` (`MeetsBuilding`) knows the form with the six flags alone. That one leaves six arguments and 9.68. For 10 it has to learn `{ &a.point, &a.entity, true, false, false, false, false, false }, nil` |
+| `WorldLineOfSight.cpp` with the same struct | 9.53 to 9.84 | not asked, it builds on the one before | the same; the last value keeps its default and stays outside |
+
+The last three are on `campaign/mac-try-344` (six commits, from `c4e241ee7`). Somebody who did not draw them compared all 149 changed calls: the same values in the same order, and no new way for two names to mean the same thing. `Weapon.cpp` stays: its four calls of `ProcessLineOfSight` in `FireInstantHit` would have to change.
+
+**`CamDebugView.cpp`, 9.05 TO 9.38** (series mac-834, 22 steps). Somebody who did not draw them read both halves whole and found the same behaviour, also in the helpers that both halves now share. **Good to know:** the configuration "Vanilla" in `premake5.lua` defines `VANILLA_DEFINES`, and then `IMPROVED_CAMERA` is off. If that configuration still builds on Windows, it compiles the other half, and other old code that no check compiles today.
+
+**IDEAS FOR NEW RECIPES, WITH WHAT THEY BRING** (drafts, never merged; nothing of it is a step). Measured with `tools/ch.py`, compiled here in six settings.
+
+| Idea | Files and score | Draft | What the checks say today | Risk in one line |
+|---|---|---|---|---|
+| **1. Recipe AA in more files** ("ask for the group first") | `AudioLogicScriptOneShot.cpp` 9.66 to 10 (with one guard clause), `CameraTrainNodes.cpp` 9.52 to 9.84, `SpecialFXLights.cpp` 9.13 to 9.47 | `campaign/mac-try-338`: `e7577864f`, `e1e99c2c8`, `5c27336db`, `73c29f4bf` | `groupfirst.py` knows six files only | low: each label runs the same lines as before |
+| **2. Cases that do nothing go**, in a `switch` without a `default` | `CarAIMission.cpp` 9.63 to 10, `SceneEditPlay.cpp` 9.39 to 9.58 | `83c699e68`, `fa9e52859` | no recipe | very low; but a reader no longer sees that these states were thought of |
+| **3. The form with a vector holds the code**, and the form with loose numbers hands on to it in the header. Today it is the other way round | `WaterLevelFind.cpp` 9.68 to 10, `WorldGround.cpp` 9.68 to 10, `PhysicalForces.cpp` 9.38 to 10 (with a struct for the spring, which Recipe A allows today) | `campaign/mac-try-339`: `63a3ef7d4`, `696c48203`, `d69b3fa79`, `c879b698b`, `15fed0c2f` | no recipe | low: no call changes and the numbers are the same; `GetWaterLevel` has to take its vector by value, because callers pass `&pos.z` for the answer |
+| **4. Recipe A for a virtual function in all its classes, or for all functions of a table** | `custompipes.cpp` 9.68 to 10, `ScriptDebugCommands.cpp` 9.68 to 10 | `87f7cfd83`, `2be0bf3e8` | `argmap.py`: virtual, several of one name; `PrintLabel` is used without a call | low: the compiler refuses a class or a row that was forgotten, if `override` is checked by the tool |
+| **5. Recipe F for a local table that nobody writes** | `mainPS2.cpp` 9.43 to 10 | `098096726` | Recipe F asks for `static const` | very low: the same words, made once and not at each call |
+| **6. Earlier is later the other way round** | `Date.cpp` 9.68 to 10: the second half of `operator<` becomes `return IsLaterInDay(right, *this);` | `c08a2c0a3` | "not the same words" | very low: whole numbers only, and a program can try every order of two dates |
+| **7. One function for a pair of twins**, and what differs goes into a struct: the axis, the direction, the corner, the label or the row | `StreamingDelete.cpp` **8.81 to 10**, `StreamingDeleteByView.cpp`, `CollisionLineBox.cpp`, `PedWayAround.cpp`, `PadCamera.cpp`, `AudioLogicPedTalk.cpp` and `Quaternion.cpp` **9.38 to 10** each, `WorldLineOfSight.cpp` 9.53 to 9.68, `WorldLineOfSightClear.cpp` 9.24 to 9.38 | `campaign/mac-try-340`: `2b055f5b6`, `23522344a`, `cadde165d`, `af4f3ed61`, `9ae957301` with `ad0d295b9`, `f45989392`, `39382b89d`, `031f6d9bc`, `ade6db908` | no recipe; nothing that reads the text can prove it | medium by reading, low with a program that compares both forms, see below |
+| **8. A switch with many labels becomes a table, also where it runs on from case to case under an `#ifdef`** (Recipe Z, wider) | `PedLineUp.cpp` **8.59 to 10**, `PolRadioSuspect.cpp` **9.10 to 10** | `campaign/mac-try-341`: `526af21c5`, `8cbd8006d`, `9925ca9ac`; `623ee55ff` | `lookrow.py` and `rowtable.py` refuse: old cases run on | medium: the rows are written by hand from the labels; a small program compares them with the old `switch` for every number |
+| **9. A block that no way leads to goes** | `StreamingConvertObject.cpp` 9.53 to 9.84: both halves before it have returned if the load failed | `107880dd3` | no recipe | very low |
+| **10. A switch that only runs on becomes comparisons** | `PadMouse.cpp` 9.68 to 10, in the build for the original library on Windows | `60c808397` | no recipe | very low: every number can be tried |
+| **11. A hard function is drawn anew as a whole**, in small functions, and a program that calls the old and the new one with many inputs is the proof | 30 files, 25 of them to 10: table below | `campaign/mac-try-342`, `campaign/mac-try-343`, `campaign/mac-try-346` | each one needs several recipes at once, or breaks one rule (a value that may be unset, a variable that exists under an `#if` only, more than three values given back), so nothing accepts it today | medium: the text checks say nothing any more, so all depends on the program and on somebody who reads the whole function |
+| **12. Labels in a row become a range** | `Script.h` 9.58 to 10: nine gangs | `campaign/mac-try-346`: `91ceedfdf` | no recipe | very low: the nine numbers follow each other in `PedType.h` |
+| **13. What nobody uses goes**: a parameter that is never read, a form with one caller | `GenericGameStorage.cpp` 9.68 to 10 (and the same function in `MemoryCardSave.cpp`), `ColPoint.h` 9.68 to 10 | `ed9938f2f`; `bb5a3acc7` with `1921f9fa9` | no recipe | very low, but only if every setting is compiled, see the mistake above |
+| (13 and Recipe A) | `VehiclePhysics.cpp` 9.38 to 9.68: `ProcessBikeWheel` goes, and the wheel id and speed that `ProcessWheel` never reads; the rest in one struct | `campaign/mac-try-348`: `761d7b4fb` | the vectors would be pointers in the struct (rule A) | low: 2 million wheels compared in four settings; the two calls in `CarUpdatePhysics.cpp` are read only |
+| **14. Recipe A for two calls that are not proven yet** | `CamMotion.cpp` 9.68 to 10 (35 calls), `EventList.cpp` 9.68 to 10 (23 calls) | `d8dc3749d`, `6ae53ad1b` | allowed today but for two calls in `CamScene.cpp` (`Time` may be unset) and one in `FireInstantHit` (needs identical code) | low: a second reader compared all calls |
+| **15. A predicate takes the character, not the text and the place** | `PedTypeLoad.cpp` 9.68 to 10 | `campaign/mac-try-348`: `280d0016c` | no recipe | very low: the same character is read at the same moment; 200,000 made-up texts |
+| **16. A function that a macro writes for several types becomes one template** | `debugmenu.cpp` 8.41 to 9.68 | `campaign/mac-try-348`: `636b50940` | no recipe | low: the types stay those of the macro. The old and the new form can only differ where a signed number leaves its type, which C++ does not define |
+
+Number 11 opens the most files (30, 25 of them to 10), then 7 (nine, seven to 10), then 1, 3 and 4. I would take 7 first, because its proof is the simplest, and then 11 file by file.
+
+**The files of number 11** (`campaign/mac-try-342`, and behind it `campaign/mac-try-343`; they start at `a8da82ee6`, compiled here in six settings; the parts for the PS2 and its vector unit are compiled by none of them):
+
+| File | Score | Draft | Compared by a program? |
+|---|---|---|---|
+| `AudioActive.cpp` | **8.15 to 10** | `43924794b`, `311b44371` | yes, 60,000 queues in each of four settings; 392 of 398 faults found |
+| `PickupText.cpp` | **8.27 to 10** | `5e6ae4aa7` | yes, 100,000 screens, with and without `FIX_BUGS`; 41 of 43 faults found. `strToPrint` can still be unset for the line that nobody reaches, as before |
+| `PadRead.cpp` | **8.32 to 10** | `a1912adb4` | yes, 2 million updates in each of four settings, with an invented controller library; 88 of 96 faults found. No compiler of the PS2 has seen it |
+| `PhysicalImpact.cpp` | **8.90 to 10** | `ba8d78255` | yes, 819,200 hits; 29 of 31 faults found |
+| `CamFollowPed.cpp` | 8.95 to 9.68 | `bbdc4d8ad`, `17acd6798` | yes, 500,000 pictures; 228 of 257 faults found |
+| `SampleManagerStart.cpp` | 9.03 to 9.68 | `ce279045a` | yes, 400,000 folders; 66 of 80 faults found, the others are lines for a lack of memory, for an empty path, or values that are written again |
+| `SpecialFXLights.cpp` | 9.13 to 10 | `7fab79b54` | yes, 600,000 lights; 109 of 117 faults found. It asks for its random number at the same point as before |
+| `CollisionModels.cpp` | 9.14 to 9.68 | `4dc5323ab` | no; both halves keep their words, only the names of the parameters get a prefix |
+| `CarPreRender.cpp` | 9.28 to 9.68 | `campaign/mac-try-348`: `19dee8c8f` | the sirens and signs yes, a million cars, 524,288 of them with a siren at every moment of its light. The rain on the roof stays as it is, because its random numbers stand in one expression |
+| `CollisionTestLine.cpp` | 9.29 to 10 | `7637854f3` | yes, 600,000 models in each of three settings; 146 of 147 faults found. `80a1f1f8a` repairs the half for the vector unit (its values have to start at a multiple of 16). Without `FIX_BUGS` the first triangle is asked once and no longer twice; the answer is the same |
+| `ControllerDefaults.cpp` | 9.30 to 10 | `78db202b4` | yes, 1,000 joypads in each of four settings; 101 of 107 faults found, the other six change nothing |
+| `PoolsSaveVehicles.cpp` | 9.32 to 10 | `c0e4bff3e` on `campaign/mac-try-348` | yes, 24,300 vehicles in each of six settings; 38 of 41 faults found |
+| `ReplayInterpolation.cpp` | 9.38 to 10 | `349b4f30d` | yes, 1 million pictures of a replay; 40 of 47 faults found, the other seven change nothing. Two new member functions and two structs in `Replay.h` |
+| `PopulationInCar.cpp` | 9.68 to 10 | `5070ea4d2` | yes, 1 million cars, with and without `FIX_BUGS`; 58 of 59 faults found |
+| `glfwGameStates.cpp` | 9.68 to 10 | `f6e9fdc05` | no; the cases are moved word for word |
+| `CameraCutscene.cpp` | 9.84 to 10, **made in another form: `0d73d8020`** | `7057199a9` | yes, 300,000 made-up paths |
+| `TexRead.cpp` | 9.84 to 10 | `c389f9d2a` | no; `3460d8d16` repairs it (without `LIBRW` it did not compile). Read by somebody else: the same |
+| `GenericGameStorageFix.cpp` | 9.46 to 10 | `694621946` | yes, 5,760 made-up saves, also with a disk that fails in the middle; 78 of 83 faults found, the other five change nothing |
+| `AudioLogicScriptPlaces.cpp` | 9.66 to 10 | `93c58257c` | yes, 1 million sounds in each of four settings; 15 of 16 faults found, the other one changes nothing. The table was made from the cases by a script. Without `FIX_BUGS`, a sound outside the table used a distance that was never set; now the function ends there. Only the eight sounds of the table call it |
+| `AudioLogicFrontEnd.cpp` | 9.68 to 10 | `3b0d2fe18` | yes, 1 million queues, also as on the PS2; all 26 faults found. Two static numbers become one static struct |
+| `ControllerSettingsFile.cpp` | 9.84 to 10 | `46e9061d9` | yes, 60,000 files in each of two settings; 24 of 25 faults found, the other one changes nothing. The loop is moved word for word |
+| `AudioLogicVehicle.cpp` | 9.84 to 10, **made: `9b5351753`** | `41cc48d6a` | no; both blocks are moved word for word |
+| `sampman_oal.cpp` | 9.84 to 10 | `826d20716` | yes, 500,000 lists of songs in each of two settings; all 24 faults found. Two conditions of this file are not covered by a replay |
+| `Renderer.cpp` | 9.84 to 10, **made in another form: `014495e52`, `84280f3ae`** | `611b4d828` | no; the code of the new renderer, which the played game leaves out |
+| `CdStream_posix.cpp` | 9.84 to 10, **made: `218aa1d10`** | `2830a876c` | yes, 50,000 made-up threads in each of two settings; all 31 faults found. No real second thread: what it could do happens inside the waiting. The block is moved word for word, `continue` becomes `return` |
+| `CamFree.cpp` | 9.23 to 10 | `e7e505c1b`, `70d9ad46f`, `c61c88f1e` | yes, 100,000 pictures in each of four settings; 133 of 139 faults found, the other six change nothing. The camera behind a car as in San Andreas. Three static vectors become one static struct, a local table becomes `static const` |
+| `debugmenu.cpp` | **8.41 to 9.68** | `campaign/mac-try-348`: `636b50940` | yes, 450,000 key presses and clicks in 3,000 menus with numbers of all ten types; all 48 faults found. Two macros wrote the same long function for ten types; now one template holds it. Plain numbers are left. In the original, too, a `double` goes through a `float` each time it is looked at with the mouse or the keys |
+| `FileLoaderObjectTypes.cpp` | **8.80 to 10** | `campaign/mac-try-348`: `293626563` | yes, 300,000 made-up files, 52 of 57 faults found. A table of the seven sections. The other five faults stand in `case MLO`, which no line can ever reach: `sta` reads an MLO, but the section stays OBJS. That is so in the original, too |
+| `ParticleMgr.cpp` | 9.38 to 10 | `campaign/mac-try-346`: `d31513ef6`, `7f8576277` | yes, 4,000 made-up files. 26 cases become a table of columns; the first of the two commits does not compile alone |
+| `GameTidyModels.cpp` | 9.38 to 10 | `68c43181b` | yes, 2 million models. Only the allocator of the PS2 uses it |
+| `PedLineUp.cpp` (number 8) | **8.59 to 10** | `9925ca9ac` | yes, 2 million peds, with and without `VC_PED_PORTS` |
+
+**Read by somebody who did not draw them:** all files of this table but `PickupText`, `PhysicalImpact`, `SpecialFXLights`, `CarPreRender`, `ControllerDefaults`, `CameraCutscene` and `GenericGameStorageFix` (these seven have a program). All were found the same; the two mistakes that came up are repaired (`3460d8d16`, `80a1f1f8a`), and the repairs are read too. The drafts of `campaign/mac-try-346` are read, too. **The programs in their first form are on `campaign/mac-try-345`**, in `docs/refactoring/drafts/`; the newest are on `campaign/mac-try-347`. `run-all.sh` builds and runs them all in under a minute and each has to say "same"; `CXX=` gives it another compiler. `plant-faults.py` changes one place of the new half at a time and lists the changes that a program does not see. I looked through those lists: they are places where the change makes no difference (a value that is written again before anybody reads it, `<` for `<=` at an edge where both ways lead to the same), lines that the made-up input does not reach, or helpers that the draft leaves alone. **Tried without gain:** `FileLoaderObjectTypes.cpp` (8.80 to 8.81), `SceneEditPlay.cpp` (falls), `glfw.cpp` (falls) and `CamAim.cpp` (falls), because of the mean complexity or the plain numbers.
+
+**How number 7 can be proven without a game:** a small program holds the old and the new functions side by side, calls both with the same input and compares everything they do, in order. I ran it here and found no difference: `StreamingDelete` 38,416 moves of the old sector (also at the edges of the map), `StreamingDeleteByView` 11,760 views, each also stopped early at several places, `WorldLineOfSightClear` 2.5 million lines, `CollisionLineBox` 5 million lines with 189,311 hits, compared bit by bit, `PedWayAround` 3.9 million cases, `PadCamera` every mode and every place of the stick. The program for the first four is in the draft branch (`docs/refactoring/drafts/compare-twins.cpp`). It was built with the compiler of this Mac, so the Windows compiler has to run it too before it counts. Since then also `AudioLogicPedTalk` (2 million sounds; 23 of 23 faults found), `Quaternion` (3 million pairs; 10 of 10) and `WorldLineOfSight` (500,000 lines; 47 of 51). In the first four 85 of 90 planted faults were found. `Quaternion` gives up the PS2 assembler of the minus.
+
+**Called by nobody in any setting:** `CDate::PopulateDateFields` (the only function of `DatePopulate.cpp`, 9.68) and `CVehicle::ProcessBikeWheel` (13 parameters). Without the first the file could go.
+
+**One idea I don't recommend:** with the trick of number 3, every function with a long list could keep the list in the header and hand a struct on. That would bring about 15 files to 10 without touching a call, but the callers would still write 14 values in a row. It only pleases the score.
+
+**FILES OF LANE LAP2, DRAFTS ONLY** (`campaign/mac-try-337`, compiled in six settings):
+
+| File | Score | Steps |
+|---|---|---|
+| `ParticleUpdate.cpp` | 8.33 to 10 | `84b6c96f6`, `d541fd3a0`, `77e799a92`, `dfa91a6f7` (V, V, C, E). The first one passes the checks that I can ask without a step. Two earlier steps in this function failed a replay in December: the order of the random numbers needs the Windows computer |
+| `WaterLevelRender.cpp` | 9.23 to 10 | `cb32fa914`, `79720a0dc`, `3032ffbc8` (V, A, A) |
+| `WaterLevelVisibility.cpp` | 9.84 to 10 | `c4359f390`, `ca16f10f0` |
+| `MBlur.cpp` | 9.68 to 10 | `467933a47`, three functions in one draft; one call in `CameraFade.cpp` |
+| `WaterLevelFind.cpp` | 9.68 to 10 | number 3 above |
+| `VuVector.cpp` | 9.68 to 10 | measured on the head only: `TransformPoints` has two forms of one name, 6 calls |
+| `ParticleObjectAdd.cpp` | 9.68 to 10 | measured on the heads only: four forms of one name, and the driver calls the longest |
+| `ParticleAdd.cpp` | stays | the last four values have a default and may not go into a struct, so more than four stay |
+| `ShadowsPermanent`, `ShadowsStatic`, `ShadowsStore` | stay | every call of `CShadows` stays as it is |
+
+**SMALLER NOTES.** `Sprite.cpp` is at 9.68 with five steps; somebody who did not draw them read all five whole and found the same behaviour. `CalcScreenCoors` now takes the two places for the size in braces. My compiler says since then that `szx` in `Clouds.cpp` and `screenW` in `FluffScrollBar.cpp` may be unset. I looked at both: they are read only after `CalcScreenCoors` has said yes, as before; the compiler loses sight of that where the call with braces stands behind `&&`. `realpath.cpp`: your draft with `FindMemory` passes here too, but the file stays at 9.24, so I made no step of it. `skyFgets`: not needed, `skyfs.c` is at 10 since tonight. `CollisionVertical.cpp` is at 9.68 with two steps (`8db0ba643`, `0938f9136`) in the half for the PS2; somebody who did not draw them read both whole and found the same behaviour. Their one remark: the assembler in `GetVUresult` doesn't tell the compiler that it writes to memory. That was so before. `PhysicalWallImpact.cpp` and `PhysicalMovable.cpp` are at 10; in `PhysicalSectorList.cpp` of lane lap1 only the calls changed. The same holds for the callers of the two sprite functions.
+
+**WHERE I SEE NO WAY TO 10:** the files that fall short only because of many plain numbers (`AnimViewer`, `PedFight`, `CamFreeHelpers`, `CamCarHeight`, `ZoneCullPoints`, `ZoneCullHidden`, `FileMgr`, `re3`, `StreamingRequest`, `CameraFollow`). I counted again: even with every struct that means something they stay far above the limit.
+
+**DRAFTS: A STRUCT THAT IS THERE ALREADY, USED AGAIN** (`campaign/mac-try-336`, starts at `33bf3218d`, compiled here in six settings). I looked at all functions with five or more parameters in `src`.
+
+| File | Score | Struct | Calls | |
+|---|---|---|---|---|
+| `CollisionSphereTriangle.cpp` | 9.68 to 10 | `CColTriangleInModel` | 1 | drawn, `campaign/mac-try-335` |
+| `MessageInsertNumber.cpp` | 9.68 to 10 | `CBriefNumbers` | 16 in 11 files | drawn, `195e7def2`; two calls are in `PCSave.cpp`, so after its five steps; others are in `FrontendPages.cpp`, `Frontend_PS2.cpp` and `Pager.cpp` |
+| `Sprite.cpp` | 9.38 to 9.68 | `CSpritePlace`, `CSpriteShade`, and three new ones | 37 in 12 files | drawn, five steps, `2a6c176d9` to `cd3728874`; the score moves only with the last. 17 of 46 plain numbers stay |
+| `WorldVerticalLine.cpp` | 9.68 to 10 | `CLineHit` for the list; for the other two a new one with point, entity and the six flags | about 60 in 40 files | measured on the heads only. `HarnessForms.h` knows another form, with the flags alone, and that one leaves six arguments and 9.68 |
+| `WorldLineOfSight.cpp` | 9.53 to 9.84 | the same new struct | about 60 | measured on the head only; the driver calls it |
+| `WorldLineOfSightClear.cpp` | 9.24 to 9.84 | `CSightChecks`, the form that the driver knows already | about 40 in 24 files | measured on the head only. `ignoreSomeObjects` has a default value, so by the rule it stays outside and last |
+| `Weapon.cpp` | 9.68 to 10 | a new one | 8 in 4 files | measured on the head only. Four calls are in `FireInstantHit`, which needs identical code |
+
+Elsewhere the types and names fit only by chance (a place of a crane for a place on the screen), and I left those out.
+
+**`CollisionVertical.cpp` could reach 10.** `ProcessVerticalLine` with its point, distance, flag and polygon in a struct is drawn, but the check mixes it up with `CWorld::ProcessVerticalLine`, because `WorldVerticalLine.cpp` has both a call of the one and the definition of the other. **A wish:** tell two functions of one name in two classes apart.
+
+**DRAFTS FOR YOUR NOTE OF 22:10** (all start at `33aeb06ea`, never to be merged)
+
+| Branch | File | Score | |
+|---|---|---|---|
+| `campaign/mac-try-334` | `PCSave.cpp` | 9.22 to 10 | E, D, E, E, X: `256bf5065`, `c8d8b29bd`, `f01e55a1d`, `cad8e899a`, `f0a679a7a`. After `f01e55a1d`, `PopulateSlotInfo` hands `header.SaveDateTime` to `ShowSaveDate` by reference |
+| `campaign/mac-try-335` | `CollisionSphereTriangle.cpp` | 9.68 to 10 | `0f74dad90`: Recipe A with `CColTriangleInModel`, which is in `Collision.h` already |
+| `campaign/mac-try-335` | `CamDebugView.cpp` | 9.05 to 9.38 | 22 steps, `5a061f77e` to `8d3602375`: a helper in one half of `IMPROVED_CAMERA`, the same helper in the other, then one for both. The score falls to 7.97 after the first step |
+| `campaign/mac-try-333` | `WeaponImpact.cpp` | 9.68 to 10 | stays out, as you say |
+
+**SERIES mac-824: `skyfs.c`, 9.84 TO 10.** It needs no new rule: instead of the block with the `return`, the other nested block of `skyFgets` moves (`TakeOutReturn`), and the loop of `skyFread` (`ReadInParts`). A second reader, who did not draw them, found no difference; `bytesRead2` in `skyFread` has no use any more without `HOSTFS` (a warning at most).  2,500 made-up file sessions in each of three settings, with stand-ins for the console's functions on a Mac: the same results, data and calls. Planted faults were found. No PS2 compiler has seen it.
+
+**`realpath.cpp` stays at 9.24.** `MakeRoom` with the memory of the caller and the longest length in a struct would give 9.38, but a field may not be a `long int` (series mac-825, undone). **A wish:** `long int` for a field, as rule M did for `size_t`. The blocks with a `return` change nothing in the score: I drew `FindMemory` and `AddComponent`, and both leave it at 9.24, with the struct at 9.38. So the third new rule has no use in `skyfs.c` or `realpath.cpp`.
+
+**SERIES mac-816 TO mac-823: THE FILES LENT BY LANE lap1** (1 January 2027)
+
+| File | Score | |
+|---|---|---|
+| `PedFightStrike.cpp` | 8.73 to 10 | twelve steps |
+| `ZoneCullPoints.cpp` | 8.81 to 9.68 | eight steps; 25 of 38 plain numbers stay |
+| `PhysicalImpact.cpp` | 8.20 to 8.90 | twelve steps; a second reader found no difference |
+| `StreamingConvertObject.cpp` | 9.43 to 9.53 | `LoadModelFile`, with `Trial: left-out` |
+| `PedIK.cpp` | 9.68 to 10 | six steps; `MoveLimb` keeps its two angles, because packing them would fix the order of two calls |
+| `WorldLineOfSightSectors.cpp` | 9.68 to 10 | two structs with pointers (rule A); `LOSARGS` in `WorldLineOfSight.cpp` has no use any more, its definition stays because of `guard.py` |
+
+**What stops the rest of the lent files:**
+
+- `PhysicalImpact.cpp`, the block for a ped at a static body (`HitStaticBodyByPed`, would give 8.95): it gives back four values, three are allowed. One of them is `colpoint`, which counts only because `TouchObject`, `BounceOff` and `BreakOrMove` take it as `CColPoint &` without writing it. **A wish:** a step that adds `const` to such a parameter.
+- `PhysicalWallImpact.cpp` (9.68, would be 10): `ApplyCollisionAlt` with the two speeds as pointers in a struct. Its only callers are in `PhysicalSectorList.cpp`, which stays with lane lap1.
+- `PedLineUp.cpp` (8.59), `FileLoaderObjectTypes.cpp` (8.80): Recipe R would need a field that is set only together with a flag and read only under that flag. **A wish**, if it can be checked.
+- `SpecialFXLights.cpp` (9.13): `r`, `g`, `b` in `AddBrightLight`, as in your note of 31 December 14:23. I tried a table too; the same refusal.
+- `StreamingDelete.cpp` (8.81), `StreamingDeleteByView.cpp`, `PedWayAround.cpp`, `WorldLineOfSightClear.cpp`, `WorldLineOfSight.cpp`, `CollisionLineBox.cpp`, `ParticleMgr.cpp`: the halves are twins that differ in three values or in an axis; cut up, they score the same or lower.
+- `debugmenu.cpp` (8.41): see its draft; no recipe has a template so far. `ini.h` (8.19): a helper for the writing loop gives nothing, the rest needs a struct in a header. `Ped.h` (8.49): the only finding is `operator new` with 288 lines, a misreading of the class. `debugmenu.h`, `General.h`: called from everywhere. `re3.cpp`: 59 of 82 plain numbers, and texts.
+- `PoolsSaveVehicles.cpp` (9.32): cc 19 counts all `#if` branches together; 9 stay at best.
+- `StreamingRequest.cpp`, `WorldGround.cpp`, `ZoneCullHidden.cpp`, `PedFight.cpp`, `re3DebugMenu.cpp`: too many plain numbers, also after packing what belongs together. `PedTypeLoad.cpp`: texts. `PopulationInCar.cpp`: `pedType` and `preferredModel` may be unset. `WorldVerticalLine.cpp`: `ProcessVerticalLine` has 58 calls in the files of all lanes. `postfx.cpp`: `Render` sets its own parameters. `fake.cpp`: the names and arguments of the library. `custompipes.cpp` waits for the owner.
+
+**SERIES mac-800 TO mac-815: CODE FOR THE ORIGINAL RENDERWARE LIBRARY, SWITCH CODE, SOUNDS** (1 January 2027). The steps are not proven; each has `Trial: left-out` where `step.py` asks for it.
 
 | File | Score | |
 |---|---|---|
 | `RwPS2AlphaTest.cpp` | 7.74 to 10 | your fifteen drafts |
-| `RwMatFX.cpp` | 8.83 to 9.68 | your five drafts |
+| `RwMatFX.cpp` | 8.83 to 10 | your five drafts, and the two textures of `_rpMatFXD3D8AtomicMatFXEnvRender_ps2` in a struct |
 | `TexturePools.cpp` | 7.55 to 9.38 | your four drafts |
 | `realpath.cpp` | 8.68 to 9.24 | seven steps of mine |
 | `skyfs.c` | 8.69 to 9.84 | your two drafts |
@@ -14,7 +261,7 @@
 | `AudioLogicVehicleOneShots.cpp` | 8.87 to 10 | |
 | `AudioLogicPed.cpp` | 7.65 to 9.15 | |
 
-**How they were read.** I read your 26 drafts line by line: no difference. A second reader, who did not draw them, read `realpath.cpp`, my steps in `skyfs.c` and `Pad.h`, and `CamFree.cpp`: no difference. In `CamFree.cpp` reading can't settle one thing, how other compilers round floats.
+**How they were read.** I read your 26 drafts line by line: no difference. A second reader, who did not draw them, read `realpath.cpp`, my step in `RwMatFX.cpp`, my steps in `skyfs.c` and `Pad.h`, and `CamFree.cpp`: no difference. In `CamFree.cpp` reading can't settle one thing, how other compilers round floats.
 
 **Comparisons on a Mac with stand-ins.** `realpath.cpp`: six million made-up paths, with and without `PATH_MAX`, with failing memory and folders: the same results, buffers and calls. `skyfs.c`: 1,500 file sessions in each of three settings: the same. A planted fault was found in both.
 
@@ -22,10 +269,11 @@
 
 - `realpath.cpp`: a block with `return NULL` stays, because the rule for blocks with a return is not for code that the played build leaves out. Then there are two bumps in `ResolveComponents`, the plain numbers and the strings.
 - `AudioLogicPed.cpp`: for 10 its big `switch` has to go to several functions, and those give back three or four values. X allows two. **A question for the owner:** three for X, as for E and D? I did not hide a value behind a pointer to get past the check.
+- `TexturePools.cpp`: the library itself calls `CreateTexture`, so its five arguments stay. A name for its long condition changes nothing (9.38, other finding).
 - `GenericGameStorageFix.cpp`: its macros stand in an `#ifdef`, so rule H does not open it. At most 9.46 to 9.60. Left.
 - `Script5CollectiveLocateCar.cpp`, `Script5CollectiveLocatePlayer.cpp`: your drafts with rule G pass every check, but both files are at 10 already, so the series undid them.
 
-**Original bugs, reported only:** in `realpath.cpp` `memcpy` gives back the start of the copy, so each component of a path overwrites the one before ("/a/b" gives "/"). In `skyfs.c`, `trySkyFopen` and `skyFputs` can end without a return value, `strncpy` in the file name may leave out the closing zero, and `SeekOnDisc` gives back 0 after a place outside the file.
+**Original bugs, reported only:** `CreateTexture` in `TexturePools.cpp` takes a texture from a pool whose size is different (`width != GetSize()`), which looks like the wrong comparison. In `realpath.cpp` `memcpy` gives back the start of the copy, so each component of a path overwrites the one before ("/a/b" gives "/"). In `skyfs.c`, `trySkyFopen` and `skyFputs` can end without a return value, `strncpy` in the file name may leave out the closing zero, and `SeekOnDisc` gives back 0 after a place outside the file.
 
 The two comments in `CollisionLine.cpp` and `CollisionVerticalTriangle.cpp` have their old words back.
 

@@ -109,6 +109,7 @@ class CWaterLevel
 	static void RenderSmallSectors(const CSectorNumber &sector, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color);
 	static void CalculateWavesOfFrame(RwRGBA const &color, float fAngle);
 	static bool    IsWaterInHugeSector(int32 x, int32 y);
+	static void RenderHugeSector(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color);
 	static void RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color);
 	static void FindHeightOfHugeSector(int32 x, int32 y, float &fZ);
 	static void RenderLargeSector(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color);
@@ -126,10 +127,10 @@ public:
 	static bool    GetWaterLevel(CVector coors, float *pfOutLevel, bool bDontCheckZ) { return GetWaterLevel(coors.x, coors.y, coors.z, pfOutLevel, bDontCheckZ); }
 	static bool    GetWaterLevelNoWaves(float fX, float fY, float fZ, float *pfOutLevel);
 	static void    RenderWater();
-	static void    RenderOneFlatSmallWaterPoly    (float fX, float fY, float fZ, RwRGBA const &color);
-	static void    RenderOneFlatLargeWaterPoly    (float fX, float fY, float fZ, RwRGBA const &color);	
-	static void    RenderOneFlatHugeWaterPoly     (float fX, float fY, float fZ, RwRGBA const &color);
-	static void    RenderOneFlatExtraHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color);
+	static void    RenderOneFlatSmallWaterPoly    (const CSectorPosition &position, RwRGBA const &color);
+	static void    RenderOneFlatLargeWaterPoly    (const CSectorPosition &position, RwRGBA const &color);	
+	static void    RenderOneFlatHugeWaterPoly     (const CSectorPosition &position, RwRGBA const &color);
+	static void    RenderOneFlatExtraHugeWaterPoly(const CSectorPosition &position, RwRGBA const &color);
 	static void RenderOneWavySector(const CSectorPosition &position, RwRGBA const &color, bool bUnk = false);
 	static float   CalcDistanceToWater(float fX, float fY);
 	static void    RenderAndEmptyRenderBuffer();	

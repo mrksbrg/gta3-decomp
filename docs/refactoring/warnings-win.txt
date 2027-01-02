@@ -13,6 +13,8 @@ src/d3d/d3d9matfx.cpp C4244: 'initializing': conversion from 'double' to 'float'
 src/d3d/xbox.cpp C4244: '=': conversion from '__int64' to 'rw::uint32', possible loss of data
 src/d3d/xbox.cpp C4838: conversion from 'rw::xbox::<unnamed-enum-D3DFMT_UNKNOWN>' to 'rw::uint32' requires a narrowing conversion
 src/engine.cpp C4244: '=': conversion from '__int64' to 'rw::uint32', possible loss of data
+src/entities/PhysicalImpact.cpp C4101: 'eB': unreferenced local variable
+src/entities/PhysicalImpact.cpp C4101: 'speedB': unreferenced local variable
 src/extras/debugmenu.cpp C4267: '=': conversion from 'size_t' to 'int', possible loss of data
 src/extras/harness.cpp C4267: '=': conversion from 'size_t' to 'int32', possible loss of data
 src/extras/harness.cpp C4267: 'initializing': conversion from 'size_t' to 'uint32', possible loss of data

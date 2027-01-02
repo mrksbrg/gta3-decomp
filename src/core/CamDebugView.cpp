@@ -27,6 +27,67 @@
 #include "DMAudio.h"
 #include "CamDebugHelpers.h"
 
+static void
+StayInsideSectors(CCam *cam)
+{
+	// stay inside sectors
+	while(CWorld::GetSectorX(cam->Source.x) > NUMSECTORS_X-5.0f)
+		cam->Source.x -= 1.0f;
+	while(CWorld::GetSectorX(cam->Source.x) < 5.0f)
+		cam->Source.x += 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) > NUMSECTORS_X-5.0f)
+		cam->Source.y -= 1.0f;
+	while(CWorld::GetSectorY(cam->Source.y) < 5.0f)
+		cam->Source.y += 1.0f;
+}
+
+static void
+LimitAlpha(CCam *cam)
+{
+	if(cam->Alpha > DEGTORAD(89.5f)) cam->Alpha = DEGTORAD(89.5f);
+	else if(cam->Alpha < DEGTORAD(-89.5f)) cam->Alpha = DEGTORAD(-89.5f);
+}
+
+static void
+WriteWhereCamLooks(CCam *cam)
+{
+	if(CHud::m_Wants_To_Draw_Hud){
+		char str[256];
+		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", cam->Source.x, cam->Source.y, cam->Source.z);
+		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", cam->Front.x, cam->Front.y, cam->Front.z);
+		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", cam->Front.x + cam->Source.x, cam->Front.y + cam->Source.y, cam->Front.z + cam->Source.z);
+	}
+}
+
+static void
+LimitSpeed(float &speed)
+{
+	if(speed > 70.0f) speed = 70.0f;
+	if(speed < -70.0f) speed = -70.0f;
+}
+
+static void
+StayAboveBottom(CCam *cam)
+{
+	if(cam->Source.z < -450.0f)
+		cam->Source.z = -450.0f;
+}
+
+static void
+TurnWithLeftStick(CCam *cam)
+{
+	cam->Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
+	cam->Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
+}
+
+static void
+LookAhead(CCam *cam, CVector &TargetCoors)
+{
+	TargetCoors.x = cam->Source.x + Cos(cam->Alpha) * Sin(cam->Beta) * 7.0f;
+	TargetCoors.y = cam->Source.y + Cos(cam->Alpha) * Cos(cam->Beta) * 7.0f;
+	TargetCoors.z = cam->Source.z + Sin(cam->Alpha) * 3.0f;
+}
+
 #ifdef IMPROVED_CAMERA
 
 #define KEYJUSTDOWN(k) ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)k)
@@ -81,8 +142,7 @@ UpdateSpeed(float &Speed)
 		Speed -= 0.1f;
 	else
 		Speed = 0.0f;
-	if(Speed > 70.0f) Speed = 70.0f;
-	if(Speed < -70.0f) Speed = -70.0f;
+	LimitSpeed(Speed);
 }
 
 void
@@ -95,19 +155,15 @@ CCam::Process_Debug(const CVector&, float, float, float)
 
 	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 	FOV = DefaultFOV;
-	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
+	TurnWithLeftStick(this);
 	if(CPad::GetPad(0)->GetLeftMouse()){
 		Alpha += DEGTORAD(CPad::GetPad(0)->GetMouseY()/2.0f);
 		Beta += DEGTORAD(CPad::GetPad(0)->GetMouseX()/2.0f);
 	}
 
-	TargetCoors.x = Source.x + Cos(Alpha) * Sin(Beta) * 7.0f;
-	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
-	TargetCoors.z = Source.z + Sin(Alpha) * 3.0f;
+	LookAhead(this, TargetCoors);
 
-	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
-	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
+	LimitAlpha(this);
 
 	UpdateSpeed(Speed);
 
@@ -127,22 +183,13 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	Up = CrossProduct(Right, Front);
 	Source = Source + Up*PanSpeedY + Right*PanSpeedX;
 
-	if(Source.z < -450.0f)
-		Source.z = -450.0f;
+	StayAboveBottom(this);
 
 	if(CPad::GetPad(1)->GetRightShoulder2JustDown() || KEYJUSTDOWN(rsENTER)){
 		TeleportPlayerTo(Source);
 	}
 
-	// stay inside sectors
-	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
-		Source.x -= 1.0f;
-	while(CWorld::GetSectorX(Source.x) < 5.0f)
-		Source.x += 1.0f;
-	while(CWorld::GetSectorY(Source.y) > NUMSECTORS_X-5.0f)
-		Source.y -= 1.0f;
-	while(CWorld::GetSectorY(Source.y) < 5.0f)
-		Source.y += 1.0f;
+	StayInsideSectors(this);
 	GetVectorsReadyForRW();
 
 #ifdef FIX_BUGS
@@ -156,32 +203,12 @@ CCam::Process_Debug(const CVector&, float, float, float)
 			12.0f, 0.0f, 0.0f, -12.0f,
 			128, 128, 128, 128, 1000.0f, false, 1.0f);
 
-	if(CHud::m_Wants_To_Draw_Hud){
-		char str[256];
-		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", Source.x, Source.y, Source.z);
-		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", Front.x, Front.y, Front.z);
-		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", Front.x + Source.x, Front.y + Source.y, Front.z + Source.z);
-	}
+	WriteWhereCamLooks(this);
 }
 #else
-void
-CCam::Process_Debug(const CVector&, float, float, float)
+static void
+UpdateSpeed(float &Speed)
 {
-	static float Speed = 0.0f;
-	CVector TargetCoors;
-
-	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
-	FOV = DefaultFOV;
-	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
-
-	TargetCoors.x = Source.x + Cos(Alpha) * Sin(Beta) * 7.0f;
-	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
-	TargetCoors.z = Source.z + Sin(Alpha) * 3.0f;
-
-	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
-	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
-
 #ifdef GTA_PC_CONTROLS
 	if(CPad::GetPad(1)->GetSquare() || CPad::GetPad(1)->GetLeftMouse())
 		Speed += 0.1f;
@@ -195,15 +222,30 @@ CCam::Process_Debug(const CVector&, float, float, float)
 #endif
 	else
 		Speed = 0.0f;
-	if(Speed > 70.0f) Speed = 70.0f;
-	if(Speed < -70.0f) Speed = -70.0f;
+	LimitSpeed(Speed);
+}
+
+void
+CCam::Process_Debug(const CVector&, float, float, float)
+{
+	static float Speed = 0.0f;
+	CVector TargetCoors;
+
+	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
+	FOV = DefaultFOV;
+	TurnWithLeftStick(this);
+
+	LookAhead(this, TargetCoors);
+
+	LimitAlpha(this);
+
+	UpdateSpeed(Speed);
 
 	Front = TargetCoors - Source;
 	Front.Normalise();
 	Source = Source + Front*Speed;
 
-	if(Source.z < -450.0f)
-		Source.z = -450.0f;
+	StayAboveBottom(this);
 
 	if(CPad::GetPad(1)->GetRightShoulder2JustDown()){
 		if(FindPlayerVehicle())
@@ -212,15 +254,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 			CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(Source);
 	}
 
-	// stay inside sectors
-	while(CWorld::GetSectorX(Source.x) > NUMSECTORS_X-5.0f)
-		Source.x -= 1.0f;
-	while(CWorld::GetSectorX(Source.x) < 5.0f)
-		Source.x += 1.0f;
-	while(CWorld::GetSectorY(Source.y) > NUMSECTORS_X-5.0f)
-		Source.y -= 1.0f;
-	while(CWorld::GetSectorY(Source.y) < 5.0f)
-		Source.y += 1.0f;
+	StayInsideSectors(this);
 	GetVectorsReadyForRW();
 
 	if(CPad::GetPad(1)->GetLeftShockJustDown() && gbBigWhiteDebugLightSwitchedOn)
@@ -228,11 +262,6 @@ CCam::Process_Debug(const CVector&, float, float, float)
 			12.0f, 0.0f, 0.0f, -12.0f,
 			128, 128, 128, 128, 1000.0f, false, 1.0f);
 
-	if(CHud::m_Wants_To_Draw_Hud){
-		char str[256];
-		sprintf(str, "CamX: %f CamY: %f  CamZ:  %f", Source.x, Source.y, Source.z);
-		sprintf(str, "Frontx: %f, Fronty: %f, Frontz: %f ", Front.x, Front.y, Front.z);
-		sprintf(str, "Look@: %f, Look@: %f, Look@: %f ", Front.x + Source.x, Front.y + Source.y, Front.z + Source.z);
-	}
+	WriteWhereCamLooks(this);
 }
 #endif

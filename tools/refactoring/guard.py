@@ -155,6 +155,22 @@ def stands_further_out(k, a, b):
     return any((kind, tok) == other[1:] and set(other[0]) < set(ctx) and b[other] >= a[other] for other in a)
 
 
+def opposite(condition):
+    """The condition of the other half: `ifndef X` for `ifdef X`"""
+    return cppscan.plainly(cppscan.branch([condition, "else"]))
+
+
+def from_both_halves(k, removed, a, b):
+    """Did this token stand in both halves of an #if, as often in the one as in the other, and does it stand in front of the #if now at least as often
+    more? Then every build saw it and still does: two equal helpers in the two halves have become one (the owner's rule of 1 January 2027). What
+    counts is how many went in each half: one of them may use the token in another place too, and keeps it there."""
+    ctx, kind, tok = k
+    if not ctx:
+        return False
+    other, outer = (ctx[:-1] + (opposite(ctx[-1]),), kind, tok), (ctx[:-1], kind, tok)
+    return removed[other] == removed[k] and b[outer] - a[outer] >= removed[k]
+
+
 def compare(before, after, dedup=False):
     """Returns (removed, added) lists of readable lines."""
     a, b = signature(before), signature(after)
@@ -164,7 +180,7 @@ def compare(before, after, dedup=False):
                 for (ctx, kind, tok), n in sorted(diff.items())]
     removed = a - b
     if dedup:
-        removed = collections.Counter({k: n for k, n in removed.items() if not b[k] and not (k[1] != "directive" and stands_further_out(k, a, b))})
+        removed = collections.Counter({k: n for k, n in removed.items() if not b[k] and not (k[1] != "directive" and (stands_further_out(k, a, b) or from_both_halves(k, removed, a, b)))})
     return show(removed), show(b - a)
 
 
