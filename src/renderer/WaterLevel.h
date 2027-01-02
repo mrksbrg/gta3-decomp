@@ -129,7 +129,7 @@ public:
 	static void    RenderWater();
 	static void    RenderOneFlatSmallWaterPoly    (const CSectorPosition &position, RwRGBA const &color);
 	static void    RenderOneFlatLargeWaterPoly    (const CSectorPosition &position, RwRGBA const &color);	
-	static void    RenderOneFlatHugeWaterPoly     (float fX, float fY, float fZ, RwRGBA const &color);
+	static void    RenderOneFlatHugeWaterPoly     (const CSectorPosition &position, RwRGBA const &color);
 	static void    RenderOneFlatExtraHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color);
 	static void RenderOneWavySector(const CSectorPosition &position, RwRGBA const &color, bool bUnk = false);
 	static float   CalcDistanceToWater(float fX, float fY);

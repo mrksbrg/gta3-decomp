@@ -455,7 +455,7 @@ CWaterLevel::RenderHugeSector(const CSectorNumber &sector, const CVector2D &camP
 
 		FindHeightOfHugeSector(sector.x, sector.y, fZ);
 		
-		RenderOneFlatHugeWaterPoly(fX, fY, fZ, color);
+		RenderOneFlatHugeWaterPoly({ fX, fY, fZ }, color);
 	}
 	else
 	{
@@ -626,11 +626,11 @@ CWaterLevel::RenderOneFlatLargeWaterPoly(const CSectorPosition &position, RwRGBA
 }
 
 void
-CWaterLevel::RenderOneFlatHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+CWaterLevel::RenderOneFlatHugeWaterPoly(const CSectorPosition &position, RwRGBA const &color)
 {
 	RwRGBA opaque = { color.red, color.green, color.blue, 255 };
 
-	RenderFlatWaterPoly(CVector(fX, fY, fZ), HUGE_SECTOR_SIZE, 4.0f, opaque);
+	RenderFlatWaterPoly(CVector(position.fX, position.fY, position.fZ), HUGE_SECTOR_SIZE, 4.0f, opaque);
 }
 
 void
