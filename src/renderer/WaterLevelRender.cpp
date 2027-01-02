@@ -102,7 +102,7 @@ RenderSmallSector(const CVector2D &camPos, const CSmallSectorPosition &position,
 	if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
 		CWaterLevel::RenderOneWavySector({ position.fSmallX, position.fSmallY, position.fZ }, color);
 	else
-		CWaterLevel::RenderOneFlatSmallWaterPoly(position.fSmallX, position.fSmallY, position.fZ, color);
+		CWaterLevel::RenderOneFlatSmallWaterPoly({ position.fSmallX, position.fSmallY, position.fZ }, color);
 }
 
 static bool
@@ -614,9 +614,9 @@ RenderFlatWaterPoly(const CVector &pos, float fSize, float fTextureSize, RwRGBA 
 }
 
 void
-CWaterLevel::RenderOneFlatSmallWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+CWaterLevel::RenderOneFlatSmallWaterPoly(const CSectorPosition &position, RwRGBA const &color)
 {
-	RenderFlatWaterPoly(CVector(fX, fY, fZ), SMALL_SECTOR_SIZE, 1.0f, color);
+	RenderFlatWaterPoly(CVector(position.fX, position.fY, position.fZ), SMALL_SECTOR_SIZE, 1.0f, color);
 }
 
 void
