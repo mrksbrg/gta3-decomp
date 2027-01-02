@@ -123,30 +123,30 @@ void FrontendOptionAddBuiltinAction(const char* gxtKey, int action, int targetMe
 	option.m_TargetMenu = targetMenu;
 }
 
-void FrontendOptionAddSelect(const char* gxtKey, const char** rightTexts, int8 numRightTexts, int8 *var, bool onlyApplyOnEnter, ChangeFunc changeFunc, const char* saveCat, const char* saveKey, bool disableIfGameLoaded)
+void FrontendOptionAddSelect(const FrontendSelectChoice &choice, const FrontendSavedValue &saved, ChangeFunc changeFunc, bool disableIfGameLoaded)
 {	
 	int8 screenOptionOrder = RegisterNewOption();
 
 	CMenuScreenCustom::CMenuEntry &option = aScreens[currentMenu].m_aEntries[screenOptionOrder];
 	option.m_Action = MENUACTION_CFO_SELECT;
-	strncpy(option.m_EntryName, gxtKey, 8);
+	strncpy(option.m_EntryName, choice.gxtKey, 8);
 	option.m_CFOSelect = new CCFOSelect();
-	option.m_CFOSelect->rightTexts = (char**)malloc(numRightTexts * sizeof(char*));
-	memcpy(option.m_CFOSelect->rightTexts, rightTexts, numRightTexts * sizeof(char*));
-	option.m_CFOSelect->numRightTexts = numRightTexts;
-	option.m_CFOSelect->value = var;
-	if (var) {
-		option.m_CFOSelect->displayedValue = *var;
-		option.m_CFOSelect->lastSavedValue = *var;
+	option.m_CFOSelect->rightTexts = (char**)malloc(choice.numRightTexts * sizeof(char*));
+	memcpy(option.m_CFOSelect->rightTexts, choice.rightTexts, choice.numRightTexts * sizeof(char*));
+	option.m_CFOSelect->numRightTexts = choice.numRightTexts;
+	option.m_CFOSelect->value = saved.var;
+	if (saved.var) {
+		option.m_CFOSelect->displayedValue = *saved.var;
+		option.m_CFOSelect->lastSavedValue = *saved.var;
 	}
-	option.m_CFOSelect->saveCat = saveCat;
-	option.m_CFOSelect->save = saveKey;
-	option.m_CFOSelect->onlyApplyOnEnter = onlyApplyOnEnter;
+	option.m_CFOSelect->saveCat = saved.saveCat;
+	option.m_CFOSelect->save = saved.saveKey;
+	option.m_CFOSelect->onlyApplyOnEnter = choice.onlyApplyOnEnter;
 	option.m_CFOSelect->changeFunc = changeFunc;
 	option.m_CFOSelect->disableIfGameLoaded = disableIfGameLoaded;
 }
 
-void FrontendOptionAddDynamic(const char* gxtKey, DrawFunc drawFunc, int8 *var, ButtonPressFunc buttonPressFunc, const char* saveCat, const char* saveKey)
+void FrontendOptionAddDynamic(const char* gxtKey, DrawFunc drawFunc, const FrontendSavedValue &saved, ButtonPressFunc buttonPressFunc)
 {
 	int8 screenOptionOrder = RegisterNewOption();
 
@@ -156,26 +156,25 @@ void FrontendOptionAddDynamic(const char* gxtKey, DrawFunc drawFunc, int8 *var, 
 	option.m_CFODynamic = new CCFODynamic();
 	option.m_CFODynamic->drawFunc = drawFunc;
 	option.m_CFODynamic->buttonPressFunc = buttonPressFunc;
-	option.m_CFODynamic->value = var;
-	option.m_CFODynamic->saveCat = saveCat;
-	option.m_CFODynamic->save = saveKey;
+	option.m_CFODynamic->value = saved.var;
+	option.m_CFODynamic->saveCat = saved.saveCat;
+	option.m_CFODynamic->save = saved.saveKey;
 }
 
-uint8 FrontendScreenAdd(const char* gxtKey, eMenuSprites sprite, int prevPage, int columnWidth, int headerHeight, int lineHeight,
-	int8 font, float fontScaleX, float fontScaleY, int8 alignment, bool showLeftRightHelper, ReturnPrevPageFunc returnPrevPageFunc) {
+uint8 FrontendScreenAdd(const char* gxtKey, const FrontendScreenLook &look, ReturnPrevPageFunc returnPrevPageFunc) {
 
-	uint8 screenOrder = RegisterNewScreen(gxtKey, prevPage, returnPrevPageFunc);
+	uint8 screenOrder = RegisterNewScreen(gxtKey, look.prevPage, returnPrevPageFunc);
 
 	CCustomScreenLayout *screen = new CCustomScreenLayout();
 	aScreens[screenOrder].layout = screen;
-	screen->sprite = sprite;
-	screen->columnWidth = columnWidth;
-	screen->headerHeight = headerHeight;
-	screen->lineHeight = lineHeight;
-	screen->font = font;
-	screen->fontScaleX = fontScaleX;
-	screen->fontScaleY = fontScaleY;
-	screen->alignment = alignment;
+	screen->sprite = look.sprite;
+	screen->columnWidth = look.columnWidth;
+	screen->headerHeight = look.headerHeight;
+	screen->lineHeight = look.lineHeight;
+	screen->font = look.font;
+	screen->fontScaleX = look.fontScaleX;
+	screen->fontScaleY = look.fontScaleY;
+	screen->alignment = look.alignment;
 
 	return screenOrder;
 }

@@ -128,7 +128,7 @@ AddLanguageIfFound(const char *textFile, const char *fontFile, const char *name,
 
 	if (fd = CFileMgr::OpenFile(textFile,"r")) {
 		if (fd2 = CFileMgr::OpenFile(fontFile,"r")) {
-			FrontendOptionAddDynamic(name, nil, nil, select, nil, nil);
+			FrontendOptionAddDynamic(name, nil, { nil, nil, nil }, select);
 			CFileMgr::CloseFile(fd2);
 		}
 		CFileMgr::CloseFile(fd);
@@ -150,16 +150,16 @@ CustomFrontendOptionsPopulate(void)
 	if (fd) {
 #ifdef GRAPHICS_MENU_OPTIONS
 		FrontendOptionSetCursor(MENUPAGE_GRAPHICS_SETTINGS, -3, false);
-		FrontendOptionAddSelect("FED_VPL", vehPipelineNames, ARRAY_SIZE(vehPipelineNames), (int8*)&CustomPipes::VehiclePipeSwitch, false, nil, "Graphics", "VehiclePipeline");
-		FrontendOptionAddSelect("FED_PRM", off_on, 2, (int8*)&CustomPipes::RimlightEnable, false, nil, "Graphics", "NeoRimLight");
-		FrontendOptionAddSelect("FED_WLM", off_on, 2, (int8*)&CustomPipes::LightmapEnable, false, nil, "Graphics", "NeoLightMaps");
-		FrontendOptionAddSelect("FED_RGL", off_on, 2, (int8*)&CustomPipes::GlossEnable, false, nil, "Graphics", "NeoRoadGloss");
+		FrontendOptionAddSelect({ "FED_VPL", vehPipelineNames, ARRAY_SIZE(vehPipelineNames), false }, { (int8*)&CustomPipes::VehiclePipeSwitch, "Graphics", "VehiclePipeline" }, nil);
+		FrontendOptionAddSelect({ "FED_PRM", off_on, 2, false }, { (int8*)&CustomPipes::RimlightEnable, "Graphics", "NeoRimLight" }, nil);
+		FrontendOptionAddSelect({ "FED_WLM", off_on, 2, false }, { (int8*)&CustomPipes::LightmapEnable, "Graphics", "NeoLightMaps" }, nil);
+		FrontendOptionAddSelect({ "FED_RGL", off_on, 2, false }, { (int8*)&CustomPipes::GlossEnable, "Graphics", "NeoRoadGloss" }, nil);
 #else
 		FrontendOptionSetCursor(MENUPAGE_DISPLAY_SETTINGS, -3, false);
-		FrontendOptionAddSelect("FED_VPL", vehPipelineNames, ARRAY_SIZE(vehPipelineNames), (int8*)&CustomPipes::VehiclePipeSwitch, false, nil, "Graphics", "VehiclePipeline");
-		FrontendOptionAddSelect("FED_PRM", off_on, 2, (int8*)&CustomPipes::RimlightEnable, false, nil, "Graphics", "NeoRimLight");
-		FrontendOptionAddSelect("FED_WLM", off_on, 2, (int8*)&CustomPipes::LightmapEnable, false, nil, "Graphics", "NeoLightMaps");
-		FrontendOptionAddSelect("FED_RGL", off_on, 2, (int8*)&CustomPipes::GlossEnable, false, nil, "Graphics", "NeoRoadGloss");
+		FrontendOptionAddSelect({ "FED_VPL", vehPipelineNames, ARRAY_SIZE(vehPipelineNames), false }, { (int8*)&CustomPipes::VehiclePipeSwitch, "Graphics", "VehiclePipeline" }, nil);
+		FrontendOptionAddSelect({ "FED_PRM", off_on, 2, false }, { (int8*)&CustomPipes::RimlightEnable, "Graphics", "NeoRimLight" }, nil);
+		FrontendOptionAddSelect({ "FED_WLM", off_on, 2, false }, { (int8*)&CustomPipes::LightmapEnable, "Graphics", "NeoLightMaps" }, nil);
+		FrontendOptionAddSelect({ "FED_RGL", off_on, 2, false }, { (int8*)&CustomPipes::GlossEnable, "Graphics", "NeoRoadGloss" }, nil);
 #endif
 		CFileMgr::CloseFile(fd);
 	}
@@ -175,7 +175,7 @@ CustomFrontendOptionsPopulate(void)
 
 	if (fd = CFileMgr::OpenFile("text/japanese.gxt","r")) {
 		if (fd2 = CFileMgr::OpenFile("models/fonts_j.txd","r")) {
-			FrontendOptionAddDynamic("FEL_JAP", nil, nil, LangJapSelect, nil, nil);
+			FrontendOptionAddDynamic("FEL_JAP", nil, { nil, nil, nil }, LangJapSelect);
 			CFileMgr::CloseFile(fd2);
 		}
 		CFileMgr::CloseFile(fd);

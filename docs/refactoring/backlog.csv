@@ -188,7 +188,7 @@ G137,src/math/Quaternion.cpp,mac,3,8.81,298,0.50
 G138,src/control/OnscreenTimer.cpp,lap1,3,9.38,159,0.32
 G139,src/core/Debug.cpp,lap1,3,9.38,170,0.44
 G140,src/core/Placeable.cpp,mac,3,9.38,66,0.35
-G141,src/extras/frontendoption.cpp,lap1,3,9.38,182,0.58
+G141,src/extras/frontendoption.cpp,mac,3,9.38,182,0.58
 G142,src/rw/MemoryMgr.cpp,lap1,3,9.38,138,0.59
 G143,src/core/Pad.h,mac,3,9.44,493,0.45
 G144,src/animation/AnimBlendSequence.cpp,mac,3,9.53,200,0.31
@@ -231,7 +231,7 @@ G156a,src/control/Script3Commands600.cpp,mac,4,3.86,653,0.21
 G156b,src/control/Script3Commands700.cpp,mac,4,3.86,895,0.21
 G157,src/control/Script2.cpp,mac,4,3.91,1555,0.23
 G158,src/extras/debugmenu.cpp,mac,4,4.62,1312,0.27
-G159,src/core/FrontEndControls.cpp,lap1,4,4.64,1892,0.00
+G159,src/core/FrontEndControls.cpp,win,4,4.64,1892,0.00
 G160,src/skel/events.cpp,mac,4,4.68,831,0.07
 G161,src/renderer/Fluff.cpp,mac,4,4.79,870,0.22
 G162,src/peds/EmergencyPed.cpp,lap1,4,4.81,417,0.00
@@ -269,7 +269,7 @@ G192,src/extras/custompipes_gl.cpp,mac,5,8.81,742,
 G193,src/core/CdStream_posix.cpp,mac,5,8.99,605,
 G194,src/core/Frontend_PS2.cpp,win,5,1.47,3066,
 G194a,src/core/FrontendPs2Input.cpp,lap1,5,1.47,3066,
-G195,src/save/MemoryCard.cpp,lap1,5,2.21,3084,
+G195,src/save/MemoryCard.cpp,win,5,2.21,3084,
 G196,src/core/FrontendTriggers.h,win,5,4.51,1393,
 G197,src/core/skyfs.c,mac,3,6.86,720,
 G198,src/rw/TexturePools.cpp,mac,3,7.55,221,
@@ -421,5 +421,7 @@ G300t,src/vehicles/CarRender.cpp,win,3,9.68,336,
 G300u,src/peds/PedWayAround.cpp,mac,3,9.38,177,
 G300v,src/peds/PedTypeLoad.cpp,mac,3,9.68,128,
 G300w,src/renderer/WaterLevelRender.cpp,win,3,9.23,661,
-G015i,src/renderer/ParticleInitialise.cpp,win,3,9.51,,
-G016v,src/renderer/WaterLevelVisibility.cpp,win,3,9.84,,
+G015i,src/renderer/ParticleInitialise.cpp,win,3,9.51,352,
+G016v,src/renderer/WaterLevelVisibility.cpp,win,3,9.84,100,
+G195t,src/save/MemoryCardFileTable.cpp,win,5,9.36,268,
+G195i,src/save/MemoryCardIcons.cpp,win,5,9.12,212,
