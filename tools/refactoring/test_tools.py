@@ -4789,7 +4789,9 @@ class UnplayedSplits(unittest.TestCase):
                 return made and "%s-%s\n" % (made, a[-1])
             return "" if a[3] in inside.get(a[2].split("-", 1)[1], ()) else None
         rows = {"src/b.cpp": {"original": "src/a.cpp"}, "src/c.cpp": {"original": "src/b.cpp"}}
-        with mock.patch.object(gate.guard, "git", git), mock.patch.object(splits, "load", lambda *a: rows), mock.patch.object(gate.machine, "REPO", "no such folder"):
+        here = lambda names: [n for n in names if "elsewhere" not in n]  # noqa: E731
+        with mock.patch.object(gate.guard, "git", git), mock.patch.object(gate, "here", here), mock.patch.object(splits, "load", lambda *a: rows), \
+                mock.patch.object(gate.machine, "REPO", "no such folder"):
             return [p.split(":")[0] for p in gate.unplayed_splits(files)]
 
     def test_unplayed_splits(self):

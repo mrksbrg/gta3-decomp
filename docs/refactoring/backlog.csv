@@ -246,7 +246,7 @@ G169,src/skel/crossplatform.cpp,mac,4,6.08,425,0.00
 G170,src/control/Phones.cpp,mac,4,6.40,497,0.28
 G171,src/renderer/Credits.cpp,mac,4,7.09,518,0.02
 G172,src/core/MenuScreensCustom.cpp,lap1,4,7.29,936,0.00
-G173,src/text/Pager.cpp,lap2,4,7.32,184,0.15
+G173,src/text/Pager.cpp,win,4,7.32,184,0.15
 G174,src/control/ScriptDebug.cpp,mac,4,7.39,1441,0.06
 G175,src/control/Record.cpp,mac,4,7.48,529,0.12
 G176,src/audio/eax/eax-util.cpp,mac,4,7.78,706,0.00
@@ -421,3 +421,5 @@ G300t,src/vehicles/CarRender.cpp,win,3,9.68,336,
 G300u,src/peds/PedWayAround.cpp,mac,3,9.38,177,
 G300v,src/peds/PedTypeLoad.cpp,mac,3,9.68,128,
 G300w,src/renderer/WaterLevelRender.cpp,win,3,9.23,661,
+G015i,src/renderer/ParticleInitialise.cpp,win,3,9.51,,
+G016v,src/renderer/WaterLevelVisibility.cpp,win,3,9.84,,
