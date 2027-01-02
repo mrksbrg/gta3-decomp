@@ -140,6 +140,18 @@ class Faults(unittest.TestCase):
         with self.assertRaises(subprocess.TimeoutExpired):
             compared.limited([sys.executable, "-c", "import time; time.sleep(30)"], ".", 1)
 
+    def test_a_file_that_is_still_held(self):
+        """It may stay for a while, and is no error; an error inside the folder is still one"""
+        with compared.folder() as d:
+            held = open(os.path.join(d, "p.exe"), "wb")
+        held.close()
+        compared.machine.remove_tree(d)
+        self.assertFalse(os.path.exists(d))
+        with self.assertRaises(ZeroDivisionError):
+            with compared.folder() as d:
+                1 // 0
+        self.assertFalse(os.path.exists(d))
+
     def test_no_crash_reports(self):
         compared.no_crash_reports()
         if os.name == "nt":

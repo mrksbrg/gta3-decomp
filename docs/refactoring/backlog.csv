@@ -19,7 +19,7 @@ G012,src/peds/PlayerPed.cpp,lap1,2,1.21,1581,0.66
 G013,src/collision/Collision.cpp,mac,2,1.47,2768,0.62
 G013b,src/collision/CollisionLine.cpp,mac,2,1.47,298,0.62
 G013e,src/collision/CollisionVertical.cpp,mac,2,1.47,193,0.62
-G013f,src/collision/CollisionTestLine.cpp,mac,2,1.47,372,0.62
+G013f,src/collision/CollisionTestLine.cpp,win,2,1.47,372,0.62
 G013g,src/collision/CollisionModels.cpp,win,2,1.47,500,0.62
 G013i,src/collision/CollisionVerticalTriangle.cpp,mac,2,1.47,236,0.62
 G013j,src/collision/CollisionLineModel.cpp,mac,2,1.47,154,0.62
@@ -147,6 +147,7 @@ G106a,src/skel/win/winVideo.cpp,lap1,3,1.87,3495,0.34
 G106b,src/skel/win/winMessages.cpp,lap1,3,1.87,3495,0.34
 G106c,src/skel/win/winInput.cpp,lap1,3,1.87,3495,0.34
 G107,src/core/ControllerConfig.cpp,mac,3,2.20,2888,0.35
+G107b,src/core/ControllerDefaults.cpp,win,3,2.20,369,0.35
 G107a,src/core/ControllerSettingsFile.cpp,win,3,2.20,144,0.35
 G108,src/core/Pad.cpp,mac,3,2.26,3093,0.42
 G108d,src/core/PadCamera.cpp,win,3,2.26,238,0.42
@@ -169,7 +170,7 @@ G116,src/control/Pickups.cpp,mac,3,2.80,1584,0.31
 G116a,src/control/PickupEffects.cpp,win,3,2.80,207,0.31
 G117,src/audio/PolRadio.cpp,mac,3,3.54,805,0.58
 G117a,src/audio/PolRadioChannel.cpp,mac,3,3.54,230,0.58
-G117b,src/audio/PolRadioSuspect.cpp,mac,3,3.54,324,0.58
+G117b,src/audio/PolRadioSuspect.cpp,win,3,3.54,324,0.58
 G118,src/vehicles/Heli.cpp,mac,3,3.56,1070,0.45
 G118a,src/vehicles/HeliRender.cpp,mac,3,3.56,262,0.45
 G119,src/text/Messages.cpp,mac,3,3.58,817,0.42
@@ -339,7 +340,7 @@ G101z,src/peds/PedCarObjective.cpp,lap1,3,1.00,381,0.52
 G102b,src/core/CameraCutscene.cpp,mac,3,1.01,131,0.58
 G102e,src/core/CameraTrain.cpp,mac,3,1.01,237,0.58
 G102p,src/core/CameraPs2Transition.cpp,lap1,3,9.84,115,0.00
-G103a,src/core/CamFree.cpp,mac,3,1.08,1218,0.55
+G103a,src/core/CamFree.cpp,win,3,1.08,1218,0.55
 G103b,src/core/CamCar.cpp,mac,3,1.08,905,0.55
 G103c,src/core/CamPed.cpp,mac,3,1.08,1054,0.55
 G103e,src/core/CamScene.cpp,mac,3,1.08,908,0.55
@@ -418,11 +419,11 @@ G300f,src/core/WorldGround.cpp,mac,2,1.03,2162,0.66
 G300g,src/core/WorldLineOfSightClearSectors.cpp,mac,2,1.03,2162,0.66
 G300h,src/core/WorldLineOfSightSectors.cpp,mac,2,1.03,2162,0.66
 G300i,src/renderer/EntityLights.cpp,mac,1,3.82,779,0.86
-G300j,src/renderer/SpecialFXLights.cpp,mac,2,4.71,1194,0.78
+G300j,src/renderer/SpecialFXLights.cpp,win,2,4.71,1194,0.78
 G300k,src/renderer/Sprite2dVertices.cpp,mac,2,8.03,494,0.97
 G300l,src/rw/VisibilityVehicles.cpp,lap1,2,5.85,1077,0.72
 G300m,src/core/FileLoaderObjectTypes.cpp,mac,2,3.13,159,0.75
-G300n,src/core/PoolsSaveVehicles.cpp,mac,4,5.18,193,0.14
+G300n,src/core/PoolsSaveVehicles.cpp,win,4,5.18,193,0.14
 G300o,src/core/StreamingConvertObject.cpp,win,2,1.21,282,0.69
 G300p,src/core/StreamingDelete.cpp,mac,2,1.21,288,0.69
 G300q,src/core/StreamingDeleteByView.cpp,win,2,1.21,290,0.69
