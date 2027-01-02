@@ -631,6 +631,24 @@ TurnFromBuildings(CCam *cam, const CVector &TargetCoors, const CPedCamClearing &
 	}
 }
 
+static void
+TurnFromObstacle(CCam *cam, float AngleToGoTo, bool Shooting, bool PickedASide, float Center, float CenterDist, float LateralDist, float RealGroundDist, bool &Obscured, float &FixedTargetOrientation)
+{
+	if(AngleToGoTo != 0.0f){
+		Obscured = true;
+		cam->Rotating = true;
+		SetFixedTarget(cam, { AngleToGoTo, Shooting, PickedASide }, FixedTargetOrientation);
+
+		// This calculation is only really used to figure out how fast to rotate out of collision
+
+		cam->m_fAmountFractionObscured = 1.0f;
+		CVector PlayerPos = FindPlayerPed()->GetPosition();
+		float RotationDist = (AngleToGoTo == Center ? CenterDist : LateralDist) * RealGroundDist;
+		// What's going on here? - AngleToGoTo?
+		MeasureObscuredFromAngle(cam, AngleToGoTo, PlayerPos, RotationDist);
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -729,19 +747,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Have to fix to avoid collision
 
-	if(AngleToGoTo != 0.0f){
-		Obscured = true;
-		Rotating = true;
-		SetFixedTarget(this, { AngleToGoTo, Shooting, PickedASide }, FixedTargetOrientation);
-
-		// This calculation is only really used to figure out how fast to rotate out of collision
-
-		m_fAmountFractionObscured = 1.0f;
-		CVector PlayerPos = FindPlayerPed()->GetPosition();
-		float RotationDist = (AngleToGoTo == Center ? CenterDist : LateralDist) * RealGroundDist;
-		// What's going on here? - AngleToGoTo?
-		MeasureObscuredFromAngle(this, AngleToGoTo, PlayerPos, RotationDist);
-	}
+	TurnFromObstacle(this, AngleToGoTo, Shooting, PickedASide, Center, CenterDist, LateralDist, RealGroundDist, Obscured, FixedTargetOrientation);
 	LimitObscuredFraction(this);
 
 
