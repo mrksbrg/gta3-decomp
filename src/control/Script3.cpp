@@ -86,8 +86,8 @@ AddPagerMessageWithNumber(CRunningScript *script, int32)
 {
 	wchar* text = CTheScripts::GetTextByKeyFromScript(&script->m_nIp);
 	script->CollectParameters(&script->m_nIp, 4);
-	CUserDisplay::Pager.AddMessageWithNumber(text, ScriptParams[0], -1, -1, -1, -1, -1,
-		ScriptParams[1], ScriptParams[2], ScriptParams[3]);
+	CUserDisplay::Pager.AddMessageWithNumber(text, { ScriptParams[0], -1, -1, -1, -1, -1 },
+		{ (uint16)ScriptParams[1], (uint16)ScriptParams[2], (uint16)ScriptParams[3] });
 	return 0;
 }
 

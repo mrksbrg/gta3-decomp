@@ -33,6 +33,42 @@ IsInsideWorld(const CVector &lineEnd)
 #endif
 
 #ifndef MASTER
+// Nothing stands between the water and that point, nor right beside
+static bool
+IsWayUpClear(CVector &lineStart, CVector &lineEnd, CColPoint &col, CEntity *&entity)
+{
+	if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
+	{
+		lineStart.x += 0.4f;
+		lineStart.y += 0.4f;
+		lineEnd.x += 0.4f;
+		lineEnd.y += 0.4f;
+
+		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+// Nothing stands right above the water, nor right beside
+static bool
+IsSkyAboveClear(CVector &lineStart, CColPoint &col, CEntity *&entity)
+{
+	if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
+	{
+		lineStart.x += 0.4f;
+		lineStart.y += 0.4f;
+
+		if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 bool
 CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 {
@@ -54,16 +90,8 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 
 	lineStart = worldPos;
 
-	if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
-	{
-		lineStart.x += 0.4f;
-		lineStart.y += 0.4f;
-
-		if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
-		{
-			return false;
-		}
-	}
+	if (IsSkyAboveClear(lineStart, col, entity))
+		return false;
 
 	for (int32 i = 0; i < ARRAY_SIZE(tab); i++)
 	{
@@ -76,18 +104,8 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 
 		if (!IsInsideWorld(lineEnd))
 			continue;
-		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
-		{
-			lineStart.x += 0.4f;
-			lineStart.y += 0.4f;
-			lineEnd.x += 0.4f;
-			lineEnd.y += 0.4f;
-
-			if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
-			{
-				return false;
-			}
-		}
+		if (IsWayUpClear(lineStart, lineEnd, col, entity))
+			return false;
 	}
 
 	return true;
