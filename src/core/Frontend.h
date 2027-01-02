@@ -883,11 +883,11 @@ public:
 	bool ProcessBottomBar(bool &optionSelected, bool &goUp, bool &goDown);
 #endif
 	void ReturnToScreen(int oldScreen, int oldOption);
-	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
+	bool DoActionOfOption(int option, struct WishOfOption &wish);
 	bool ChooseGameType(int option);
 	bool ChooseMap(int option);
 	bool ShowPageOfOption(int option);
-	void OpenTargetPage(bool &goBack);
+	void OpenTargetPage(struct WishOfOption &wish);
 	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();

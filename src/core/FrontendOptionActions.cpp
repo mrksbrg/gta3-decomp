@@ -107,12 +107,19 @@ PutOnChosenSkin(CMenuManager *menu)
 	menu->SaveSettings();
 }
 
+// What a chosen option asks the menu to do next
+struct WishOfOption
+{
+	bool goBack;
+	bool assumeIncrease;
+};
+
 static void
-PickInListScreen(CMenuManager *menu, bool &goBack)
+PickInListScreen(CMenuManager *menu, WishOfOption &wish)
 {
 	switch (menu->m_nCurrExLayer) {
 		default:
-			goBack = true;
+			wish.goBack = true;
 			break;
 		case HOVEROPTION_LIST:
 			if (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
@@ -285,7 +292,7 @@ SelectCustomOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
 #endif
 
 static void
-SelectSkin(CMenuManager *menu, bool &goBack)
+SelectSkin(CMenuManager *menu, WishOfOption &wish)
 {
 	if (menu->m_nSkinsTotal > 0) {
 		menu->m_pSelectedSkin = menu->m_pSkinListHead.nextSkin;
@@ -293,7 +300,7 @@ SelectSkin(CMenuManager *menu, bool &goBack)
 		CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
 		menu->SaveSettings();
 	} else {
-		goBack = true;
+		wish.goBack = true;
 	}
 }
 
@@ -446,11 +453,11 @@ ReloadOrShowPlaces(CMenuManager *menu, int option)
 }
 
 void
-CMenuManager::OpenTargetPage(bool &goBack)
+CMenuManager::OpenTargetPage(WishOfOption &wish)
 {
 	if (HasUsableSlot(this)) {
 		if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0) {
-			goBack = true;
+			wish.goBack = true;
 		} else {
 			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
 		}
@@ -547,20 +554,20 @@ CMenuManager::ShowPageOfOption(int option)
 }
 
 static bool
-OpenOrLeavePage(CMenuManager *menu, int option, bool &goBack)
+OpenOrLeavePage(CMenuManager *menu, int option, WishOfOption &wish)
 {
 	switch (option) {
 		case MENUACTION_POPULATESLOTS_CHANGEMENU:
 			PcSaveHelper.PopulateSlotInfo();
-			menu->OpenTargetPage(goBack);
+			menu->OpenTargetPage(wish);
 			break;
 		case MENUACTION_CHANGEMENU:
 		{
-			menu->OpenTargetPage(goBack);
+			menu->OpenTargetPage(wish);
 			break;
 		}
 		case MENUACTION_RESUME:
-			goBack = true;
+			wish.goBack = true;
 			break;
 		default:
 			return menu->ShowPageOfOption(option);
@@ -597,7 +604,7 @@ CMenuManager::ChooseGameType(int option)
 }
 
 bool
-CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
+CMenuManager::DoActionOfOption(int option, WishOfOption &wish)
 {
 	if (ChooseMap(option))
 		return false;
@@ -607,18 +614,18 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 
 	switch (option) {
 		case MENUACTION_RADIO:
-			assumeIncrease = true;
+			wish.assumeIncrease = true;
 			break;
 		case MENUACTION_MEMCARDSAVECONFIRM:
 			return true;
 		case MENUACTION_SPEAKERCONF:
-			assumeIncrease = true;
+			wish.assumeIncrease = true;
 			break;
 		case MENUACTION_CTRLMETHOD:
-			assumeIncrease = true;
+			wish.assumeIncrease = true;
 			break;
 		default:
-			return OpenOrLeavePage(this, option, goBack);
+			return OpenOrLeavePage(this, option, wish);
 	}
 	return false;
 }
@@ -626,21 +633,24 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 bool
 SelectOptionOfScreen(CMenuManager *menu, int option, bool &goBack, bool &assumeIncrease)
 {
+	WishOfOption wish = { goBack, assumeIncrease };
+	bool leave = false;
 	if ((menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) || (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT)) {
-		PickInListScreen(menu, goBack);
+		PickInListScreen(menu, wish);
 	} else if (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_TargetMenu == MENUPAGE_NEW_GAME_RELOAD && menu->m_bGameNotLoaded) {
 		menu->DoSettingsBeforeStartingAGame();
 /*		} else if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
 		// .. either empty or there was some outer if. :shrug: pointless anyway, keyboard_controls is handled in first if.
 */
 	} else if (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-		SelectSkin(menu, goBack);
+		SelectSkin(menu, wish);
 	} else if (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME) {
 		option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action;
-		if (menu->DoActionOfOption(option, goBack, assumeIncrease))
-			return true;
+		leave = menu->DoActionOfOption(option, wish);
 	}
-	return false;
+	goBack = wish.goBack;
+	assumeIncrease = wish.assumeIncrease;
+	return leave;
 }
 
 #endif
