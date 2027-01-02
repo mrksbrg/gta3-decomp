@@ -841,4 +841,4 @@ mac-839,src/control/ReplayInterpolation.cpp,smell Complex Method,2027-01-02 02:4
 mac-840,src/control/ReplayInterpolation.cpp,smell Complex Method,2027-01-02 02:50,23100f1540,9.38,1,2027-01-02 02:51,cb8217e13b,9.63,kept,
 mac-841,src/audio/AudioLogicFrontEnd.cpp,smell Complex Method,2027-01-02 03:57,cd9910098d,9.68,0,2027-01-02 03:57,3522a7486a,9.68,undone,
 mac-842,src/audio/AudioLogicFrontEnd.cpp,smell Complex Method,2027-01-02 03:58,99fce7505c,9.68,2,2027-01-02 04:02,5373a8e872,10.0,kept,
-mac-843,src/entities/PhysicalImpact.cpp,smell Complex Method,2027-01-02 04:02,4e7913d681,8.9,,,,,open,
+mac-843,src/entities/PhysicalImpact.cpp,smell Complex Method,2027-01-02 04:02,4e7913d681,8.9,0,2027-01-02 04:03,a3ccc426c8,8.9,undone,
