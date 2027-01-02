@@ -188,7 +188,7 @@ G137,src/math/Quaternion.cpp,mac,3,8.81,298,0.50
 G138,src/control/OnscreenTimer.cpp,lap1,3,9.38,159,0.32
 G139,src/core/Debug.cpp,lap1,3,9.38,170,0.44
 G140,src/core/Placeable.cpp,mac,3,9.38,66,0.35
-G141,src/extras/frontendoption.cpp,lap1,3,9.38,182,0.58
+G141,src/extras/frontendoption.cpp,mac,3,9.38,182,0.58
 G142,src/rw/MemoryMgr.cpp,lap1,3,9.38,138,0.59
 G143,src/core/Pad.h,mac,3,9.44,493,0.45
 G144,src/animation/AnimBlendSequence.cpp,mac,3,9.53,200,0.31
@@ -421,7 +421,7 @@ G300t,src/vehicles/CarRender.cpp,win,3,9.68,336,
 G300u,src/peds/PedWayAround.cpp,mac,3,9.38,177,
 G300v,src/peds/PedTypeLoad.cpp,mac,3,9.68,128,
 G300w,src/renderer/WaterLevelRender.cpp,win,3,9.23,661,
-G015i,src/renderer/ParticleInitialise.cpp,win,3,9.51,,
-G016v,src/renderer/WaterLevelVisibility.cpp,win,3,9.84,,
+G015i,src/renderer/ParticleInitialise.cpp,win,3,9.51,352,
+G016v,src/renderer/WaterLevelVisibility.cpp,win,3,9.84,100,
 G195t,src/save/MemoryCardFileTable.cpp,win,5,9.36,268,
-G195i,src/save/MemoryCardIcons.cpp,win,5,9.12,,
+G195i,src/save/MemoryCardIcons.cpp,win,5,9.12,212,
