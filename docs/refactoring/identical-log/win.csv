@@ -930,3 +930,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,DD,ConstructStatLine,src/core/FrontendStats.cpp,refused,19.44.35215,d06a7ceb3560,src/core/FrontendStats.cpp:91 is outside functions and no plain declaration: struct StatRows
 2027-01-02,,DD,ConstructStatLine,src/core/FrontendStats.cpp,refused,19.44.35215,d06a7ceb3560,src/core/FrontendStats.cpp:91 is outside functions and no plain declaration: struct StatRows
 2027-01-02,,DD,PrintController,src/core/FrontendController.cpp,refused,19.44.35215,d06a7ceb3560,src/core/FrontendController.cpp:46 is outside functions and no plain declaration: #define MENU_X_LEFT_ALIGNED(x) StretchX(x)
+2027-01-02,,DD,PrintController,src/core/FrontendController.cpp,refused,19.44.35215,d06a7ceb3560,src/core/FrontendController.cpp:361 is outside functions and no plain declaration: struct tTextsOnFoot

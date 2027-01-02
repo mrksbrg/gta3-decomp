@@ -357,62 +357,74 @@ CMenuManager::PrintController(void)
 }
 
 #else
-// The texts beside the buttons of a player on foot, for each setup of the controller
-struct tTextsOnFoot
+// The texts beside the buttons, for one setup of the controller
+struct tButtonTexts
 {
 	int16 mode;
-	const char *text1;
-	const char *text2;
-	const char *text3;
-	const char *text4;
-	const char *text5;
-	const char *text6;
-	const char *text7;
-	const char *text8;
-	const char *text9;
-	const char *text10;
-	const char *text11;
-	const char *text12;
-	const char *text13;
-	const char *text14;
-	const char *text15;
+	const char *names[16];
 };
 
-static const tTextsOnFoot aTextsOnFoot[] = {
-	{ 0, "FEC_CWL", "FEC_LOF", "FEC_MOV", "FEC_MOV", "FEC_CAM", "FEC_PAU", "FEC_CWR", "FEC_TAR", "FEC_JUM", "FEC_ENV", "FEC_ATT", "FEC_RUN", "FEC_FPC", "FEC_LB3", "FEC_R3" },
-	{ 1, "FEC_CWL", "FEC_LOF", "FEC_CAM", "FEC_MOV", "FEC_NA", "FEC_PAU", "FEC_CWR", "FEC_TAR", "FEC_JUM", "FEC_ENV", "FEC_ATT", "FEC_RUN", "FEC_FPC", "FEC_LB3", "FEC_R3" },
-	{ 2, "FEC_CWL", "FEC_ENV", "FEC_MOV", "FEC_MOV", "FEC_CAM", "FEC_PAU", "FEC_CWR", "FEC_TAR", "FEC_JUM", "FEC_LOF", "FEC_RUN", "FEC_ATT", "FEC_FPC", "FEC_LB3", "FEC_R3" },
-	{ 3, "FEC_CWL", "FEC_TAR", "FEC_NA", "FEC_MOV", "FEC_CAM", "FEC_PAU", "FEC_CWR", "FEC_TAR", "FEC_JUM", "FEC_LOF", "FEC_RUN", "FEC_ATT", "FEC_FPC", "FEC_LB3", "FEC_R3" },
+// ... of a player on foot
+static const tButtonTexts aTextsOnFoot[] = {
+	{ 0, { "FEC_CWL", "FEC_LOF", "FEC_MOV", "FEC_MOV", "FEC_CAM", "FEC_PAU", "FEC_CWR", "FEC_TAR", "FEC_JUM", "FEC_ENV", "FEC_ATT", "FEC_RUN", "FEC_FPC", "FEC_LB3", "FEC_R3", nil } },
+	{ 1, { "FEC_CWL", "FEC_LOF", "FEC_CAM", "FEC_MOV", "FEC_NA", "FEC_PAU", "FEC_CWR", "FEC_TAR", "FEC_JUM", "FEC_ENV", "FEC_ATT", "FEC_RUN", "FEC_FPC", "FEC_LB3", "FEC_R3", nil } },
+	{ 2, { "FEC_CWL", "FEC_ENV", "FEC_MOV", "FEC_MOV", "FEC_CAM", "FEC_PAU", "FEC_CWR", "FEC_TAR", "FEC_JUM", "FEC_LOF", "FEC_RUN", "FEC_ATT", "FEC_FPC", "FEC_LB3", "FEC_R3", nil } },
+	{ 3, { "FEC_CWL", "FEC_TAR", "FEC_NA", "FEC_MOV", "FEC_CAM", "FEC_PAU", "FEC_CWR", "FEC_TAR", "FEC_JUM", "FEC_LOF", "FEC_RUN", "FEC_ATT", "FEC_FPC", "FEC_LB3", "FEC_R3", nil } },
 };
 
-// The texts beside the buttons of a player in a car, for each setup of the controller
-struct tTextsInCar
+// ... and in a car
+static const tButtonTexts aTextsInCar[] = {
+	{ 0, { "FEC_LL", "FEC_RSC", "FEC_VES", "FEC_VES", "FEC_HO3", "FEC_CAM", "FEC_PAU", "FEC_LB", "FEC_LR", "FEC_HAB", "FEC_BRA", "FEC_EXV", "FEC_CAW", "FEC_ACC", "FEC_TUC", "FEC_SM3" } },
+	{ 1, { "FEC_LL", "FEC_HOR", "FEC_CAM", "FEC_VES", "FEC_NA", "FEC_RSC", "FEC_PAU", "FEC_LB", "FEC_LR", "FEC_HAB", "FEC_BRA", "FEC_EXV", "FEC_CAW", "FEC_ACC", "FEC_TUC", "FEC_SM3" } },
+	{ 2, { "FEC_LL", "FEC_EXV", "FEC_VES", "FEC_VES", "FEC_RS3", "FEC_CAM", "FEC_PAU", "FEC_LB", "FEC_LR", "FEC_HOR", "FEC_BRA", "FEC_HAB", "FEC_CAW", "FEC_ACC", "FEC_TUC", "FEC_SM3" } },
+	{ 3, { "FEC_LL", "FEC_HAB", "FEC_TUC", "FEC_VES", "FEC_HO3", "FEC_CAM", "FEC_PAU", "FEC_LB", "FEC_LR", "FEC_CAW", "FEC_SMT", "FEC_EXV", "FEC_RSC", "FEC_NA", "FEC_ACC", "FEC_BRA" } },
+};
+
+struct tTextPlace
 {
-	int16 mode;
-	const char *text1;
-	const char *text2;
-	const char *text3;
-	const char *text4;
-	const char *text5;
-	const char *text6;
-	const char *text7;
-	const char *text8;
-	const char *text9;
-	const char *text10;
-	const char *text11;
-	const char *text12;
-	const char *text13;
-	const char *text14;
-	const char *text15;
-	const char *text16;
+	float x;
+	float y;
 };
 
-static const tTextsInCar aTextsInCar[] = {
-	{ 0, "FEC_LL", "FEC_RSC", "FEC_VES", "FEC_VES", "FEC_HO3", "FEC_CAM", "FEC_PAU", "FEC_LB", "FEC_LR", "FEC_HAB", "FEC_BRA", "FEC_EXV", "FEC_CAW", "FEC_ACC", "FEC_TUC", "FEC_SM3" },
-	{ 1, "FEC_LL", "FEC_HOR", "FEC_CAM", "FEC_VES", "FEC_NA", "FEC_RSC", "FEC_PAU", "FEC_LB", "FEC_LR", "FEC_HAB", "FEC_BRA", "FEC_EXV", "FEC_CAW", "FEC_ACC", "FEC_TUC", "FEC_SM3" },
-	{ 2, "FEC_LL", "FEC_EXV", "FEC_VES", "FEC_VES", "FEC_RS3", "FEC_CAM", "FEC_PAU", "FEC_LB", "FEC_LR", "FEC_HOR", "FEC_BRA", "FEC_HAB", "FEC_CAW", "FEC_ACC", "FEC_TUC", "FEC_SM3" },
-	{ 3, "FEC_LL", "FEC_HAB", "FEC_TUC", "FEC_VES", "FEC_HO3", "FEC_CAM", "FEC_PAU", "FEC_LB", "FEC_LR", "FEC_CAW", "FEC_SMT", "FEC_EXV", "FEC_RSC", "FEC_NA", "FEC_ACC", "FEC_BRA" },
+static const tTextPlace aTextPlaces[] = {
+	{ 210.0f, 146.0f }, { 156.0f, 185.0f }, { 156.0f, 225.0f }, { 156.0f, 257.0f },
+	{ 263.0f, 301.0f }, { 290.0f, 288.0f }, { 344.0f, 146.0f }, { 398.0f, 185.0f },
+	{ 304.0f, 178.0f }, { 398.0f, 212.0f }, { 398.0f, 225.0f }, { 398.0f, 238.0f },
+	{ 398.0f, 254.0f }, { 398.0f, 269.0f }, { 398.0f, 282.0f }, { 398.0f, 304.0f },
 };
+
+static void
+PrintNames(const tButtonTexts &texts, int32 first, int32 last)
+{
+	for (int32 i = first; i <= last; i++)
+		if (texts.names[i])
+			CFont::PrintString(MENU_X_LEFT_ALIGNED(aTextPlaces[i].x), MENU_Y(aTextPlaces[i].y), TheText.Get(texts.names[i]));
+}
+
+static void
+PrintButtonTexts(const tButtonTexts &texts)
+{
+	CFont::SetRightJustifyOn(); // X
+	PrintNames(texts, 0, 3);
+	CFont::SetJustifyOn(); // X
+	PrintNames(texts, 4, 7);
+	CFont::SetRightJustifyOn(); // X
+	PrintNames(texts, 8, 8);
+	CFont::SetJustifyOn(); // X
+	PrintNames(texts, 9, 14);
+	// FIX: Coordinates of this line is undefined in PC...
+	PrintNames(texts, 15, 15);
+	CFont::SetDropShadowPosition(0); // X
+}
+
+static int32
+FindArrowsSprite(void)
+{
+	bool blink = (CTimer::GetTimeInMillisecondsPauseMode() & 0x400) != 0;
+	if (CMenuManager::m_DisplayControllerOnFoot)
+		return blink ? FE_ARROWS1 : FE_ARROWS3;
+	return blink ? FE_ARROWS2 : FE_ARROWS4;
+}
 
 void
 CMenuManager::PrintController(void)
@@ -422,17 +434,7 @@ CMenuManager::PrintController(void)
 
 	m_aFrontEndSprites[FE_CONTROLLERSH].Draw(MENU_X_LEFT_ALIGNED(160.0f), MENU_Y(160.0f), MENU_X(240.0f), MENU_Y(180.0f), CRGBA(0, 0, 0, 255));
 	m_aFrontEndSprites[FE_CONTROLLER].Draw(MENU_X_LEFT_ALIGNED(160.0f), MENU_Y(160.0f), MENU_X(235.2f), MENU_Y(175.2f), CRGBA(255, 255, 255, 255));
-	if (m_DisplayControllerOnFoot) {
-		if (CTimer::GetTimeInMillisecondsPauseMode() & 0x400)
-			m_aFrontEndSprites[FE_ARROWS1].Draw(MENU_X_LEFT_ALIGNED(160.0f), MENU_Y(160.0f), MENU_X(235.2f), MENU_Y(175.2f), CRGBA(255, 255, 255, 255));
-		else
-			m_aFrontEndSprites[FE_ARROWS3].Draw(MENU_X_LEFT_ALIGNED(160.0f), MENU_Y(160.0f), MENU_X(235.2f), MENU_Y(175.2f), CRGBA(255, 255, 255, 255));
-	} else {
-		if (CTimer::GetTimeInMillisecondsPauseMode() & 0x400)
-			m_aFrontEndSprites[FE_ARROWS2].Draw(MENU_X_LEFT_ALIGNED(160.0f), MENU_Y(160.0f), MENU_X(235.2f), MENU_Y(175.2f), CRGBA(255, 255, 255, 255));
-		else
-			m_aFrontEndSprites[FE_ARROWS4].Draw(MENU_X_LEFT_ALIGNED(160.0f), MENU_Y(160.0f), MENU_X(235.2f), MENU_Y(175.2f), CRGBA(255, 255, 255, 255));
-	}
+	m_aFrontEndSprites[FindArrowsSprite()].Draw(MENU_X_LEFT_ALIGNED(160.0f), MENU_Y(160.0f), MENU_X(235.2f), MENU_Y(175.2f), CRGBA(255, 255, 255, 255));
 
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));  // X
 
@@ -444,65 +446,9 @@ CMenuManager::PrintController(void)
 	CFont::SetDropShadowPosition(1); // X
 	CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255))); // X
 
-	if (m_DisplayControllerOnFoot) {
-		for (const tTextsOnFoot &texts : aTextsOnFoot)
-			if (texts.mode == CPad::GetPad(0)->Mode) {
-				CFont::SetRightJustifyOn(); // X
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(210.0f), MENU_Y(146.0f), TheText.Get(texts.text1));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(156.0f), MENU_Y(185.0f), TheText.Get(texts.text2));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(156.0f), MENU_Y(225.0f), TheText.Get(texts.text3));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(156.0f), MENU_Y(257.0f), TheText.Get(texts.text4));
-				CFont::SetJustifyOn(); // X
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(263.0f), MENU_Y(301.0f), TheText.Get(texts.text5));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(290.0f), MENU_Y(288.0f), TheText.Get(texts.text6));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(344.0f), MENU_Y(146.0f), TheText.Get(texts.text7));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(185.0f), TheText.Get(texts.text8));
-				CFont::SetRightJustifyOn(); // X
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(304.0f), MENU_Y(178.0f), TheText.Get(texts.text9));
-				CFont::SetJustifyOn(); // X
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(212.0f), TheText.Get(texts.text10));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(225.0f), TheText.Get(texts.text11));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(238.0f), TheText.Get(texts.text12));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(254.0f), TheText.Get(texts.text13));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(269.0f), TheText.Get(texts.text14));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(282.0f), TheText.Get(texts.text15));
-				CFont::SetDropShadowPosition(0); // X
-				return;
-			}
-
-		return;
-	} else {
-		for (const tTextsInCar &carTexts : aTextsInCar)
-			if (carTexts.mode == CPad::GetPad(0)->Mode) {
-				CFont::SetRightJustifyOn(); // X
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(210.0f), MENU_Y(146.0f), TheText.Get(carTexts.text1));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(156.0f), MENU_Y(185.0f), TheText.Get(carTexts.text2));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(156.0f), MENU_Y(225.0f), TheText.Get(carTexts.text3));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(156.0f), MENU_Y(257.0f), TheText.Get(carTexts.text4));
-				CFont::SetJustifyOn(); // X
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(263.0f), MENU_Y(301.0f), TheText.Get(carTexts.text5));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(290.0f), MENU_Y(288.0f), TheText.Get(carTexts.text6));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(344.0f), MENU_Y(146.0f), TheText.Get(carTexts.text7));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(185.0f), TheText.Get(carTexts.text8));
-				CFont::SetRightJustifyOn(); // X
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(304.0f), MENU_Y(178.0f), TheText.Get(carTexts.text9));
-				CFont::SetJustifyOn(); // X
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(212.0f), TheText.Get(carTexts.text10));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(225.0f), TheText.Get(carTexts.text11));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(238.0f), TheText.Get(carTexts.text12));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(254.0f), TheText.Get(carTexts.text13));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(269.0f), TheText.Get(carTexts.text14));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(282.0f), TheText.Get(carTexts.text15));
-				// FIX: Coordinates of this line is undefined in PC...
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(398.0f), MENU_Y(304.0f), TheText.Get(carTexts.text16));
-				CFont::SetDropShadowPosition(0); // X
-				return;
-			}
-
-		return;
-	}
-
-	CFont::SetDropShadowPosition(0); // X
+	for (const tButtonTexts &texts : m_DisplayControllerOnFoot ? aTextsOnFoot : aTextsInCar)
+		if (texts.mode == CPad::GetPad(0)->Mode)
+			PrintButtonTexts(texts);
 }
 
 #endif
