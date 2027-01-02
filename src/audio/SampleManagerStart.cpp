@@ -592,6 +592,36 @@ FillMP3(tMP3Entry *e, const WIN32_FIND_DATA &fd, int total_ms)
 	e->pNext = NULL;
 }
 
+static bool
+AppendMP3(const WIN32_FIND_DATA &fd, char *filepath, size_t filepathlen, bool8 &bShortcut, int &total_ms, tMP3Entry *&pList)
+{
+	if ( !(filepathlen > 0) )
+		return true;
+	ResolveShortcut(bShortcut, filepath);
+	
+	if ( !MeasureMP3(filepath, total_ms) )
+		return true;
+	OutputDebugString(fd.cFileName);
+	
+	pList->pNext = new tMP3Entry;
+	
+	tMP3Entry *e = pList->pNext;
+	
+	if ( e == NULL )
+		return false;
+	
+	pList = pList->pNext;
+	
+	FillMP3(e, fd, total_ms);
+	
+	SetLinkPath(e, bShortcut, fd, filepath);
+	
+	nNumMP3s++;
+	
+	OutputDebugString(fd.cFileName);
+	return true;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -644,30 +674,8 @@ _FindMP3s(void)
 		}
 		else
 		{
-			if ( !(filepathlen > 0) )
-				continue;
-			ResolveShortcut(bShortcut, filepath);
-			
-			if ( !MeasureMP3(filepath, total_ms) )
-				continue;
-			OutputDebugString(fd.cFileName);
-			
-			pList->pNext = new tMP3Entry;
-			
-			tMP3Entry *e = pList->pNext;
-			
-			if ( e == NULL )
+			if ( !AppendMP3(fd, filepath, filepathlen, bShortcut, total_ms, pList) )
 				break;
-			
-			pList = pList->pNext;
-			
-			FillMP3(e, fd, total_ms);
-			
-			SetLinkPath(e, bShortcut, fd, filepath);
-			
-			nNumMP3s++;
-			
-			OutputDebugString(fd.cFileName);
 		}
 	} while (FindNextFile(hFind, &fd));
 
