@@ -262,13 +262,13 @@ CMBlur::CreateImmediateModeData(RwCamera *cam, RwRect *rect)
 }
 
 void
-CMBlur::MotionBlurRender(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
+CMBlur::MotionBlurRender(RwCamera *cam, const CMotionBlurLook &look, int32 type, uint32 bluralpha)
 {
 #ifdef EXTENDED_COLOURFILTER
-	CPostFX::Render(cam, red, green, blue, blur, type, bluralpha);
+	CPostFX::Render(cam, look.red, look.green, look.blue, look.blur, type, bluralpha);
 #else
 	PUSH_RENDERGROUP("CMBlur::MotionBlurRender");
-	RwRGBA color = { (RwUInt8)red, (RwUInt8)green, (RwUInt8)blue, (RwUInt8)blur };
+	RwRGBA color = { (RwUInt8)look.red, (RwUInt8)look.green, (RwUInt8)look.blue, (RwUInt8)look.blur };
 #ifdef GTA_PS2
 	if( pFrontBuffer )
 		OverlayRender(cam, pFrontBuffer, { color, type, (int32)bluralpha });
