@@ -155,7 +155,7 @@ RenderLowClouds(const RwV3d &campos, const tCloudColour &colour)
 			worldpos.z = 40.0f + pos.z;
 			if(CSprite::CalcScreenCoors(worldpos, &screenpos, { &szx, &szy }, false))
 				CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension({ screenpos.x, screenpos.y, screenpos.z,
-					szx*320.0f, szy*40.0f }, { (uint8)colour.r, (uint8)colour.g, (uint8)colour.b, 255, 255 }, 1.0f/screenpos.z, CClouds::ms_cameraRoll);
+					szx*320.0f, szy*40.0f }, { (uint8)colour.r, (uint8)colour.g, (uint8)colour.b, 255, 255 }, { 1.0f/screenpos.z, CClouds::ms_cameraRoll });
 		}
 		CSprite::FlushSpriteBuffer();
 	}

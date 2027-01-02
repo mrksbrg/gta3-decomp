@@ -81,8 +81,7 @@ RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVe
 			particle->m_Color.blue,
 			particle->m_nColorIntensity,
 			particle->m_nAlpha },
-			1.0f / coors.z,
-			fRotation);
+			{ 1.0f / coors.z, fRotation });
 
 	particle->m_vecScreenPosition = coors;
 }
@@ -122,8 +121,7 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 			particle->m_Color.blue,
 			particle->m_nColorIntensity,
 			particle->m_nAlpha },
-			1.0f / coors.z,
-			fRotation);
+			{ 1.0f / coors.z, fRotation });
 }
 
 static void
@@ -160,8 +158,7 @@ RenderParticle(int32 i, const CParticleInSystem &drawn, CVector const &coors, co
 				drawn.particle->m_Color.blue,
 				drawn.particle->m_nColorIntensity,
 				drawn.particle->m_nAlpha },
-				1.0f / coors.z,
-				float(drawn.particle->m_nRotation)); // DEGTORAD((float)drawn.particle->m_nRotation) ps2
+				{ 1.0f / coors.z, float(drawn.particle->m_nRotation) }); // DEGTORAD((float)drawn.particle->m_nRotation) ps2
 	}
 	else if ( drawn.psystem->Flags & SCREEN_TRAIL )
 	{
