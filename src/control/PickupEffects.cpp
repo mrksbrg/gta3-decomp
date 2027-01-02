@@ -149,59 +149,59 @@ CPickups::DoPickUpEffects(CEntity *entity)
 	}
 }
 
-void
-CPickups::DoMineEffects(CEntity *entity)
+// How a pickup glows: the light it throws on the ground, pulsing, and the ring around it
+struct tGlowOfPickup
+{
+	float maxDist;
+	uint32 pulseTime;
+	float pulse;
+	float middle;
+	float brightness;
+	int32 red, green, blue;
+	float ringSize;
+	float ringDist;
+};
+
+static void
+AddGlowOfPickup(CEntity *entity, const tGlowOfPickup &glow)
 {
 	const CVector &pos = entity->GetPosition();
 	float dist = Distance(pos, TheCamera.GetPosition());
-	const float MAXDIST = 20.0f;
 
-	if (dist < MAXDIST) {
-		float s = Sin((float)((CTimer::GetTimeInMilliseconds() + PICKUP_PHASE(entity)) & 0x1FF) * DEGTORAD(360.0f / 0x200));
+	if (dist < glow.maxDist) {
+		float s = Sin((float)((CTimer::GetTimeInMilliseconds() + PICKUP_PHASE(entity)) & (glow.pulseTime - 1)) * DEGTORAD(360.0f / glow.pulseTime));
 
-		int32 red = (MAXDIST - dist) * (0.5f * s + 0.5f) / MAXDIST * 64.0f;
-		CShadows::StoreStaticShadow((uintptr)entity, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f, 0, red, 0, 0, 4.0f, 1.0f, 40.0f,
-		                            false, 0.0f);
-		CCoronas::RegisterCorona((uintptr)entity, red, 0, 0, 255, pos, 0.6f, 60.0f, CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+		int32 color = (glow.maxDist - dist) * (glow.pulse * s + glow.middle) / glow.maxDist * glow.brightness;
+		CShadows::StoreStaticShadow((uintptr)entity, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f, 0,
+		                            glow.red * color, glow.green * color, glow.blue * color, 4.0f, 1.0f, 40.0f, false, 0.0f);
+		CCoronas::RegisterCorona((uintptr)entity, glow.red * color, glow.green * color, glow.blue * color, 255, pos, glow.ringSize, glow.ringDist,
+		                         CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 	}
+}
 
-	entity->GetMatrix().SetRotateZOnly((float)(CTimer::GetTimeInMilliseconds() & 0x3FF) * DEGTORAD(360.0f / 0x400));
+static void
+TurnPickup(CEntity *entity, uint32 turnTime)
+{
+	entity->GetMatrix().SetRotateZOnly((float)(CTimer::GetTimeInMilliseconds() & (turnTime - 1)) * DEGTORAD(360.0f / turnTime));
+}
+
+void
+CPickups::DoMineEffects(CEntity *entity)
+{
+	AddGlowOfPickup(entity, { 20.0f, 0x200, 0.5f, 0.5f, 64.0f, 1, 0, 0, 0.6f, 60.0f });
+	TurnPickup(entity, 0x400);
 }
 
 void
 CPickups::DoMoneyEffects(CEntity *entity)
 {
-	const CVector &pos = entity->GetPosition();
-	float dist = Distance(pos, TheCamera.GetPosition());
-	const float MAXDIST = 20.0f;
-
-	if (dist < MAXDIST) {
-		float s = Sin((float)((CTimer::GetTimeInMilliseconds() + PICKUP_PHASE(entity)) & 0x3FF) * DEGTORAD(360.0f / 0x400));
-
-		int32 green = (MAXDIST - dist) * (0.2f * s + 0.3f) / MAXDIST * 64.0f;
-		CShadows::StoreStaticShadow((uintptr)entity, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f, 0, 0, green, 0, 4.0f, 1.0f,
-		                            40.0f, false, 0.0f);
-		CCoronas::RegisterCorona((uintptr)entity, 0, green, 0, 255, pos, 0.4f, 40.0f, CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-	}
-
-	entity->GetMatrix().SetRotateZOnly((float)(CTimer::GetTimeInMilliseconds() & 0x7FF) * DEGTORAD(360.0f / 0x800));
+	AddGlowOfPickup(entity, { 20.0f, 0x400, 0.2f, 0.3f, 64.0f, 0, 1, 0, 0.4f, 40.0f });
+	TurnPickup(entity, 0x800);
 }
 
 void
 CPickups::DoCollectableEffects(CEntity *entity)
 {
-	const CVector &pos = entity->GetPosition();
-	float dist = Distance(pos, TheCamera.GetPosition());
-	const float MAXDIST = 14.0f;
-
-	if (dist < MAXDIST) {
-		float s = Sin((float)((CTimer::GetTimeInMilliseconds() + PICKUP_PHASE(entity)) & 0x7FF) * DEGTORAD(360.0f / 0x800));
-
-		int32 color = (MAXDIST - dist) * (0.5f * s + 0.5f) / MAXDIST * 255.0f;
-		CShadows::StoreStaticShadow((uintptr)entity, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f, 0, color, color, color, 4.0f,
-		                            1.0f, 40.0f, false, 0.0f);
-		CCoronas::RegisterCorona((uintptr)entity, color, color, color, 255, pos, 0.6f, 40.0f, CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-	}
-
-	entity->GetMatrix().SetRotateZOnly((float)(CTimer::GetTimeInMilliseconds() & 0xFFF) * DEGTORAD(360.0f / 0x1000));
+	AddGlowOfPickup(entity, { 14.0f, 0x800, 0.5f, 0.5f, 255.0f, 1, 1, 1, 0.6f, 40.0f });
+	TurnPickup(entity, 0x1000);
 }
