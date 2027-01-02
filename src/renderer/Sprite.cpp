@@ -375,11 +375,11 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, con
 }
 
 void
-CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, const CSpriteColourChange &change, float recipz, float rotation)
+CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, const CSpriteColourChange &change, const CSpriteTurn &turn)
 {
 	m_bFlushSpriteBufferSwitchZTest = 0;
-	float c = Cos(rotation);
-	float s = Sin(rotation);
+	float c = Cos(turn.rotation);
+	float s = Sin(turn.rotation);
 
 	float xs[4];
 	float ys[4];
@@ -422,14 +422,14 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, c
 		RwIm2DVertexSetScreenY(&vert[i], ys[indices[i]]);
 		RwIm2DVertexSetScreenZ(&vert[i], screenz);
 		RwIm2DVertexSetCameraZ(&vert[i], place.z);
-		RwIm2DVertexSetRecipCameraZ(&vert[i], recipz);
+		RwIm2DVertexSetRecipCameraZ(&vert[i], turn.recipz);
 		RwIm2DVertexSetIntRGBA(&vert[i],
 			change.r1*cf[indices[i]] + change.r2*(1.0f - cf[indices[i]]),
 			change.g1*cf[indices[i]] + change.g2*(1.0f - cf[indices[i]]),
 			change.b1*cf[indices[i]] + change.b2*(1.0f - cf[indices[i]]),
 			change.a);
-		RwIm2DVertexSetU(&vert[i], us[indices[i]], recipz);
-		RwIm2DVertexSetV(&vert[i], vs[indices[i]], recipz);
+		RwIm2DVertexSetU(&vert[i], us[indices[i]], turn.recipz);
+		RwIm2DVertexSetV(&vert[i], vs[indices[i]], turn.recipz);
 	}
 	nSpriteBufferIndex++;
 	if(nSpriteBufferIndex >= SPRITEBUFFERSIZE)
