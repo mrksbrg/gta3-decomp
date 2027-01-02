@@ -749,7 +749,7 @@ def snapshot(commit):
         root = os.path.join(WORK, "src_" + tree[:16])
         if not os.path.isdir(root):
             unpack(root, commit, "src")
-            prune(40, 3600)  # also for a script that calls check() a thousand times
+            prune_once(40, 3600)  # also for a script that calls check() a thousand times
         os.utime(root)
         return root
     root = os.path.join(WORK, "joined_" + tree[:16])
@@ -768,7 +768,7 @@ def snapshot(commit):
         for name in (name for kind, _, name in entries if kind == "blob"):
             write(os.path.join(new, "src", name), guard.git("show", "%s:src/%s" % (commit, name)))
         put(new, root)
-        prune(40, 3600)
+        prune_once(40, 3600)
     os.utime(root)
     return root
 
@@ -778,6 +778,18 @@ def age(folder):
         return os.path.getmtime(folder)
     except OSError:  # another thread has just deleted it
         return 0
+
+
+def prune_once(keep, unused, often=3600):
+    """prune(), by one process and at most once in so many seconds. Seven questions at a time deleted the same thousands of files of the day before,
+    each before its first answer, and kept a slow disk busy for a quarter of an hour."""
+    stamp = os.path.join(WORK, "pruned")
+    if time.time() - age(stamp) < often:
+        return
+    with open(stamp, "w"):  # first the date, so that nobody else begins
+        pass
+    os.utime(stamp)
+    prune(keep, unused)
 
 
 def prune(keep=6, unused=3600):

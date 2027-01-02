@@ -72,6 +72,24 @@ class Steps(unittest.TestCase):
                     if fine:
                         self.assertIn("only with the same machine code", unproven.judge([f], "old", "new")[0][0])
 
+    def test_the_machine_code_of_a_repair(self):
+        """The round asks for it: the other checks see nothing of such a step, and leave it alone"""
+        import gate
+        import identical
+        row = {"c1": {"file": "src/audio/AudioLogicVehicle.cpp"}}
+        for found, fine in (([], True), (["F differs"], False), (identical.Refused("no build"), False)):
+            differences = mock.Mock(side_effect=found) if isinstance(found, Exception) else mock.Mock(return_value=found)
+            with mock.patch.object(leftout, "repairs", lambda: row), mock.patch.object(leftout.guard, "git", lambda *a: "c1\n"), mock.patch.object(identical, "snapshot", lambda c: c), \
+                    mock.patch.multiple(identical, preprocess=mock.DEFAULT, neutral=mock.DEFAULT, compile_text=mock.DEFAULT, differences=differences):
+                self.assertEqual(fine, not leftout.repair_problem("c1", "compiler"))
+        for why in ("", "other code"):
+            with mock.patch.object(leftout, "is_repair", lambda c: c == "c1"), mock.patch.object(leftout, "repair_problem", lambda c: why), mock.patch.object(gate, "known", lambda lane: {}), \
+                    mock.patch.object(gate, "left_out", lambda c: ""), mock.patch.object(gate, "one_line", lambda c: "c1 repair"), mock.patch.object(gate, "note") as note, \
+                    mock.patch.object(gate, "each_alone", lambda how, commits: {}), mock.patch.object(gate.guard, "git", lambda *a: ""), mock.patch.object(identical, "message", lambda c: "refactor: repair\n"):
+                bad = gate.check_texts("win", ["c1"])
+            self.assertEqual([("c1", why)] if why else [], [(c, w) for c, w in (bad.items() if isinstance(bad, dict) else bad)])
+            self.assertEqual(not why, note.called)
+
     def of(self, new, old=OLD, tip="new", waiting=()):
         with mock.patch.object(leftout, "table", lambda: KNOWN), mock.patch.object(leftout, "waiting", lambda: dict.fromkeys(waiting)), \
                 mock.patch.object(replayed, "show", lambda c, f: old), mock.patch.object(splits, "text_of", lambda f, t: new), \

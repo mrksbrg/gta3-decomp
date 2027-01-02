@@ -196,7 +196,7 @@ G145,src/core/Clock.cpp,lap1,3,9.53,117,0.52
 G146,src/weapons/WeaponEffects.cpp,mac,3,9.68,104,0.49
 G147,src/core/Frontend.cpp,lap1,4,1.03,6806,0.21
 G147a,src/core/FrontendBackground.cpp,lap1,4,1.03,6806,0.21
-G147b,src/core/FrontendController.cpp,lap1,4,1.03,6806,0.21
+G147b,src/core/FrontendController.cpp,win,4,1.03,6806,0.21
 G147c,src/core/FrontendControllerBound.cpp,lap1,4,1.03,6806,0.21
 G147d,src/core/FrontendControllerSetup.cpp,lap1,4,1.03,6806,0.21
 G147e,src/core/FrontendInput.cpp,lap1,4,1.03,6806,0.21
@@ -210,7 +210,7 @@ G147l,src/core/FrontendPages.cpp,lap1,4,1.03,6806,0.21
 G147m,src/core/FrontendPlayerSetup.cpp,lap1,4,1.03,6806,0.21
 G147n,src/core/FrontendProcess.cpp,lap1,4,1.03,6806,0.21
 G147o,src/core/FrontendSettings.cpp,lap1,4,1.03,6806,0.21
-G147p,src/core/FrontendStats.cpp,lap1,4,1.03,6806,0.21
+G147p,src/core/FrontendStats.cpp,win,4,1.03,6806,0.21
 G147q,src/core/FrontendTextures.cpp,lap1,4,1.03,6806,0.21
 G147r,src/core/FrontendLayout.cpp,lap1,4,1.03,6806,0.21
 G148,src/control/Garages.cpp,mac,4,1.10,2548,0.26

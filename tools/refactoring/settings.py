@@ -37,6 +37,7 @@ guard.py is not affected: it still wants every constant and directive under the 
 
 import collections
 import concurrent.futures
+import contextlib
 import difflib
 import functools
 import itertools
@@ -44,6 +45,7 @@ import os
 import re
 import shutil
 import sys
+import threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
@@ -262,6 +264,44 @@ def copy_of(root, name, rel, config):
     return there
 
 
+FREE, ASKED, NUMBER, BY_ONE = {}, collections.Counter(), itertools.count(), threading.Lock()
+
+
+@contextlib.contextmanager
+def copies_kept(roots, rel):
+    """Meanwhile take() may hand out a copy of these roots again: the settings of one question differ in config.h only, and thousands of links take long on a slow disk."""
+    keys = [(r, rel) for r in roots]
+    with BY_ONE:
+        ASKED.update(keys)
+    try:
+        yield
+    finally:
+        with BY_ONE:
+            ASKED.subtract(keys)
+            old = [d for k in set(keys) if not ASKED[k] for d in FREE.pop(k, [])]
+        for d in old:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+def take(root, rel, config):
+    """A copy for one setting alone: one that is free, with this config.h, or a new one"""
+    with BY_ONE:
+        there = FREE[root, rel].pop() if FREE.get((root, rel)) else None
+    if there is None:
+        return copy_of(root, "k%d" % next(NUMBER), rel, config)
+    identical.write(os.path.join(there, "src", "core", "config.h"), config)
+    return there
+
+
+def give_back(root, rel, there):
+    with BY_ONE:
+        keep = ASKED[root, rel] > 0
+        if keep:
+            FREE.setdefault((root, rel), []).append(there)
+    if not keep:
+        shutil.rmtree(there, ignore_errors=True)
+
+
 def compiled_here(text, seen):
     """A file's text as one setting compiles it: of the lines in functions only those in `seen`, on the same places."""
     rows = text.split("\n")
@@ -380,7 +420,7 @@ def never_compiled(cc, roots, rel, texts, setting, on, config, number, helpers):
     wanted = {s for s, state in setting.items() if s != VERSION and state}
     try:
         for side, root in enumerate(roots):
-            made.append(copy_of(root, "%s_%d" % (number, side), rel, configured(config[side], setting, on)))
+            made.append(take(root, rel, configured(config[side], setting, on)))
             raws.append(identical.preprocess(cc, made[side], rel))
             if wanted ^ switched_on(cc, made[side], rel, texts[side], set(setting) - {VERSION}):
                 return None
@@ -390,8 +430,8 @@ def never_compiled(cc, roots, rel, texts, setting, on, config, number, helpers):
     except (RuntimeError, KeyError):
         return None
     finally:
-        for d in made:
-            shutil.rmtree(d, ignore_errors=True)
+        for root, d in zip(roots, made):
+            give_back(root, rel, d)
 
 
 def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=(), by_text=None):
@@ -403,7 +443,7 @@ def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=(), by_t
     made, seen, objects = [], [], []
     try:
         for side, root in enumerate(roots):
-            made.append(copy_of(root, "%d_%d" % (number, side), rel, configured(config[side], setting, on)))
+            made.append(take(root, rel, configured(config[side], setting, on)))
             try:
                 raw = identical.preprocess(cc, made[side], rel)
                 objects.append(identical.compile_text(cc, rel, identical.neutral(raw)))
@@ -434,8 +474,8 @@ def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=(), by_t
                     raise identical.Refused("with %s: %s" % (says, e))
         return seen
     finally:
-        for d in made:
-            shutil.rmtree(d, ignore_errors=True)
+        for root, d in zip(roots, made):
+            give_back(root, rel, d)
 
 
 def check(cc, old, new, rel, texts, normal, moved=False, how=compare, same_code=False, tip=None):
@@ -478,7 +518,7 @@ def check(cc, old, new, rel, texts, normal, moved=False, how=compare, same_code=
         for s in settings if not moved else ():
             configured(config, s, on)  # refuse before anything is compiled
         seen = [set(normal[0]), set(normal[1])]
-        with concurrent.futures.ThreadPoolExecutor(max(1, machine.JOBS // 2)) as pool:
+        with copies_kept((old, new), rel), concurrent.futures.ThreadPoolExecutor(max(1, machine.JOBS // 2)) as pool:
             for found in pool.map(one, range(len(settings))):
                 seen = [a | b for a, b in zip(seen, found)]
         never = [[(n, t) for n, t in identical.unseen(x, s) if not CONDITION.match(t)] for x, s in zip(texts, seen)]

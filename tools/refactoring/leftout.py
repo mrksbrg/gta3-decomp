@@ -148,6 +148,20 @@ def is_repair(tip):
     return bool(row) and set((guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src") or "").split()) == set(row["file"].split())
 
 
+def repair_problem(commit, cc=None):
+    """Why a repair may not stay, or "": the played build has to have the very same machine code before and after it, in each of its files"""
+    import identical
+    roots, cc = [identical.snapshot(c) for c in (commit + "^", commit)], cc or identical.Compiler()
+    for f in repairs()[(guard.git("rev-parse", commit) or "").strip()]["file"].split():
+        try:
+            found = identical.differences(*[identical.compile_text(cc, f, identical.neutral(identical.preprocess(cc, r, f))) for r in roots])
+        except (RuntimeError, identical.Refused) as e:
+            found = [str(e)]
+        if found:
+            return "a repair in code that is left out counts only with the same machine code, and %s has another: %s" % (f, "; ".join(found[:3]))
+    return ""
+
+
 def is_kept(tip):
     """Is this one of the steps that the owner has kept as they are, or a repair?"""
     return bool(tip and waiting()) and (guard.git("rev-parse", "--verify", "--quiet", tip) or "").strip() in waiting() or is_repair(tip)
