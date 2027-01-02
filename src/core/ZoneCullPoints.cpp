@@ -193,20 +193,20 @@ MarkIfReached(CCullZone *zone, const NextGridPoint &next, const CVector &from, c
 }
 
 static void
-MarkNeighbours(CCullZone *zone, int x, int y, int z)
+MarkNeighbours(CCullZone *zone, const GridPoint &at)
 {
-	float pX = x*StepX + zone->minx;
-	float pY = y*StepY + zone->miny;
-	float pZ = z*StepZ + zone->minz;
+	float pX = at.x*StepX + zone->minx;
+	float pY = at.y*StepY + zone->miny;
+	float pZ = at.z*StepZ + zone->minz;
 
-	MarkIfReached(zone, { x > 0, x-1, y, z }, CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ));
-	MarkIfReached(zone, { x < ElementsX-1, x+1, y, z }, CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ));
+	MarkIfReached(zone, { at.x > 0, at.x-1, at.y, at.z }, CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ));
+	MarkIfReached(zone, { at.x < ElementsX-1, at.x+1, at.y, at.z }, CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ));
 
-	MarkIfReached(zone, { y > 0, x, y-1, z }, CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ));
-	MarkIfReached(zone, { y < ElementsY-1, x, y+1, z }, CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ));
+	MarkIfReached(zone, { at.y > 0, at.x, at.y-1, at.z }, CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ));
+	MarkIfReached(zone, { at.y < ElementsY-1, at.x, at.y+1, at.z }, CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ));
 
-	MarkIfReached(zone, { z > 0, x, y, z-1 }, CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ));
-	MarkIfReached(zone, { z < ElementsZ-1, x, y, z+1 }, CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ));
+	MarkIfReached(zone, { at.z > 0, at.x, at.y, at.z-1 }, CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ));
+	MarkIfReached(zone, { at.z < ElementsZ-1, at.x, at.y, at.z+1 }, CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ));
 }
 
 static void
@@ -216,7 +216,7 @@ MarkFreeColumn(CCullZone *zone, int x, int y, bool &notDoneYet)
 		if(!(MEM(x, y, z) & FLAG_FREE) || MEM(x, y, z) & FLAG_PROCESSED)
 			continue;
 
-		MarkNeighbours(zone, x, y, z);
+		MarkNeighbours(zone, { x, y, z });
 
 		notDoneYet = true;
 		MEM(x, y, z) |= FLAG_PROCESSED;
