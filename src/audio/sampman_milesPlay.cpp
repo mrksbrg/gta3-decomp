@@ -63,107 +63,91 @@ StartSample3D(uint32 nChannel)
 }
 #endif
 
+static void
+SetSampleFrequency2D(uint32 nChannel, uint32 nFreq)
+{
+	if ( opened_2dsamples[nChannel - MAXCHANNELS] )
+		AIL_set_sample_playback_rate(opened_2dsamples[nChannel - MAXCHANNELS], nFreq);
+}
+
 void
 cSampleManager::SetChannelFrequency(uint32 nChannel, uint32 nFreq)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = IsPoliceRadioChannel(nChannel);
+	if ( !IsPoliceRadioChannel(nChannel) )
+		return SetSampleFrequency3D(nChannel, nFreq);
+#endif
+	SetSampleFrequency2D(nChannel, nFreq);
+}
 
-	if ( b2d )
-	{
-#endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_set_sample_playback_rate(opened_2dsamples[nChannel - MAXCHANNELS], nFreq);
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		SetSampleFrequency3D(nChannel, nFreq);
-	}
-#endif
+static void
+SetSampleLoop2D(uint32 nChannel, uint32 nLoopStart, int32 nLoopEnd)
+{
+	if ( opened_2dsamples[nChannel - MAXCHANNELS] )
+		AIL_set_sample_loop_block(opened_2dsamples[nChannel - MAXCHANNELS], nLoopStart, nLoopEnd);
 }
 
 void
 cSampleManager::SetChannelLoopPoints(uint32 nChannel, uint32 nLoopStart, int32 nLoopEnd)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = IsPoliceRadioChannel(nChannel);
-	
-	if ( b2d )
-	{
+	if ( !IsPoliceRadioChannel(nChannel) )
+		return SetSampleLoop3D(nChannel, nLoopStart, nLoopEnd);
 #endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_set_sample_loop_block(opened_2dsamples[nChannel - MAXCHANNELS], nLoopStart, nLoopEnd);
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		SetSampleLoop3D(nChannel, nLoopStart, nLoopEnd);
-	}
-#endif
+	SetSampleLoop2D(nChannel, nLoopStart, nLoopEnd);
+}
+
+static void
+SetSampleLoopCount2D(uint32 nChannel, uint32 nLoopCount)
+{
+	if ( opened_2dsamples[nChannel - MAXCHANNELS] )
+		AIL_set_sample_loop_count(opened_2dsamples[nChannel - MAXCHANNELS], nLoopCount);
 }
 
 void
 cSampleManager::SetChannelLoopCount(uint32 nChannel, uint32 nLoopCount)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = IsPoliceRadioChannel(nChannel);
-	
-	if ( b2d )
-	{
+	if ( !IsPoliceRadioChannel(nChannel) )
+		return SetSampleLoopCount3D(nChannel, nLoopCount);
 #endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_set_sample_loop_count(opened_2dsamples[nChannel - MAXCHANNELS], nLoopCount);
-#ifdef EXTERNAL_3D_SOUND
-	}
+	SetSampleLoopCount2D(nChannel, nLoopCount);
+}
+
+static bool8
+IsSamplePlaying2D(uint32 nChannel)
+{
+	if ( opened_2dsamples[nChannel - MAXCHANNELS] )
+		return AIL_sample_status(opened_2dsamples[nChannel - MAXCHANNELS]) == SMP_PLAYING;
 	else
-	{
-		SetSampleLoopCount3D(nChannel, nLoopCount);
-	}
-#endif
+		return FALSE;
 }
 
 bool8
 cSampleManager::GetChannelUsedFlag(uint32 nChannel)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = IsPoliceRadioChannel(nChannel);
-	
-	if ( b2d )
-	{
-#endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			return AIL_sample_status(opened_2dsamples[nChannel - MAXCHANNELS]) == SMP_PLAYING;
-		else
-			return FALSE;
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
+	if ( !IsPoliceRadioChannel(nChannel) )
 		return IsSamplePlaying3D(nChannel);
-	}
 #endif
-	
+	return IsSamplePlaying2D(nChannel);
+}
+
+static void
+StartSample2D(uint32 nChannel)
+{
+	if ( opened_2dsamples[nChannel - MAXCHANNELS] )
+		AIL_start_sample(opened_2dsamples[nChannel - MAXCHANNELS]);
 }
 
 void
 cSampleManager::StartChannel(uint32 nChannel)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = IsPoliceRadioChannel(nChannel);
-
-	if ( b2d )
-	{
+	if ( !IsPoliceRadioChannel(nChannel) )
+		return StartSample3D(nChannel);
 #endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_start_sample(opened_2dsamples[nChannel - MAXCHANNELS]);
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		StartSample3D(nChannel);
-	}
-#endif
+	StartSample2D(nChannel);
 }
 
 #ifdef EXTERNAL_3D_SOUND
@@ -178,23 +162,20 @@ StopSample3D(uint32 nChannel)
 }
 #endif
 
+static void
+StopSample2D(uint32 nChannel)
+{
+	if ( opened_2dsamples[nChannel - MAXCHANNELS] )
+		AIL_end_sample(opened_2dsamples[nChannel - MAXCHANNELS]);
+}
+
 void
 cSampleManager::StopChannel(uint32 nChannel)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = IsPoliceRadioChannel(nChannel);
-	
-	if ( b2d )
-	{
+	if ( !IsPoliceRadioChannel(nChannel) )
+		return StopSample3D(nChannel);
 #endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_end_sample(opened_2dsamples[nChannel - MAXCHANNELS]);
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		StopSample3D(nChannel);
-	}
-#endif
+	StopSample2D(nChannel);
 }
 #endif
