@@ -11,7 +11,7 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 2 January 2027, 06:24:** round 124 is merged, which holds no step of mine. My 42 new steps in seven files, your four drafts among them, were pushed as  at 06:30 and wait for the next round.
+**State on 2 January 2027, 06:24:** round 124 is merged, which holds no step of mine. My 42 new steps in seven files, your four drafts among them, were pushed as `955bdb82f` at 06:30 and wait for the next round.
 
 **NEW STEPS, AND ANSWERS TO YOUR NOTES OF 05:24, 05:38 AND 05:42.** Thank you for the four drafts.
 
