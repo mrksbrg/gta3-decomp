@@ -91,12 +91,6 @@ extern uint8 *pMem;
 #define FLAG_FREE 1
 #define FLAG_PROCESSED 2
 
-int32 MinValX, MaxValX;
-int32 MinValY, MaxValY;
-int32 MinValZ, MaxValZ;
-int32 Point1, Point2;
-int32 NewPointX, NewPointY, NewPointZ;
-
 static void
 AllocateTestGrid(CCullZone *zone)
 {
@@ -117,11 +111,12 @@ AllocateTestGrid(CCullZone *zone)
 }
 
 static void
-SetTestPoint(int i, int x, int y, int z)
+AddTestPoint(const GridPoint &at)
 {
-	aTestPointsX[i] = x;
-	aTestPointsY[i] = y;
-	aTestPointsZ[i] = z;
+	aTestPointsX[NumTestPoints] = at.x;
+	aTestPointsY[NumTestPoints] = at.y;
+	aTestPointsZ[NumTestPoints] = at.z;
+	NumTestPoints++;
 }
 
 static void
@@ -132,10 +127,8 @@ AddHardcodedPoints(CCullZone *zone)
 			int x = ElementsX * (ExtraFudgePointsCoors[i].x-zone->minx)/(zone->maxx-zone->minx);
 			int y = ElementsY * (ExtraFudgePointsCoors[i].y-zone->miny)/(zone->maxy-zone->miny);
 			int z = ElementsZ * (ExtraFudgePointsCoors[i].z-zone->minz)/(zone->maxz-zone->minz);
-			if(MEM(x, y, z) & FLAG_FREE){
-				SetTestPoint(NumTestPoints, x, y, z);
-				NumTestPoints++;
-			}
+			if(MEM(x, y, z) & FLAG_FREE)
+				AddTestPoint({ x, y, z });
 		}
 }
 
@@ -237,169 +230,84 @@ MarkFreePoints(CCullZone *zone)
 	}while(notDoneYet);
 }
 
-static void
-GrowBoundsYZ(int y, int z)
+enum GridAxis
 {
-	if(y < MinValY) MinValY = y;
-	if(z < MinValZ) MinValZ = z;
-	if(y > MaxValY) MaxValY = y;
-	if(z > MaxValZ) MaxValZ = z;
-}
+	GRID_AXIS_X,
+	GRID_AXIS_Y,
+	GRID_AXIS_Z
+};
 
-static void
-AddPointIfFree(int x, int y, int z)
+// All points of the grid that have the same value along one axis
+struct GridPlane
 {
-	if(MEM(x, y, z) & FLAG_FREE){
-		SetTestPoint(NumTestPoints, x, y, z);
-		NumTestPoints++;
+	GridAxis axis;
+	int at;
+};
+
+struct GridRange
+{
+	int min;
+	int max;
+};
+
+static GridPoint
+PointInPlane(const GridPlane &plane, int a, int b)
+{
+	switch(plane.axis){
+	case GRID_AXIS_X: return { plane.at, a, b };
+	case GRID_AXIS_Y: return { a, plane.at, b };
+	default: return { a, b, plane.at };
 	}
 }
 
 static void
-PickPointAtX(int x)
+GrowRange(GridRange &range, int value)
 {
-	NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-	NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-	AddPointIfFree(x, NewPointY, NewPointZ);
+	if(value < range.min) range.min = value;
+	if(value > range.max) range.max = value;
 }
 
 static void
-PickPointsAtX(int x)
+FindFreeRanges(const GridPlane &plane, GridRange &rangeA, GridRange &rangeB)
 {
-	for(Point1 = 0; Point1 < 2; Point1++)
-		for(Point2 = 0; Point2 < 2; Point2++)
-			PickPointAtX(x);
-}
+	int numA = plane.axis == GRID_AXIS_X ? ElementsY : ElementsX;
+	int numB = plane.axis == GRID_AXIS_Z ? ElementsY : ElementsZ;
 
-static void
-ResetBoundsYZ(void)
-{
-	MinValY = 999999;
-	MinValZ = 999999;
-	MaxValY = 0;
-	MaxValZ = 0;
-}
-
-static void
-FindBoundsAtX(int x)
-{
-	int y, z;
-
-	for(y = 0; y < ElementsY; y++)
-		for(z = 0; z < ElementsZ; z++)
-			if(MEM(x, y, z) & FLAG_FREE){
-				GrowBoundsYZ(y, z);
+	for(int a = 0; a < numA; a++)
+		for(int b = 0; b < numB; b++){
+			GridPoint at = PointInPlane(plane, a, b);
+			if(MEM(at.x, at.y, at.z) & FLAG_FREE){
+				GrowRange(rangeA, a);
+				GrowRange(rangeB, b);
 			}
+		}
+}
+
+// The middle of the first (half 0) or the second (half 1) half of a range
+static int
+MiddleOfHalf(const GridRange &range, int half)
+{
+	return (half + 0.5f)*(range.max - range.min)*0.5f + range.min;
 }
 
 static void
-AddTestPointsAtX(int x)
+AddPointIfFree(const GridPoint &at)
 {
-	ResetBoundsYZ();
-	FindBoundsAtX(x);
+	if(MEM(at.x, at.y, at.z) & FLAG_FREE)
+		AddTestPoint(at);
+}
+
+static void
+AddTestPointsInPlane(const GridPlane &plane)
+{
+	GridRange rangeA = { 999999, 0 };
+	GridRange rangeB = { 999999, 0 };
+	FindFreeRanges(plane, rangeA, rangeB);
 	// pick 4 points in the found bounds and add new test points
-	if(MaxValY != 0 && MaxValZ != 0)
-		PickPointsAtX(x);
-}
-
-static void
-GrowBoundsXZ(int x, int z)
-{
-	if(x < MinValX) MinValX = x;
-	if(z < MinValZ) MinValZ = z;
-	if(x > MaxValX) MaxValX = x;
-	if(z > MaxValZ) MaxValZ = z;
-}
-
-static void
-PickPointAtY(int y)
-{
-	NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
-	NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-	AddPointIfFree(NewPointX, y, NewPointZ);
-}
-
-static void
-PickPointsAtY(int y)
-{
-	for(Point1 = 0; Point1 < 2; Point1++)
-		for(Point2 = 0; Point2 < 2; Point2++)
-			PickPointAtY(y);
-}
-
-static void
-ResetBoundsXZ(void)
-{
-	MinValX = 999999;
-	MinValZ = 999999;
-	MaxValX = 0;
-	MaxValZ = 0;
-}
-
-static void
-AddTestPointsAtY(int y)
-{
-	int x, z;
-
-	ResetBoundsXZ();
-	for(x = 0; x < ElementsX; x++)
-		for(z = 0; z < ElementsZ; z++)
-			if(MEM(x, y, z) & FLAG_FREE){
-				GrowBoundsXZ(x, z);
-			}
-	// pick 4 points in the found bounds and add new test points
-	if(MaxValX != 0 && MaxValZ != 0)
-		PickPointsAtY(y);
-}
-
-static void
-GrowBoundsXY(int x, int y)
-{
-	if(x < MinValX) MinValX = x;
-	if(y < MinValY) MinValY = y;
-	if(x > MaxValX) MaxValX = x;
-	if(y > MaxValY) MaxValY = y;
-}
-
-static void
-PickPointAtZ(int z)
-{
-	NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
-	NewPointY = (Point2 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-	AddPointIfFree(NewPointX, NewPointY, z);
-}
-
-static void
-PickPointsAtZ(int z)
-{
-	for(Point1 = 0; Point1 < 2; Point1++)
-		for(Point2 = 0; Point2 < 2; Point2++)
-			PickPointAtZ(z);
-}
-
-static void
-ResetBoundsXY(void)
-{
-	MinValX = 999999;
-	MinValY = 999999;
-	MaxValX = 0;
-	MaxValY = 0;
-}
-
-static void
-AddTestPointsAtZ(int z)
-{
-	int x, y;
-
-	ResetBoundsXY();
-	for(x = 0; x < ElementsX; x++)
-		for(y = 0; y < ElementsY; y++)
-			if(MEM(x, y, z) & FLAG_FREE){
-				GrowBoundsXY(x, y);
-			}
-	// pick 4 points in the found bounds and add new test points
-	if(MaxValX != 0 && MaxValY != 0)
-		PickPointsAtZ(z);
+	if(rangeA.max != 0 && rangeB.max != 0)
+		for(int i = 0; i < 2; i++)
+			for(int j = 0; j < 2; j++)
+				AddPointIfFree(PointInPlane(plane, MiddleOfHalf(rangeA, i), MiddleOfHalf(rangeB, j)));
 }
 
 void
@@ -422,8 +330,7 @@ CCullZone::FindTestPoints()
 
 	// NB: we just assume the start position is free here!
 	MEM(x, y, z) |= FLAG_FREE;
-	SetTestPoint(NumTestPoints, x, y, z);
-	NumTestPoints++;
+	AddTestPoint({ x, y, z });
 
 	MarkFreePoints(this);
 
@@ -482,22 +389,22 @@ CCullZone::FindTestPoints()
 	// divide the axis aligned bounding planes into 4 and place some test points
 
 	// x = 0 plane
-	AddTestPointsAtX(0);
+	AddTestPointsInPlane({ GRID_AXIS_X, 0 });
 
 	// x = ElementsX-1 plane
-	AddTestPointsAtX(ElementsX-1);
+	AddTestPointsInPlane({ GRID_AXIS_X, ElementsX-1 });
 
 	// y = 0 plane
-	AddTestPointsAtY(0);
+	AddTestPointsInPlane({ GRID_AXIS_Y, 0 });
 
 	// y = ElementsY-1 plane
-	AddTestPointsAtY(ElementsY-1);
+	AddTestPointsInPlane({ GRID_AXIS_Y, ElementsY-1 });
 
 	// z = 0 plane
-	AddTestPointsAtZ(0);
+	AddTestPointsInPlane({ GRID_AXIS_Z, 0 });
 
 	// z = ElementsZ-1 plane
-	AddTestPointsAtZ(ElementsZ-1);
+	AddTestPointsInPlane({ GRID_AXIS_Z, ElementsZ-1 });
 
 	// add some hardcoded test points
 	AddHardcodedPoints(this);
