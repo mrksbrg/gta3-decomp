@@ -9,6 +9,7 @@
 // missed: CamFree.cpp:867 `0` -> `1` history.m_nCurrentHistoryPoints = 0;, nobody reads it
 // missed: CamFree.cpp:700 `0.6f` -> `1.1f` TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;, isHeli is always false
 // missed: IsCamAimedAboveRoof: `!=` for `==` in `return !isHeli || car->GetStatus() == STATUS_PLAYER_REMOTE;`, isHeli is always false
+// missed: KeepDistToMovingCar: ` >= ` for ` > ` in `if (carPosChange < newDistance && newDistance > minDistForThisCar) {`, with equal numbers Max gives the same number back
 // missed: KeepDistToMovingCar: ` <= ` for ` < ` in `if (carPosChange < newDistance && newDistance > minDistForThisCar) {`, with equal numbers both ways give the same
 #include <cmath>
 #include <cstdio>
@@ -894,19 +895,11 @@ KeepCarCamOutOfWalls(CCam *cam, CVector &TargetCoors, float newDistance, float &
 }
 
 static float
-FindMaxAlphaOfCarCam(CCam *cam, const CVector &TargetCoors, bool isCar, const float *set)
+FindAlphaBlendAmount(const float *set, float alphaLeft)
 {
-	CVehicle *car = (CVehicle*)cam->CamTargetEntity;
-	float maxAlphaAllowed = set[13];
-
-	// Originally this is to prevent camera enter into car while we're stopping, but what about moving???
-	// This is also original LCS and SA bug, or some attempt to fix lag. We'll never know
-
-	// if (car->m_vecMoveSpeed.MagnitudeSqr() < sq(0.2f))
-		if (IsAlphaLimitedByCar(cam, car)) {
-			maxAlphaAllowed = FindMaxAlphaAboveCar(cam, car, TargetCoors, isCar);
-		}
-	return maxAlphaAllowed;
+	float maxAlphaBlendAmount = CTimer::GetTimeStep() * set[6];
+	float targetAlphaBlendAmount = (1.0f - Pow(set[5], CTimer::GetTimeStep())) * alphaLeft;
+	return LimitToRange(targetAlphaBlendAmount, -maxAlphaBlendAmount, maxAlphaBlendAmount);
 }
 
 // Where the camera was before
@@ -1019,20 +1012,23 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	Front = TargetCoors - history.m_aTargetHistoryPosOne;
 	Front.Normalise();
 
-	float betaChangeMult1 = CTimer::GetTimeStep() * set[10];
-	float betaChangeLimit = CTimer::GetTimeStep() * set[11];
-
-	float targetBeta = FindCarTargetBeta(this, car, betaChangeMult1, betaChangeLimit);
+	float targetBeta = FindCarTargetBeta(this, car, CTimer::GetTimeStep() * set[10], CTimer::GetTimeStep() * set[11]);
 
 	float carPosChange = (TargetCoors - history.m_aTargetHistoryPosTwo).Magnitude();
 	KeepDistToMovingCar(carPosChange, minDistForThisCar, newDistance);
-	float maxAlphaAllowed = FindMaxAlphaOfCarCam(this, TargetCoors, isCar, set);
+	float maxAlphaAllowed = set[13];
+
+	// Originally this is to prevent camera enter into car while we're stopping, but what about moving???
+	// This is also original LCS and SA bug, or some attempt to fix lag. We'll never know
+
+	// if (car->m_vecMoveSpeed.MagnitudeSqr() < sq(0.2f))
+		if (IsAlphaLimitedByCar(this, car)) {
+			maxAlphaAllowed = FindMaxAlphaAboveCar(this, car, TargetCoors, isCar);
+		}
 
 	float targetAlpha = Asin(Clamp(Front.z, -1.0f, 1.0f)) - zoomModeAlphaOffset;
 	targetAlpha = LimitToRange(targetAlpha, -set[14], maxAlphaAllowed);
-	float maxAlphaBlendAmount = CTimer::GetTimeStep() * set[6];
-	float targetAlphaBlendAmount = (1.0f - Pow(set[5], CTimer::GetTimeStep())) * (targetAlpha - Alpha);
-	targetAlphaBlendAmount = LimitToRange(targetAlphaBlendAmount, -maxAlphaBlendAmount, maxAlphaBlendAmount);
+	float targetAlphaBlendAmount = FindAlphaBlendAmount(set, targetAlpha - Alpha);
 
 	CarCamMovement movement = ReadCarCamMovement(this, pad, { car, isCar, camSetArrPos, nextDirectionIsForward, targetAlpha, zoomModeAlphaOffset }, { &stepsLeftToChangeBetaByMouse, &alphaCorrected });
 	float alphaWithSpeedAccounted = TurnCarCam(this, movement, { car, isCar, camSetArrPos, set, targetBeta, carPosChange, newDistance, targetAlphaBlendAmount });
