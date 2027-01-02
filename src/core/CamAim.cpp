@@ -385,6 +385,14 @@ LookFromPedHead(CCam *cam, const CVector &CameraTarget, CVector &TargetCoors)
 		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
 }
 
+static void
+LookWherePedFaces(CCam *cam)
+{
+	if(cam->CamTargetEntity->IsPed()){
+		LookWhereTargetFaces(cam);
+	}
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -400,9 +408,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		Beta = TargetOrientation;
 		Alpha = 0.0f;
 		m_fInitialPlayerOrientation = TargetOrientation;
-		if(CamTargetEntity->IsPed()){
-			LookWhereTargetFaces(this);
-		}
+		LookWherePedFaces(this);
 		DontLookThroughWorldFixer = 0.0f;
 	}
 
