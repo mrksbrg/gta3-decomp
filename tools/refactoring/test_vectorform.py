@@ -51,10 +51,10 @@ class VectorForm(unittest.TestCase):
         step = {H: tuple(by_value(t) for t in STEP[H]), C: tuple(by_value(t).replace("\tCVector turn", "\tm_speed = com;\n\tCVector turn") for t in STEP[C])}
         self.assertEqual(why(step=step), "")
 
-    def test_off(self):
+    def test_on(self):
         import own
-        self.assertFalse(vectorform.ON)
-        self.assertNotIn(vectorform.RECIPE, own.RECIPES)
+        self.assertTrue(vectorform.ON)
+        self.assertIn(vectorform.RECIPE, own.RECIPES)
 
 
 if __name__ == "__main__":

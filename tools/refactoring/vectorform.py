@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""vectorform.py [COMMIT]   Recipe EE, The Form with the Vector Holds the Code. IT IS OFF (ON): it waits for the owner.
+"""vectorform.py [COMMIT]   Recipe EE, The Form with the Vector Holds the Code. On since 2 January 2027.
 
 A function has two forms of one name: one takes loose numbers and holds the code, and one in the header takes a vector and hands its parts on.
 The step turns this round, so that the code stands in the form with the vector. No call changes. What is asked:
@@ -24,7 +24,7 @@ import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
 RECIPE = "EE"
-ON = False  # the owner's decision is still to come
+ON = True  # rule U, the owner's decision of 2 January 2027
 PARTS = ("x", "y", "z")
 
 

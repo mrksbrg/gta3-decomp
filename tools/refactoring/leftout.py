@@ -36,6 +36,8 @@ import splits  # noqa: E402
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 TABLE = os.path.join(DOCS, "played-ifs.csv")
 WAITS = os.path.join(DOCS, "left-out-waits.csv")
+REPAIRS = os.path.join(DOCS, "repairs.csv")  # commit,repairs,file,read
+REPAIRED = {"src/audio/AudioLogicVehicle.cpp", "src/audio/AudioLogicVehicleEngine.cpp"}  # rule W, the owner's decision of 2 January 2027
 SAID = "is left out of the played build by an #if: no game and nobody who plays gets there"
 MARK = "LEFT_OUT_"
 DIRECTIVE = re.compile(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif|define|undef)\b(.*)")
@@ -130,9 +132,25 @@ def waiting():
         return {r["commit"]: r for r in csv.DictReader(f)}
 
 
+def repairs():
+    """{commit: row}: repairs of a mistake of this campaign in code that only a PS2 build compiles (rule W). Such a step may differ there, but the
+    played machine code has to stay the same (unproven.judge() takes no other evidence), and `read` says who has compared it with the code before the mistake."""
+    if not os.path.exists(REPAIRS):
+        return {}
+    with open(REPAIRS, encoding="utf-8", newline="") as f:
+        return {r["commit"]: r for r in csv.DictReader(f) if r["repairs"].strip() and r["read"].strip() and set(r["file"].split()) <= REPAIRED}
+
+
+def is_repair(tip):
+    """One of these, and it changes no other file under src"""
+    commit = tip and repairs() and (guard.git("rev-parse", "--verify", "--quiet", tip) or "").strip()
+    row = commit and repairs().get(commit)
+    return bool(row) and set((guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src") or "").split()) == set(row["file"].split())
+
+
 def is_kept(tip):
-    """Is this one of the steps that the owner has kept as they are?"""
-    return bool(tip and waiting()) and (guard.git("rev-parse", "--verify", "--quiet", tip) or "").strip() in waiting()
+    """Is this one of the steps that the owner has kept as they are, or a repair?"""
+    return bool(tip and waiting()) and (guard.git("rev-parse", "--verify", "--quiet", tip) or "").strip() in waiting() or is_repair(tip)
 
 
 def between(rel, before, after, known=None):

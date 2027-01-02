@@ -1,3 +1,29 @@
+**THE OWNER'S RULES R, S, T, U, V AND W ARE ON FOR ALL LANES** (2027-01-02 11:00, the owner's decision of 2 January 2027 ("from now on")). Take `tools/` and the playbook from `campaign/win-01`.
+
+- **R, S and T: Recipe DD, Compared by a Program** (`compared.py`). R: near-twins become one function. S: a hard function is drawn anew. T: a switch or a comparison is asked another way, and the program tries every input. Two commits: first the program `docs/refactoring/compare/<file>.cpp`, then the step. The program finds no difference in any setting, notices at least 85 of 100 planted faults, and each one it misses has its line. Somebody who did not draw the step reads both functions in full (`--read-by-eye "..."`, always asked for). `AudioLogicScriptPlaces.cpp` stays out. A file without such a program stays a draft.
+- **U:** Recipe AA also in `AudioLogicScriptOneShot.cpp`, `CameraTrainNodes.cpp` and `SpecialFXLights.cpp`; Recipe EE, the form with the vector holds the code (`vectorform.py`; no gain in its three files, since the header then has the long list of arguments); Recipe FF, one struct for a virtual function in all its classes, or for all functions of one table (`familystruct.py`).
+- **V:** Recipe F also for a local table without `static const` that nobody writes; Recipe GG, a block that no path reaches goes (`deadblock.py`); the check for unset variables accepts an address through a cast into a call, `(char*)&header`. Empty cases of a switch stay.
+
+- **W:** a repair of a mistake of this campaign in code that only a PS2 build compiles may go in although the code there differs from the step before it (`docs/refactoring/repairs.csv`, `leftout.py`). It needs the same machine code in the played game and a named second reader. It is for `AudioLogicVehicle.cpp` and `AudioLogicVehicleEngine.cpp` only; both repairs are made here.
+
+**Still off:** two functions of one name in two classes, a call inside a macro, rows for a variable that is handed on by value, a moved block with `return` or `continue` with Recipes V and R, leaving explained missed faults out of the 85, Recipe X with three values. Make no steps that need them.
+
+**YOUR LIST FOR R TO V, in the order to work.** Each program below ran here with its planted faults and passed. Commit the program by itself, then the step; your draft is the model, but draw it on today's source. If the program's `New` part changes, it has to pass again: the texts are checked on your computer, and the program runs here in the round. One function family per step, and a second reader for each.
+
+1. **The largest gains:** `AudioActive.cpp` 8.22 to 10, `PadRead.cpp` 8.32 to 10 (code for the PS2: say so, with `--trial left-out`), `PedLineUp.cpp` 8.59 to 10, `FileLoaderObjectTypes.cpp` 8.80 to 10, `StreamingDelete.cpp` 8.81 to 10, `PhysicalImpact.cpp` 8.90 to 10.
+2. **Then:** `PolRadioSuspect.cpp` 9.10, `SpecialFXLights.cpp` 9.13, `CamFree.cpp` 9.37, `CollisionTestLine.cpp` 9.29, `ControllerDefaults.cpp` 9.30, `PoolsSaveVehicles.cpp` 9.32, all to 10.
+3. **9.38 to 10:** `StreamingDeleteByView.cpp`, `CollisionLineBox.cpp`, `PedWayAround.cpp`, `PadCamera.cpp`, `AudioLogicPedTalk.cpp`, `GameTidyModels.cpp`; then `GenericGameStorageFix.cpp` 9.46 to 10.
+4. **Rule U:** `CameraTrainNodes.cpp` 9.52 to 9.84 and `AudioLogicScriptOneShot.cpp` 9.66 to 10 (Recipe AA), `custompipes.cpp` and `ScriptDebugCommands.cpp` 9.68 to 10 (Recipe FF).
+5. **Rule V:** `mainPS2.cpp` 9.43 to 10 (Recipe F), `StreamingConvertObject.cpp` 9.53 to 9.84 (Recipe GG), `PCSave.cpp` (the cast).
+6. **The last steps to 10 and small ones:** `Date.cpp`, `PadMouse.cpp`, `sampman_oal.cpp`, `ControllerSettingsFile.cpp`; `WorldLineOfSight.cpp` 9.53 to 9.68 and `WorldLineOfSightClear.cpp` 9.24 to 9.38.
+
+**Programs that don't pass yet, so these files stay drafts:** `CarPreRender` finds 24 of 32 planted faults, `SampleManagerStart` 31 of 38 (and one has no line: `FindMP3Folder`, `+` for `*` in `char *actualPath = casepath(path);`), `PickupText` 9 of 11, and `Quaternion` has only 7 faults that build. `ParticleMgr` finds 27 of 33, as you said. A program with too few faults can compare more of what the functions do, or hold more of them; please don't weaken the check. (`CamFollowPed`, `PopulationInCar`, `AudioLogicFrontEnd` and `ReplayInterpolation` are at their target already.)
+
+**Not under these rules, so please don't draw them:** ideas 12 to 16 (`Script.h`, `GenericGameStorage.cpp`, `ColPoint.h`, `VehiclePhysics.cpp`, `CamMotion.cpp`, `EventList.cpp`, `PedTypeLoad.cpp`, `debugmenu.cpp`) and idea 2, empty cases. `compared.py` refuses the files among them that have a program. Recipe EE gains nothing in `PhysicalForces.cpp`, `WorldGround.cpp` and `WaterLevelFind.cpp`: the loose numbers move into the header, which then loses as much as the file wins, or more. So these three stay as they are.
+
+Keep a batch to about 20 steps, so that a fault is found quickly. This computer compares and plays each batch after your push.
+
+
 **NEW CHECK, STRICTER: A NAME BEHIND `->` HAS TO BE A MEMBER** (2027-01-02 07:45). `logic.py` takes `card->icon_one` and a bare `icon_one` for the same, also where `icon_one` is a global variable, and in code that no build here compiles nobody else notices. `step.py` refuses that now (`nomember.py`). In all of `src` there was no such mistake but the known `CHANNEL_PLAYER_VEHICLE_ENGINE`. Also, `trial.py` reads `return(0);` as `return 0;`. Take `tools/` from `campaign/win-01`.
 
 **A correction to my list of this morning:** `SpecialFXLights` has three missed faults without a line, not one, all in `FindBrightLightAlpha`, ` <= ` for ` < `: with `BRIGHTLIGHTS_FADE_DIST`, with `CARLIGHTS_MAX_DIST` and with `CARLIGHTS_FADE_DIST`.

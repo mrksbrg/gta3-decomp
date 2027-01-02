@@ -54,6 +54,24 @@ class Lines(unittest.TestCase):
 class Steps(unittest.TestCase):
     OLD = "void\nF(int a)\n{\n\tMove(a);\n#ifdef OFF\n\tTurn(a);\n#endif\n\tStop(a);\n}\n"
 
+    def test_repairs(self):
+        """Rule W: a named repair of one of the two files may differ where nothing is compiled; no other file, no row without a reader, no other evidence than the same machine code"""
+        import tempfile
+        import unproven
+        f = "src/audio/AudioLogicVehicle.cpp"
+        good = "c1,a1,%s,a second reader" % f
+        for row, files, fine in ((good, f, True), (good, f + "\nsrc/core/a.cpp", False), (good.replace("c1", "c2"), f, False), ("c1,,%s,a second reader" % f, f, False),
+                                 ("c1,a1,%s," % f, f, False), ("c1,a1,src/core/a.cpp,a second reader", "src/core/a.cpp", False)):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "r.csv")
+                with open(path, "w", encoding="utf-8") as h:
+                    h.write("commit,repairs,file,read\n" + row + "\n")
+                with mock.patch.object(leftout, "REPAIRS", path), mock.patch.object(leftout, "waiting", lambda: {}), \
+                        mock.patch.object(leftout.guard, "git", lambda *a: "c1\n" if a[0] == "rev-parse" else files):
+                    self.assertEqual((leftout.is_repair("new"), leftout.is_kept("new")), (fine, fine), row)
+                    if fine:
+                        self.assertIn("only with the same machine code", unproven.judge([f], "old", "new")[0][0])
+
     def of(self, new, old=OLD, tip="new", waiting=()):
         with mock.patch.object(leftout, "table", lambda: KNOWN), mock.patch.object(leftout, "waiting", lambda: dict.fromkeys(waiting)), \
                 mock.patch.object(replayed, "show", lambda c, f: old), mock.patch.object(splits, "text_of", lambda f, t: new), \

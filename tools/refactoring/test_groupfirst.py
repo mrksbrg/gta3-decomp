@@ -80,7 +80,8 @@ class GroupFirst(unittest.TestCase):
 
     def test_only_these_files(self):
         self.assertEqual({"src/control/CarCtrlChooseModel.cpp", "src/core/ControllerTextKeyboard.cpp", "src/skel/events.cpp",
-                          "src/peds/PlayerProcessStates.cpp", "src/peds/PedSetEntityObjective.cpp", "src/core/CameraCutscene.cpp"}, self.files)
+                          "src/peds/PlayerProcessStates.cpp", "src/peds/PedSetEntityObjective.cpp", "src/core/CameraCutscene.cpp",
+                          "src/audio/AudioLogicScriptOneShot.cpp", "src/core/CameraTrainNodes.cpp", "src/renderer/SpecialFXLights.cpp"}, self.files)
         self.assertEqual("", self.said(OLD, NEW))
         self.assertIn("is for", self.said(OLD, NEW, "src/core/b.cpp"))
 
