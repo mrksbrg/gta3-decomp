@@ -634,12 +634,12 @@ IsWheelButton(int ZoomInButton, int ZoomOutButton)
 }
 
 static void
-TurnSniperView(CCam *cam, float LookLeftRight, float LookUpDown)
+TurnSniperView(CCam *cam, const LookOfStick &look)
 {
-	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
-	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	float xdir = look.LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = look.LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(look.LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(look.LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 }
 
 static void
@@ -774,7 +774,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	}else
 #endif
 	{
-		TurnSniperView(this, LookLeftRight, LookUpDown);
+		TurnSniperView(this, { LookLeftRight, LookUpDown });
 	}
 	LimitSniperAngles(this);
 
