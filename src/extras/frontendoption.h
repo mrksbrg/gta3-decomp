@@ -107,7 +107,22 @@ void FrontendOptionAddBuiltinAction(const char* gxtKey, int action, int targetMe
 void FrontendOptionAddSelect(const char* gxtKey, const FrontendSelectChoice &choice, const FrontendSavedValue &saved, bool disableIfGameLoaded = false);
 void FrontendOptionAddDynamic(const char* gxtKey, DrawFunc rightTextDrawFunc, const FrontendSavedValue &saved, ButtonPressFunc buttonPressFunc);
 
-uint8 FrontendScreenAdd(const char* gxtKey, eMenuSprites sprite, int prevPage, int columnWidth, int headerHeight, int lineHeight, int8 font, float fontScaleX, float fontScaleY, int8 alignment, bool showLeftRightHelper, ReturnPrevPageFunc returnPrevPageFunc = nil);
+// What a new screen looks like, and where it leads back to
+struct FrontendScreenLook
+{
+	eMenuSprites sprite;
+	int prevPage;
+	int columnWidth;
+	int headerHeight;
+	int lineHeight;
+	int8 font;
+	float fontScaleX;
+	float fontScaleY;
+	int8 alignment;
+	bool showLeftRightHelper;
+};
+
+uint8 FrontendScreenAdd(const char* gxtKey, const FrontendScreenLook &look, ReturnPrevPageFunc returnPrevPageFunc = nil);
 #endif
 
 #endif // __GTA_FRONTENDOPTION_H__

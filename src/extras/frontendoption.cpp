@@ -161,21 +161,20 @@ void FrontendOptionAddDynamic(const char* gxtKey, DrawFunc drawFunc, const Front
 	option.m_CFODynamic->save = saved.saveKey;
 }
 
-uint8 FrontendScreenAdd(const char* gxtKey, eMenuSprites sprite, int prevPage, int columnWidth, int headerHeight, int lineHeight,
-	int8 font, float fontScaleX, float fontScaleY, int8 alignment, bool showLeftRightHelper, ReturnPrevPageFunc returnPrevPageFunc) {
+uint8 FrontendScreenAdd(const char* gxtKey, const FrontendScreenLook &look, ReturnPrevPageFunc returnPrevPageFunc) {
 
-	uint8 screenOrder = RegisterNewScreen(gxtKey, prevPage, returnPrevPageFunc);
+	uint8 screenOrder = RegisterNewScreen(gxtKey, look.prevPage, returnPrevPageFunc);
 
 	CCustomScreenLayout *screen = new CCustomScreenLayout();
 	aScreens[screenOrder].layout = screen;
-	screen->sprite = sprite;
-	screen->columnWidth = columnWidth;
-	screen->headerHeight = headerHeight;
-	screen->lineHeight = lineHeight;
-	screen->font = font;
-	screen->fontScaleX = fontScaleX;
-	screen->fontScaleY = fontScaleY;
-	screen->alignment = alignment;
+	screen->sprite = look.sprite;
+	screen->columnWidth = look.columnWidth;
+	screen->headerHeight = look.headerHeight;
+	screen->lineHeight = look.lineHeight;
+	screen->font = look.font;
+	screen->fontScaleX = look.fontScaleX;
+	screen->fontScaleY = look.fontScaleY;
+	screen->alignment = look.alignment;
 
 	return screenOrder;
 }
