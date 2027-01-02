@@ -729,6 +729,17 @@ RaiseTargetWithPedClose(CCam *cam, CVector &TargetCoors)
 		TargetCoors.z += cam->m_fRoadOffSet;
 }
 
+static void
+FindAngleBehindPlayer(CCam *cam, CVector &TargetCoors, float TargetOrientation, float CenterDist, float LateralDist, float RealGroundDist, float BetaOffsetGoingBehind, float AngleToGoToSpeed, float &AngleToGoTo)
+{
+	float OriginalBeta = TurnBetaBehindPlayer(cam, TargetCoors, TargetOrientation);
+
+	FindClearAngleBehind(cam, TargetCoors, { CenterDist, LateralDist, RealGroundDist, BetaOffsetGoingBehind, AngleToGoToSpeed }, AngleToGoTo);
+
+	TargetCoors.z += 0.1f;
+	cam->Beta = OriginalBeta;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -795,12 +806,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		// Center cam behind player
 
 		GoingBehind = true;
-		float OriginalBeta = TurnBetaBehindPlayer(this, TargetCoors, TargetOrientation);
-
-		FindClearAngleBehind(this, TargetCoors, { CenterDist, LateralDist, RealGroundDist, BetaOffsetGoingBehind, AngleToGoToSpeed }, AngleToGoTo);
-
-		TargetCoors.z += 0.1f;
-		Beta = OriginalBeta;
+		FindAngleBehindPlayer(this, TargetCoors, TargetOrientation, CenterDist, LateralDist, RealGroundDist, BetaOffsetGoingBehind, AngleToGoToSpeed, AngleToGoTo);
 
 		KeepOrPickSide(this, { AngleToGoTo, TargetOrientation }, FixedTargetOrientation, PickedASide);
 	}else{
