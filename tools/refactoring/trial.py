@@ -302,21 +302,28 @@ def own_variables(block, was, now):
     return (block, "the function may still need %s after the call" % odd[0]) if odd else (rest.strip(), "")
 
 
+def unbracketed(text):
+    """`return(0);` as `return 0;`: brackets around one constant say nothing"""
+    return re.sub(r"\breturn\s*\(\s*(%s)\s*\)\s*;" % CONSTANT, r"return \1;", text)
+
+
 def uncovered(head, body, calls, known=None):
     """The block has to move word by word, with one constant for every `return` in it. A static helper of a member function may
     write `p->m_x` for its `m_x`, p being a pointer to the same class that it gets for `this`: through(). It may write `CClass::x`
     for a static member `x`: unqualified(). `calls`: caller, its old text, the call."""
+    body = unbracketed(body)
     values = [v.strip() for v in re.findall(r"\breturn\b([^;]*);", body)]
     if len(calls) != 1:
         return "it is called %d times: only a block that moves has one call" % len(calls)
     caller, was, m = calls[0]
-    value = m.group(3).strip()
+    value = unbracketed("return %s;" % m.group(3))[6:-1].strip()
     if m.group(1) or not re.match(r"\s*(static\s+)?bool\b", head) or not re.search(r"\breturn\s+false\s*;\s*$", body) or set(values[:-1]) != {"true"}:
         return "it has to return true where the block returned and false at its end, and the call reads if(Helper(...)) return <constant>;"
     if value and not re.match(CONSTANT + "$", value):
         return "the call returns `%s`, which is no constant" % value
     if was is None:
         return "%s, which calls it, is new" % caller
+    was = unbracketed(was)
     block = tokens(re.sub(r"\breturn\s+true\s*;", "return %s;" % value, body[:body.rindex("return")]))
     if OWN_VARIABLES and OWN.match(block + " ") and " " + block + " " not in " " + tokens(was) + " ":
         block, why = own_variables(block, tokens(was), (tokens(m.string[:m.start()]), tokens(m.string[m.end():])))

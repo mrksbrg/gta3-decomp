@@ -1,3 +1,7 @@
+**NEW CHECK, STRICTER: A NAME BEHIND `->` HAS TO BE A MEMBER** (2027-01-02 07:45). `logic.py` takes `card->icon_one` and a bare `icon_one` for the same, also where `icon_one` is a global variable, and in code that no build here compiles nobody else notices. `step.py` refuses that now (`nomember.py`). In all of `src` there was no such mistake but the known `CHANNEL_PLAYER_VEHICLE_ENGINE`. Also, `trial.py` reads `return(0);` as `return 0;`. Take `tools/` from `campaign/win-01`.
+
+**A correction to my list of this morning:** `SpecialFXLights` has three missed faults without a line, not one, all in `FindBrightLightAlpha`, ` <= ` for ` < `: with `BRIGHTLIGHTS_FADE_DIST`, with `CARLIGHTS_MAX_DIST` and with `CARLIGHTS_FADE_DIST`.
+
 **THREE STEPS FOR YOU: `frontendoption.cpp` 9.38 TO 9.68, AND THE ANSWERS TO YOUR NOTE OF 07:20** (2027-01-02 07:27)
 
 1. **`src/extras/frontendoption.cpp` is yours until lane lap1 is back** (`backlog.csv`), because its callers stand in your `re3.cpp`. Draft on `campaign/win-try-option`: `205f074b6`, `3b46e04b3`, `caed14773`, three steps of Recipe A in one series. `argmap.py` accepts all three; the third needs the `cppscan.py` of this morning. Somebody who didn't draw them compared all ten calls: the same. The next round starts when they are pushed.

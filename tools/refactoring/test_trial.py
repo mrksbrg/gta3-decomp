@@ -171,6 +171,15 @@ class Returns(unittest.TestCase):
         old = OLD.replace("return;", "return 1;", 1).replace("return;", "return 2;", 1)
         self.assertIn("word by word", self.why(old, NEW.replace("\t\treturn;", "\t\treturn 1;")))
 
+    def test_brackets_around_a_constant(self):
+        old, new = (t.replace("\t\treturn;", "\t\treturn(0);") for t in (OLD, NEW))
+        self.assertNotEqual(old, OLD)
+        self.assertEqual(self.why(old, new), "")
+        self.assertEqual(self.why(old, new.replace("return(0);", "return 0;")), "")
+        for other in ("return(1);", "return 1;", "return;", "return(n);", "return(0) + 1;"):
+            self.assertTrue(self.why(old, new.replace("return(0);", other)), other)
+        self.assertTrue(self.why(old.replace("return(0);", "return(n);"), new), "a variable is no constant")
+
     def test_a_call_that_forgets_the_return_is_no_such_step(self):
         self.assertIsNone(self.why(OLD, NEW.replace("if(Helper(this, n, k))\n\t\treturn;", "Helper(this, n, k);")))
 
