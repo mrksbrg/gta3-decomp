@@ -958,3 +958,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,FF,PrintInput,src/control/ScriptDebugCommands.cpp,refused,19.44.35215,d06a7ceb3560,src/control/ScriptDebugCommands.cpp:1189 is outside functions and no plain declaration: struct tShownValue
 2027-01-02,,DD,cAudioManager::GetFBITalkSfx,src/audio/AudioLogicPedTalk.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/AudioLogicPedTalk.cpp:98 is outside functions and no plain declaration: struct tPoliceSamples
 2027-01-02,,DD,cAudioManager::GetFBITalkSfx,src/audio/AudioLogicPedTalk.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/AudioLogicPedTalk.cpp:98 is outside functions and no plain declaration: struct tPoliceSamples
+2027-01-02,,E,C_PcSave::PopulateSlotInfo,src/save/PCSave.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/save/PCSave.cpp: ??_C@_0BA@DALNKFMP@SetSlotSaveDate@ is new; ??_C@_0BL@GKMDHGDL@C_PcSave?3?3PopulateSlotInfo@ is gone; C_PcSave::PopulateSlotInfo differs
