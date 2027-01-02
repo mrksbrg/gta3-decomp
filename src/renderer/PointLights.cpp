@@ -226,7 +226,7 @@ RenderFogInBeam(const CRegisteredPointLight &light, float fogginess, int16 xi, i
 				(uint8)(light.red * intensity), (uint8)(light.green * intensity),
 				(uint8)(light.blue * intensity), (int16)intensity, 255
 			},
-			1/spriteCoors.z, rotation);
+			{ 1/spriteCoors.z, rotation });
 	}
 }
 
@@ -277,7 +277,7 @@ RenderFogNearLight(const CRegisteredPointLight &light, float fogginess, int16 xi
 				(uint8)(light.red * intensity), (uint8)(light.green * intensity),
 				(uint8)(light.blue * intensity), (int16)intensity, 255
 			},
-			1/spriteCoors.z, rotation);
+			{ 1/spriteCoors.z, rotation });
 	}
 }
 
