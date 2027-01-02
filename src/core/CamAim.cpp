@@ -34,13 +34,20 @@ FindAimTestPoint(CCam *cam, CVector &TestPoint)
 	TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
 }
 
-static void
-TurnAimWithStick(CCam *cam, float LookLeftRight, float LookUpDown)
+// How far the stick turns the view
+struct LookOfStick
 {
-	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
-	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	float LookLeftRight;
+	float LookUpDown;
+};
+
+static void
+TurnAimWithStick(CCam *cam, const LookOfStick &look)
+{
+	float xdir = look.LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = look.LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(look.LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(look.LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 }
 
 static void
@@ -184,7 +191,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	}else
 #endif
 	{
-		TurnAimWithStick(this, LookLeftRight, LookUpDown);
+		TurnAimWithStick(this, { LookLeftRight, LookUpDown });
 	}
 	LimitRocketAim(this);
 
