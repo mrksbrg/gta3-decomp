@@ -157,6 +157,17 @@ StopsAtGround(CParticle *particle, tParticleSystemData *psystem, const FallOfPar
 	return false;
 }
 
+static bool
+LosesColor(CParticle *particle, tParticleSystemData *psystem, bool &bRemoveParticle)
+{
+	FadeParticleToBlack(particle, psystem);
+
+	if ( FadesAway(particle, psystem, bRemoveParticle) )
+		return true;
+
+	return false;
+}
+
 // How much slower things get in this frame, and the color of what a shell leaves behind
 struct FrameOfParticles
 {
@@ -190,9 +201,7 @@ UpdateParticle(CParticle *particle, tParticleSystemData *psystem, const FrameOfP
 			return;
 	}
 
-	FadeParticleToBlack(particle, psystem);
-
-	if ( FadesAway(particle, psystem, bRemoveParticle) )
+	if ( LosesColor(particle, psystem, bRemoveParticle) )
 		return;
 	AnimateParticle(particle, psystem);
 	
