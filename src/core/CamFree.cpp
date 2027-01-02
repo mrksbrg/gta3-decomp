@@ -284,6 +284,20 @@ ReadCarCamMovement(CCam *cam, CPad *pad, CVehicle *car, const tCarCamInput &inpu
 	return correctAlpha;
 }
 
+static float
+AddAlphaSpeed(CCam *cam, const CarCamMovement &movement, float alphaSpeedFromStickY, float targetAlphaBlendAmount)
+{
+	float alphaWithSpeedAccounted;
+	if (movement.byMouse) {
+		alphaWithSpeedAccounted = alphaSpeedFromStickY + movement.targetAlpha;
+			cam->Alpha += alphaSpeedFromStickY;
+	} else {
+		alphaWithSpeedAccounted = CTimer::GetTimeStep() * cam->AlphaSpeed + movement.targetAlpha;
+		cam->Alpha += targetAlphaBlendAmount;
+	}
+	return alphaWithSpeedAccounted;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -433,14 +447,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	UpdateCarAlphaSpeed(this, alphaSpeedFromStickY, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
-		float alphaWithSpeedAccounted;
-		if (movement.byMouse) {
-			alphaWithSpeedAccounted = alphaSpeedFromStickY + movement.targetAlpha;
-				Alpha += alphaSpeedFromStickY;
-		} else {
-			alphaWithSpeedAccounted = CTimer::GetTimeStep() * AlphaSpeed + movement.targetAlpha;
-			Alpha += targetAlphaBlendAmount;
-		}
+	float alphaWithSpeedAccounted = AddAlphaSpeed(this, movement, alphaSpeedFromStickY, targetAlphaBlendAmount);
 
 	LimitCarCamAlpha(this, -CARCAM_SET[camSetArrPos][14], maxAlphaAllowed);
 
