@@ -138,17 +138,25 @@ IsNameOfSlot(const char *entryname, int32 slot)
 	return !strncmp(slotname, entryname, 1);
 }
 
-static void
-ShowIfNamed(CMemoryCard *card, int32 slot, int32 entry, const char *entryname, bool &bFound)
+// A file in the table of the card, and the slot it may belong to
+struct CSaveOnCard
 {
-	if ( IsNameOfSlot(entryname, slot) )
+	int32 slot;
+	int32 entry;
+	const char *entryname;
+};
+
+static void
+ShowIfNamed(CMemoryCard *card, const CSaveOnCard &save, bool &bFound)
+{
+	if ( IsNameOfSlot(save.entryname, save.slot) )
 	{
 		bFound = true;
 
-		card->Slots[slot] = CMemoryCard::SLOT_PRESENT;							
-		AsciiToUnicode(entryname, card->SlotFileName[slot]);
+		card->Slots[save.slot] = CMemoryCard::SLOT_PRESENT;							
+		AsciiToUnicode(save.entryname, card->SlotFileName[save.slot]);
 		
-		SetSaveDate(card, slot, entry);
+		SetSaveDate(card, save.slot, save.entry);
 	}
 }
 
@@ -164,7 +172,7 @@ ShowSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
 	for ( int32 i = 0; i < ARRAY_SIZE(card->Cards[cardID].table) && !bFound; i++ )
 #endif
 	{
-		ShowIfNamed(card, slot, entry, entryname, bFound);
+		ShowIfNamed(card, { slot, entry, entryname }, bFound);
 	}
 }
 
