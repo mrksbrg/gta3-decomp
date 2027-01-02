@@ -2,12 +2,12 @@
 // settings: GTA_PC_CONTROLS, INVERT_LOOK_FOR_PAD
 // not compared under: FREE_CAM, without it the file holds none of these functions
 // drawn: src/core/CamFree.cpp a8da82ee6 c61c88f1e
-// missed: CamFree.cpp:673 `2` -> `3` return isHeli ? 2 : 0;, isHeli is always false
-// missed: CamFree.cpp:698 `TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;` -> `nothing` TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;, isHeli is always false
-// missed: CamFree.cpp:865 `history.m_nCurrentHistoryPoints = 0;` -> `nothing` history.m_nCurrentHistoryPoints = 0;, nobody reads it
-// missed: CamFree.cpp:873 `history.m_aTargetHistoryPosThree = history.m_aTargetHistoryP` -> `nothing` history.m_aTargetHistoryPosThree = history.m_aTargetHistoryPosOne;, nobody reads it
-// missed: CamFree.cpp:865 `0` -> `1` history.m_nCurrentHistoryPoints = 0;, nobody reads it
-// missed: CamFree.cpp:698 `0.6f` -> `1.1f` TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;, isHeli is always false
+// missed: CamFree.cpp:675 `2` -> `3` return isHeli ? 2 : 0;, isHeli is always false
+// missed: CamFree.cpp:700 `TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;` -> `nothing` TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;, isHeli is always false
+// missed: CamFree.cpp:867 `history.m_nCurrentHistoryPoints = 0;` -> `nothing` history.m_nCurrentHistoryPoints = 0;, nobody reads it
+// missed: CamFree.cpp:875 `history.m_aTargetHistoryPosThree = history.m_aTargetHistoryP` -> `nothing` history.m_aTargetHistoryPosThree = history.m_aTargetHistoryPosOne;, nobody reads it
+// missed: CamFree.cpp:867 `0` -> `1` history.m_nCurrentHistoryPoints = 0;, nobody reads it
+// missed: CamFree.cpp:700 `0.6f` -> `1.1f` TargetCoors += 0.6f * car->GetUp() * roof.colMaxZ;, isHeli is always false
 // missed: IsCamAimedAboveRoof: `!=` for `==` in `return !isHeli || car->GetStatus() == STATUS_PLAYER_REMOTE;`, isHeli is always false
 // missed: KeepDistToMovingCar: ` <= ` for ` < ` in `if (carPosChange < newDistance && newDistance > minDistForThisCar) {`, with equal numbers both ways give the same
 #include <cmath>
@@ -29,6 +29,8 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32;
 const float PI=3.14159265f;
 #define DEGTORAD(x) ((x) * PI / 180.0f)
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
+float v_[3]; // one after the other: a compiler may choose the order of arguments
+#define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);}
 struct CVector{float x,y,z;CVector(){}CVector(float a,float b,float c):x(a),y(b),z(c){}float Magnitude()const{return sqrtf(x*x+y*y+z*z);}void Normalise(){float m=Magnitude();if(m>0){x/=m;y/=m;z/=m;}else x=1;}CVector&operator+=(const CVector&b){x+=b.x;y+=b.y;z+=b.z;return*this;}};
 CVector operator*(float s,const CVector&v){return CVector(s*v.x,s*v.y,s*v.z);} CVector operator*(const CVector&v,float s){return s*v;} CVector operator+(const CVector&a,const CVector&b){return CVector(a.x+b.x,a.y+b.y,a.z+b.z);} CVector operator-(const CVector&a,const CVector&b){return CVector(a.x-b.x,a.y-b.y,a.z-b.z);} void V(const CVector&v){F(v.x);F(v.y);F(v.z);}
@@ -993,7 +995,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 // END OF NEW
 float r(float s){return((int)R(2001)-1000)*.001f*s;} template<class C>void look(C&c,const CVector&at,float to,std::vector<uint32>&l,Cam0&t){TheCamera=t;lg=&l;l.clear();c.Process_FollowCar_SA(at,to,0,0);c.log();t=TheCamera;}
 int main(){const int n=100000;std::vector<uint32>a,b;static Old::CCam o;static New::CCam w;CamData d;memset((void*)&d,0,sizeof d);d.CamTargetEntity=&it;d.FOV=70;Cam0 t={1,.003f,false,false,false};
- for(int k=0;k<n;k++){salt=sd;it.veh=R(40)!=0;it.model=R(4)==0?MI_DODO:R(4)==0?MI_FIRETRUCK:90;it.status=R(4)?0:STATUS_PLAYER_REMOTE;it.up=CVector(r(1),r(1),r(1));it.m_vecMoveSpeed=CVector(r(1),r(1),r(1));it.col.boundingBox.min=CVector(-1,r(4),-1);it.col.boundingBox.max=CVector(1,3,r(2));it.car=R(5)!=0;it.m_nWheelsOnGround=R(5);
+ for(int k=0;k<n;k++){salt=sd;it.veh=R(40)!=0;it.model=R(4)==0?MI_DODO:R(4)==0?MI_FIRETRUCK:90;it.status=R(4)?0:STATUS_PLAYER_REMOTE;it.up=VEC(r(1),r(1),r(1));it.m_vecMoveSpeed=VEC(r(1),r(1),r(1));it.col.boundingBox.min=CVector(-1,r(4),-1);it.col.boundingBox.max=CVector(1,3,r(2));it.car=R(5)!=0;it.m_nWheelsOnGround=R(5);
   pad0={r(128),r(128),r(9),r(9)};CPad::bInvertLook4Pad=R(2);step=R(3)?1:R(60)*.1f;if(R(4)==0)t.CarZoomValueSmooth=r(3);if(R(6)==0)t.m_fMouseAccelHorzntl=r(.01f);if(R(20)==0)t.m_bJustCameOutOfGarage=R(2);if(R(5)==0)t.m_bCamDirectlyBehind=R(2);if(R(5)==0)t.m_bCamDirectlyInFront=R(2);d.DirectionWasLooking=R(3)?LOOKING_FORWARD:R(3);
-  static_cast<CamData&>(o)=d;static_cast<CamData&>(w)=d;CVector at(r(5),r(5),r(5));float to=r(3);Cam0 s=t,u=t;look(o,at,to,a,s);look(w,at,to,b,u);if(a!=b){size_t i=0;while(i<a.size()&&i<b.size()&&a[i]==b[i])i++;printf("differs at picture %d, entry %zu\n",k,i);return 1;}d=o;t=s;if(!(fabsf(d.Alpha)<9&&fabsf(d.Beta)<9))d.Alpha=d.Beta=0;if(!(fabsf(d.AlphaSpeed)<9&&fabsf(d.BetaSpeed)<9))d.AlphaSpeed=d.BetaSpeed=0;}
+  static_cast<CamData&>(o)=d;static_cast<CamData&>(w)=d;CVector at=VEC(r(5),r(5),r(5));float to=r(3);Cam0 s=t,u=t;look(o,at,to,a,s);look(w,at,to,b,u);if(a!=b){size_t i=0;while(i<a.size()&&i<b.size()&&a[i]==b[i])i++;printf("differs at picture %d, entry %zu\n",k,i);return 1;}d=o;t=s;if(!(fabsf(d.Alpha)<9&&fabsf(d.Beta)<9))d.Alpha=d.Beta=0;if(!(fabsf(d.AlphaSpeed)<9&&fabsf(d.BetaSpeed)<9))d.AlphaSpeed=d.BetaSpeed=0;}
  printf("same: %d pictures\n",n);}

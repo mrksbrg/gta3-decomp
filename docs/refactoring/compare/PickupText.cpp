@@ -333,6 +333,6 @@ CPickups::RenderPickUpText()
 }
 }
 // END OF NEW
-int main(){const int n=100000;int16 had;for(int k=0;k<n;k++){N_=R(NUMPICKUPMESSAGES+1);for(int i=0;i<N_;i++){tPickupMessage&m=M_[i];m.m_pos.x=R(640);m.m_pos.y=R(480);m.m_weaponType=(eWeaponType)R(14);m.m_dist.x=R(9)==0?100:R(200);m.m_dist.y=R(9)==0?100:R(200);m.m_color=CRGBA(R(256),R(256),R(256),R(256));m.m_bOutOfStock=R(3)==0;m.m_quantity=R(3)?R(44):R(2)?0:R(256);
+int main(){const int n=100000;int16 had;for(int k=0;k<n;k++){N_=R(NUMPICKUPMESSAGES+1);for(int i=0;i<N_;i++){tPickupMessage&m=M_[i];m.m_pos.x=R(640);m.m_pos.y=R(480);m.m_weaponType=(eWeaponType)R(14);m.m_dist.x=R(9)==0?100:R(200);m.m_dist.y=R(9)==0?100:R(200);{uint8 c[4];for(uint8&x:c)x=R(256);m.m_color=CRGBA(c[0],c[1],c[2],c[3]);}m.m_bOutOfStock=R(3)==0;m.m_quantity=R(3)?R(44):R(2)?0:R(256);
  if(i==0&&(m.m_quantity>39||(m.m_quantity==0&&m.m_weaponType==13)))m.m_quantity=k%39+1;} // the first message has to find a text: without one the old code reads an unset value, too
  had=N_;std::vector<uint32>a,b;gString[0]=0;gUString[0]=0;lg=&a;Old::CPickups::RenderPickUpText();S(gString);L(N_);N_=had;gString[0]=0;gUString[0]=0;lg=&b;New::CPickups::RenderPickUpText();S(gString);L(N_);if(a!=b){printf("differs at try %d\n",k);return 1;}}printf("same: %d screens\n",n);}

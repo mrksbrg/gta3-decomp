@@ -1091,14 +1091,16 @@ cAudioManager::ComputeEmittingVolume(uint8 emittingVolume, float maxDistance, fl
 }
 // END OF NEW
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
-void snd(tSound&s){ static const int32 id[]={0,1,2,3,-5}; s.m_nEntityIndex=id[R(4)];s.m_nCounter=R(5)?R(2):255+R(3);s.m_nSampleIndex=R(8)?R(2)*50+R(2):NO_SAMPLE;s.m_nBankIndex=R(3);s.m_bIs2D=R(3)==0;s.m_nFrequency=R(9)?R(40000):R(30);s.m_nVolume=R(128);s.m_fDistance=R(100);s.m_nLoopCount=R(3);
+float v_[3]; // one after the other: a compiler may choose the order of arguments
+#define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
+void snd(tSound&s){ static const int32 id[]={0,1,2,3,-5}; s.m_nEntityIndex=id[R(4)];s.m_nCounter=R(5)?R(2):255+R(3);if(R(8)){int a=R(2)*50;s.m_nSampleIndex=a+R(2);}else s.m_nSampleIndex=NO_SAMPLE;s.m_nBankIndex=R(3);s.m_bIs2D=R(3)==0;s.m_nFrequency=R(9)?R(40000):R(30);s.m_nVolume=R(128);s.m_fDistance=R(100);s.m_nLoopCount=R(3);
 #ifndef GTA_PS2
  s.m_nLoopStart=R(99);s.m_nLoopEnd=R(99)-1;
 #endif
 #ifdef EXTERNAL_3D_SOUND
  s.m_nEmittingVolume=R(128);
 #endif
- s.m_fSpeedMultiplier=R(4);s.m_MaxDistance=R(200)+1;s.m_bStatic=R(4)==0;s.m_vecPos=CVector(R(90),R(90),R(90));s.m_bReverb=R(2);
+ s.m_fSpeedMultiplier=R(4);s.m_MaxDistance=R(200)+1;s.m_bStatic=R(4)==0;s.m_vecPos=VEC(R(90),R(90),R(90));s.m_bReverb=R(2);
 #ifdef AUDIO_REFLECTIONS
  s.m_nReflectionDelay=R(3);s.m_bReflections=R(2);
 #endif
@@ -1114,6 +1116,6 @@ template<class M> void run(State&st,int turns,std::vector<uint32>&l){lg=&l;M*m=n
  const uint8*p=(const uint8*)static_cast<State*>(m);for(size_t i=0;i+4<=sizeof(State);i+=4){uint32 v;memcpy(&v,p+i,4);L(v);}
  m->ClearActiveSamples();for(size_t i=0;i+4<=sizeof(State);i+=4){uint32 v;memcpy(&v,p+i,4);L(v);} delete m;}
 int main(){ const int n=60000; for(int k=0;k<n;k++){ static State st;memset((void*)&st,0,sizeof st);st.m_nActiveSamples=1+R(CH);st.m_bDoubleVolume=R(2);st.m_bIsPaused=R(4)==0;st.m_nActiveQueue=R(2);st.m_nTimeSpent=1+R(60);st.m_FrameCounter=R(9);
- for(int q=0;q<2;q++){st.m_nRequestedCount[q]=R(st.m_nActiveSamples+1);int o=R(CH);for(int i=0;i<CH;i++){st.m_aRequestedOrderList[q][i]=(i+o)%CH;snd(st.m_aRequestedQueue[q][i]);}} for(int i=0;i<CH;i++){if(R(2))snd(st.m_asActiveSamples[i]);else st.m_asActiveSamples[i]=st.m_aRequestedQueue[R(2)][R(CH)];if(R(3)==0)snd(st.m_asActiveSamples[i]);} for(int i=0;i<8;i++)st.m_asAudioEntities[i].m_bIsUsed=R(6)!=0;
+ for(int q=0;q<2;q++){st.m_nRequestedCount[q]=R(st.m_nActiveSamples+1);int o=R(CH);for(int i=0;i<CH;i++){st.m_aRequestedOrderList[q][i]=(i+o)%CH;snd(st.m_aRequestedQueue[q][i]);}} for(int i=0;i<CH;i++){if(R(2))snd(st.m_asActiveSamples[i]);else{int a=R(2),b=R(CH);st.m_asActiveSamples[i]=st.m_aRequestedQueue[a][b];}if(R(3)==0)snd(st.m_asActiveSamples[i]);} for(int i=0;i<8;i++)st.m_asAudioEntities[i].m_bIsUsed=R(6)!=0;
  CTimer::s=R(3)?1.0f:0.25f*(1+R(6)); uint32 u=R(64),r=R(4)?63:R(64); int t=1+R(3); static std::vector<uint32>a,b;a.clear();b.clear(); used=u;ready=r;run<Old::cAudioManager>(st,t,a);used=u;ready=r;run<New::cAudioManager>(st,t,b);
  if(a!=b){size_t i=0;while(i<a.size()&&i<b.size()&&a[i]==b[i])i++;printf("differs at try %d, entry %zu\n",k,i);return 1;}} printf("same: %d queues\n",n);}

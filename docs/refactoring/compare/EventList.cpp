@@ -1,7 +1,11 @@
 // The old and the new RegisterEvent side by side: long rows of events in a small list, and the whole list and every call compared
 // settings: SQUEEZE_PERFORMANCE
 // drawn: src/core/EventList.cpp c4e241ee7 7f8576277
-// missed: EventList.cpp:458 `<` -> `<=` for(i = 0; i < NUMEVENTS; i++), the caller only asks if the number is below NUMEVENTS
+// missed: EventList.cpp:463 `<` -> `<=` for(i = 0; i < NUMEVENTS; i++), the caller only asks if the number is below NUMEVENTS
+// missed: CEventList::TakeFreeEventSlot: ` <= ` for ` < ` in `for(i = ms_nFirstFreeSlotIndex; i < NUMEVENTS; i++)`, a slot behind the list counts as none, and only Update frees one, which sets the number back first
+// missed: FindSameEvent: ` <= ` for ` < ` in `for(i = 0; i < NUMEVENTS; i++)`, every answer behind the list counts as no event
+// missed: CEventList::Update: ` <= ` for ` < ` in `for(i = 0; i < NUMEVENTS; i++){`, the slot behind the list is not in it, and nothing that the program knows stands there
+// missed: CEventList::RegisterEvent: `+` for `*` in `gAccidentManager.ReportAccident((CPed*)source.entity);`, it does not build with SQUEEZE_PERFORMANCE, and without it nobody compiles this line
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -15,7 +19,8 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32; typedef i
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);} void S(const char*s){uint32 h=5;for(;*s;s++)h=h*33+*s;L(h);}
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
 typedef intptr_t intptr;
-enum{NUMEVENTS=16,MI_GANG01=10,MI_CRIMINAL02=20};struct CVector{float x,y,z;};struct CEntity{int id,model;CVector p;int GetModelIndex(){return model;}const CVector&GetPosition(){L(1);L(id);return p;}void RegisterReference(CEntity**p){L(2);L(id);L(p!=nil);}};struct CPed:CEntity{};struct CVehicle:CEntity{};struct CObject:CEntity{};CPed things[12];CPed*FindPlayerPed(){return&things[0];}uint32 now;struct CTimer{static uint32 GetTimeInMilliseconds(){return now;}};struct CPools{static int GetPedRef(CPed*p){L(3);return p->id;}static int GetVehicleRef(CVehicle*p){L(4);return p->id+50;}static int GetObjectRef(CObject*p){L(5);return p->id+90;}};struct Acc{void ReportAccident(CPed*p){L(6);L(p->id);}}gAccidentManager;
+enum{NUMEVENTS=16,MI_GANG01=10,MI_CRIMINAL02=20};int wrote;struct Num{float f;Num(float v=0):f(v){}Num&operator=(float v){f=v;wrote++;return*this;}operator float()const{return f;}}; // counts every write
+struct CVector{Num x,y,z;};struct CEntity{int id,model;CVector p;int GetModelIndex(){return model;}const CVector&GetPosition(){L(1);L(id);return p;}void RegisterReference(CEntity**p){L(2);L(id);L(p!=nil);}};struct CPed:CEntity{};struct CVehicle:CEntity{};struct CObject:CEntity{};CPed things[12];CPed*FindPlayerPed(){return&things[0];}uint32 now;struct CTimer{static uint32 GetTimeInMilliseconds(){return now;}};struct CPools{static int GetPedRef(CPed*p){L(3);return p->id;}static int GetVehicleRef(CVehicle*p){L(4);return p->id+50;}static int GetObjectRef(CObject*p){L(5);return p->id+90;}};struct Acc{void ReportAccident(CPed*p){L(6);L(p->id);}}gAccidentManager;
 #define debug(x)
 #define Error(x) L(7)
 namespace Old {
@@ -516,7 +521,7 @@ CEventList::RegisterEvent(eEventType type, const EventSource &source, CPed *crim
 }
 // END OF NEW
 void Old::CEventList::ReportCrimeForEvent(eEventType t,intptr_t e,bool c){L(8);L(t);L(((CEntity*)e)->id);L(c);}void New::CEventList::ReportCrimeForEvent(eEventType t,intptr_t e,bool c){L(8);L(t);L(((CEntity*)e)->id);L(c);}
-int main(){const int n=3000000;std::vector<uint32>a,b;for(int i=0;i<12;i++){things[i].id=i;things[i].model=R(30);things[i].p={(float)i,2,3};}lg=&a;Old::CEventList::Initialise();New::CEventList::Initialise();for(int k=0;k<n;k++){a.clear();b.clear();now+=R(300);int t=1+R(20),e=R(4);CPed*s=&things[R(12)],*c=R(4)?&things[R(3)]:nil;int d=R(5000);bool u=R(6)==0;
- lg=&a;Old::CEventList::RegisterEvent((Old::eEventType)t,(Old::eEventEntity)e,s,c,d);if(u)Old::CEventList::Update();for(auto&q:Old::gaEvent){L(q.type);L(q.entityType);L(q.entityRef);L(q.criminal?q.criminal->id:-1);F(q.posn.x);L(q.timeout);L(q.state);}
- lg=&b;New::CEventList::RegisterEvent((New::eEventType)t,{(New::eEventEntity)e,s},c,d);if(u)New::CEventList::Update();for(auto&q:New::gaEvent){L(q.type);L(q.entityType);L(q.entityRef);L(q.criminal?q.criminal->id:-1);F(q.posn.x);L(q.timeout);L(q.state);}
+int main(){const int n=1000000;std::vector<uint32>a,b;for(int i=0;i<12;i++){things[i].id=i;static const int edge[]={10,20,9,21};things[i].model=i<4?edge[i]:R(30);things[i].p={(float)i,2,3};}lg=&a;Old::CEventList::Initialise();New::CEventList::Initialise();for(int k=0;k<n;k++){a.clear();b.clear();now+=R(300);int t=1+R(20),e=R(4);CPed*s=&things[R(12)],*c=R(4)?&things[R(3)]:nil;int d=R(5000);bool u=R(6)==0,start=R(900)==0;
+ lg=&a;Old::CEventList::RegisterEvent((Old::eEventType)t,(Old::eEventEntity)e,s,c,d);if(u)Old::CEventList::Update();wrote=0;if(start)Old::CEventList::Initialise();L(wrote);for(auto&q:Old::gaEvent){L(q.type);L(q.entityType);L(q.entityRef);L(q.criminal?q.criminal->id:-1);F(q.posn.x);F(q.posn.y);F(q.posn.z);L(q.timeout);L(q.state);}
+ lg=&b;New::CEventList::RegisterEvent((New::eEventType)t,{(New::eEventEntity)e,s},c,d);if(u)New::CEventList::Update();wrote=0;if(start)New::CEventList::Initialise();L(wrote);for(auto&q:New::gaEvent){L(q.type);L(q.entityType);L(q.entityRef);L(q.criminal?q.criminal->id:-1);F(q.posn.x);F(q.posn.y);F(q.posn.z);L(q.timeout);L(q.state);}
  if(a!=b){printf("differs at event %d\n",k);return 1;}}printf("same: %d events\n",n);}

@@ -1,8 +1,11 @@
 // The old and the new AddBrightLight side by side: lights of every type by chance; every vertex and every index compared
 // drawn: src/renderer/SpecialFXLights.cpp a8da82ee6 7fab79b54
-// missed: SpecialFXLights.cpp:334 `0` -> `1` { 0, 0, 0 }, // BRIGHTLIGHT_INVALID, every caller hands in a type above BRIGHTLIGHT_INVALID
-// missed: SpecialFXLights.cpp:334 `0` -> `1` { 0, 0, 0 }, // BRIGHTLIGHT_INVALID, every caller hands in a type above BRIGHTLIGHT_INVALID
-// missed: SpecialFXLights.cpp:334 `0` -> `1` { 0, 0, 0 }, // BRIGHTLIGHT_INVALID, every caller hands in a type above BRIGHTLIGHT_INVALID
+// missed: SpecialFXLights.cpp:337 `0` -> `1` { 0, 0, 0 }, // BRIGHTLIGHT_INVALID, every caller hands in a type above BRIGHTLIGHT_INVALID
+// missed: SpecialFXLights.cpp:337 `0` -> `1` { 0, 0, 0 }, // BRIGHTLIGHT_INVALID, every caller hands in a type above BRIGHTLIGHT_INVALID
+// missed: SpecialFXLights.cpp:337 `0` -> `1` { 0, 0, 0 }, // BRIGHTLIGHT_INVALID, every caller hands in a type above BRIGHTLIGHT_INVALID
+// missed: FindBrightLightAlpha: ` <= ` for ` < ` in `if(brightLights[i].m_camDist < BRIGHTLIGHTS_FADE_DIST)`, at 45 both lines give 255
+// missed: FindBrightLightAlpha: ` <= ` for ` < ` in `if(brightLights[i].m_camDist < CARLIGHTS_FADE_DIST)`, at 15 both lines give 31
+// missed: FindBrightLightAlpha: ` <= ` for ` < ` in `else if(brightLights[i].m_camDist < CARLIGHTS_MAX_DIST)`, at 30 the line gives 255, as does the one above for every light nearer than 45
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

@@ -503,6 +503,6 @@ _FindMP3s(void)
 }
 // END OF NEW
 #undef printf
-int main(){const int n=400000;int files=0;std::vector<uint32>a,b;for(int k=0;k<n;k++){noFolder=R(60)==0;folder=std::string(1+R(60),'d');dir.clear();int c=R(9);for(int i=0;i<c;i++){File f;int w=R(12);f.name=w==0?".":w==1?"..":std::string(1+R(30),'a'+R(26));if(R(3)==0)f.link=std::string(1+R(70),'A'+R(26));f.ms=R(4)?1+R(99999):0;dir.push_back(f);}bool none=R(20)==0;aStream[0]=none?nil:&strm;
+int main(){const int n=400000;int files=0;std::vector<uint32>a,b;for(int k=0;k<n;k++){noFolder=R(60)==0;folder=std::string(1+R(60),'d');dir.clear();int c=R(9);for(int i=0;i<c;i++){File f;int w=R(12);int ln=1+R(30);f.name=w==0?".":w==1?"..":std::string(ln,'a'+R(26));if(R(3)==0){int ll=1+R(70);f.link=std::string(ll,'A'+R(26));}f.ms=R(4)?1+R(99999):0;dir.push_back(f);}bool none=R(20)==0;aStream[0]=none?nil:&strm;
  for(int i=0;i<2;i++){std::vector<uint32>&l=i?b:a;l.clear();lg=&l;_pMP3List=nil;nNumMP3s=0;i?New::_FindMP3s():Old::_FindMP3s();L(nNumMP3s);if(!i)files+=nNumMP3s;for(tMP3Entry*e=_pMP3List;e;){S(e->aFilename);L(e->nTrackLength);L(e->pLinkPath!=nil);if(e->pLinkPath)S(e->pLinkPath);tMP3Entry*x=e->pNext;delete[]e->pLinkPath;delete e;e=x;}}
  if(a!=b){printf("differs at folder %d\n",k);return 1;}}printf("same: %d folders, %d files taken\n",n,files);}

@@ -1,8 +1,8 @@
 // The old and the new deletion of models far away side by side: a map with 30000 objects, the old sector moved to another one by chance; every object deleted compared, in order
 // drawn: src/core/StreamingDelete.cpp a8da82ee6 bf5b05bb4
-// missed: StreamingDelete.cpp:334 `<` -> `<=` int step = pos < oldSector ? -1 : 1;, both are never equal in this loop
-// missed: StreamingDelete.cpp:400 `3.0f` -> `3.5f` if(Abs(ix - x) > 3.0f &&, both sides are whole numbers
-// missed: StreamingDelete.cpp:401 `3.0f` -> `3.5f` Abs(iy - y) > 3.0f){, both sides are whole numbers
+// missed: StreamingDelete.cpp:336 `<` -> `<=` int step = pos < oldSector ? -1 : 1;, both are never equal in this loop
+// missed: StreamingDelete.cpp:402 `3.0f` -> `3.5f` if(Abs(ix - x) > 3.0f &&, both sides are whole numbers
+// missed: StreamingDelete.cpp:403 `3.0f` -> `3.5f` Abs(iy - y) > 3.0f){, both sides are whole numbers
 // missed: MoveOldSector: ` <= ` for ` < ` in `int step = pos < oldSector ? -1 : 1;`, both are never equal in this loop
 #include <cstdio>
 #include <cstdint>
@@ -16,6 +16,8 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32; typedef i
 #define Max(a,b) ((a) > (b) ? (a) : (b))
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);} void S(const char*s){uint32 h=5;for(;*s;s++)h=h*33+*s;L(h);}
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
+float v_[3]; // one after the other: a compiler may choose the order of arguments
+#define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
 #include <initializer_list>
 #include <cassert>
 #include <cstdlib>
@@ -28,7 +30,7 @@ struct CEntity{int id;bool bStreamingDontDelete,bImBeingRendered,m_rwObject;CVec
 struct CPtrNode{void*item;CPtrNode*next;};struct CPtrList{CPtrNode*first;};struct CSector{CPtrList m_lists[NUMSECTORENTITYLISTS];};CSector sectors[100][100];
 struct CWorld{static CSector*GetSector(int x,int y){if(x<0||y<0||x>=100||y>=100){printf("no sector %d %d\n",x,y);exit(1);}return&sectors[y][x];}static int GetSectorIndexX(float f){return(int)((f+2000.0f)/40.0f);}static int GetSectorIndexY(float f){return(int)((f+2000.0f)/40.0f);}};
 CEntity es[30000];CPtrNode nodes[30000];
-void fill(){for(int i=0;i<30000;i++){int x=R(100),y=R(100);CEntity&e=es[i];e.id=i;e.bStreamingDontDelete=R(6)==0;e.bImBeingRendered=R(6)==0;e.m_rwObject=R(6)!=0;e.p=CVector(x*40-2000+(int)R(200)-80,y*40-2000+(int)R(200)-80,0);CPtrList&l=sectors[y][x].m_lists[R(NUMSECTORENTITYLISTS)];nodes[i]={&e,l.first};l.first=&nodes[i];}}
+void fill(){for(int i=0;i<30000;i++){int x=R(100),y=R(100);CEntity&e=es[i];e.id=i;e.bStreamingDontDelete=R(6)==0;e.bImBeingRendered=R(6)==0;e.m_rwObject=R(6)!=0;e.p=VEC(x*40-2000+(int)R(200)-80,y*40-2000+(int)R(200)-80,0);CPtrList&l=sectors[y][x].m_lists[R(NUMSECTORENTITYLISTS)];nodes[i]={&e,l.first};l.first=&nodes[i];}}
 namespace Old {
 struct CStreaming{static int32 ms_oldSectorX,ms_oldSectorY;static void DeleteFarAwayRwObjects(const CVector&);static void DeleteAllRwObjects(void);static void DeleteRwObjectsAfterDeath(const CVector&);static void DeleteRwObjectsInSectorList(CPtrList&);static void DeleteRwObjectsInOverlapSectorList(CPtrList&,int32,int32);};int32 CStreaming::ms_oldSectorX,CStreaming::ms_oldSectorY;
 
@@ -446,4 +448,4 @@ CStreaming::DeleteRwObjectsInOverlapSectorList(CPtrList &list, int32 x, int32 y)
 }
 // END OF NEW
 template<class T>void run(int what,int x,int y,const CVector&p){T::ms_oldSectorX=x;T::ms_oldSectorY=y;if(what==0)T::DeleteAllRwObjects();else if(what<4)T::DeleteRwObjectsAfterDeath(p);else T::DeleteFarAwayRwObjects(p);L(T::ms_oldSectorX);L(T::ms_oldSectorY);}
-int main(){fill();int n=0;std::vector<uint32>a,b;uint32 sum=0;for(int k=0;k<12000;k++){int x=(int)R(112)-6,y=(int)R(112)-6,far=R(5)?4:40;CVector p((x+(int)R(2*far+1)-far)*40.0f-2000+R(40),(y+(int)R(2*far+1)-far)*40.0f-2000+R(40),0);int what=R(300);a.clear();lg=&a;run<Old::CStreaming>(what,x,y,p);b.clear();lg=&b;run<New::CStreaming>(what,x,y,p);sum+=(uint32)a.size()-2;if(a!=b){printf("differs at move %d\n",k);return 1;}n++;}printf("same: %d moves, %u objects deleted\n",n,sum);}
+int main(){fill();int n=0;std::vector<uint32>a,b;uint32 sum=0;for(int k=0;k<12000;k++){int x=(int)R(112)-6,y=(int)R(112)-6,far=R(5)?4:40;float px=(x+(int)R(2*far+1)-far)*40.0f-2000;px+=R(40);float py=(y+(int)R(2*far+1)-far)*40.0f-2000;py+=R(40);CVector p(px,py,0);int what=R(300);a.clear();lg=&a;run<Old::CStreaming>(what,x,y,p);b.clear();lg=&b;run<New::CStreaming>(what,x,y,p);sum+=(uint32)a.size()-2;if(a!=b){printf("differs at move %d\n",k);return 1;}n++;}printf("same: %d moves, %u objects deleted\n",n,sum);}

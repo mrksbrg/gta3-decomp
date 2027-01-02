@@ -17,6 +17,8 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32; typedef i
 #define Max(a,b) ((a) > (b) ? (a) : (b))
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);} void S(const char*s){uint32 h=5;for(;*s;s++)h=h*33+*s;L(h);}
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
+float v_[3]; // one after the other: a compiler may choose the order of arguments
+#define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
 struct CVector{float x,y,z;CVector(){}CVector(float a,float b,float c):x(a),y(b),z(c){}float MagnitudeSqr()const{return x*x+y*y+z*z;}};
 inline CVector operator-(const CVector&a,const CVector&b){return CVector(a.x-b.x,a.y-b.y,a.z-b.z);} inline float DotProduct(const CVector&a,const CVector&b){return a.x*b.x+a.y*b.y+a.z*b.z;} inline float Sqrt(float f){return sqrtf(f);}
 struct alignas(16) CVuVector{float x,y,z,w;};
@@ -352,7 +354,7 @@ CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColMod
 }
 }
 // END OF NEW
-CVector P(int n){return CVector((int)R(n)-n/2,(int)R(n)-n/2,(int)R(n)-n/2);}
+CVector P(int n){return VEC((int)R(n)-n/2,(int)R(n)-n/2,(int)R(n)-n/2);}
 int main(){const int n=600000;int hit=0;for(int k=0;k<n;k++){static CColModel m;m.numSpheres=R(4)?R(4):0;m.numBoxes=R(3)?R(3):0;m.numTriangles=R(8);for(auto&s:m.spheres){s.center=P(40);s.radius=R(9);s.surface=R(12);}for(auto&s:m.boxes){s.min=P(40);s.surface=R(3)?5+(((int)s.min.x%5+5)%5):R(12);}m.boundingBox.min=P(40);m.boundingBox.surface=R(5);for(auto&t:m.triangles){t.a=R(12);t.b=R(12);t.c=R(12);t.surface=R(12);}for(auto&v:m.vertices)v.n=R(50);
- CColLine l(P(40),P(40));CMatrix x={(float)R(9)};bool ig=R(2);static std::vector<uint32>a,b;a.clear();b.clear();vu=0;lg=&a;bool p=Old::CCollision::TestLineOfSight(l,x,m,ig);vu=0;lg=&b;bool q=New::CCollision::TestLineOfSight(l,x,m,ig);hit+=p;if(a!=b||p!=q){printf("differs at try %d\n",k);return 1;}
+ CVector la=P(40),lb=P(40);CColLine l(la,lb);CMatrix x={(float)R(9)};bool ig=R(2);static std::vector<uint32>a,b;a.clear();b.clear();vu=0;lg=&a;bool p=Old::CCollision::TestLineOfSight(l,x,m,ig);vu=0;lg=&b;bool q=New::CCollision::TestLineOfSight(l,x,m,ig);hit+=p;if(a!=b||p!=q){printf("differs at try %d\n",k);return 1;}
  a.clear();lg=&a;if(Old::CCollision::TestLineSphere(l,m.spheres[0])!=New::CCollision::TestLineSphere(l,m.spheres[0])){printf("differs: sphere, try %d\n",k);return 1;}}printf("same: %d models, %d of them hit\n",n,hit);}

@@ -333,6 +333,6 @@ cAudioManager::ProcessFrontEnd()
 }
 // END OF NEW
 int main(){const int n=1000000;std::vector<uint32>a,b;Old::cAudioManager o;New::cAudioManager w;uint32 frame=0;
- for(int k=0;k<n;k++){AudioData d;frame=R(5000)?frame+R(4):R(2000000);d.m_FrameCounter=frame;for(auto&e:d.m_asAudioEntities){e.m_AudioEvents=R(5);for(auto&s:e.m_awAudioEvent)s=R(SOUND_NOT_KNOWN+2);if(R(8)==0)e.m_awAudioEvent[R(4)]=SOUND_PART_MISSION_COMPLETE;}d.m_sQueueSample={(int32)R(3),R(900)};for(auto&t:d.m_anRandomTable)t=R(1000);
+ for(int k=0;k<n;k++){AudioData d;frame=R(5000)?frame+R(4):R(2000000);d.m_FrameCounter=frame;for(auto&e:d.m_asAudioEntities){e.m_AudioEvents=R(5);for(auto&s:e.m_awAudioEvent)s=R(SOUND_NOT_KNOWN+2);if(R(8)==0){int a=R(4);e.m_awAudioEvent[a]=SOUND_PART_MISSION_COMPLETE;}}d.m_sQueueSample={(int32)R(3),R(900)};for(auto&t:d.m_anRandomTable)t=R(1000);
   if(k==0){d.m_FrameCounter=1;d.m_sQueueSample.m_nEntityIndex=0;d.m_asAudioEntities[0]={2,{SOUND_PICKUP_BONUS,SOUND_PART_MISSION_COMPLETE}};}static_cast<AudioData&>(o)=d;static_cast<AudioData&>(w)=d;a.clear();b.clear();lg=&a;o.ProcessFrontEnd();L(o.m_sQueueSample.m_nSampleIndex);lg=&b;w.ProcessFrontEnd();L(w.m_sQueueSample.m_nSampleIndex);if(a!=b){printf("differs at queue %d\n",k);return 1;}}
  printf("same: %d queues\n",n);}

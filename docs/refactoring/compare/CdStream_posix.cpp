@@ -46,7 +46,7 @@ void sem_wait(sem_t*s){L(4);L(*s);state();for(int i=0;i<gNumChannels;i++)if(R(2)
   for(int i=0;i<gNumChannels;i++)gpReadInfo[i].nThreadStatus=2;
 #endif
  }}
-#define RE3_SEM_CLOSE(sem,format,i...) closed(sem,format,##i)
+#define RE3_SEM_CLOSE(sem,format,...) closed(sem,format,##__VA_ARGS__)
 void closed(sem_t*s,const char*f,int i=-1){L(5);L(*s);L((uint32)strlen(f));L(i);} void pthread_exit(void*p){L(6);L(p==nil);L(gpReadInfo==nil);}
 int32
 GetFirstInQueue(Queue *queue)
@@ -213,7 +213,7 @@ void sem_wait(sem_t*s){L(4);L(*s);state();for(int i=0;i<gNumChannels;i++)if(R(2)
   for(int i=0;i<gNumChannels;i++)gpReadInfo[i].nThreadStatus=2;
 #endif
  }}
-#define RE3_SEM_CLOSE(sem,format,i...) closed(sem,format,##i)
+#define RE3_SEM_CLOSE(sem,format,...) closed(sem,format,##__VA_ARGS__)
 void closed(sem_t*s,const char*f,int i=-1){L(5);L(*s);L((uint32)strlen(f));L(i);} void pthread_exit(void*p){L(6);L(p==nil);L(gpReadInfo==nil);}
 // NEW CODE: above stand the stand-ins, below the words of the draft
 int32

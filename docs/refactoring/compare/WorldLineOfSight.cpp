@@ -1,9 +1,11 @@
 // The old and the new ProcessLineOfSight side by side: every sector that is looked at, in order, with everything that is handed to it
 // drawn: src/core/WorldLineOfSight.cpp a8da82ee6 031f6d9bc
-// missed: WorldLineOfSight.cpp:306 `<` -> `<=` int step = point1.x < point2.x ? 1 : -1;, lines with equal x never come here
-// missed: WorldLineOfSight.cpp:307 `<` -> `<=` int edge = point1.x < point2.x ? 1 : 0; // the side of a sector where the way leaves it, lines with equal x never come here
-// missed: WorldLineOfSight.cpp:238 `<` -> `<=` if(column.y1 < column.y2), with equal numbers both ways visit the same one sector
-// missed: WorldLineOfSight.cpp:263 `<` -> `<=` if(row.x1 < row.x2), with equal numbers both ways visit the same one sector
+// missed: WorldLineOfSight.cpp:310 `<` -> `<=` int step = point1.x < point2.x ? 1 : -1;, lines with equal x never come here
+// missed: WorldLineOfSight.cpp:311 `<` -> `<=` int edge = point1.x < point2.x ? 1 : 0; // the side of a sector where the way leaves it, lines with equal x never come here
+// missed: WorldLineOfSight.cpp:244 `<` -> `<=` if(column.y1 < column.y2), with equal numbers both ways visit the same one sector
+// missed: WorldLineOfSight.cpp:269 `<` -> `<=` if(row.x1 < row.x2), with equal numbers both ways visit the same one sector
+// missed: ScanColumn: ` <= ` for ` < ` in `if(column.y1 < column.y2)`, with equal numbers both ways visit the same one sector
+// missed: ScanRow: ` <= ` for ` < ` in `if(row.x1 < row.x2)`, with equal numbers both ways visit the same one sector
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -16,6 +18,8 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32; typedef i
 #define Max(a,b) ((a) > (b) ? (a) : (b))
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);} void S(const char*s){uint32 h=5;for(;*s;s++)h=h*33+*s;L(h);}
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
+float v_[3]; // one after the other: a compiler may choose the order of arguments
+#define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
 struct CVector{float x,y,z;CVector(){}CVector(float a,float b,float c):x(a),y(b),z(c){}};struct CColPoint{CVector point;};struct CEntity{int n;}who[9];struct CColLine{CVector p0,p1;CColLine(const CVector&a,const CVector&b):p0(a),p1(b){}};struct CSector{}sectors[100][100];
 struct CLineSearch{CColPoint*point;float*dist;CEntity**entity;bool checkBuildings,checkVehicles,checkPeds,checkObjects,checkDummies,ignoreSeeThrough;};
 void V(const CVector&v){F(v.x);F(v.y);F(v.z);}
@@ -326,5 +330,5 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 }
 // END OF NEW
 template<class C>void run(CVector a,CVector b,int f,int own,std::vector<uint32>&l){lg=&l;l.clear();for(int i=0;i<22;i++)L(0);CColPoint p;p.point=own==1?a:own==2?b:CVector(5,6,7);CEntity*e=&who[3];L(C::ProcessLineOfSight(own==1?p.point:a,own==2?p.point:b,p,e,f&1,f&2,f&4,f&8,f&16,f&32,f&64));V(p.point);L(e?e->n:77);}
-int main(){const int n=500000;for(int i=0;i<9;i++)who[i].n=i;std::vector<uint32>a,b;for(int k=0;k<n;k++){int r=R(5)?300:3900;CVector p((int)R(3900)-1950,(int)R(3900)-1950,R(50)),q=CVector(p.x+(int)R(2*r)-r,p.y+(int)R(2*r)-r,R(50));if(R(6)==0)q.x=p.x;if(R(6)==0)q.y=p.y;if(R(8)==0)p.x=40*((int)p.x/40);if(R(8)==0)q.x=40*((int)q.x/40);if(q.x<-1990)q.x=-1990;if(q.x>1990)q.x=1990;if(q.y<-1990)q.y=-1990;if(q.y>1990)q.y=1990;
+int main(){const int n=500000;for(int i=0;i<9;i++)who[i].n=i;std::vector<uint32>a,b;for(int k=0;k<n;k++){int r=R(5)?300:3900;CVector p=VEC((int)R(3900)-1950,(int)R(3900)-1950,R(50)),q=VEC(p.x+(int)R(2*r)-r,p.y+(int)R(2*r)-r,R(50));if(R(6)==0)q.x=p.x;if(R(6)==0)q.y=p.y;if(R(8)==0)p.x=40*((int)p.x/40);if(R(8)==0)q.x=40*((int)q.x/40);if(q.x<-1990)q.x=-1990;if(q.x>1990)q.x=1990;if(q.y<-1990)q.y=-1990;if(q.y>1990)q.y=1990;
  int f=R(128),own=R(5)>2?1+R(2):0;run<Old::CWorld>(p,q,f,own,a);run<New::CWorld>(p,q,f,own,b);if(a!=b){printf("differs at line %d: %g %g to %g %g\n",k,p.x,p.y,q.x,q.y);return 1;}}printf("same: %d lines\n",n);}

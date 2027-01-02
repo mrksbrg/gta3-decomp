@@ -1,7 +1,7 @@
 // The old and the new CWorld::GetIsLineOfSightClear side by side: lines by chance; every sector asked compared, in order, with sectors that end the search
 // drawn: src/core/WorldLineOfSightClear.cpp a8da82ee6 ade6db908
-// missed: WorldLineOfSightClear.cpp:335 `<` -> `<=` int step = point1.x < point2.x ? 1 : -1;, lines with equal x never come here
-// missed: WorldLineOfSightClear.cpp:336 `<` -> `<=` int edge = point1.x < point2.x ? 1 : 0; // the side of a sector where the way leaves it, lines with equal x never come here
+// missed: WorldLineOfSightClear.cpp:337 `<` -> `<=` int step = point1.x < point2.x ? 1 : -1;, lines with equal x never come here
+// missed: WorldLineOfSightClear.cpp:338 `<` -> `<=` int edge = point1.x < point2.x ? 1 : 0; // the side of a sector where the way leaves it, lines with equal x never come here
 // missed: IsColumnClear: ` <= ` for ` < ` in `if(column.y1 < column.y2)`, with equal numbers both ways visit the same one sector
 // missed: IsRowClear: ` <= ` for ` < ` in `if(row.x1 < row.x2) {`, with equal numbers both ways visit the same one sector
 #include <cstdio>
@@ -16,6 +16,8 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32; typedef i
 #define Max(a,b) ((a) > (b) ? (a) : (b))
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);} void S(const char*s){uint32 h=5;for(;*s;s++)h=h*33+*s;L(h);}
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
+float v_[3]; // one after the other: a compiler may choose the order of arguments
+#define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
 #include <initializer_list>
 #include <cassert>
 #include <cstdlib>
@@ -390,5 +392,5 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 
 }
 // END OF NEW
-int main(){const int n=1500000;int hit=0;std::vector<uint32>a,b;for(int k=0;k<n;k++){auto r=[](int m){return((int)R(2*m+1)-m)*.01f;};CVector p(r(190000),r(190000),r(5000)),q(r(190000),r(190000),r(5000));uint32 w=R(8);if(w<5){int far=w<2?9000:30000;q.x=p.x+r(far);q.y=p.y+r(far);}if(w==5)q.x=p.x;if(w==6)q.y=p.y;if(w==4){p.x=(int)(p.x/40)*40.0f;q.y=(int)(q.y/40)*40.0f;}
- if(Abs(q.x)>=1990||Abs(q.y)>=1990)q=CVector(r(190000),r(190000),0);uint32 f=R(128);int stop=R(3)?-1:R(8);a.clear();lg=&a;left_=stop;bool x=Old::CWorld::GetIsLineOfSightClear(p,q,f&1,f&2,f&4,f&8,f&16,f&32,f&64);b.clear();lg=&b;left_=stop;bool y=New::CWorld::GetIsLineOfSightClear(p,q,f&1,f&2,f&4,f&8,f&16,f&32,f&64);hit+=!x;if(x!=y||a!=b){printf("differs at line %d\n",k);return 1;}}printf("same: %d lines, %d of them blocked\n",n,hit);}
+int main(){const int n=1500000;int hit=0;std::vector<uint32>a,b;for(int k=0;k<n;k++){auto r=[](int m){return((int)R(2*m+1)-m)*.01f;};CVector p=VEC(r(190000),r(190000),r(5000)),q=VEC(r(190000),r(190000),r(5000));uint32 w=R(8);if(w<5){int far=w<2?9000:30000;q.x=p.x+r(far);q.y=p.y+r(far);}if(w==5)q.x=p.x;if(w==6)q.y=p.y;if(w==4){p.x=(int)(p.x/40)*40.0f;q.y=(int)(q.y/40)*40.0f;}
+ if(Abs(q.x)>=1990||Abs(q.y)>=1990)q=VEC(r(190000),r(190000),0);uint32 f=R(128);int stop=R(3)?-1:R(8);a.clear();lg=&a;left_=stop;bool x=Old::CWorld::GetIsLineOfSightClear(p,q,f&1,f&2,f&4,f&8,f&16,f&32,f&64);b.clear();lg=&b;left_=stop;bool y=New::CWorld::GetIsLineOfSightClear(p,q,f&1,f&2,f&4,f&8,f&16,f&32,f&64);hit+=!x;if(x!=y||a!=b){printf("differs at line %d\n",k);return 1;}}printf("same: %d lines, %d of them blocked\n",n,hit);}

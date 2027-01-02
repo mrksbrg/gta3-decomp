@@ -1,12 +1,12 @@
 // The old and the new deletion of models that the camera does not see side by side: a map with 30000 objects, the camera and the memory by chance; every call compared, in order
 // drawn: src/core/StreamingDeleteByView.cpp a8da82ee6 23522344a
-// missed: StreamingDeleteByView.cpp:395 `<=` -> `<` assert(min <= max);, it always holds
-// missed: StreamingDeleteByView.cpp:420 `-` -> `+` to = Min(view.along - 10, view.numAlong - 1);, the first of the two numbers is always the smaller one
-// missed: StreamingDeleteByView.cpp:422 `inc = -1;` -> `nothing` inc = -1;, the block before set the same value
-// missed: StreamingDeleteByView.cpp:417 `inc = 1;` -> `nothing` inc = 1;, the block before set the same value
-// missed: StreamingDeleteByView.cpp:395 `assert(min <= max);` -> `nothing` assert(min <= max);, it always holds
-// missed: StreamingDeleteByView.cpp:415 `0` -> `1` to = Max(view.along + 10, 0);, along is never below 0
-// missed: StreamingDeleteByView.cpp:420 `1` -> `2` to = Min(view.along - 10, view.numAlong - 1);, the first of the two numbers is always the smaller one
+// missed: StreamingDeleteByView.cpp:397 `<=` -> `<` assert(min <= max);, it always holds
+// missed: StreamingDeleteByView.cpp:422 `-` -> `+` to = Min(view.along - 10, view.numAlong - 1);, the first of the two numbers is always the smaller one
+// missed: StreamingDeleteByView.cpp:424 `inc = -1;` -> `nothing` inc = -1;, the block before set the same value
+// missed: StreamingDeleteByView.cpp:419 `inc = 1;` -> `nothing` inc = 1;, the block before set the same value
+// missed: StreamingDeleteByView.cpp:397 `assert(min <= max);` -> `nothing` assert(min <= max);, it always holds
+// missed: StreamingDeleteByView.cpp:417 `0` -> `1` to = Max(view.along + 10, 0);, along is never below 0
+// missed: StreamingDeleteByView.cpp:422 `1` -> `2` to = Min(view.along - 10, view.numAlong - 1);, the first of the two numbers is always the smaller one
 // missed: DeleteRwObjectsAlongAxis: `<` for `<=` in `assert(min <= max);`, it always holds
 #include <cstdio>
 #include <cstdint>
@@ -20,6 +20,8 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32; typedef i
 #define Max(a,b) ((a) > (b) ? (a) : (b))
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);} void S(const char*s){uint32 h=5;for(;*s;s++)h=h*33+*s;L(h);}
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
+float v_[3]; // one after the other: a compiler may choose the order of arguments
+#define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
 #include <initializer_list>
 #include <cassert>
 #include <cstdlib>
@@ -32,7 +34,7 @@ struct CEntity;std::vector<CEntity*>gone;struct CEntity{int id,model;bool bStrea
 struct CPtrNode{void*item;CPtrNode*next;};struct CPtrList{CPtrNode*first;};struct CSector{CPtrList m_lists[NUMSECTORENTITYLISTS];};CSector sectors[100][100];
 struct CWorld{static CSector*GetSector(int x,int y){static CSector none;if(x<0||y<0||x>=100||y>=100){L(5);L(x);L(y);return&none;}return&sectors[y][x];}static int GetSectorIndexX(float f){return(int)((f+2000.0f)/40.0f);}static int GetSectorIndexY(float f){return(int)((f+2000.0f)/40.0f);}};
 CEntity es[30000];CPtrNode nodes[30000];
-void fill(){for(int i=0;i<30000;i++){int x=R(100),y=R(100);CEntity&e=es[i];e.id=i;e.bStreamingDontDelete=R(6)==0;e.bImBeingRendered=R(6)==0;e.m_rwObject=R(6)!=0;e.p=CVector(x*40-2000+(int)R(200)-80,y*40-2000+(int)R(200)-80,0);e.model=R(500);e.visible=R(2);CPtrList&l=sectors[y][x].m_lists[R(NUMSECTORENTITYLISTS)];nodes[i]={&e,l.first};l.first=&nodes[i];}}
+void fill(){for(int i=0;i<30000;i++){int x=R(100),y=R(100);CEntity&e=es[i];e.id=i;e.bStreamingDontDelete=R(6)==0;e.bImBeingRendered=R(6)==0;e.m_rwObject=R(6)!=0;e.p=VEC(x*40-2000+(int)R(200)-80,y*40-2000+(int)R(200)-80,0);e.model=R(500);e.visible=R(2);CPtrList&l=sectors[y][x].m_lists[R(NUMSECTORENTITYLISTS)];nodes[i]={&e,l.first};l.first=&nodes[i];}}
 struct CBaseModelInfo{int refs;int GetNumRefs(){L(4);return refs;}}models[500];struct CModelInfo{static CBaseModelInfo*GetModelInfo(int i){return&models[i];}};struct Info_{bool m_next;}infos[500];
 struct{CVector f,p;const CVector&GetForward(){return f;}const CVector&GetPosition(){return p;}}TheCamera;uint32 used;bool txds;
 namespace Old {
@@ -509,5 +511,5 @@ CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, size_t mem)
 }
 // END OF NEW
 template<class T>void run(size_t mem){T::ms_memoryUsed=used;T::DeleteRwObjectsBehindCamera(mem);L((uint32)T::ms_memoryUsed);for(CEntity*e:gone)e->m_rwObject=true;gone.clear();}
-int main(){fill();for(int i=0;i<500;i++){models[i].refs=R(3)==0;infos[i].m_next=R(5)!=0;}int n=0,enough=0;std::vector<uint32>a,b;for(int k=0;k<60000;k++){auto c=[]{uint32 q=R(6);return q==0?-1999.0f+R(500):q==1?1999.0f-R(500):(float)(int)R(3998)-1999.0f;};TheCamera.p=CVector(c(),c(),0);TheCamera.f=CVector(((int)R(21)-10)*.1f,((int)R(21)-10)*.1f,0);used=5000;size_t mem=used-(R(20)?R(R(2)?60:900):-1);txds=R(4)==0;
+int main(){fill();for(int i=0;i<500;i++){models[i].refs=R(3)==0;infos[i].m_next=R(5)!=0;}int n=0,enough=0;std::vector<uint32>a,b;for(int k=0;k<60000;k++){auto c=[]{uint32 q=R(6);return q==0?-1999.0f+R(500):q==1?1999.0f-R(500):(float)(int)R(3998)-1999.0f;};TheCamera.p=VEC(c(),c(),0);TheCamera.f=VEC(((int)R(21)-10)*.1f,((int)R(21)-10)*.1f,0);used=5000;size_t mem=used-(R(20)?R(R(2)?60:900):-1);txds=R(4)==0;
  a.clear();lg=&a;run<Old::CStreaming>(mem);b.clear();lg=&b;run<New::CStreaming>(mem);enough+=a.back()<mem;if(a!=b){printf("differs at camera %d\n",k);return 1;}n++;}printf("same: %d cameras, %d of them found enough memory\n",n,enough);}

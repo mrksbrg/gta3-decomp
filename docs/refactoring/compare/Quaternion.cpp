@@ -114,7 +114,7 @@ CQuaternion::operator-=(CQuaternion const &right)
 }
 }
 // END OF NEW
-float any(){uint32 u=R(65536)<<16|R(65536);float f;if(R(6)==0){static const float s[]={0.0f,-0.0f,1.0f,-1.0f,INFINITY,-INFINITY,1e-42f,3.4e38f};return s[R(8)];}memcpy(&f,&u,4);return f==f?f:0;}
+float any(){uint32 u=R(65536)<<16;u|=R(65536);float f;if(R(6)==0){static const float s[]={0.0f,-0.0f,1.0f,-1.0f,INFINITY,-INFINITY,1e-42f,3.4e38f};return s[R(8)];}memcpy(&f,&u,4);return f==f?f:0;}
 void W(float f){if(f==f)F(f);else L(1);} // which not-a-number comes out is not compared
 template<class Q>void run(const float*f,int own,std::vector<uint32>&l){lg=&l;l.clear();Q a(f[0],f[1],f[2],f[3]),b(f[4],f[5],f[6],f[7]),c(1,2,3,4);const Q*r=&(a-=own?a:b);L(r==&a);W(a.x);W(a.y);W(a.z);W(a.w);r=&(c=b);L(r==&c);W(c.x);W(c.y);W(c.z);W(c.w);a+=c;W(a.x);W(a.y);W(a.z);W(a.w);a=a;W(a.x);W(b.x);W(b.w);}
 int main(){const int n=3000000;std::vector<uint32>a,b;for(int k=0;k<n;k++){float f[8];for(float&x:f)x=any();if(R(9)==0)f[4]=f[0];int own=R(8)==0;run<Old::CQuaternion>(f,own,a);run<New::CQuaternion>(f,own,b);if(a!=b){printf("differs at try %d\n",k);return 1;}}printf("same: %d pairs\n",n);}

@@ -18,6 +18,8 @@ typedef int8_t int8; typedef uint16_t uint16; typedef uint32_t uint32; typedef i
 #define Sqrt(a) sqrtf(a)
 #define sq(x) ((x) * (x))
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
+float v_[3]; // one after the other: a compiler may choose the order of arguments
+#define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);}
 struct CVector{float x,y,z;CVector(){}CVector(float a,float b,float c):x(a),y(b),z(c){}float Magnitude()const{return sqrtf(x*x+y*y+z*z);}void Normalise(){float m=Magnitude();if(m>0){x/=m;y/=m;z/=m;}else x=1;}};
 CVector operator*(float s,const CVector&v){return CVector(s*v.x,s*v.y,s*v.z);} CVector operator+(const CVector&a,const CVector&b){return CVector(a.x+b.x,a.y+b.y,a.z+b.z);} float DotProduct(const CVector&a,const CVector&b){return a.x*b.x+a.y*b.y+a.z*b.z;} void V(const CVector&v){F(v.x);F(v.y);F(v.z);}
@@ -488,9 +490,9 @@ CVehicle::ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVec
 }
 }
 // END OF NEW
-float r(){return((int)R(2001)-1000)*.001f;} float z(float v){return R(4)?v:0;}
+float r(){return((int)R(2001)-1000)*.001f;} float small(){float f=r();return f*(R(2)?1:.01f);} float z(float v){return R(4)?v:0;}
 int main(){const int n=2000000;std::vector<uint32>a,b;tHandlingData h;CarData c;for(int k=0;k<n;k++){h={500.0f+R(3000),.5f+R(50)*.01f};c={h.fMass,R(3)?R(200)*.0001f:.01f,&h,R(3)?100:MI_RCBANDIT};step=.5f+R(30)*.1f;chance=R(1000)*.001f;
-  CVector fwd(1,0,0),right(0,1,0),at(r(),r(),r()),speed(z(r()*(R(2)?1:.01f)),z(r()*(R(2)?1:.01f)),r());if(R(2)){fwd=CVector(r(),r(),r());right=CVector(r(),r(),r());}if(R(20)==0)speed.x=R(2)?.2f:.005f;
+  CVector fwd(1,0,0),right(0,1,0),at=VEC(r(),r(),r()),speed=VEC(z(small()),z(small()),r());if(R(2)){fwd=VEC(r(),r(),r());right=VEC(r(),r(),r());}if(R(20)==0)speed.x=R(2)?.2f:.005f;
   int on=1+R(4);float thrust=z(r()*.1f),brake=z(R(100)*.001f),adhesion=R(100)*.001f;if(R(30)==0)adhesion=brake;tWheelState s[2];s[0]=s[1]=(tWheelState)R(4);if(R(3))s[0]=s[1]=WHEEL_STATE_NORMAL;if(k==0){speed=CVector(1,1,0);fwd=CVector(1,0,0);right=CVector(0,1,0);adhesion=.1f;thrust=.3f;brake=0;s[0]=s[1]=WHEEL_STATE_NORMAL;} // the first wheel shows what the function starts with
   int8 id=R(4);float turn=r();uint16 tyre=R(3);
   Old::CVehicle o;New::CVehicle w;static_cast<CarData&>(o)=c;static_cast<CarData&>(w)=c;

@@ -1,15 +1,15 @@
 // The old and the new Process_FollowPed side by side: long rows of pictures with everything that is kept between them, and every call and every value of the camera compared
 // drawn: src/core/CamFollowPed.cpp a8da82ee6 17acd6798
-// missed: CamFollowPed.cpp:1566 `0` -> `1` static int TimeIndicatedWantedToGoDown = 0;, it is set before it is read
-// missed: CamFollowPed.cpp:1539 `room.RealGroundDist = 0.0f;` -> `nothing` room.RealGroundDist = 0.0f;, it is set again before it is read
-// missed: CamFollowPed.cpp:1562 `0.0f` -> `0.5f` static float FixedTargetOrientation = 0.0f;, the first picture resets it
-// missed: CamFollowPed.cpp:1471 `0.0f` -> `0.5f` float LateralLeft = 0.0f;, read only together with a Center that is not 0
-// missed: CamFollowPed.cpp:1449 `0.0f` -> `0.5f` float AngleToGoTo = 0.0f;, it is set again before it is read
-// missed: CamFollowPed.cpp:1567 `false` -> `true` static bool StartedCountingForGoDown = false;, the first picture resets it
-// missed: CamFollowPed.cpp:1539 `0.0f` -> `0.5f` room.RealGroundDist = 0.0f;, it is set again before it is read
-// missed: CamFollowPed.cpp:1565 `false` -> `true` bool StandingInTrain = false;, it is set again before it is read
-// missed: CamFollowPed.cpp:1492 `1.0f` -> `1.5f` cam->m_fAmountFractionObscured = 1.0f;, it is limited to 1 later
-// missed: CamFollowPed.cpp:1472 `0.0f` -> `0.5f` float LateralRight = 0.0f;, read only together with a Center that is not 0
+// missed: CamFollowPed.cpp:1568 `0` -> `1` static int TimeIndicatedWantedToGoDown = 0;, it is set before it is read
+// missed: CamFollowPed.cpp:1541 `room.RealGroundDist = 0.0f;` -> `nothing` room.RealGroundDist = 0.0f;, it is set again before it is read
+// missed: CamFollowPed.cpp:1564 `0.0f` -> `0.5f` static float FixedTargetOrientation = 0.0f;, the first picture resets it
+// missed: CamFollowPed.cpp:1473 `0.0f` -> `0.5f` float LateralLeft = 0.0f;, read only together with a Center that is not 0
+// missed: CamFollowPed.cpp:1451 `0.0f` -> `0.5f` float AngleToGoTo = 0.0f;, it is set again before it is read
+// missed: CamFollowPed.cpp:1569 `false` -> `true` static bool StartedCountingForGoDown = false;, the first picture resets it
+// missed: CamFollowPed.cpp:1541 `0.0f` -> `0.5f` room.RealGroundDist = 0.0f;, it is set again before it is read
+// missed: CamFollowPed.cpp:1567 `false` -> `true` bool StandingInTrain = false;, it is set again before it is read
+// missed: CamFollowPed.cpp:1494 `1.0f` -> `1.5f` cam->m_fAmountFractionObscured = 1.0f;, it is limited to 1 later
+// missed: CamFollowPed.cpp:1474 `0.0f` -> `0.5f` float LateralRight = 0.0f;, read only together with a Center that is not 0
 // missed: LimitObscuredFraction: ` >= ` for ` > ` in `if(cam->m_fAmountFractionObscured > 1.0f) cam->m_fAmountFractionObscured = 1.0f;`, with equal numbers both ways give the same
 // missed: LimitRotationSpeed: ` >= ` for ` > ` in `if(MaxSpeed > MaxSpeedLimit) MaxSpeed = MaxSpeedLimit;`, with equal numbers both ways give the same
 // missed: MeasureObscuredFraction: ` + ` for ` - ` in `if((PlayerPos - RotatedSource).Magnitude() != 0.0f)`, the camera and the character are never at the same place in these pictures; the draft leaves the function alone
@@ -26,6 +26,8 @@ typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32; typedef i
 #define Max(a,b) ((a) > (b) ? (a) : (b))
 std::vector<uint32>*lg; void L(uint32 v){lg->push_back(v);} void F(float f){uint32 u;memcpy(&u,&f,4);L(u);} void S(const char*s){uint32 h=5;for(;*s;s++)h=h*33+*s;L(h);}
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}
+float v_[3]; // one after the other: a compiler may choose the order of arguments
+#define VEC(a,b,c) (v_[0]=(a),v_[1]=(b),v_[2]=(c),CVector(v_[0],v_[1],v_[2]))
 #define PI 3.1415927f
 #define DEGTORAD(x) ((x)*PI/180.0f)
 template<class T>T sq(T x){return x*x;} float Abs(float f){return fabsf(f);} float Cos(float f){return cosf(f);} float Sin(float f){return sinf(f);}
@@ -1657,7 +1659,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 float C(float s){return ((int)R(2001)-1000)*0.001f*s;}
 template<class M>void step(M&c,const CVector&t,float o,std::vector<uint32>&l,Cam0 tc){TheCamera=tc;lg=&l;l.clear();c.Process_FollowPed(t,o,0,0);L(c.m_bCollisionChecksOn|c.m_bFixingBeta<<1|c.bBelowMinDist<<2|c.bBehindPlayerDesired<<3|c.ResetStatics<<4|c.Rotating<<5);const float*p=&c.m_fCloseInPedHeightOffset;for(;p<=&c.m_fDistanceBeforeChanges;p++)F(*p);V(c.Source);V(c.Front);V(c.m_cvecTargetCoorsForFudgeInter);L(TheCamera.m_bCamDirectlyBehind|TheCamera.m_bCamDirectlyInFront<<1);}
 int main(){const int n=500000;static Old::CCam o;static New::CCam w;CamData&d=o;memset((void*)&d,0,sizeof d);d.CamTargetEntity=&who;d.ResetStatics=true;d.Source=CVector(3,4,5);bool force=false;
- for(int k=0;k<n;k++){who.ped=R(50)!=0;who.pos=CVector(C(9),C(9),C(3));who.m_nSurfaceTouched=R(10);who.m_nMoveState=R(4);if(R(8)==0)who.w.m_eWeaponType=R(4);riding=R(12)==0;train.m_vehType=1+R(2);CPad*p=CPad::GetPad(0);if(R(6)==0)force=!force;p->behind=force&&R(2);p->weapon=R(4)==0;CTimer::t+=R(3)*20;CTimer::s=R(4)?1.0f:0.25f*(1+R(12));
+ for(int k=0;k<n;k++){who.ped=R(50)!=0;who.pos=VEC(C(9),C(9),C(3));who.m_nSurfaceTouched=R(10);who.m_nMoveState=R(4);if(R(8)==0)who.w.m_eWeaponType=R(4);riding=R(12)==0;train.m_vehType=1+R(2);CPad*p=CPad::GetPad(0);if(R(6)==0)force=!force;p->behind=force&&R(2);p->weapon=R(4)==0;CTimer::t+=R(3)*20;CTimer::s=R(4)?1.0f:0.25f*(1+R(12));
   TheCamera.PedZoomIndicator=1+R(4);TheCamera.m_bCamDirectlyBehind=R(15)==0;TheCamera.m_bCamDirectlyInFront=R(15)==0;TheCamera.m_bUseTransitionBeta=R(3)==0;TheCamera.m_fPedZoomValueSmooth=R(30)*0.1f;
-  if(R(9)==0)d.ResetStatics=true;if(R(5)==0)d.m_fCloseInPedHeightOffset=R(2)?0:R(8)?R(4)*0.1f:0.00001f;if(R(7)==0)d.m_bCollisionChecksOn=!d.m_bCollisionChecksOn;d.m_fTransitionBeta=C(3);d.m_fPedBetweenCameraHeightOffset=R(2)?0:C(2);d.m_fRoadOffSet=C(1);d.m_fDimensionOfHighestNearCar=R(2)?0:C(3);d.m_fSyphonModeTargetZOffSet=C(1);if(R(20)==0)d.Beta=C(20);if(R(4)==0)d.Source=CVector(C(9),C(9),C(4));
-  static_cast<CamData&>(w)=d;CVector t(C(5),C(5),C(3));float a=C(4);static std::vector<uint32>x,y;Cam0 tc=TheCamera;step(o,t,a,x,tc);step(w,t,a,y,tc);if(x!=y){size_t i=0;while(i<x.size()&&i<y.size()&&x[i]==y[i])i++;printf("differs at picture %d, entry %zu\n",k,i);return 1;}}printf("same: %d pictures\n",n);}
+  if(R(9)==0)d.ResetStatics=true;if(R(5)==0)d.m_fCloseInPedHeightOffset=R(2)?0:R(8)?R(4)*0.1f:0.00001f;if(R(7)==0)d.m_bCollisionChecksOn=!d.m_bCollisionChecksOn;d.m_fTransitionBeta=C(3);d.m_fPedBetweenCameraHeightOffset=R(2)?0:C(2);d.m_fRoadOffSet=C(1);d.m_fDimensionOfHighestNearCar=R(2)?0:C(3);d.m_fSyphonModeTargetZOffSet=C(1);if(R(20)==0)d.Beta=C(20);if(R(4)==0)d.Source=VEC(C(9),C(9),C(4));
+  static_cast<CamData&>(w)=d;CVector t=VEC(C(5),C(5),C(3));float a=C(4);static std::vector<uint32>x,y;Cam0 tc=TheCamera;step(o,t,a,x,tc);step(w,t,a,y,tc);if(x!=y){size_t i=0;while(i<x.size()&&i<y.size()&&x[i]==y[i])i++;printf("differs at picture %d, entry %zu\n",k,i);return 1;}}printf("same: %d pictures\n",n);}

@@ -1,10 +1,10 @@
 // The old and the new CPedType::LoadPedData side by side: made-up texts of PED.DAT, with tabs, commas, empty lines and words without a break at the end
 // drawn: src/peds/PedTypeLoad.cpp a8da82ee6 280d0016c
-// missed: PedTypeLoad.cpp:254 `>=` -> `>` if(lp >= linelen || // FIX: game uses == here, but this is safer if we have empty lines, the end of a line counts as white space, so lp is never just linelen
-// missed: PedTypeLoad.cpp:168 `0` -> `1` return c != '\n' && c != '\0';, past the end of the line the loop of the caller stops as well
-// missed: PedTypeLoad.cpp:240 `type = NUM_PEDTYPES;` -> `nothing` type = NUM_PEDTYPES;, a text begins with the line of a type
-// missed: PedTypeLoad.cpp:247 `<` -> `<=` while(text.bp < text.len){, behind the last end of a line there is nothing to take
-// missed: PedTypeLoad.cpp:168 `&&` -> `||` return c != '\n' && c != '\0';, past the end of the line the loop of the caller stops as well
+// missed: PedTypeLoad.cpp:257 `>=` -> `>` if(lp >= linelen || // FIX: game uses == here, but this is safer if we have empty lines, the end of a line counts as white space, so lp is never just linelen
+// missed: PedTypeLoad.cpp:171 `0` -> `1` return c != '\n' && c != '\0';, past the end of the line the loop of the caller stops as well
+// missed: PedTypeLoad.cpp:243 `type = NUM_PEDTYPES;` -> `nothing` type = NUM_PEDTYPES;, a text begins with the line of a type
+// missed: PedTypeLoad.cpp:250 `<` -> `<=` while(text.bp < text.len){, behind the last end of a line there is nothing to take
+// missed: PedTypeLoad.cpp:171 `&&` -> `||` return c != '\n' && c != '\0';, past the end of the line the loop of the caller stops as well
 // missed: AddPedFlags: `<` for `<=` in `while(sscanf(&rest.line[lp], "%s", rest.word) == 1 && lp <= rest.len){`, at the end of the line there is no word, and that is asked for first
 // missed: IsBeforeLineEnd: `||` for `&&` in `return c != '\n' && c != '\0';`, past the end of the line the loop of the caller stops as well
 // missed: IsBeforeLineEnd: `` for `!` in `return c != '\n' && c != '\0';`, past the end of the line the loop of the caller stops as well
@@ -17,6 +17,9 @@
 #include <string>
 #include <vector>
 #include <sys/types.h>
+#ifdef _WIN32
+typedef int ssize_t;
+#endif
 typedef uint8_t uint8; typedef uint32_t uint32; typedef int32_t int32;
 #define nil NULL
 uint32 sd=1; uint32 R(uint32 n){sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return (sd*2654435769u>>7)%n;}

@@ -345,6 +345,6 @@ CPopulation::AddPedInCar(CVehicle* car)
 }
 }
 // END OF NEW
-int main(){const int n=1000000;std::vector<uint32>a,b;for(int k=0;k<n;k++){for(Gang&g:gangs)g.m_nVehicleMI=10+R(25);int hard=R(3);for(CBaseModelInfo&m:models){m.m_pedType=R(20);m.m_carsCanDrive=hard?R(2048)&R(2048):0;m.m_vehicleClass=R(11);m.obj=R(3);}CVehicle v={(int)R(3)?0:5,10+(int)R(25),(int)R(99),(int)R(99),{2}};uint32 s=R(1<<20);
+int main(){const int n=1000000;std::vector<uint32>a,b;for(int k=0;k<n;k++){for(Gang&g:gangs)g.m_nVehicleMI=10+R(25);int hard=R(3);for(CBaseModelInfo&m:models){m.m_pedType=R(20);m.m_carsCanDrive=hard?R(2048):0;if(hard)m.m_carsCanDrive&=R(2048);m.m_vehicleClass=R(11);m.obj=R(3);}CVehicle v={(int)R(3)?0:5,10+(int)R(25),(int)R(99),(int)R(99),{2}};uint32 s=R(1<<20);
  for(int i=0;i<2;i++){std::vector<uint32>&l=i?b:a;l.clear();lg=&l;ans=s;CPed*p=i?New::CPopulation::AddPedInCar(&v):Old::CPopulation::AddPedInCar(&v);L(p==&thePed);L(p->bUsesCollision);L(p->m_pVehicleAnim!=nil);L(p->w.m_eWeaponType);L(ans);}
  if(a!=b){printf("differs at car %d\n",k);return 1;}}printf("same: %d cars\n",n);}
