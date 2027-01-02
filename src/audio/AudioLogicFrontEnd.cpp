@@ -133,6 +133,16 @@ ChooseSoundOutsideTable(cAudioManager *audio, int16 sound, bool8 &frontendBank)
 	return TRUE;
 }
 
+static bool
+MustFrontEndSoundWait(cAudioManager *manager, bool8 processedPickup, bool8 processedMission, uint32 &cPickupNextFrame, uint32 &cPartMisComNextFrame)
+{
+	if (MustPickupSoundWait(processedPickup, manager->m_FrameCounter, cPickupNextFrame))
+		return true;
+	if (MustMissionSoundWait(processedPickup, processedMission, manager->m_FrameCounter, cPartMisComNextFrame))
+		return true;
+	return false;
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -162,9 +172,7 @@ cAudioManager::ProcessFrontEnd()
 		} else if (!ChooseSoundOutsideTable(this, sound, frontendBank))
 			continue;
 
-		if (MustPickupSoundWait(processedPickup, m_FrameCounter, cPickupNextFrame))
-			continue;
-		if (MustMissionSoundWait(processedPickup, processedMission, m_FrameCounter, cPartMisComNextFrame))
+		if (MustFrontEndSoundWait(this, processedPickup, processedMission, cPickupNextFrame, cPartMisComNextFrame))
 			continue;
 
 		QueueFrontEndSample(i, stereo, frontendBank, iSound);
