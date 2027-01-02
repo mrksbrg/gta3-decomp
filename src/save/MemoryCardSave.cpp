@@ -163,7 +163,7 @@ IsRoomForSave(CMemoryCard *card)
 {
 	int32 minfree = 198;
 	
-	card->PopulateCardFlags(card->CurrentCard, false, false, true, false);
+	card->PopulateCardFlags(card->CurrentCard, { false, false, true, false });
 	
 	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
 		return false;

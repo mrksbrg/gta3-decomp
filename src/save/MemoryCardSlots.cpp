@@ -228,7 +228,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 	for ( int32 i = 0; i < MAX_SLOTS; i++ )
 		ClearSlot(this, i);
 	
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	TheMemoryCard.PopulateCardFlags(cardID, { false, false, true, true });
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return;

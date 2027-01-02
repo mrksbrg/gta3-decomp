@@ -125,7 +125,7 @@ OpenGameDirectory(CMemoryCard *card)
 bool
 CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 {
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	TheMemoryCard.PopulateCardFlags(cardID, { false, false, true, true });
 	
 	int32 err = RES_SUCCESS;
 	
@@ -186,7 +186,7 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 bool
 CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 {
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	TheMemoryCard.PopulateCardFlags(cardID, { false, false, true, true });
 	
 	if ( TheMemoryCard.nError != NO_ERR_SUCCESS )
 		return false;
