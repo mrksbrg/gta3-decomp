@@ -407,7 +407,7 @@ CWaterLevel::RenderLargeSector(const CSectorNumber &sector, const CVector2D &cam
                                         
 		fZ = ms_aWaterZs[ aWaterBlockList[sector.x][sector.y] ];
                                         
-		RenderOneFlatLargeWaterPoly(fLargeX, fLargeY, fZ, color);
+		RenderOneFlatLargeWaterPoly({ fLargeX, fLargeY, fZ }, color);
 	}
 }
 
@@ -620,9 +620,9 @@ CWaterLevel::RenderOneFlatSmallWaterPoly(const CSectorPosition &position, RwRGBA
 }
 
 void
-CWaterLevel::RenderOneFlatLargeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+CWaterLevel::RenderOneFlatLargeWaterPoly(const CSectorPosition &position, RwRGBA const &color)
 {
-	RenderFlatWaterPoly(CVector(fX, fY, fZ), LARGE_SECTOR_SIZE, 2.0f, color);
+	RenderFlatWaterPoly(CVector(position.fX, position.fY, position.fZ), LARGE_SECTOR_SIZE, 2.0f, color);
 }
 
 void
