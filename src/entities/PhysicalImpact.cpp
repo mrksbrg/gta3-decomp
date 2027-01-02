@@ -260,6 +260,43 @@ KeepMoving(CPhysical *B)
 		B->AddToMovingList();
 }
 
+// Somebody on foot and the unmoving body that they hit, and how hard
+struct PedOnStaticBody
+{
+	CPhysical *A;
+	CPhysical *B;
+	CObject *Bobj;
+	float speedA;
+	float *impulseA;
+	float *impulseB;
+};
+
+static bool
+StopsAtStaticBody(const PedOnStaticBody &hit, CColPoint &colpoint)
+{
+	if(hit.speedA < 0.0f){
+		if(hit.B->IsObject()){
+			*hit.impulseA = -hit.speedA * hit.A->m_fMass;
+			*hit.impulseB = *hit.impulseA;
+			if(*hit.impulseA > hit.Bobj->m_fUprootLimit){
+				BreakOrMove(hit.A, hit.B, colpoint, *hit.impulseA);
+			}else{
+				TouchObject(hit.A, hit.B, colpoint, *hit.impulseA);
+				return true;
+			}
+		}else
+			LetGo(hit.B);
+	
+		if(hit.B->bInfiniteMass){
+			*hit.impulseA = -hit.speedA * hit.A->m_fMass;
+			*hit.impulseB = 0.0f;
+			BounceOff(hit.A, colpoint, *hit.impulseA);
+			return true;
+		}
+	}
+	return false;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -280,26 +317,8 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 	if(B->GetIsStatic()){
 		if(A->bPedPhysics){
 			speedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
-			if(speedA < 0.0f){
-				if(B->IsObject()){
-					impulseA = -speedA * A->m_fMass;
-					impulseB = impulseA;
-					if(impulseA > Bobj->m_fUprootLimit){
-						BreakOrMove(A, B, colpoint, impulseA);
-					}else{
-						TouchObject(A, B, colpoint, impulseA);
-						return true;
-					}
-				}else
-					LetGo(B);
-	
-				if(B->bInfiniteMass){
-					impulseA = -speedA * A->m_fMass;
-					impulseB = 0.0f;
-					BounceOff(A, colpoint, impulseA);
-					return true;
-				}
-			}
+			if(StopsAtStaticBody({ A, B, Bobj, speedA, &impulseA, &impulseB }, colpoint))
+				return true;
 		}else{
 			CVector pointposA = colpoint.point - A->GetPosition();
 			speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
