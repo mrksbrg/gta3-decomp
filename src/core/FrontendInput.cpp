@@ -49,31 +49,39 @@ IsBindableKey(int32 key)
 	       key != rsLWIN && key != rsRWIN && key != rsRALT;
 }
 
-static void
-DeleteMatchingInitiators(int typeOfControl, e_ControllerAction action)
+// A key or button that the player binds to an action
+struct NewKeyBinding
 {
-	if (typeOfControl == KEYBOARD) {
+	int typeOfControl;
+	bool escPressed;
+	bool invalidKey;
+};
+
+static void
+DeleteMatchingInitiators(const NewKeyBinding &binding, e_ControllerAction action)
+{
+	if (binding.typeOfControl == KEYBOARD) {
 		ControlsManager.DeleteMatchingActionInitiators(action, *pControlEdit, KEYBOARD);
 		ControlsManager.DeleteMatchingActionInitiators(action, *pControlEdit, OPTIONAL_EXTRA);
 	} else {
-		if (typeOfControl == MOUSE) {
+		if (binding.typeOfControl == MOUSE) {
 			ControlsManager.DeleteMatchingActionInitiators(action, MouseButtonJustClicked, MOUSE);
-		} else if (typeOfControl == JOYSTICK) {
+		} else if (binding.typeOfControl == JOYSTICK) {
 			ControlsManager.DeleteMatchingActionInitiators(action, JoyButtonJustClicked, JOYSTICK);
 		}
 	}
 }
 
 static void
-SetKeyForAction(int typeOfControl, e_ControllerAction action, eControllerType typeToSave)
+SetKeyForAction(const NewKeyBinding &binding, e_ControllerAction action, eControllerType typeToSave)
 {
-	if (typeOfControl == KEYBOARD) {
+	if (binding.typeOfControl == KEYBOARD) {
 		ControlsManager.SetControllerKeyAssociatedWithAction(action, *pControlEdit, typeToSave);
 
-	} else if (typeOfControl == MOUSE) {
+	} else if (binding.typeOfControl == MOUSE) {
 		ControlsManager.SetControllerKeyAssociatedWithAction(action, MouseButtonJustClicked, typeToSave);
 	} else {
-		if (typeOfControl == JOYSTICK) {
+		if (binding.typeOfControl == JOYSTICK) {
 			ControlsManager.SetControllerKeyAssociatedWithAction(action, JoyButtonJustClicked, typeToSave);
 		}
 	}
@@ -87,17 +95,17 @@ HasOtherKey(const e_ControllerAction &action)
 }
 
 static void
-CheckKeyForControls(const e_ControllerAction &action, bool &escPressed, bool &invalidKey, eControllerType &typeToSave)
+CheckKeyForControls(const e_ControllerAction &action, NewKeyBinding &binding, eControllerType &typeToSave)
 {
 	if (*pControlEdit == rsESC) {
-		escPressed = true;
+		binding.escPressed = true;
 	} else if (IsBindableKey(*pControlEdit)) {
 		typeToSave = KEYBOARD;
 		if (HasOtherKey(action)) {
 			typeToSave = OPTIONAL_EXTRA;
 		}
 	} else {
-		invalidKey = true;
+		binding.invalidKey = true;
 	}
 }
 
@@ -124,46 +132,45 @@ CheckButtonForControls(const e_ControllerAction &action, eControllerType &typeTo
 }
 
 static void
-ClearKeysOfAction(const e_ControllerAction &action, const eControllerType &typeToSave, const bool &escPressed, const bool &invalidKey)
+ClearKeysOfAction(const e_ControllerAction &action, const eControllerType &typeToSave, const NewKeyBinding &binding)
 {
 #ifdef FIX_BUGS
-	if(!escPressed && !invalidKey)
+	if(!binding.escPressed && !binding.invalidKey)
 #endif
 		ControlsManager.ClearSettingsAssociatedWithAction(action, typeToSave);
 }
 
 static bool
-MayBindKey(bool escPressed, bool invalidKey)
+MayBindKey(const NewKeyBinding &binding)
 {
-	return !DisplayComboButtonErrMsg && !escPressed && !invalidKey;
+	return !DisplayComboButtonErrMsg && !binding.escPressed && !binding.invalidKey;
 }
 
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
 	DisplayComboButtonErrMsg = false;
-	bool invalidKey = false;
-	bool escPressed = false;
+	NewKeyBinding binding = { typeOfControl, false, false };
 	eControllerType typeToSave;
 	// GetStartOptionsCntrlConfigScreens();
 	e_ControllerAction action = (e_ControllerAction) m_CurrCntrlAction;
 
 	if (typeOfControl == KEYBOARD) {
-		CheckKeyForControls(action, escPressed, invalidKey, typeToSave);
+		CheckKeyForControls(action, binding, typeToSave);
 	} else if (typeOfControl == MOUSE) {
 		typeToSave = MOUSE;
 	} else if (typeOfControl == JOYSTICK) {
 		CheckButtonForControls(action, typeToSave);
 	}
 
-	ClearKeysOfAction(action, typeToSave, escPressed, invalidKey);
-	if (MayBindKey(escPressed, invalidKey)) {
-		DeleteMatchingInitiators(typeOfControl, action);
-		SetKeyForAction(typeOfControl, action, typeToSave);
+	ClearKeysOfAction(action, typeToSave, binding);
+	if (MayBindKey(binding)) {
+		DeleteMatchingInitiators(binding, action);
+		SetKeyForAction(binding, action, typeToSave);
 		EndKeyBinding(this);
 	}
 
-	if (escPressed) {
+	if (binding.escPressed) {
 		EndKeyBinding(this);
 	}
 }
