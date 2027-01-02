@@ -289,3 +289,4 @@ win-734,src/vehicles/CarBuoyancy.cpp,smell Overall Code Complexity,2026-12-31 10
 win-800,src/vehicles/CarRender.cpp,smell Complex Method,2027-01-01 16:00,62260f19b8,9.68,2,2027-01-01 16:15,b62e4304c6,10.0,kept
 win-801,src/renderer/ParticleUpdate.cpp,smell Bumpy Road Ahead,2027-01-02 02:12,36dcd443ba,8.33,0,2027-01-02 02:20,fcf6857c84,8.33,undone
 win-802,src/renderer/WaterLevelRender.cpp,smell Primitive Obsession,2027-01-02 02:25,0cb00fda4e,9.23,0,2027-01-02 02:27,c12f3cf7d9,9.23,undone
+win-803,src/renderer/WaterLevelRender.cpp,smell Primitive Obsession,2027-01-02 02:32,f44932d43b,9.68,,,,,open
