@@ -374,6 +374,13 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
 SEEN = {}
 
 
+def whole_family(texts, tip=None, **how):
+    """Does the step give all functions of a family one struct (Recipe FF)? Then its heads in a header are no new member functions:
+    familystruct.py has read every file with the struct written out, word for word, and has looked for other classes of the family."""
+    import familystruct
+    return familystruct.ON and not any(why for _, why, _ in familystruct.check(texts, tip, **how))
+
+
 def of(files, base="HEAD", tip=None):
     """The new member functions of a step, [Member]. Raises Refused. A commit made before this rule, or a split, has none."""
     if not any(f.endswith(".h") for f in files) or tip and guard.git("cat-file", "-t", tip + ":tools/refactoring/members.py") is None:
@@ -385,7 +392,7 @@ def of(files, base="HEAD", tip=None):
             import tested
             SEEN[key] = look(texts, tip=tip, source=lambda h: guard.git("show", tested.SOURCE + ":" + h))
         except Refused as e:
-            SEEN[key] = e
+            SEEN[key] = [] if whole_family(texts, tip) else e
     if isinstance(SEEN[key], Refused):
         raise SEEN[key]
     return SEEN[key]

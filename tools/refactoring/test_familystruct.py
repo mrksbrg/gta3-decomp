@@ -52,6 +52,22 @@ class FamilyStruct(unittest.TestCase):
         a, b = [t.split("static void\nPrintB")[0] for t in (TABLE, TABLE2)]
         self.assertTrue(why({T: (a + "void Go(char *s)\n{\n\tPrintA(s, 1, true);\n}\n", b + "void Go(char *s)\n{\n\tPrintA(s, { 1, true });\n}\n")}))
 
+    def test_its_heads_are_no_new_member_functions(self):
+        """members.py refuses a new virtual function, and lets a whole family pass, but only when nothing else changes"""
+        import members
+        how = dict(grep=lambda name, tip=None: {}, taken=lambda *x: "")
+        with self.assertRaises(members.Refused):
+            members.look(VIRTUAL, find=lambda name, tip=None: {})
+        self.assertTrue(members.whole_family(VIRTUAL, **how))
+        for f, a, b in ((H, "\tvirtual void Read(", "\tvirtual void Skip(void);\n\tvirtual void Read("), (H, "class Number : public Value\n{\npublic:\n", "class Number : public Value\n{\npublic:\n\tint more;\n"),
+                        (H, "\tvoid Read(char *s, const CPlace &place);", "\tvoid Read(char *s, int line, int field);"), (H, " = 0;", ";"), (H, "\tint line;", "\tint16 line;"),
+                        (C, "{ line, field }", "{ field, line }"), (C, "\tint field = 0;\n", "\tint field = 0;\n\tline++;\n")):
+            self.assertIn(a, VIRTUAL[f][1])
+            step = dict(VIRTUAL, **{f: (VIRTUAL[f][0], VIRTUAL[f][1].replace(a, b, 1))})
+            self.assertFalse(members.whole_family(step, **how), a + " -> " + b)
+        self.assertFalse(members.whole_family(VIRTUAL, grep=lambda name, tip=None: {"src/x.h": "class Other : public Value { };"}, taken=how["taken"]))
+        self.assertFalse(members.whole_family({H: VIRTUAL[H]}, **how))
+
     def test_on(self):
         import own
         self.assertTrue(familystruct.ON)
