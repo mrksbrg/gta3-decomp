@@ -126,22 +126,22 @@ struct tPoliceVoices
 	int32 numVoices;
 };
 
-uint32
-cAudioManager::GetPoliceTalkSfx(uint16 sound, const tPoliceVoices &voices, uint32 &lastSfx)
+static uint32
+GetPoliceTalkSfx(cAudioManager *audio, uint16 sound, const tPoliceVoices &voices, uint32 &lastSfx)
 {
 	uint32 sfx;
 
 	if (sound == voices.arrestSound) {
-		GetPhrase(sfx, lastSfx, voices.arrest.sample, voices.arrest.numSamples);
+		audio->GetPhrase(sfx, lastSfx, voices.arrest.sample, voices.arrest.numSamples);
 	} else if (sound == voices.pursuitSound) {
 		if (IsPlayerArrestedOrDead())
 			return NO_SAMPLE;
-		GetPhrase(sfx, lastSfx, voices.pursuit.sample, voices.pursuit.numSamples);
+		audio->GetPhrase(sfx, lastSfx, voices.pursuit.sample, voices.pursuit.numSamples);
 	} else {
-		return GetGenericMaleTalkSfx(sound);
+		return audio->GetGenericMaleTalkSfx(sound);
 	}
 
-	return voices.samplesPerVoice * (m_sQueueSample.m_nEntityIndex % voices.numVoices) + sfx;
+	return voices.samplesPerVoice * (audio->m_sQueueSample.m_nEntityIndex % voices.numVoices) + sfx;
 }
 
 uint32
@@ -150,7 +150,7 @@ cAudioManager::GetCopTalkSfx(uint16 sound)
 	static const tPoliceVoices voices = { SOUND_PED_ARREST_COP, { SFX_COP_VOICE_1_ARREST_1, 6 }, SOUND_PED_PURSUIT_COP, { SFX_COP_VOICE_1_CHASE_1, 7 }, SFX_COP_VOICE_2_ARREST_1 - SFX_COP_VOICE_1_ARREST_1, 5 };
 	static uint32 lastSfx = NO_SAMPLE;
 
-	return GetPoliceTalkSfx(sound, voices, lastSfx);
+	return GetPoliceTalkSfx(this, sound, voices, lastSfx);
 }
 
 uint32
@@ -159,7 +159,7 @@ cAudioManager::GetSwatTalkSfx(uint16 sound)
 	static const tPoliceVoices voices = { SOUND_PED_ARREST_SWAT, { SFX_SWAT_VOICE_1_CHASE_1, 6 }, SOUND_PED_PURSUIT_SWAT, { SFX_SWAT_VOICE_1_CHASE_1, 6 }, SFX_SWAT_VOICE_2_CHASE_1 - SFX_SWAT_VOICE_1_CHASE_1, 4 };
 	static uint32 lastSfx = NO_SAMPLE;
 
-	return GetPoliceTalkSfx(sound, voices, lastSfx);
+	return GetPoliceTalkSfx(this, sound, voices, lastSfx);
 }
 
 uint32
@@ -168,7 +168,7 @@ cAudioManager::GetFBITalkSfx(uint16 sound)
 	static const tPoliceVoices voices = { SOUND_PED_ARREST_FBI, { SFX_FBI_VOICE_1_CHASE_1, 6 }, SOUND_PED_PURSUIT_FBI, { SFX_FBI_VOICE_1_CHASE_1, 6 }, SFX_FBI_VOICE_2_CHASE_1 - SFX_FBI_VOICE_1_CHASE_1, 3 };
 	static uint32 lastSfx = NO_SAMPLE;
 
-	return GetPoliceTalkSfx(sound, voices, lastSfx);
+	return GetPoliceTalkSfx(this, sound, voices, lastSfx);
 }
 }
 // END OF NEW
