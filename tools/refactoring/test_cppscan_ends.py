@@ -93,5 +93,22 @@ class MacroText(unittest.TestCase):
         self.assertFalse(self.refused(TWO, TWO.replace(ADD, "#define ADD(x, y) \\\n\tx += y // add\n")))
 
 
+class AHeaderOverTwoLines(unittest.TestCase):
+    """`int8 font) {` further in ends the header that the line in column 0 begins"""
+
+    def found(self, text):
+        return [(f.name, f.start, f.end) for f in cppscan.functions(text)]
+
+    def test_it_is_a_function(self):
+        self.assertEqual(self.found("uint8 Add(int a,\n\tint b) {\n\n\treturn a;\n}\n\nvoid\nNext(void)\n{\n}\n"), [("Add", 1, 5), ("Next", 7, 10)])
+
+    def test_a_block_is_none(self):
+        for text in ("void\nF(int a)\n{\n\tif(a &&\n\t   b) {\n\t\tG();\n\t}\n}\n", "void F(int a) {\n\tif(a) {\n\t\tG();\n\t}\n}\n"):
+            self.assertEqual([x[0] for x in self.found(text)], ["F"])
+
+    def test_a_table_is_none(self):
+        self.assertEqual(self.found("static int a[] = {\n\tF(1), G(2) };\nint b = H(1,\n\t2);\n"), [])
+
+
 if __name__ == "__main__":
     unittest.main()
