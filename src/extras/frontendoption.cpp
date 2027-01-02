@@ -123,25 +123,25 @@ void FrontendOptionAddBuiltinAction(const char* gxtKey, int action, int targetMe
 	option.m_TargetMenu = targetMenu;
 }
 
-void FrontendOptionAddSelect(const char* gxtKey, const char** rightTexts, int8 numRightTexts, int8 *var, bool onlyApplyOnEnter, ChangeFunc changeFunc, const char* saveCat, const char* saveKey, bool disableIfGameLoaded)
+void FrontendOptionAddSelect(const FrontendSelectChoice &choice, const FrontendSavedValue &saved, ChangeFunc changeFunc, bool disableIfGameLoaded)
 {	
 	int8 screenOptionOrder = RegisterNewOption();
 
 	CMenuScreenCustom::CMenuEntry &option = aScreens[currentMenu].m_aEntries[screenOptionOrder];
 	option.m_Action = MENUACTION_CFO_SELECT;
-	strncpy(option.m_EntryName, gxtKey, 8);
+	strncpy(option.m_EntryName, choice.gxtKey, 8);
 	option.m_CFOSelect = new CCFOSelect();
-	option.m_CFOSelect->rightTexts = (char**)malloc(numRightTexts * sizeof(char*));
-	memcpy(option.m_CFOSelect->rightTexts, rightTexts, numRightTexts * sizeof(char*));
-	option.m_CFOSelect->numRightTexts = numRightTexts;
-	option.m_CFOSelect->value = var;
-	if (var) {
-		option.m_CFOSelect->displayedValue = *var;
-		option.m_CFOSelect->lastSavedValue = *var;
+	option.m_CFOSelect->rightTexts = (char**)malloc(choice.numRightTexts * sizeof(char*));
+	memcpy(option.m_CFOSelect->rightTexts, choice.rightTexts, choice.numRightTexts * sizeof(char*));
+	option.m_CFOSelect->numRightTexts = choice.numRightTexts;
+	option.m_CFOSelect->value = saved.var;
+	if (saved.var) {
+		option.m_CFOSelect->displayedValue = *saved.var;
+		option.m_CFOSelect->lastSavedValue = *saved.var;
 	}
-	option.m_CFOSelect->saveCat = saveCat;
-	option.m_CFOSelect->save = saveKey;
-	option.m_CFOSelect->onlyApplyOnEnter = onlyApplyOnEnter;
+	option.m_CFOSelect->saveCat = saved.saveCat;
+	option.m_CFOSelect->save = saved.saveKey;
+	option.m_CFOSelect->onlyApplyOnEnter = choice.onlyApplyOnEnter;
 	option.m_CFOSelect->changeFunc = changeFunc;
 	option.m_CFOSelect->disableIfGameLoaded = disableIfGameLoaded;
 }
