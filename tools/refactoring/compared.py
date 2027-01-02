@@ -18,6 +18,7 @@ What is asked here:
 import argparse
 import collections
 import concurrent.futures
+import contextlib
 import ctypes
 import os
 import random
@@ -29,6 +30,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import guard  # noqa: E402
+import machine  # noqa: E402
 
 RECIPE = "DD"
 LEAVE = {"AudioLogicScriptPlaces.cpp": "its answer changes without FIX_BUGS",  # not under this rule, by the owner's decision
@@ -216,9 +218,20 @@ def limited(command, cwd, timeout, memory=MEMORY):
             k.CloseHandle(job)
 
 
+@contextlib.contextmanager
+def folder():
+    """A folder for one program. Windows may hold an .exe for a moment after its end: what can't go yet goes with the folder of this
+    process (machine.use_temp), and the answer of the program stands."""
+    d = tempfile.mkdtemp(prefix="compared_")
+    try:
+        yield d
+    finally:
+        machine.remove_tree(d)
+
+
 def run(cl, env, text, settings=(), speed="/O2"):
     """"same: ...", "differs: its last line", "hangs", "crashes: code", or "no build: why" """
-    with tempfile.TemporaryDirectory(prefix="compared_") as d:
+    with folder() as d:
         with open(os.path.join(d, "p.cpp"), "w", encoding="latin-1", newline="") as f:
             f.write(text)
         p = subprocess.run([cl, "/nologo", speed, "/EHsc", "/std:c++14"] + ["/D" + n for n in settings] + ["p.cpp", "/Fep.exe"], cwd=d, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
