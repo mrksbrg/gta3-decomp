@@ -956,3 +956,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,G,LacksShellSampleForGround,src/audio/AudioLogicScriptOneShot.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioLogicScriptOneShot.cpp: cAudioManager::LacksScriptPlaceSample differs
 2027-01-02,,AA,CCamera::LoadTrainCamNodes,src/core/CameraTrainNodes.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/CameraTrainNodes.cpp:35 is outside functions and no plain declaration: #include ""OneOf.h"""
 2027-01-02,,FF,PrintInput,src/control/ScriptDebugCommands.cpp,refused,19.44.35215,d06a7ceb3560,src/control/ScriptDebugCommands.cpp:1189 is outside functions and no plain declaration: struct tShownValue
+2027-01-02,,DD,cAudioManager::GetFBITalkSfx,src/audio/AudioLogicPedTalk.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/AudioLogicPedTalk.cpp:98 is outside functions and no plain declaration: struct tPoliceSamples
+2027-01-02,,DD,cAudioManager::GetFBITalkSfx,src/audio/AudioLogicPedTalk.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/AudioLogicPedTalk.cpp:98 is outside functions and no plain declaration: struct tPoliceSamples
