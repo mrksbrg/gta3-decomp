@@ -63,62 +63,56 @@ CPlaceableShText::Draw(const CRGBA &color, float x, float y)
 	ResetTextStyle(*this);
 }
 
+static void
+DrawTwoLines(CPlaceableShTextTwoLines &text, const CRGBA &color1, const CRGBA &color2, const CVector2D &pos)
+{
+	if(text.m_line1.m_text == nil && text.m_line2.m_text == nil)
+		return;
+
+	SetTextStyle(text);
+
+	if(text.m_line1.m_text)
+		PrintInColor(text.m_line1, color1, pos.x, pos.y);
+	if(text.m_line2.m_text)
+		PrintInColor(text.m_line2, color2, pos.x, pos.y);
+
+	ResetTextStyle(text);
+}
+
 void
 CPlaceableShTextTwoLines::Draw(float x, float y)
 {
-	if(m_line1.m_text == nil && m_line2.m_text == nil)
-		return;
-
-	SetTextStyle(*this);
-
-	if(m_line1.m_text){
-		PrintInColor(m_line1, m_line1.m_color, x, y);
-	}
-	if(m_line2.m_text){
-		PrintInColor(m_line2, m_line2.m_color, x, y);
-	}
-
-	ResetTextStyle(*this);
+	DrawTwoLines(*this, m_line1.m_color, m_line2.m_color, CVector2D(x, y));
 }
 
 void
 CPlaceableShTextTwoLines::Draw(const CRGBA &color, float x, float y)
 {
-	if(m_line1.m_text == nil && m_line2.m_text == nil)
-		return;
+	DrawTwoLines(*this, color, color, CVector2D(x, y));
+}
 
-	SetTextStyle(*this);
-
-	if(m_line1.m_text){
-		PrintInColor(m_line1, color, x, y);
-	}
-	if(m_line2.m_text){
-		PrintInColor(m_line2, color, x, y);
-	}
-
-	ResetTextStyle(*this);
+template<class T>
+static void
+DrawOption(T &option, const CRGBA &highlightColor, const CVector2D &pos, bool bHighlight)
+{
+	if(bHighlight)
+		option.Draw(highlightColor, pos.x, pos.y);
+	else if(option.m_bSelected)
+		option.Draw(option.m_selectedColor, pos.x, pos.y);
+	else
+		option.Draw(pos.x, pos.y);
 }
 
 void
 CPlaceableShOption::Draw(const CRGBA &highlightColor, float x, float y, bool bHighlight)
 {
-	if(bHighlight)
-		CPlaceableShText::Draw(highlightColor, x, y);
-	else if(m_bSelected)
-		CPlaceableShText::Draw(m_selectedColor, x, y);
-	else
-		CPlaceableShText::Draw(x, y);
+	DrawOption(*this, highlightColor, CVector2D(x, y), bHighlight);
 }
 
 void
 CPlaceableShOptionTwoLines::Draw(const CRGBA &highlightColor, float x, float y, bool bHighlight)
 {
-	if(bHighlight)
-		CPlaceableShTextTwoLines::Draw(highlightColor, x, y);
-	else if(m_bSelected)
-		CPlaceableShTextTwoLines::Draw(m_selectedColor, x, y);
-	else
-		CPlaceableShTextTwoLines::Draw(x, y);
+	DrawOption(*this, highlightColor, CVector2D(x, y), bHighlight);
 }
 
 void
