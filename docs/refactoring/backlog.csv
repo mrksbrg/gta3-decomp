@@ -23,7 +23,7 @@ G013f,src/collision/CollisionTestLine.cpp,mac,2,1.47,372,0.62
 G013g,src/collision/CollisionModels.cpp,win,2,1.47,500,0.62
 G013i,src/collision/CollisionVerticalTriangle.cpp,mac,2,1.47,236,0.62
 G013j,src/collision/CollisionLineModel.cpp,mac,2,1.47,154,0.62
-G013k,src/collision/CollisionLineBox.cpp,mac,2,1.47,141,0.62
+G013k,src/collision/CollisionLineBox.cpp,win,2,1.47,141,0.62
 G014,src/renderer/Shadows.cpp,lap2,2,1.84,1785,0.91
 G014a,src/renderer/ShadowsCast.cpp,lap2,2,1.84,592,0.91
 G014b,src/renderer/ShadowsEntity.cpp,lap2,2,1.84,446,0.91
@@ -96,7 +96,7 @@ G062,src/core/CdStream_win.cpp,win,2,8.35,543,0.74
 G063,src/core/Timer.cpp,lap1,2,8.45,475,0.77
 G064,src/animation/CutsceneMgr.cpp,mac,2,8.54,427,0.98
 G065,src/core/General.h,mac,2,8.54,160,0.89
-G066,src/extras/custompipes.cpp,mac,2,8.54,543,0.71
+G066,src/extras/custompipes.cpp,win,2,8.54,543,0.71
 G067,src/renderer/ParticleMgr.cpp,mac,2,8.66,247,1.00
 G068,src/animation/AnimBlendNode.cpp,mac,2,8.67,160,0.97
 G069,src/core/FileMgr.cpp,mac,2,8.67,476,0.78
@@ -133,11 +133,14 @@ G099,src/vehicles/Floater.cpp,mac,2,9.68,185,0.95
 G100,src/core/templates.h,lap1,2,9.84,272,0.79
 G101,src/peds/PedAI.cpp,lap1,3,1.00,5412,0.52
 G102,src/core/Camera.cpp,mac,3,1.01,3732,0.58
+G102c,src/core/CameraTrainNodes.cpp,win,3,1.01,176,0.58
 G102a,src/core/CameraControl.cpp,mac,3,1.01,987,0.58
 G103,src/core/Cam.cpp,mac,3,1.08,5449,0.55
 G103f,src/core/CamDebug.cpp,mac,3,1.08,335,0.55
 G104,src/audio/AudioLogic.cpp,mac,3,1.11,9032,0.44
 G104a,src/audio/AudioLogicPed.cpp,win,3,1.11,587,0.44
+G104ab,src/audio/AudioLogicScriptOneShot.cpp,win,3,1.11,237,0.44
+G104aa,src/audio/AudioLogicPedTalk.cpp,win,3,1.11,254,0.44
 G105,src/weapons/Weapon.cpp,mac,3,1.28,2415,0.39
 G106,src/skel/win/win.cpp,lap1,3,1.87,3495,0.34
 G106a,src/skel/win/winVideo.cpp,lap1,3,1.87,3495,0.34
@@ -146,6 +149,7 @@ G106c,src/skel/win/winInput.cpp,lap1,3,1.87,3495,0.34
 G107,src/core/ControllerConfig.cpp,mac,3,2.20,2888,0.35
 G107a,src/core/ControllerSettingsFile.cpp,win,3,2.20,144,0.35
 G108,src/core/Pad.cpp,mac,3,2.26,3093,0.42
+G108d,src/core/PadCamera.cpp,win,3,2.26,238,0.42
 G108b,src/core/PadMouse.cpp,win,3,2.26,107,0.42
 G108a,src/core/PadReconcile.cpp,win,3,2.26,107,0.42
 G109,src/renderer/Hud.cpp,mac,3,2.26,1713,0.60
@@ -160,6 +164,7 @@ G113a,src/core/mainPS2.cpp,win,3,2.66,2504,0.52
 G113b,src/core/mainSplash.cpp,lap1,3,2.66,2504,0.52
 G114,src/vehicles/Vehicle.cpp,mac,3,2.67,1385,0.54
 G115,src/control/Script.cpp,mac,3,2.77,3016,0.34
+G115a,src/control/ScriptDebugCommands.cpp,win,3,2.77,1339,0.34
 G116,src/control/Pickups.cpp,mac,3,2.80,1584,0.31
 G116a,src/control/PickupEffects.cpp,win,3,2.80,207,0.31
 G117,src/audio/PolRadio.cpp,mac,3,3.54,805,0.58
@@ -245,6 +250,7 @@ G163a,src/core/PoolsSave.cpp,mac,4,5.18,519,0.14
 G164,src/core/Fire.cpp,lap1,4,5.41,440,0.11
 G165,src/control/Darkel.cpp,mac,4,5.62,448,0.16
 G166,src/save/GenericGameStorage.cpp,mac,4,5.64,1174,0.02
+G166a,src/save/GenericGameStorageFix.cpp,win,4,5.64,307,0.02
 G167,src/core/AnimViewer.cpp,mac,4,5.99,422,0.00
 G168,src/renderer/Glass.cpp,mac,4,6.03,719,0.12
 G169,src/skel/crossplatform.cpp,mac,4,6.08,425,0.00
@@ -403,7 +409,7 @@ G190f,src/audio/sampman_milesMP3List.cpp,win,3,,539,
 G190g,src/audio/sampman_milesPlay.cpp,win,3,,200,
 G190h,src/audio/sampman_milesReverb.cpp,lap1,3,,189,
 G190i,src/audio/sampman_milesStreams.cpp,win,3,,387,
-G300a,src/core/GameTidyModels.cpp,mac,2,4.15,451,0.70
+G300a,src/core/GameTidyModels.cpp,win,2,4.15,451,0.70
 G300b,src/core/mainEvents.cpp,mac,3,2.66,2504,0.52
 G300c,src/core/mainMemory.cpp,mac,3,2.66,2504,0.52
 G300d,src/core/WorldFindColliding.cpp,mac,2,1.03,2162,0.66
@@ -419,11 +425,11 @@ G300m,src/core/FileLoaderObjectTypes.cpp,mac,2,3.13,159,0.75
 G300n,src/core/PoolsSaveVehicles.cpp,mac,4,5.18,193,0.14
 G300o,src/core/StreamingConvertObject.cpp,win,2,1.21,282,0.69
 G300p,src/core/StreamingDelete.cpp,mac,2,1.21,288,0.69
-G300q,src/core/StreamingDeleteByView.cpp,mac,2,1.21,290,0.69
+G300q,src/core/StreamingDeleteByView.cpp,win,2,1.21,290,0.69
 G300r,src/core/ZoneCullHidden.cpp,mac,4,1.75,176,0.20
 G300s,src/vehicles/CarGenProcess.cpp,lap1,3,7.55,144,0.57
 G300t,src/vehicles/CarRender.cpp,win,3,9.68,336,
-G300u,src/peds/PedWayAround.cpp,mac,3,9.38,177,
+G300u,src/peds/PedWayAround.cpp,win,3,9.38,177,
 G300v,src/peds/PedTypeLoad.cpp,mac,3,9.68,128,
 G300w,src/renderer/WaterLevelRender.cpp,win,3,9.23,661,
 G300x,src/renderer/WaterLevelFind.cpp,win,3,9.68,126,
