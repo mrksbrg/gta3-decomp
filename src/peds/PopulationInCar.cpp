@@ -109,6 +109,20 @@ FindDriverOfServiceCar(int16 carModel)
 	return nil;
 }
 
+static void
+ChoosePedForCar(CVehicle *car, int gangOfPed, const CZoneInfo &zoneInfo, int defaultModel, int &preferredModel, int &pedType)
+{
+	if (gangOfPed < NUM_GANGS) {
+		pedType = gangOfPed + PEDTYPE_GANG1;
+		preferredModel = ChooseGangOccupation(gangOfPed);
+	} else if (gangOfPed == NUM_GANGS) {
+	    CVehicleModelInfo *carModelInfo = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex()));
+		ChooseCivilianForCar(carModelInfo, defaultModel, zoneInfo, preferredModel);
+
+		pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_pedType;
+	}
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -146,15 +160,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 
 			FindGangOfCar(car, gangOfPed);
 
-			if (gangOfPed < NUM_GANGS) {
-				pedType = gangOfPed + PEDTYPE_GANG1;
-				preferredModel = ChooseGangOccupation(gangOfPed);
-			} else if (gangOfPed == NUM_GANGS) {
-			    CVehicleModelInfo *carModelInfo = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex()));
-				ChooseCivilianForCar(carModelInfo, defaultModel, zoneInfo, preferredModel);
-
-				pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_pedType;
-			}
+			ChoosePedForCar(car, gangOfPed, zoneInfo, defaultModel, preferredModel, pedType);
 			break;
 	}
 	if (IsModelMissing(imSureThatModelIsLoaded, preferredModel)) {
