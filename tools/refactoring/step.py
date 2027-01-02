@@ -73,6 +73,7 @@ import everyswitch  # noqa: E402
 import fromwindows  # noqa: E402
 import guard  # noqa: E402
 import belowcall  # noqa: E402
+import macroname  # noqa: E402
 import halves  # noqa: E402
 import handed  # noqa: E402
 import identical  # noqa: E402
@@ -151,7 +152,8 @@ def check_scope(recipe, function, files):
         foreign, why = [f for f in foreign if said.get(f, "no header")], [w for w in said.values() if w]
     if foreign:
         return "; ".join(why + [""]) + "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
-    low = [p for f in files for p in belowcall.problems(f, *guard.before_after(f))]
+    changed = {f: guard.before_after(f) for f in files}
+    low = [p for f in files for p in belowcall.problems(f, *changed[f])] + macroname.of_step(changed)
     if low:
         return "; ".join(low)
     if recipe in MANY_FUNCTIONS:
