@@ -77,8 +77,6 @@ struct ReplayCameraPlace
 	float cam_z;
 };
 
-struct CPacketToPlay;
-
 class CReplay
 {
 	enum {
@@ -350,7 +348,6 @@ private:
 	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
 	static void PlayBackClock(tClockPacket *pc, CAddressInReplayBuffer *buffer);
 	static bool PlayBackEndOfBuffer(CAddressInReplayBuffer *buffer);
-	static bool PlayBackPacket(uint8 *ptr, const CPacketToPlay &packet, int &ped_min_index, int &vehicle_min_index);
 	static void CreateRecordedVehicle(tVehicleUpdatePacket *vp);
 	static void PlayBackVehicle(tVehicleUpdatePacket *vp, float interpolation, CAddressInReplayBuffer *buffer, int &vehicle_min_index);
 	static void PlayBackPed(tPedUpdatePacket *pu, float interpolation, CAddressInReplayBuffer *buffer, int &ped_min_index);
