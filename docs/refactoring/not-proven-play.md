@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1789 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1790 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -112,6 +112,7 @@ Look at smoke, steam, sparks, blood, rain, skid marks and flying paper, by day a
 - risk 0: `SetEffectOfType`, `SetEffectOfSmoke` in `ParticleObjectAdd.cpp`, 99b022b661
 - risk 0: `EmitParticles`, `EmitFlash`, `EmitSplash` in `ParticleObjectUpdate.cpp`, dd6a69d9b6
 - risk 0: `ChooseRaster` in `ParticleInitialise.cpp`, af6870b850
+- risk 0: `ChooseRaster` in `ParticleInitialise.cpp`, c444597c66
 - risk 0: `cParticleSystemMgr::FillParticle`, `cParticleSystemMgr::FillParticleAnimation` in `ParticleMgr.cpp`, 4133eb8f64
 - risk 0: `cParticleSystemMgr::FillParticle`, `cParticleSystemMgr::FillParticleMovement` in `ParticleMgr.cpp`, a13fc0c482
 - risk 0: `cParticleSystemMgr::FillParticle`, `cParticleSystemMgr::FillParticleRotation` in `ParticleMgr.cpp`, ad75ebabe6
