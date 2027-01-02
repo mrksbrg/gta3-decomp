@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1816 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1825 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -135,6 +135,7 @@ Collect weapons, health, armour, bribes and hidden packages. Start a rampage and
 - risk 17: `CDarkel::StartFrenzy`, `CRunningScript::StartKillFrenzy`, `StartKillFrenzyHeadshot` in `DarkelStart.cpp`, 9ccf2049ae
 - risk 15: `CPhoneInfo::SetPhoneMessage_JustOnce`, `SetPhoneMessage`, `TurnPhoneOff`, `Set2PhoneMessages` in `PhoneMessages.cpp`, 1fe2bf19fe
 - risk 15: `CPhoneInfo::SetPhoneMessage_Repeatedly`, `SetRepeatedPhoneMessage`, `Set2RepeatedPhoneMessages`, `CRunningScript::Set6RepeatedPhoneMessages` in `PhoneMessages.cpp`, 9c9905711e
+- risk 15: `CPickups::DoMineEffects`, `CPickups::DoMoneyEffects`, `CPickups::DoCollectableEffects`, `AddGlowOfPickup` in `PickupEffects.cpp`, cbe6330815, compared only by eye
 - risk 14: `DrawPickup`, `RenderStars`, `RenderMoon`, `RenderFlares` in `PacManPickups.cpp`, c4b39d844a
 - risk 14: `CRemote::GivePlayerRemoteControlledCar`, `GiveRemoteControlledModelToPlayer`, `CRunningScript::GiveRemoteControlledCarToPlayer` in `Remote.cpp`, e95368071d
 - risk 13: `CDarkel::ResetOnPlayerDeath`, `CDarkel::Update`, `CDarkel::ReturnInterruptedWeapon` in `Darkel.cpp`, 5377a898ea
@@ -207,6 +208,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 17: `CStream::Update`, `RestartTrack` in `StreamPlayback.cpp`, d3d0ecd5cd
 - risk 16: `cAudioManager::ServicePoliceRadioChannel`, `CrackleUntilMissionAudioEnds` in `PolRadioChannel.cpp`, 02494fa529
 - risk 16: `CStream::Update`, `ReadBufferCounts` in `StreamPlayback.cpp`, a9c7e80475, compared only by eye
+- risk 15: `ProcessPedOneShot`, `SetSoundOfFightMove`, `SetSoundOnFoot`, `SetSoundOfReload` in `AudioLogicPed.cpp`, 03d12086cb, compared only by eye
 - risk 15: `cAudioManager::ProcessSawMillLoop`, `cAudioManager::ProcessShopLoop`, `cAudioManager::ProcessPlaceLoop` in `AudioLogicScriptPlaces.cpp`, b3c0a70c89
 - risk 14: `cAudioManager::ProcessSpecial`, `UpdatePlayersVehicleSound` in `AudioLogicVehicle.cpp`, 51c404f644
 - risk 14: `cAudioManager::ProcessBridge`, `PlayBridgeSounds` in `AudioLogicWorld.cpp`, 32de2b4efc
@@ -454,6 +456,8 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 19: `CMenuManager::DrawControllerBound`, `FindActionOnFoot` in `FrontendControllerBound.cpp`, 28f809f7b6, compared only by eye
 - risk 17: `CMenuManager::ProcessButtonPresses`, `SelectSkin` in `FrontendButtons.cpp`, 05766a7c7a
 - risk 16: `CPad::DoCheats`, `AddToCheatIfPressed` in `PadCheats.cpp`, c162397266
+- risk 15: `CPlaceableShTextTwoLines::Draw`, `CPlaceableShOption::Draw`, `CPlaceableShOptionTwoLines::Draw`, `DrawTwoLines` in `FrontEndControls.cpp`, 18e7a5c0c0, compared only by eye
+- risk 15: `CMenuManager::PrintController`, `FindTextMove`, `PrintButtonText`, `DrawControllerSprite` in `FrontendController.cpp`, 6ab121a564, compared only by eye
 - risk 13: `CMenuManager::GoToFirstRowByKey`, `CMenuManager::GoToLastRowByKey`, `CMenuManager::ShowRowsOfListFrom` in `FrontendList.cpp`, a550235e79
 - risk 12: `CMenuManager::ProcessControllerInput`, `ReadCross` in `Frontend_PS2.cpp`, a608d12998
 - risk 11: `CPathFind::DoPathSearch`, `CPathFind::FindNodeClosestToCoors`, `CRestart::FindClosestHospitalRestartPoint`, `SetPoliceRestartPoint` in `PadCheats.cpp`, ce37c50586
@@ -2158,9 +2162,14 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/save/MemoryCard.cpp`, 2a40d1ed5b: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/save/MemoryCardSave.cpp`, 17b8729db8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/save/MemoryCardSave.cpp`, 5185ce7c00: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/sampman_milesMP3List.cpp`, a151fb1c8b: the same in every #if branch, also in those that the played build leaves out (compared.py)
+- `src/audio/sampman_milesPlay.cpp`, 3da07b81d0: the same in every #if branch, also in those that the played build leaves out (compared.py)
+- `src/audio/sampman_milesStreams.cpp`, 499f030398: the same in every #if branch, also in those that the played build leaves out (compared.py)
+- `src/core/FrontendController.cpp`, 10a535f94d: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/core/FrontendPs2Draw.cpp`, 93bd03206d: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/core/FrontendPs2Draw.cpp`, e15ecfc06e: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/core/FrontendPs2Icons.cpp`, 46d0a6b34c: the same in every #if branch, also in those that the played build leaves out (constants.py)
+- `src/core/FrontendStats.cpp`, c3740b7a76: the same in every #if branch, also in those that the played build leaves out (compared.py)
 - `src/core/Frontend_PS2.cpp`, 100f452d30: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, 7a71c9ec9f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, d0c676e5e4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
