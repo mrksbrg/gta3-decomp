@@ -940,3 +940,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,DD,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,refused,19.44.35215,d06a7ceb3560,src/collision/CollisionModels.cpp:675 is outside functions and no plain declaration: struct ModelsToCollide
 2027-01-02,,DD,CDate::operator<,src/save/Date.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/save/Date.cpp: ??MCDate@@QEAA_NAEBV0@@Z differs
 2027-01-02,,DD,NoteMouseButtons,src/core/PadMouse.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PadMouse.cpp: CMousePointerStateHelper::GetMouseSetUp differs
+2027-01-02,,DD,PlayMP3s,src/audio/sampman_oal.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/sampman_oal.cpp:696 is outside functions and no plain declaration: enum eSongResult
