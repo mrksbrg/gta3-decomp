@@ -133,6 +133,7 @@ G099,src/vehicles/Floater.cpp,mac,2,9.68,185,0.95
 G100,src/core/templates.h,lap1,2,9.84,272,0.79
 G101,src/peds/PedAI.cpp,lap1,3,1.00,5412,0.52
 G102,src/core/Camera.cpp,mac,3,1.01,3732,0.58
+G102d,src/core/CamDebugView.cpp,win,3,1.01,267,0.58
 G102c,src/core/CameraTrainNodes.cpp,win,3,1.01,176,0.58
 G102a,src/core/CameraControl.cpp,mac,3,1.01,987,0.58
 G103,src/core/Cam.cpp,mac,3,1.08,5449,0.55
@@ -191,7 +192,7 @@ G129,src/audio/oal/aldlist.cpp,mac,3,7.41,291,0.56
 G130,src/vehicles/CarGen.cpp,mac,3,7.55,271,0.57
 G131,src/collision/ColModel.cpp,mac,3,7.76,190,0.39
 G132,src/extras/custompipes_d3d9.cpp,lap1,3,7.90,728,0.30
-G133,src/rw/TexRead.cpp,mac,3,8.01,463,0.40
+G133,src/rw/TexRead.cpp,win,3,8.01,463,0.40
 G134,src/text/Text.cpp,mac,3,8.10,339,0.50
 G135,src/weapons/ShotInfo.cpp,mac,3,8.41,149,0.35
 G136,src/control/Restart.cpp,mac,3,8.59,249,0.35
@@ -231,6 +232,8 @@ G151,src/control/Script4.cpp,mac,4,2.43,2178,0.19
 G151a,src/control/Script4Commands900.cpp,mac,4,2.43,945,0.19
 G151b,src/control/Script4World.cpp,mac,4,2.43,176,0.19
 G152,src/control/SceneEdit.cpp,mac,4,2.82,1127,0.03
+G152b,src/control/SceneEditCommand.cpp,win,4,2.82,159,0.03
+G152a,src/control/SceneEditPlay.cpp,win,4,2.82,166,0.03
 G153,src/control/Replay.cpp,mac,4,3.18,1635,0.20
 G154,src/vehicles/Cranes.cpp,mac,4,3.31,759,0.27
 G154a,src/vehicles/CraneUpdate.cpp,mac,4,3.31,324,0.27

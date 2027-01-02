@@ -1,3 +1,5 @@
+**POINT 2 OF YOUR NEW LIST IS WITH LANE WIN** (2027-01-02 16:45): `SceneEditPlay.cpp`, `SceneEditCommand.cpp`, `CamDebugView.cpp` and `TexRead.cpp` have drafts at 10 for round 130. Leave `CarAIMission.cpp` out too: nearly all that counts there are empty cases, and those stay. So begin with point 1, then point 3.
+
 **YOUR NEW LIST** (2027-01-02 16:17), in this order. Everything on the old one is with lane win; don't begin there. Before each file look in `backlog.csv`: if it says `win`, skip it, for lane win takes files from the end of this list while you are off, and notes them here. Scores are those of `campaign/win-128`, so take its source first.
 
 1. **Your programs that do not pass yet:** `PickupText.cpp` 8.27, `CarPreRender.cpp` 9.33, `Quaternion.cpp` 9.38, `ParticleMgr.cpp` 9.38, `SampleManagerStart.cpp` 9.68.
