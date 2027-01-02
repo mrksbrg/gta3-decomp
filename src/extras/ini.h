@@ -370,6 +370,17 @@ namespace mINI
 			return output;
 		}
 
+		void keepLine(std::string const& line, INIParser::PDataType parseResult, bool inSection)
+		{
+			if (lineData && parseResult != INIParser::PDataType::PDATA_UNKNOWN)
+			{
+				if (!(parseResult == INIParser::PDataType::PDATA_KEYVALUE && !inSection))
+				{
+					lineData->emplace_back(line);
+				}
+			}
+		}
+
 	public:
 		INIReader(std::string const& filename, bool keepLineData = false)
 		{
@@ -405,13 +416,7 @@ namespace mINI
 					auto const& value = parseData.second;
 					data[section][key] = value;
 				}
-				if (lineData && parseResult != INIParser::PDataType::PDATA_UNKNOWN)
-				{
-					if (!(parseResult == INIParser::PDataType::PDATA_KEYVALUE && !inSection))
-					{
-						lineData->emplace_back(line);
-					}
-				}
+				keepLine(line, parseResult, inSection);
 			}
 			return true;
 		}
