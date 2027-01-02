@@ -393,6 +393,15 @@ LookWherePedFaces(CCam *cam)
 	}
 }
 
+static void
+RaiseViewInRoof(float &DontLookThroughWorldFixer)
+{
+	if(DontLookThroughWorldFixer < 0.5f)
+		DontLookThroughWorldFixer += 0.03f;
+	else
+		DontLookThroughWorldFixer = 0.5f;
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -424,10 +433,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		PlaceCamAtDriver(this);
 
 		if(((CVehicle*)CamTargetEntity)->IsUpsideDown()){
-			if(DontLookThroughWorldFixer < 0.5f)
-				DontLookThroughWorldFixer += 0.03f;
-			else
-				DontLookThroughWorldFixer = 0.5f;
+			RaiseViewInRoof(DontLookThroughWorldFixer);
 		}else{
 			if(DontLookThroughWorldFixer < 0.0f)
 #ifdef FIX_BUGS
