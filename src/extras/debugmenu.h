@@ -31,7 +31,7 @@
 class CTweakVar
 {
 public:
-	virtual void AddDBG(const char* path) = 0;
+	virtual void AddDBG(void) = 0;
 };
 
 class CTweakVars
@@ -52,7 +52,7 @@ public:
 		CTweakVars::Add(this);
 	}
 
-	void AddDBG(const char* path);
+	void AddDBG(void);
 };
 
 class CTweakBool : public CTweakVar
@@ -66,7 +66,7 @@ public:
 		CTweakVars::Add(this);
 	}
 
-	void AddDBG(const char* path);
+	void AddDBG(void);
 };
 
 class CTweakSwitch : public CTweakVar
@@ -85,7 +85,7 @@ public:
 		CTweakVars::Add(this);
 	}
 
-	void AddDBG(const char* path);
+	void AddDBG(void);
 };
 
 #define _TWEEKCLASS(name, type)                                                                    \
@@ -104,7 +104,7 @@ public:
 			CTweakVars::Add(this);                                                     \
 		}                                                                                  \
                                                                                                    \
-		void AddDBG(const char *path);                                                     \
+		void AddDBG(void);                                                                 \
 	};
 
 _TWEEKCLASS(CTweakInt8, int8);

@@ -225,7 +225,7 @@ void CTweakVars::Add(CTweakVar *var)
 //	TweakVarsList.push_back(var);
 	
 	if ( bAddTweakVarsNow )
-		var->AddDBG(pTweakVarsDefaultPath);
+		var->AddDBG();
 }
 
 void CTweakVars::AddDBG(const char *path)
@@ -233,26 +233,26 @@ void CTweakVars::AddDBG(const char *path)
 	pTweakVarsDefaultPath = path;
 
 	for(int i = 0; i < TweakVarsListSize; ++i)
-		TweakVarsList[i]->AddDBG(pTweakVarsDefaultPath);
+		TweakVarsList[i]->AddDBG();
 	
 	bAddTweakVarsNow = true;
 }
 
-void CTweakSwitch::AddDBG(const char *path)
+void CTweakSwitch::AddDBG(void)
 {		
-	DebugMenuEntry *e = DebugMenuAddVar(m_pPath == NULL ? path : m_pPath, m_pVarName, (int32_t *)m_pIntVar, m_pFunc, 1, m_nMin, m_nMax, m_aStr);
+	DebugMenuEntry *e = DebugMenuAddVar(m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, (int32_t *)m_pIntVar, m_pFunc, 1, m_nMin, m_nMax, m_aStr);
 	DebugMenuEntrySetWrap(e, true);
 }
 
-void CTweakFunc::AddDBG  (const char *path) { DebugMenuAddCmd     (m_pPath == NULL ? path : m_pPath, m_pVarName, m_pFunc); }
-void CTweakBool::AddDBG  (const char *path) { DebugMenuAddVarBool8(m_pPath == NULL ? path : m_pPath, m_pVarName, (int8_t *)m_pBoolVar,  NULL); }
-void CTweakInt8::AddDBG  (const char *path) { DebugMenuAddVar     (m_pPath == NULL ? path : m_pPath, m_pVarName, (int8_t *)m_pIntVar,   NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
-void CTweakUInt8::AddDBG (const char *path) { DebugMenuAddVar     (m_pPath == NULL ? path : m_pPath, m_pVarName, (uint8_t *)m_pIntVar,  NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
-void CTweakInt16::AddDBG (const char *path) { DebugMenuAddVar     (m_pPath == NULL ? path : m_pPath, m_pVarName, (int16_t *)m_pIntVar,  NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
-void CTweakUInt16::AddDBG(const char *path) { DebugMenuAddVar     (m_pPath == NULL ? path : m_pPath, m_pVarName, (uint16_t *)m_pIntVar, NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
-void CTweakInt32::AddDBG (const char *path) { DebugMenuAddVar     (m_pPath == NULL ? path : m_pPath, m_pVarName, (int32_t *)m_pIntVar,  NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
-void CTweakUInt32::AddDBG(const char *path) { DebugMenuAddVar     (m_pPath == NULL ? path : m_pPath, m_pVarName, (uint32_t *)m_pIntVar, NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
-void CTweakFloat::AddDBG (const char *path) { DebugMenuAddVar     (m_pPath == NULL ? path : m_pPath, m_pVarName, (float *)m_pIntVar,    NULL, m_nStep, m_nLoawerBound, m_nUpperBound); }
+void CTweakFunc::AddDBG  (void) { DebugMenuAddCmd     (m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, m_pFunc); }
+void CTweakBool::AddDBG  (void) { DebugMenuAddVarBool8(m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, (int8_t *)m_pBoolVar,  NULL); }
+void CTweakInt8::AddDBG  (void) { DebugMenuAddVar     (m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, (int8_t *)m_pIntVar,   NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
+void CTweakUInt8::AddDBG (void) { DebugMenuAddVar     (m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, (uint8_t *)m_pIntVar,  NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
+void CTweakInt16::AddDBG (void) { DebugMenuAddVar     (m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, (int16_t *)m_pIntVar,  NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
+void CTweakUInt16::AddDBG(void) { DebugMenuAddVar     (m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, (uint16_t *)m_pIntVar, NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
+void CTweakInt32::AddDBG (void) { DebugMenuAddVar     (m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, (int32_t *)m_pIntVar,  NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
+void CTweakUInt32::AddDBG(void) { DebugMenuAddVar     (m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, (uint32_t *)m_pIntVar, NULL, m_nStep, m_nLoawerBound, m_nUpperBound, NULL); }
+void CTweakFloat::AddDBG (void) { DebugMenuAddVar     (m_pPath == NULL ? pTweakVarsDefaultPath : m_pPath, m_pVarName, (float *)m_pIntVar,    NULL, m_nStep, m_nLoawerBound, m_nUpperBound); }
 
 /*
 static const char *wt[] = {
