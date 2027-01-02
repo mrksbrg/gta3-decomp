@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1790 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1798 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -182,6 +182,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 29: `ALDeviceList::FilterDevicesMaxVer` in `aldlist.cpp`, fa0ec70139, compared only by eye
 - risk 28: `cAudioManager::ProcessGarages`, `cAudioManager::QueueMovingGarageSound` in `AudioLogicWorld.cpp`, d471e2892f, compared only by eye
 - risk 28: `cAudioManager::AddSampleToRequestedQueue`, `RequestQueueSample` in `AudioQueue.cpp`, 146eecff9a, compared only by eye
+- risk 28: `AppendMP3`, `_FindMP3s` in `SampleManagerStart.cpp`, 70216ecc04
 - risk 27: `cAudioManager::ProcessFrontEnd`, `ChooseSoundOutsideTable` in `AudioLogicFrontEnd.cpp`, 1d6ec874f6, compared only by eye
 - risk 25: `cAudioManager::ProcessPlayersVehicleEngine`, `PlayCruisingEngine` in `AudioLogicVehicleEngine.cpp`, 0cf8609842, compared only by eye
 - risk 25: `cAudioManager::ProcessVehicleOneShot`, `ChooseVehicleOneShot` in `AudioLogicVehicleOneShots.cpp`, c373b4ece0
@@ -211,6 +212,8 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 14: `cAudioManager::ServicePoliceRadioChannel`, `NoticeStartOfMissionAudio` in `PolRadioChannel.cpp`, 0822e07232
 - risk 13: `cAudioManager::ProcessPlayersVehicleEngine`, `CruiseOrStop` in `AudioLogicVehicleEngine.cpp`, af732d7f91
 - risk 13: `cAudioManager::ServicePoliceRadioChannel`, `PausePoliceRadio` in `PolRadioChannel.cpp`, f41b8d80c5
+- risk 12: `AddMP3`, `_FindMP3s` in `SampleManagerStart.cpp`, 197c83635f
+- risk 12: `BeginWithMP3`, `_FindMP3s` in `SampleManagerStart.cpp`, e82a18ee90
 - risk 11: `FindStreamLengths`, `OpenStreamToMeasure` in `SampleManagerStart.cpp`, 13ed38e234
 - risk 9: `cAudioManager::ServicePoliceRadioChannel`, `ResumePoliceRadio` in `PolRadioChannel.cpp`, ab35e2e90f
 - risk 8: `cAudioManager::ProcessMissionAudio`, `UpdatePlayingMissionAudio` in `AudioLogicMission.cpp`, 5629e409ef
@@ -543,6 +546,7 @@ Start the game, change the resolution, window and full screen, and leave it with
 - risk 28: `WinMain`, `StartModelViewer` in `glfw.cpp`, acddc19943, compared only by eye
 - risk 25: `PressShockKeys`, `HandleKeyDown`, `ReleaseShockKeys`, `HandleKeyUp` in `events.cpp`, 64b4712327
 - risk 25: `psSelectDevice`, `ChooseModeAtStart` in `winVideo.cpp`, 17d00b2d7e, compared only by eye
+- risk 23: `mINI::INIReader::operator>>`, `mINI::INIReader::keepLine` in `ini.h`, 8ab1b9f9ff, compared only by eye
 - risk 23: `psSelectDevice`, `StartChosenMode` in `winVideo.cpp`, 21c4dfc110, compared only by eye
 - risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::findNewKeys` in `ini.h`, 313aa2aee3
 - risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::changeValue` in `ini.h`, 9efe31b5bf
@@ -1375,6 +1379,9 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 16: `CCam::Process_FollowCar_SA`, `KeepCarCamInFrontOfWalls` in `CamFree.cpp`, 5985a0b9fd
 - risk 15: `CCam::WorkOutCamHeightWeeCar`, `KeepUnderRoof` in `CamCarWeeCar.cpp`, b51759405d, compared only by eye
 - risk 13: `LookAhead` in `CamDebugView.cpp`, 9d89177a6d
+- risk 12: `TurnSniperView`, `CCam::Process_Sniper` in `CamAim.cpp`, 05b04c9973
+- risk 12: `TurnFirstPersonView`, `CCam::Process_1rstPersonPedOnPC` in `CamAim.cpp`, ce467526bb
+- risk 12: `TurnFromObstacle`, `CCam::Process_FollowPed` in `CamFollowPed.cpp`, ba317475ff
 - risk 12: `CCam::Process_FollowCar_SA`, `FindAlphaOffsetOfZoom` in `CamFree.cpp`, faf9ee86ce
 - risk 12: `CCamera::IsItTimeForNewcam`, `IsOutOfReach` in `CameraObbe.cpp`, b0b9598414
 - risk 11: `TurnWithLeftStick` in `CamDebugView.cpp`, 1b0c168b0a
@@ -1401,6 +1408,7 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 4: `CCamera::TryToStartNewCamMode`, `WatchChaseFromPoliceWheel` in `CameraObbe.cpp`, 5b6e891904
 - risk 4: `CCamera::Process`, `FindViewInTransition` in `CameraProcess.cpp`, be409d13c1
 - risk 3: `CCam::Process_FollowPed`, `SetFixedTarget` in `CamFollowPed.cpp`, 1941c6c62f
+- risk 2: `CCam::Process_FollowPed`, `TurnFromObstacle` in `CamFollowPed.cpp`, 694fdf5b5d
 - risk 2: `CCam::Process_FollowPed`, `PlaceCamDirectly` in `CamFollowPed.cpp`, b85896a7a1
 - risk 2: `CCamera::CamControl`, `CheckJumpCutInBombShop` in `CameraControl.cpp`, 149daeaace
 - risk 2: `CCamera::CamControl`, `CheckJumpCuts` in `CameraControl.cpp`, 6bec696a2a
