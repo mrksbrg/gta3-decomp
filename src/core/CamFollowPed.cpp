@@ -661,13 +661,20 @@ TurnFromObstacle(CCam *cam, const CPedCamObstacle &obstacle, bool &Obscured, flo
 	}
 }
 
+// How far the camera turns from the direction that the player looks in
+struct CPedCamSide
+{
+	float AngleToGoTo;
+	float TargetOrientation;
+};
+
 static void
-KeepOrPickSide(CCam *cam, float AngleToGoTo, float TargetOrientation, float &FixedTargetOrientation, bool &PickedASide)
+KeepOrPickSide(CCam *cam, const CPedCamSide &side, float &FixedTargetOrientation, bool &PickedASide)
 {
 	if(PickedASide){
-		KeepPickedSide(cam, AngleToGoTo, FixedTargetOrientation, TargetOrientation);
+		KeepPickedSide(cam, side.AngleToGoTo, FixedTargetOrientation, side.TargetOrientation);
 	}else{
-		FixedTargetOrientation = TargetOrientation + PI + AngleToGoTo;
+		FixedTargetOrientation = side.TargetOrientation + PI + side.AngleToGoTo;
 		cam->Rotating = true;
 		PickedASide = true;
 	}
@@ -747,7 +754,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		TargetCoors.z += 0.1f;
 		Beta = OriginalBeta;
 
-		KeepOrPickSide(this, AngleToGoTo, TargetOrientation, FixedTargetOrientation, PickedASide);
+		KeepOrPickSide(this, { AngleToGoTo, TargetOrientation }, FixedTargetOrientation, PickedASide);
 	}else{
 
 		// Rotate cam to avoid clipping into buildings
