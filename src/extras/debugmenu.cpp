@@ -356,6 +356,92 @@ MenuEntry_Int::MenuEntry_Int(const char *name)
 {
 }
 
+static bool
+IsSteppedDown(bool mouseOver, bool selected)
+{
+	return (selected && leftjustdown) || (mouseOver && button3justdown);
+}
+
+static bool
+IsSteppedUp(bool mouseOver, bool selected)
+{
+	return (selected && rightjustdown) || (mouseOver && button1justdown);
+}
+
+// Whether a step left what the type of the number can hold
+struct tNumberFlow
+{
+	int overflow;
+	int underflow;
+};
+
+template<class NUMBER, class ENTRY>
+static tNumberFlow
+StepNumber(ENTRY *entry, bool mouseOver, bool selected, NUMBER &v)
+{
+	NUMBER oldv = v;
+	tNumberFlow flow = { 0, 0 };
+
+	if(IsSteppedDown(mouseOver, selected)){
+		v -= entry->step;
+		flow.underflow = v > oldv;
+	}
+	if(IsSteppedUp(mouseOver, selected)){
+		v += entry->step;
+		flow.overflow = v < oldv;
+	}
+	return flow;
+}
+
+template<class NUMBER, class ENTRY>
+static bool
+IsTooHigh(ENTRY *entry, const tNumberFlow &flow, NUMBER v)
+{
+	return v > entry->upperBound || flow.overflow;
+}
+
+template<class NUMBER, class ENTRY>
+static bool
+IsTooLow(ENTRY *entry, const tNumberFlow &flow, NUMBER v)
+{
+	return v < entry->lowerBound || flow.underflow;
+}
+
+template<class NUMBER, class ENTRY>
+static void
+WrapAround(ENTRY *entry, const tNumberFlow &flow, NUMBER &v)
+{
+	if(IsTooHigh(entry, flow, v)) v = entry->lowerBound;
+	if(IsTooLow(entry, flow, v)) v = entry->upperBound;
+}
+
+template<class NUMBER, class ENTRY>
+static void
+StopAtBounds(ENTRY *entry, const tNumberFlow &flow, NUMBER &v)
+{
+	if(IsTooHigh(entry, flow, v)) v = entry->upperBound;
+	if(IsTooLow(entry, flow, v)) v = entry->lowerBound;
+}
+
+// The numbers of every type are changed in the same way
+template<class NUMBER, class ENTRY>
+static void
+ProcessNumber(ENTRY *entry, bool mouseOver, bool selected)
+{
+	NUMBER v = *entry->variable;
+	NUMBER oldv = v;
+
+	tNumberFlow flow = StepNumber(entry, mouseOver, selected, v);
+	if(entry->wrapAround)
+		WrapAround(entry, flow, v);
+	else
+		StopAtBounds(entry, flow, v);
+
+	*entry->variable = v;
+	if(oldv != v && entry->triggerFunc)
+		entry->triggerFunc();
+}
+
 #define X(NAME, TYPE, MAXLEN, FMT) \
 int								     \
 MenuEntry_##NAME::findStringLen(void){				     \
@@ -371,34 +457,7 @@ MenuEntry_##NAME::findStringLen(void){				     \
 void								     \
 MenuEntry_##NAME::processInput(bool mouseOver, bool selected)				     \
 {								     \
-	TYPE v, oldv;						     \
-	int overflow = 0;					     \
-	int underflow = 0;					     \
-								     \
-	v = *this->variable;					     \
-	oldv = v;						     \
-								     \
-	if((selected && leftjustdown) || (mouseOver && button3justdown)){					     \
-		v -= this->step;				     \
-		if(v > oldv)					     \
-			underflow = 1;				     \
-	}							     \
-	if((selected && rightjustdown) || (mouseOver && button1justdown)){					     \
-		v += this->step;				     \
-		if(v < oldv)					     \
-			overflow = 1;				     \
-	}							     \
-	if(this->wrapAround){					     \
-		if(v > this->upperBound || overflow) v = this->lowerBound;	     \
-		if(v < this->lowerBound || underflow) v = this->upperBound;	     \
-	}else{									     \
-		if(v > this->upperBound || overflow) v = this->upperBound;	     \
-		if(v < this->lowerBound || underflow) v = this->lowerBound;	     \
-	}							     \
-								     \
-	*this->variable = v;					     \
-	if(oldv != v && this->triggerFunc)			     \
-		this->triggerFunc();				     \
+	ProcessNumber<TYPE>(this, mouseOver, selected);				     \
 }								     \
 void											       \
 MenuEntry_##NAME::getValStr(char *str, int len)						       \
@@ -462,34 +521,7 @@ MenuEntry_##NAME::getValStr(char *str, int len)												     \
 void																	     \
 MenuEntry_##NAME::processInput(bool mouseOver, bool selected)													     \
 {																	     \
-	float v, oldv;															     \
-	int overflow = 0;					     \
-	int underflow = 0;					     \
-																	     \
-	v = *this->variable;														     \
-	oldv = v;															     \
-																	     \
-	if((selected && leftjustdown) || (mouseOver && button3justdown)){					     \
-		v -= this->step;				     \
-		if(v > oldv)					     \
-			underflow = 1;				     \
-	}							     \
-	if((selected && rightjustdown) || (mouseOver && button1justdown)){					     \
-		v += this->step;				     \
-		if(v < oldv)					     \
-			overflow = 1;				     \
-	}							     \
-	if(this->wrapAround){					     \
-		if(v > this->upperBound || overflow) v = this->lowerBound;	     \
-		if(v < this->lowerBound || underflow) v = this->upperBound;	     \
-	}else{									     \
-		if(v > this->upperBound || overflow) v = this->upperBound;	     \
-		if(v < this->lowerBound || underflow) v = this->lowerBound;	     \
-	}							     \
-																	     \
-	*this->variable = v;														     \
-	if(oldv != v && this->triggerFunc)												     \
-		this->triggerFunc();													     \
+	ProcessNumber<float>(this, mouseOver, selected);				     \
 }
 
 FLOATTYPES
@@ -1078,6 +1110,15 @@ ScrollWithPageKeys(int shift)
 		activeMenu->scroll(shift ? 5 : 1);
 }
 
+static void
+SelectWithArrowKeys(int shift)
+{
+	if(downjustdown)
+		activeMenu->changeSelection(activeMenu->selection + (shift ? 5 : 1));
+	if(upjustdown)
+		activeMenu->changeSelection(activeMenu->selection - (shift ? 5 : 1));
+}
+
 void
 processInput(void)
 {
@@ -1118,10 +1159,7 @@ processInput(void)
 	}
 
 	ScrollWithPageKeys(shift);
-	if(downjustdown)
-		activeMenu->changeSelection(activeMenu->selection + (shift ? 5 : 1));
-	if(upjustdown)
-		activeMenu->changeSelection(activeMenu->selection - (shift ? 5 : 1));
+	SelectWithArrowKeys(shift);
 
 	ScrollWithMouseWheel(shift);
 
