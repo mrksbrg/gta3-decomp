@@ -969,3 +969,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,DD,AddBrightLight,src/renderer/SpecialFXLights.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/SpecialFXLights.cpp:130 is outside functions and no plain declaration: #define FLICKER (-1)
 2027-01-02,,DD,CCollision::TestLineOfSight,src/collision/CollisionTestLine.cpp,refused,19.44.35215,d06a7ceb3560,src/collision/CollisionTestLine.cpp:62 is outside functions and no plain declaration: #ifndef VU_COLLISION
 2027-01-02,,DD,CControllerConfigManager::InitDefaultControlConfigJoyPad,src/core/ControllerDefaults.cpp,refused,19.44.35215,d06a7ceb3560,src/core/ControllerDefaults.cpp:180 is outside functions and no plain declaration: struct ActionOfJoyButton
+2027-01-02,,DD,SaveMissionVehicle,src/core/PoolsSaveVehicles.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PoolsSaveVehicles.cpp: CPools::SaveVehiclePool differs
