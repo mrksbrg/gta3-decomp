@@ -10,6 +10,7 @@ G004d,src/peds/PedWalkAround.cpp,lap1,2,1.00,8563,0.74
 G005,src/peds/PedFight.cpp,mac,2,1.02,3267,0.69
 G006,src/core/World.cpp,lap1,2,1.03,2162,0.66
 G007,src/vehicles/Automobile.cpp,mac,2,1.07,4738,0.68
+G007d,src/vehicles/CarPreRender.cpp,win,2,1.07,598,0.68
 G007f,src/vehicles/CarUpdate.cpp,mac,2,1.07,1120,0.68
 G008,src/entities/Physical.cpp,mac,2,1.10,2002,0.92
 G009,src/control/PathFind.cpp,mac,2,1.16,1829,0.71
@@ -97,7 +98,7 @@ G063,src/core/Timer.cpp,lap1,2,8.45,475,0.77
 G064,src/animation/CutsceneMgr.cpp,mac,2,8.54,427,0.98
 G065,src/core/General.h,mac,2,8.54,160,0.89
 G066,src/extras/custompipes.cpp,win,2,8.54,543,0.71
-G067,src/renderer/ParticleMgr.cpp,mac,2,8.66,247,1.00
+G067,src/renderer/ParticleMgr.cpp,win,2,8.66,247,1.00
 G068,src/animation/AnimBlendNode.cpp,mac,2,8.67,160,0.97
 G069,src/core/FileMgr.cpp,mac,2,8.67,476,0.78
 G070,src/animation/RpAnimBlend.cpp,mac,2,8.81,469,0.85
@@ -133,6 +134,7 @@ G099,src/vehicles/Floater.cpp,mac,2,9.68,185,0.95
 G100,src/core/templates.h,lap1,2,9.84,272,0.79
 G101,src/peds/PedAI.cpp,lap1,3,1.00,5412,0.52
 G102,src/core/Camera.cpp,mac,3,1.01,3732,0.58
+G102f,src/core/CameraFollow.cpp,win,3,1.01,242,0.58
 G102d,src/core/CamDebugView.cpp,win,3,1.01,267,0.58
 G102c,src/core/CameraTrainNodes.cpp,win,3,1.01,176,0.58
 G102a,src/core/CameraControl.cpp,mac,3,1.01,987,0.58
@@ -168,6 +170,7 @@ G114,src/vehicles/Vehicle.cpp,mac,3,2.67,1385,0.54
 G115,src/control/Script.cpp,mac,3,2.77,3016,0.34
 G115a,src/control/ScriptDebugCommands.cpp,win,3,2.77,1339,0.34
 G116,src/control/Pickups.cpp,mac,3,2.80,1584,0.31
+G116b,src/control/PickupText.cpp,win,3,2.80,190,0.31
 G116a,src/control/PickupEffects.cpp,win,3,2.80,207,0.31
 G117,src/audio/PolRadio.cpp,mac,3,3.54,805,0.58
 G117a,src/audio/PolRadioChannel.cpp,mac,3,3.54,230,0.58
@@ -196,7 +199,7 @@ G133,src/rw/TexRead.cpp,win,3,8.01,463,0.40
 G134,src/text/Text.cpp,mac,3,8.10,339,0.50
 G135,src/weapons/ShotInfo.cpp,mac,3,8.41,149,0.35
 G136,src/control/Restart.cpp,mac,3,8.59,249,0.35
-G137,src/math/Quaternion.cpp,mac,3,8.81,298,0.50
+G137,src/math/Quaternion.cpp,win,3,8.81,298,0.50
 G138,src/control/OnscreenTimer.cpp,lap1,3,9.38,159,0.32
 G139,src/core/Debug.cpp,lap1,3,9.38,170,0.44
 G140,src/core/Placeable.cpp,mac,3,9.38,66,0.35
@@ -399,7 +402,7 @@ G015aa,src/renderer/ParticleMotion.cpp,lap2,2,2.02,422,0.85
 G015ab,src/renderer/ParticleMotion.h,lap2,2,2.02,24,0.85
 G008aa,src/entities/PhysicalMovable.cpp,mac,2,1.10,171,0.92
 G006k0,src/core/WorldCallOffChase.cpp,lap1,2,1.03,2162,0.66
-G011k1,src/core/StreamingRequest.cpp,mac,2,1.21,2832,0.69
+G011k1,src/core/StreamingRequest.cpp,win,2,1.21,2832,0.69
 G009k2,src/control/PathRoadEnds.cpp,mac,2,1.16,1829,0.71
 G009k3,src/control/PathLinks.cpp,mac,2,1.16,1829,0.71
 G009k4,src/control/PathPrepare.cpp,mac,2,1.16,1829,0.71
@@ -418,7 +421,7 @@ G300b,src/core/mainEvents.cpp,mac,3,2.66,2504,0.52
 G300c,src/core/mainMemory.cpp,mac,3,2.66,2504,0.52
 G300d,src/core/WorldFindColliding.cpp,mac,2,1.03,2162,0.66
 G300e,src/core/WorldFindInCubeSectors.cpp,mac,2,1.03,2162,0.66
-G300f,src/core/WorldGround.cpp,mac,2,1.03,2162,0.66
+G300f,src/core/WorldGround.cpp,win,2,1.03,2162,0.66
 G300g,src/core/WorldLineOfSightClearSectors.cpp,mac,2,1.03,2162,0.66
 G300h,src/core/WorldLineOfSightSectors.cpp,mac,2,1.03,2162,0.66
 G300i,src/renderer/EntityLights.cpp,mac,1,3.82,779,0.86
@@ -430,7 +433,7 @@ G300n,src/core/PoolsSaveVehicles.cpp,win,4,5.18,193,0.14
 G300o,src/core/StreamingConvertObject.cpp,win,2,1.21,282,0.69
 G300p,src/core/StreamingDelete.cpp,win,2,1.21,288,0.69
 G300q,src/core/StreamingDeleteByView.cpp,win,2,1.21,290,0.69
-G300r,src/core/ZoneCullHidden.cpp,mac,4,1.75,176,0.20
+G300r,src/core/ZoneCullHidden.cpp,win,4,1.75,176,0.20
 G300s,src/vehicles/CarGenProcess.cpp,lap1,3,7.55,144,0.57
 G300t,src/vehicles/CarRender.cpp,win,3,9.68,336,
 G300u,src/peds/PedWayAround.cpp,win,3,9.38,177,
