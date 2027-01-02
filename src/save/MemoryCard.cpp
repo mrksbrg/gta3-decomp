@@ -109,13 +109,9 @@ IsAsciiBetween(unsigned char ascii_code, int first, int last)
 	return (ascii_code >= first) && (ascii_code <= last);
 }
 
-unsigned short
-Ascii2Sjis(unsigned char ascii_code)
+static bool
+IsBadAscii(unsigned char ascii_code, unsigned char &stmp, unsigned char &stmp2)
 {
-	unsigned short sjis_code = 0; 
-	unsigned char stmp; 
-	unsigned char stmp2 = 0; 
-
 	if (IsAsciiBetween(ascii_code, 0x20, 0x2f)) 
 		stmp2 = 1; 
 	else 
@@ -138,9 +134,20 @@ Ascii2Sjis(unsigned char ascii_code)
 		stmp2 = 63; 
 	else { 
 		printf("bad ASCII code 0x%x\n", ascii_code); 
-		return(0); 
-	} 
- 
+		return true; 
+	}
+	return false;
+}
+
+unsigned short
+Ascii2Sjis(unsigned char ascii_code)
+{
+	unsigned short sjis_code = 0; 
+	unsigned char stmp; 
+	unsigned char stmp2 = 0; 
+
+	if (IsBadAscii(ascii_code, stmp, stmp2)) 
+		return(0);  
 	if (stmp2) 
 		sjis_code = ascii_special[ascii_code - 0x20 - (stmp2 - 1)][0]; 
 	else 
