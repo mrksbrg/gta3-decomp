@@ -47,22 +47,16 @@
 static void
 NoteMouseButtons(DWORD numButtons, CMouseControllerState &state)
 {
-	switch ( numButtons )
-	{
-		case 3:
-		case 4:
-		case 5:
-		case 6:
-		case 7:
-		case 8:
-			state.MMB = true;
+	// More than eight buttons count as none
+	if ( numButtons > 8 )
+		return;
 
-		case 2:
-			state.RMB = true;
-
-		case 1:
-			state.LMB = true;
-	}
+	if ( numButtons >= 3 )
+		state.MMB = true;
+	if ( numButtons >= 2 )
+		state.RMB = true;
+	if ( numButtons >= 1 )
+		state.LMB = true;
 }
 #endif
 
