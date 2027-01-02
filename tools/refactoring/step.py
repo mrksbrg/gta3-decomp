@@ -279,6 +279,11 @@ def main():
         took = [n for f in files if f.endswith((".cpp", ".c")) and guard.before_after(f)[0] for n, _ in trial.moved_returns(*[t.replace("\r\n", "\n") for t in guard.before_after(f)])]
         if took:
             say("return", "WARNING: %s took a `return` along, so only identical code counts (Recipe E, 5): --identical%s" % (", ".join(took), "" if trial.closed() else ", or --trial return"))
+    elif a.recipe in ("V", "R") and not a.identical:
+        took = [n for f in files if f.endswith((".cpp", ".c")) and guard.before_after(f)[0] for n in trial.leaves(*[t.replace("\r\n", "\n") for t in guard.before_after(f)])]
+        if took:
+            say("return", "FAIL: %s took a `return` or `continue` along that leaves the block. The rule for that is one for Recipe E; here only identical code counts: --identical" % ", ".join(took))
+            return 1
     if a.recipe == "S":
         problem, moved = splits.check_split(files)
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")

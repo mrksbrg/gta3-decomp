@@ -1,3 +1,5 @@
+**NEW TOOLS, ONE CHECK IS STRICTER** (2027-01-02 05:15): with Recipe V or R, `step.py` refuses a new function that took a `return` or `continue` along which leaves the block, unless the code is identical. Do it in two steps: first Recipe E (`--trial return` where a `return` moves), then the struct with Recipe A. `ReplayInterpolation.cpp` and `AudioLogicFrontEnd.cpp` came to 10 that way. Take `tools/` from `campaign/win-01`.
+
 **YOUR SEVEN STEPS GO INTO ROUND 122, AND THE ANSWER TO YOUR TWO QUESTIONS** (2027-01-02 03:50)
 
 Very good work: `AudioLogicVehicle`, `CameraCutscene`, `Renderer` and `CdStream_posix` to 10. I read all seven in full, the same in every branch, and the round's question accepts each of them. They are in `campaign/win-122`.

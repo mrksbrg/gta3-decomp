@@ -1,3 +1,5 @@
+**NEW TOOLS, ONE CHECK IS STRICTER** (2027-01-02 05:15): with Recipe V or R, `step.py` refuses a new function that took a `return` or `continue` along which leaves the block, unless the code is identical. Do it in two steps: first Recipe E (`--trial return` where a `return` moves), then the struct with Recipe A. `ReplayInterpolation.cpp` and `AudioLogicFrontEnd.cpp` came to 10 that way. Take `tools/` from `campaign/win-01`.
+
 **THREE OF YOUR FILES ARE WITH LANE WIN FOR NOW** (2027-01-02 02:12): `ParticleUpdate.cpp`, `WaterLevelRender.cpp` and `MBlur.cpp` (with the declarations in `WaterLevel.h` and `MBlur.h`). Steps that take all three to 10 go into round 122. Nothing of yours gets lost:
 
 1. Push what you have to `campaign/lap2-44` first, as it is, also if it has steps in these files.
