@@ -80,7 +80,7 @@ public:
 	static void RenderOneXLUSprite(const CSpritePlace &place, const CSpriteShade &shade, float recipz);
 	static void RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShade shade, const CSpriteTurn &turn);
 	static void RenderBufferedOneXLUSprite(const CSpritePlace &place, const CSpriteShade &shade, float recipz);
-	static void RenderBufferedOneXLUSprite_Rotate_Dimension(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float roll);
+	static void RenderBufferedOneXLUSprite_Rotate_Dimension(const CSpritePlace &place, const CSpriteShade &shade, const CSpriteTurn &turn);
 	static void RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float roll);
 	static void RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, const CSpriteColourChange &change, float recipz, float rotation);
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA *colours);
