@@ -150,6 +150,33 @@ FailsToMakeIcons(CMemoryCard *card)
 }
 #endif
 
+#if defined(PS2)
+// Looks for the icon files and makes them if one is missing; true if the card reports an error
+static bool
+FailsToProvideIcons(CMemoryCard *card, int32 &err)
+{
+	if ( !LookForIcon(card, "icon.sys", err) )
+		return true;
+	
+	if ( !LookForIcon(card, icon_one, err) )
+		return true;
+	
+	if ( !LookForIcon(card, icon_two, err) )
+		return true;
+	
+	if ( !LookForIcon(card, icon_three, err) )
+		return true;
+	
+	if ( err != card->RES_SUCCESS )
+	{
+		if ( FailsToMakeIcons(card) )
+			return true;
+	}
+	
+	return false;
+}
+#endif
+
 bool
 CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 {
@@ -171,23 +198,8 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 		return false;
 	
 #if defined(PS2)
-	if ( !LookForIcon(this, "icon.sys", err) )
+	if ( FailsToProvideIcons(this, err) )
 		return false;
-	
-	if ( !LookForIcon(this, icon_one, err) )
-		return false;
-	
-	if ( !LookForIcon(this, icon_two, err) )
-		return false;
-	
-	if ( !LookForIcon(this, icon_three, err) )
-		return false;
-	
-	if ( err != RES_SUCCESS )
-	{
-		if ( FailsToMakeIcons(this) )
-			return false;
-	}
 #endif
 	
 	int32 guff = FillFirstFileWithGuff(CARD_ONE);
