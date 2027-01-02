@@ -1,7 +1,9 @@
 // The old and the new ProcessLineOfSight side by side: every sector that is looked at, in order, with everything that is handed to it
 // drawn: src/core/WorldLineOfSight.cpp a8da82ee6 031f6d9bc
-// missed: WorldLineOfSight.cpp:304 `<` -> `<=` int step = point1.x < point2.x ? 1 : -1;, lines with equal x never come here
-// missed: WorldLineOfSight.cpp:305 `<` -> `<=` int edge = point1.x < point2.x ? 1 : 0; // the side of a sector where the way leaves it, lines with equal x never come here
+// missed: WorldLineOfSight.cpp:306 `<` -> `<=` int step = point1.x < point2.x ? 1 : -1;, lines with equal x never come here
+// missed: WorldLineOfSight.cpp:307 `<` -> `<=` int edge = point1.x < point2.x ? 1 : 0; // the side of a sector where the way leaves it, lines with equal x never come here
+// missed: WorldLineOfSight.cpp:238 `<` -> `<=` if(column.y1 < column.y2), with equal numbers both ways visit the same one sector
+// missed: WorldLineOfSight.cpp:263 `<` -> `<=` if(row.x1 < row.x2), with equal numbers both ways visit the same one sector
 #include <cstdio>
 #include <cstdint>
 #include <cstring>

@@ -1,6 +1,6 @@
 // The old and the new SaveMissionVehicle side by side: every kind of vehicle, and every byte that is written compared. Try it with each of MISSION_REPLAY, FIX_BUGS, COMPATIBLE_SAVES
 // settings: COMPATIBLE_SAVES, FIX_BUGS, MISSION_REPLAY
-// drawn: src/core/PoolsSaveVehicles.cpp a8da82ee6 c24edf4b4
+// drawn: src/core/PoolsSaveVehicles.cpp a8da82ee6 c0e4bff3e
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
@@ -146,7 +146,7 @@ SaveMissionVehicle(uint8 *&buf, CVehicle *pVehicle)
 	if (!CanBeSaved(pVehicle) || !IsVehicleOfMission(pVehicle))
 		return;
 #ifdef COMPATIBLE_SAVES
-	if (pVehicle->IsCar() || pVehicle->IsBoat())
+	if (IsCarOrBoat(pVehicle))
 		SaveVehicle(buf, pVehicle);
 #else
 	if (pVehicle->IsCar())
