@@ -133,12 +133,19 @@ ChooseSoundOutsideTable(cAudioManager *audio, int16 sound, bool8 &frontendBank)
 	return TRUE;
 }
 
-static bool
-MustFrontEndSoundWait(cAudioManager *manager, bool8 processedPickup, bool8 processedMission, uint32 &cPickupNextFrame, uint32 &cPartMisComNextFrame)
+// Whether the sound belongs to a pickup or to a part of a mission
+struct tProcessedSound
 {
-	if (MustPickupSoundWait(processedPickup, manager->m_FrameCounter, cPickupNextFrame))
+	bool8 pickup;
+	bool8 mission;
+};
+
+static bool
+MustFrontEndSoundWait(cAudioManager *manager, const tProcessedSound &processed, uint32 &cPickupNextFrame, uint32 &cPartMisComNextFrame)
+{
+	if (MustPickupSoundWait(processed.pickup, manager->m_FrameCounter, cPickupNextFrame))
 		return true;
-	if (MustMissionSoundWait(processedPickup, processedMission, manager->m_FrameCounter, cPartMisComNextFrame))
+	if (MustMissionSoundWait(processed.pickup, processed.mission, manager->m_FrameCounter, cPartMisComNextFrame))
 		return true;
 	return false;
 }
@@ -172,7 +179,7 @@ cAudioManager::ProcessFrontEnd()
 		} else if (!ChooseSoundOutsideTable(this, sound, frontendBank))
 			continue;
 
-		if (MustFrontEndSoundWait(this, processedPickup, processedMission, cPickupNextFrame, cPartMisComNextFrame))
+		if (MustFrontEndSoundWait(this, { processedPickup, processedMission }, cPickupNextFrame, cPartMisComNextFrame))
 			continue;
 
 		QueueFrontEndSample(i, stereo, frontendBank, iSound);
