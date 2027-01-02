@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1786 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1789 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -1505,8 +1505,11 @@ Press F1 and F3 in a car, in a boat, on foot and while something explodes, and w
 - risk 28: `CReplay::Update`, `CReplay::TriggerPlaybackLastCoupleOfSeconds`, `CReplay::TriggerPlayback`, `CReplay::PlayReplayFromHD` in `ReplayStart.cpp`, 92824362fe, compared only by eye
 - risk 27: `CReplay::PlayBackThisFrameInterpolation`, `CReplay::CreateRecordedVehicle` in `Replay.cpp`, cc809d7246, compared only by eye
 - risk 23: `CReplay::ProcessCarParts`, `RemoveMissingDoor` in `Replay.cpp`, d92b291b68
+- risk 19: `CReplay::PlayBackThisFrameInterpolation`, `CReplay::PlayBackPacket` in `ReplayInterpolation.cpp`, df85ee387a
 - risk 16: `CReplay::RetrieveDetailedPedAnimation`, `RetrievePartialAnimations` in `Replay.cpp`, 2e3549e3da
+- risk 16: `CReplay::PlayBackPacket`, `CReplay::PlayBackThisFrameInterpolation` in `ReplayInterpolation.cpp`, a3e05c2f86
 - risk 1: `CReplay::FindFirstFocusCoordinate`, `CReplay::FindFocusInBuffer` in `ReplayStart.cpp`, 0f67115724
+- risk 0: `CReplay::PlayBackPacket`, `CReplay::PlayBackStatePacket` in `ReplayInterpolation.cpp`, 4649487439
 - risk 0: `CReplay::FindSizeOfPacket` in `ReplayStart.cpp`, 4d36116a88
 
 ## 30. How people move
@@ -2059,6 +2062,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/win/winVideo.cpp`, b1342f82a0: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/animation/AnimNameCompare.cpp`, 80b6e8cf87: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/collision/CollisionTestLineTriangle.cpp`, 58fe815018: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ReplayInterpolation.cpp`, df85ee387a: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/control/ScriptDebug.cpp`, 019c4feb8a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendPs2Draw.cpp`, 1c34b9ded8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, 17b4b1d775: the same in every #if branch, also in those that the played build leaves out (samewords.py)
