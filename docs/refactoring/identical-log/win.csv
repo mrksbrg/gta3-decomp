@@ -913,3 +913,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,E,UpdateParticle,src/renderer/ParticleUpdate.cpp,identical,19.44.35215,d06a7ceb3560,
 2027-01-02,,G,StopsAtGround,src/renderer/ParticleUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: StopsAtGround differs; StopsAtGround is new
 2027-01-02,,F,ChooseRaster,src/renderer/ParticleInitialise.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ParticleInitialise.cpp:248 is outside functions and no plain declaration: struct tParticleRaster
+2027-01-02,,E,CWaterLevel::TestVisibilityForFineWaterBlocks,src/renderer/WaterLevelVisibility.cpp,identical,19.44.35215,d06a7ceb3560,

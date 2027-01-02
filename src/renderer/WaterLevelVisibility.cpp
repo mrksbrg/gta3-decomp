@@ -33,6 +33,25 @@ IsInsideWorld(const CVector &lineEnd)
 #endif
 
 #ifndef MASTER
+// Nothing stands between the water and that point, nor right beside
+static bool
+IsWayUpClear(CVector &lineStart, CVector &lineEnd, CColPoint &col, CEntity *&entity)
+{
+	if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
+	{
+		lineStart.x += 0.4f;
+		lineStart.y += 0.4f;
+		lineEnd.x += 0.4f;
+		lineEnd.y += 0.4f;
+
+		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 bool
 CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 {
@@ -76,18 +95,8 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 
 		if (!IsInsideWorld(lineEnd))
 			continue;
-		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
-		{
-			lineStart.x += 0.4f;
-			lineStart.y += 0.4f;
-			lineEnd.x += 0.4f;
-			lineEnd.y += 0.4f;
-
-			if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
-			{
-				return false;
-			}
-		}
+		if (IsWayUpClear(lineStart, lineEnd, col, entity))
+			return false;
 	}
 
 	return true;
