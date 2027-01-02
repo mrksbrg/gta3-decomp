@@ -242,11 +242,32 @@ StartChannelOfSample(tSound &activeSample, uint8 j, const CVector &position)
 	SampleManager.StartChannel(j);
 }
 
+static void
+UpdateVolumeAndPlace(cAudioManager *manager, tSound &sample, uint8 j, CVector &position)
+{
+	uint8 vol;
+
+#ifdef EXTERNAL_3D_SOUND
+	UpdateEmittingVolume(manager, sample, j);
+	PlaceChannel(manager, j, sample, position);
+#else
+	if (sample.m_nVolume != manager->m_asActiveSamples[j].m_nVolume) {
+		vol = Clamp2((int8)sample.m_nVolume, (int8)manager->m_asActiveSamples[j].m_nVolume, 10);
+		manager->m_asActiveSamples[j].m_nVolume = vol;
+	}
+	SampleManager.SetChannelVolume(j, manager->m_bDoubleVolume ? 2 * Min(63, manager->m_asActiveSamples[j].m_nVolume) : manager->m_asActiveSamples[j].m_nVolume);
+	manager->TranslateEntity(&sample.m_vecPos, &position);
+	sample.m_nPan = manager->ComputePan(sample.m_MaxDistance, &position);
+	if (sample.m_nPan != manager->m_asActiveSamples[j].m_nPan)
+		manager->m_asActiveSamples[j].m_nPan = Clamp2((int8)sample.m_nPan, (int8)manager->m_asActiveSamples[j].m_nPan, 10);
+	SampleManager.SetChannelPan(j, manager->m_asActiveSamples[j].m_nPan);
+#endif
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
 	bool8 flag;
-	uint8 vol;
 	uint8 emittingVol;
 	CVector position;
 
@@ -311,21 +332,7 @@ cAudioManager::ProcessActiveQueues()
 #endif
 						}
 
-#ifdef EXTERNAL_3D_SOUND
-						UpdateEmittingVolume(this, sample, j);
-						PlaceChannel(this, j, sample, position);
-#else
-						if (sample.m_nVolume != m_asActiveSamples[j].m_nVolume) {
-							vol = Clamp2((int8)sample.m_nVolume, (int8)m_asActiveSamples[j].m_nVolume, 10);
-							m_asActiveSamples[j].m_nVolume = vol;
-						}
-						SampleManager.SetChannelVolume(j, m_bDoubleVolume ? 2 * Min(63, m_asActiveSamples[j].m_nVolume) : m_asActiveSamples[j].m_nVolume);
-						TranslateEntity(&sample.m_vecPos, &position);
-						sample.m_nPan = ComputePan(sample.m_MaxDistance, &position);
-						if (sample.m_nPan != m_asActiveSamples[j].m_nPan)
-							m_asActiveSamples[j].m_nPan = Clamp2((int8)sample.m_nPan, (int8)m_asActiveSamples[j].m_nPan, 10);
-						SampleManager.SetChannelPan(j, m_asActiveSamples[j].m_nPan);
-#endif
+						UpdateVolumeAndPlace(this, sample, j, position);
 					}
 					SampleManager.SetChannelReverbFlag(j, sample.m_bReverb);
 					break;
