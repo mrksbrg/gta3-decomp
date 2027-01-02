@@ -1,14 +1,15 @@
 // The old and the new _FindMP3s side by side: folders with files, shortcuts, broken files and long names by chance; every text that is written and the whole list compared
 // drawn: src/audio/SampleManagerStart.cpp a8da82ee6 ce279045a
-// missed: SampleManagerStart.cpp:428 `true` -> `false` return true;, the path is never empty
-// missed: SampleManagerStart.cpp:427 `>` -> `>=` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:427 `0` -> `1` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:414 `false` -> `true` return false;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:488 `break;` -> `nothing` break;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:408 `false` -> `true` return false;, only without memory, and then new does not come back
-// missed: SampleManagerStart.cpp:407 `0` -> `1` if (!(filepathlen > 0)), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:407 `>` -> `>=` if (!(filepathlen > 0)), the path begins with the folder and is never empty
-// missed: SampleManagerStart.cpp:440 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:429 `true` -> `false` return true;, the path is never empty
+// missed: SampleManagerStart.cpp:428 `>` -> `>=` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:428 `0` -> `1` if ( !(strlen(filepath) > 0) ), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:415 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:489 `break;` -> `nothing` break;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:409 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:408 `0` -> `1` if (!(filepathlen > 0)), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:408 `>` -> `>=` if (!(filepathlen > 0)), the path begins with the folder and is never empty
+// missed: SampleManagerStart.cpp:441 `false` -> `true` return false;, only without memory, and then new does not come back
+// missed: SampleManagerStart.cpp:382 `false` -> `true` return false;, only without memory, and then new does not come back
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
