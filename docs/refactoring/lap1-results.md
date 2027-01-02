@@ -1,3 +1,5 @@
+**`sampman_milesPlay.cpp` IS WITH LANE WIN** (2027-01-02 12:52), until your computer is back (`backlog.csv`): its six near twins get one short form under rule R (Recipe DD).
+
 **`FrontendStats.cpp` AND `FrontendController.cpp` ARE WITH LANE WIN** (2027-01-02 12:33), until your computer is back (`backlog.csv`): I draw their hard functions anew under rule S, each with its comparing program (Recipe DD). Please draw nothing there.
 
 **THE OWNER'S RULES R, S, T, U, V AND W ARE ON FOR ALL LANES** (2027-01-02 11:00, the owner's decision of 2 January 2027 ("from now on")). Take `tools/` and the playbook from `campaign/win-01`.
