@@ -76,11 +76,11 @@ ChooseSidesInView(const CSidesInView &sides)
 }
 
 inline void
-_GetCamBounds(bool *bUseCamStartY, bool *bUseCamEndY, bool *bUseCamStartX, bool *bUseCamEndX)
+_GetCamBounds(const CSidesInView &sides)
 {
 	if ( TheCamera.GetForward().z > -0.8f )
 	{
-		ChooseSidesInView({ bUseCamStartY, bUseCamEndY, bUseCamStartX, bUseCamEndX });
+		ChooseSidesInView({ sides.bUseCamStartY, sides.bUseCamEndY, sides.bUseCamStartX, sides.bUseCamEndX });
 	}
 }
 
@@ -492,7 +492,7 @@ CWaterLevel::RenderWater()
 	float fWavySectorMaxRenderDist      = _GetWavyDrawDist();
 	float fWavySectorMaxRenderDistSqr   = SQR(fWavySectorMaxRenderDist);
 	
-	_GetCamBounds(&bUseCamStartY, &bUseCamEndY, &bUseCamStartX, &bUseCamEndX);
+	_GetCamBounds({ &bUseCamStartY, &bUseCamEndY, &bUseCamStartX, &bUseCamEndX });
 
 	float fHugeSectorMaxRenderDist    = _GetWaterDrawDist();
 	float fHugeSectorMaxRenderDistSqr = SQR(fHugeSectorMaxRenderDist);
