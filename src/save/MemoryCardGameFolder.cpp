@@ -134,6 +134,22 @@ OpenGameDirectory(CMemoryCard *card)
 	return true;
 }
 
+#if defined(PS2)
+static bool
+FailsToMakeIcons(CMemoryCard *card)
+{
+	int32 icon = card->CreateIconFiles(CARD_ONE, icon_one, icon_two, icon_three);
+	
+	if ( card->nError != card->NO_ERR_SUCCESS )
+		return true;
+	
+	if ( icon != card->RES_SUCCESS )
+		card->DeleteEverythingInGameRoot(CARD_ONE);
+	
+	return false;
+}
+#endif
+
 bool
 CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 {
@@ -169,13 +185,8 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 	
 	if ( err != RES_SUCCESS )
 	{
-		int32 icon = CreateIconFiles(CARD_ONE, icon_one, icon_two, icon_three);
-		
-		if ( nError != NO_ERR_SUCCESS )
+		if ( FailsToMakeIcons(this) )
 			return false;
-		
-		if ( icon != RES_SUCCESS )
-			DeleteEverythingInGameRoot(CARD_ONE);
 	}
 #endif
 	
