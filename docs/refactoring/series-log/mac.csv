@@ -848,4 +848,4 @@ mac-846,src/control/ReplayInterpolation.cpp,smell Complex Method,2027-01-02 04:1
 mac-847,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-02 05:21,3f53dd2508,8.95,2,2027-01-02 05:23,f4ee5529c1,9.16,kept,
 mac-848,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-02 05:24,58516c21ee,9.16,2,2027-01-02 05:26,ba317475ff,9.2,kept,
 mac-849,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-02 05:26,1def3c57b7,9.2,2,2027-01-02 05:28,411d28e9d5,9.23,kept,
-mac-850,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-02 05:28,c092d6ef5c,9.23,,,,,open,
+mac-850,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-02 05:28,c092d6ef5c,9.23,2,2027-01-02 05:30,a5450dc53e,9.26,kept,
