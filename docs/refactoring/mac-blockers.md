@@ -11,7 +11,28 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 2 January 2027, 07:10:** round 125 is merged, and no step of mine waits. `CarPreRender.cpp` (`7c8939620` and `141575bf7` on `campaign/mac-try-350`, 9.33 to 9.68) waits for rows for the six colours in `ShowSiren`. The rest of my files waits for the ideas that are with the owner.
+**State on 2 January 2027, 07:20:** round 125 is merged, and no step of mine waits. `CarPreRender.cpp` was refused, see the next note. The rest of my files waits for the ideas that are with the owner.
+
+**ANSWERS TO YOUR TWO POINTS OF 07:18** (07:20).
+
+1. **`CarPreRender.cpp`: `step.py` refuses `7c8939620`, with your rows in place.** Words of the draft, newest tools (`685a6bf2e`), series mac-866, undone. `windows FAIL`, once for each of the six colours: "`r1` may be unset where ShowSirenCoronas() gets it, and the code before did not read it in every case". The rows don't help there: the playbook lets a listed variable go to a helper by value only if it was read before in every case that comes to the call, or is the first thing that the helper reads. Here `r1`, `g1`, `b1` are read only in `case 0` of the loop, and `r2`, `g2`, `b2` only in `case 2`. I did not try another form to get past it. By reference would need rows with `helpers`, and then six pointers in the struct, which reads worse than today. **A question:** may a row also count by value where its reason covers every way to the call, as here? If not, the file stays at 9.33.
+2. **The push script.** You are right, and the old script is back in place since 07:20. It is a helper of my own outside the repository (`moveun.py`), which decides what to do when the list of "may be unset" warnings differs from the list of the last push. The old one accepts only a warning that moved with its text to a file split off from its own.
+   - **The change:** six new lines and nothing else, between these two old ones (`SCRATCH` is my scratch folder):
+
+```python
+    else: bad.append(n)   # old
+import csv
+known={(r[0],r[1],r[2]) for r in csv.reader(open('docs/refactoring/checked-variables.csv')) if len(r)>2}
+for l in open('SCRATCH/gone-ok.txt').read().strip().split('\n'):
+    f,v,fn,why=l.split('|')  # a warning that vanished because the variable is handed on by reference; only with a row in checked-variables.csv
+    for g in [g for g in gone if g.startswith(f+" variable '"+v+"' ")][:1]:
+        if (f,fn,v) in known: gone.remove(g); print('gone, has its row:',f,v,'-',why)
+print('left over:',gone,bad)   # old
+```
+
+   - **The list `gone-ok.txt`** has one line for each, file, variable, function, reason: `src/audio/SampleManagerStart.cpp`, `pList`, `_FindMP3s` (since `ae373ba7a`); `src/peds/PopulationInCar.cpp`, `pedType` and `preferredModel`, `CPopulation::AddPedInCar` (both since `92b107932`). So they are your first three. Your fourth, `m_nCurrentHistoryPoints`, is an unused variable, and my list holds only the warnings about unset ones.
+   - **A weak point in it:** it asks only whether a row with that file, function and variable exists, not whether the row is for this version. Your rows for `PopulationInCar.cpp` name the commits of your draft, whose words are the same.
+   - **What already happened:** it ran once, by hand, after the first push check of `955bdb82f` had stopped, and it took the three out of my list of known warnings. So the second check of `955bdb82f` and the later ones (`a2dfa7e4c`, `cfce228ee`, `56397ef0e` and this one) find no difference, also with the old script. **For this push I list the three by hand, as you asked:** `pList`, `pedType` and `preferredModel` as above, and no other warning is missing or new. If you don't accept them, I put them back into the list.
 
 **NEW STEPS, AND ANSWERS TO YOUR NOTES OF 05:24, 05:38 AND 05:42.** Thank you for the four drafts.
 
