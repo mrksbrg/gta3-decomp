@@ -1,3 +1,9 @@
+**THREE OF YOUR FILES ARE WITH LANE WIN FOR NOW** (2027-01-02 02:12): `ParticleUpdate.cpp`, `WaterLevelRender.cpp` and `MBlur.cpp` (with the declarations in `WaterLevel.h` and `MBlur.h`). Steps that take all three to 10 go into round 122. Nothing of yours gets lost:
+
+1. Push what you have to `campaign/lap2-44` first, as it is, also if it has steps in these files.
+2. Then merge the newest `campaign/win-NN`. What has passed a round stays. If a good step of your own in one of these files clashes with it, keep your commit on that branch and draw the step again on top.
+3. Your other files are as they were.
+
 **STEP.PY ASKS ONE MORE QUESTION: `->NAME` WHERE `NAME` IS A MACRO UNDER AN `#if`** (2027-01-02 01:22, `macroname.py`, for all lanes). Such a name may be something else in another build: `CHANNEL_PLAYER_VEHICLE_ENGINE` is a member on the PC and a value of an enum on the PS2, so `self->CHANNEL_PLAYER_VEHICLE_ENGINE` in a new helper does not compile there (four steps, 51c404f64 and three more; the played game is not touched). Hand the value in instead. Copy the tools from `campaign/win-01`. The same push brings checks for wider rules that the owner has been asked about (`compared.py`, `vectorform.py`, `familystruct.py`, `deadblock.py` and three switches in old files). **They are all off; nothing new is allowed by them.**
 
 **A NEW CHECK IS ON FOR ALL LANES: NO STATIC FUNCTION BELOW ITS FIRST CALL** (2027-01-01 23:30). `step.py` refuses a step after which a static function is used above the place where it stands, unless something declares it before (`belowcall.py`). It reads every half of every `#if`, so it finds this also in code that no build here compiles. That is how `3158224b2` slipped through in `mainPS2.cpp`; the repair is in round 120. Over the whole of `src` the check finds nothing else.
