@@ -128,7 +128,7 @@ AddLanguageIfFound(const char *textFile, const char *fontFile, const char *name,
 
 	if (fd = CFileMgr::OpenFile(textFile,"r")) {
 		if (fd2 = CFileMgr::OpenFile(fontFile,"r")) {
-			FrontendOptionAddDynamic(name, nil, { nil, nil, nil }, select);
+			FrontendOptionAddDynamic(name, nil, nil, select, nil, nil);
 			CFileMgr::CloseFile(fd2);
 		}
 		CFileMgr::CloseFile(fd);
@@ -175,7 +175,7 @@ CustomFrontendOptionsPopulate(void)
 
 	if (fd = CFileMgr::OpenFile("text/japanese.gxt","r")) {
 		if (fd2 = CFileMgr::OpenFile("models/fonts_j.txd","r")) {
-			FrontendOptionAddDynamic("FEL_JAP", nil, { nil, nil, nil }, LangJapSelect);
+			FrontendOptionAddDynamic("FEL_JAP", nil, nil, LangJapSelect, nil, nil);
 			CFileMgr::CloseFile(fd2);
 		}
 		CFileMgr::CloseFile(fd);

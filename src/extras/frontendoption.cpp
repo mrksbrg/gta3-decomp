@@ -146,7 +146,7 @@ void FrontendOptionAddSelect(const char* gxtKey, const char** rightTexts, int8 n
 	option.m_CFOSelect->disableIfGameLoaded = disableIfGameLoaded;
 }
 
-void FrontendOptionAddDynamic(const char* gxtKey, DrawFunc drawFunc, const FrontendSavedValue &saved, ButtonPressFunc buttonPressFunc)
+void FrontendOptionAddDynamic(const char* gxtKey, DrawFunc drawFunc, int8 *var, ButtonPressFunc buttonPressFunc, const char* saveCat, const char* saveKey)
 {
 	int8 screenOptionOrder = RegisterNewOption();
 
@@ -156,9 +156,9 @@ void FrontendOptionAddDynamic(const char* gxtKey, DrawFunc drawFunc, const Front
 	option.m_CFODynamic = new CCFODynamic();
 	option.m_CFODynamic->drawFunc = drawFunc;
 	option.m_CFODynamic->buttonPressFunc = buttonPressFunc;
-	option.m_CFODynamic->value = saved.var;
-	option.m_CFODynamic->saveCat = saved.saveCat;
-	option.m_CFODynamic->save = saved.saveKey;
+	option.m_CFODynamic->value = var;
+	option.m_CFODynamic->saveCat = saveCat;
+	option.m_CFODynamic->save = saveKey;
 }
 
 uint8 FrontendScreenAdd(const char* gxtKey, eMenuSprites sprite, int prevPage, int columnWidth, int headerHeight, int lineHeight,
