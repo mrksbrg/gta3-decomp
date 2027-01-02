@@ -950,3 +950,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,DD,CStreaming::DeleteRwObjectsBehindCamera,src/core/StreamingDeleteByView.cpp,refused,19.44.35215,d06a7ceb3560,src/core/StreamingDeleteByView.cpp:31 is outside functions and no plain declaration: struct SectorStrip
 2027-01-02,,DD,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionLineBox.cpp: CCollision::ProcessLineBox differs
 2027-01-02,,DD,ChooseWayAround,src/peds/PedWayAround.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedWayAround.cpp:46 is outside functions and no plain declaration: struct LongSideOfObject
+2027-01-02,,F,RegisterFilesOnDisc,src/core/mainPS2.cpp,refused,19.44.35215,d06a7ceb3560,src/core/mainPS2.cpp:535 is outside functions and no plain declaration: static char *files[] =
