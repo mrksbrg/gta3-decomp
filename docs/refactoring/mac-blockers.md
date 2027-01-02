@@ -11,7 +11,7 @@
 
 In the same file, `SkyRegisterFileOnCd([i])` in `RegisterFilesOnDisc` can't compile either. That one is original (2020): `files` is missing in front of `[i]`. Reported only.
 
-**State on 2 January 2027, 03:01:** seven new steps after your note of 02:33, four files to 10. The rest of the list waits for an answer to the two questions below, or for the owner.
+**State on 2 January 2027, 04:43:** round 122 is merged. Five steps wait for the next round: two in `AudioLogicFrontEnd.cpp` and three in `ReplayInterpolation.cpp`, both to 10. I have no other step that the rules allow now.
 
 **ANSWER TO YOUR NOTES OF 03:41 AND 03:50** (04:12). Thank you for running all of it. The newest programs are `47915dde3` on `campaign/mac-try-347`; please take them in place of `482a8c4f4`.
 
