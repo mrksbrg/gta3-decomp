@@ -623,6 +623,22 @@ namespace mINI
 			}
 		}
 
+		void keepKey(T_LineData& output, std::string const& line, std::string const& sectionCurrent, INIParser::T_ParseValues const& parseData, INIStructure& data, std::size_t& lastKeyLine)
+		{
+			if (data.has(sectionCurrent))
+			{
+				auto& collection = data[sectionCurrent];
+				auto const& key = parseData.first;
+				auto const& value = parseData.second;
+				if (collection.has(key))
+				{
+					auto outputValue = collection[key];
+					keepKeyLine(output, line, value, outputValue);
+					lastKeyLine = output.size();
+				}
+			}
+		}
+
 		T_LineData getLazyOutput(T_LineDataPtr const& lineData, INIStructure& data, INIStructure& original)
 		{
 			T_LineData output;
@@ -669,18 +685,7 @@ namespace mINI
 						{
 							continue;
 						}
-						if (data.has(sectionCurrent))
-						{
-							auto& collection = data[sectionCurrent];
-							auto const& key = parseData.first;
-							auto const& value = parseData.second;
-							if (collection.has(key))
-							{
-								auto outputValue = collection[key];
-								keepKeyLine(output, *line, value, outputValue);
-								lastKeyLine = output.size();
-							}
-						}
+						keepKey(output, *line, sectionCurrent, parseData, data, lastKeyLine);
 					}
 					else
 					{
