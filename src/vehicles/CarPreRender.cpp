@@ -257,6 +257,23 @@ ShineWithSiren(CAutomobile *car, CVector &pos, const tSirenLight &light)
 		light.r*0.02f, light.g*0.02f, light.b*0.02f, CPointLights::FOG_NONE, true);
 }
 
+// The light grows at the start of a half turn and fades at its end
+static void
+FadeSiren(uint32 t, uint8 &r, uint8 &g, uint8 &b)
+{
+	if(t < 100){
+		float f = t/100.0f;
+		r *= f;
+		g *= f;
+		b *= f;
+	}else if(t > (512-100)){
+		float f = (512-t)/100.0f;
+		r *= f;
+		g *= f;
+		b *= f;
+	}
+}
+
 static void
 ShowSiren(CAutomobile *car)
 {
@@ -305,17 +322,7 @@ ShowSiren(CAutomobile *car)
 	}
 
 	t = CTimer::GetTimeInMilliseconds() & 0x1FF; // 511
-	if(t < 100){
-		float f = t/100.0f;
-		r *= f;
-		g *= f;
-		b *= f;
-	}else if(t > (512-100)){
-		float f = (512-t)/100.0f;
-		r *= f;
-		g *= f;
-		b *= f;
-	}
+	FadeSiren(t, r, g, b);
 
 	CVector pos = car->GetPosition();
 	ShineWithSiren(car, pos, { r, g, b });
