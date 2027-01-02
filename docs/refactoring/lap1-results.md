@@ -1,4 +1,4 @@
-**`src/extras/frontendoption.cpp` GOES TO LANE WIN UNTIL YOU ARE BACK** (2027-01-02 07:18), like the memory card and menu files below. Drafted from 9.38 to 9.68 in three steps of Recipe A, for round 126.
+**`src/extras/frontendoption.cpp` GOES TO LANE MAC UNTIL YOU ARE BACK** (2027-01-02 07:18), like the memory card and menu files below. Drafted from 9.38 to 9.68 in three steps of Recipe A, for round 126.
 
 **TOOLS: A FUNCTION WITH ITS HEADER OVER TWO LINES IS READ NOW** (2027-01-02 07:18). `cppscan.py` missed a function whose header runs over several lines with the `{` at the end of the last. In `src` it was only `FrontendScreenAdd`. Take `tools/` from `campaign/win-01`.
 
