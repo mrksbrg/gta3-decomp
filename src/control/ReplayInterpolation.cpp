@@ -46,6 +46,46 @@ struct CPacketToPlay
 };
 
 bool
+CReplay::PlayBackStatePacket(uint8 *ptr, const CPacketToPlay &packet)
+{
+	switch (packet.type) {
+	case REPLAYPACKET_CLOCK:
+	{
+		tClockPacket* pc = (tClockPacket*)&ptr[packet.offset];
+		PlayBackClock(pc, packet.buffer);
+		break;
+	}
+	case REPLAYPACKET_WEATHER:
+	{
+		tWeatherPacket* pw = (tWeatherPacket*)&ptr[packet.offset];
+		PlayBackWeather(pw, packet.buffer);
+		break;
+	}
+	case REPLAYPACKET_ENDOFFRAME:
+	{
+		/* Not supposed to be here. */
+		assert(false);
+		packet.buffer->m_nOffset++;
+		break;
+	}
+	case REPLAYPACKET_TIMER:
+	{
+		tTimerPacket* pt = (tTimerPacket*)&ptr[packet.offset];
+		PlayBackTimer(pt, packet.buffer, packet.pTimer);
+		break;
+	}
+	case REPLAYPACKET_BULLET_TRACES:
+	{
+		tBulletTracePacket* pb = (tBulletTracePacket*)&ptr[packet.offset];
+		PlayBackBulletTrace(pb, packet.buffer);
+	}
+	default:
+		break;
+	}
+	return false;
+}
+
+bool
 CReplay::PlayBackPacket(uint8 *ptr, const CPacketToPlay &packet, int &ped_min_index, int &vehicle_min_index)
 {
 	switch (packet.type) {
@@ -80,38 +120,8 @@ CReplay::PlayBackPacket(uint8 *ptr, const CPacketToPlay &packet, int &ped_min_in
 		packet.buffer->m_nOffset += sizeof(tGeneralPacket);
 		break;
 	}
-	case REPLAYPACKET_CLOCK:
-	{
-		tClockPacket* pc = (tClockPacket*)&ptr[packet.offset];
-		PlayBackClock(pc, packet.buffer);
-		break;
-	}
-	case REPLAYPACKET_WEATHER:
-	{
-		tWeatherPacket* pw = (tWeatherPacket*)&ptr[packet.offset];
-		PlayBackWeather(pw, packet.buffer);
-		break;
-	}
-	case REPLAYPACKET_ENDOFFRAME:
-	{
-		/* Not supposed to be here. */
-		assert(false);
-		packet.buffer->m_nOffset++;
-		break;
-	}
-	case REPLAYPACKET_TIMER:
-	{
-		tTimerPacket* pt = (tTimerPacket*)&ptr[packet.offset];
-		PlayBackTimer(pt, packet.buffer, packet.pTimer);
-		break;
-	}
-	case REPLAYPACKET_BULLET_TRACES:
-	{
-		tBulletTracePacket* pb = (tBulletTracePacket*)&ptr[packet.offset];
-		PlayBackBulletTrace(pb, packet.buffer);
-	}
 	default:
-		break;
+		return PlayBackStatePacket(ptr, packet);
 	}
 	return false;
 }
