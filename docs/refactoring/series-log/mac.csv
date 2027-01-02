@@ -840,3 +840,4 @@ mac-838,src/vehicles/CarPreRender.cpp,smell Complex Method,2027-01-02 02:46,e1cf
 mac-839,src/control/ReplayInterpolation.cpp,smell Complex Method,2027-01-02 02:48,7e27020a35,9.38,0,2027-01-02 02:49,480d90a1c3,9.38,undone,
 mac-840,src/control/ReplayInterpolation.cpp,smell Complex Method,2027-01-02 02:50,23100f1540,9.38,1,2027-01-02 02:51,cb8217e13b,9.63,kept,
 mac-841,src/audio/AudioLogicFrontEnd.cpp,smell Complex Method,2027-01-02 03:57,cd9910098d,9.68,0,2027-01-02 03:57,3522a7486a,9.68,undone,
+mac-842,src/audio/AudioLogicFrontEnd.cpp,smell Complex Method,2027-01-02 03:58,99fce7505c,9.68,,,,,open,
