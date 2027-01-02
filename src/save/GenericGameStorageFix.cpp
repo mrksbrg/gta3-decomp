@@ -51,27 +51,6 @@ do { \
 	buf = work_buff; \
 } while(0)
 
-#define WriteSavaDataBlockNoFunc(buf, file, size) \
-do { \
-	if (!PcSaveHelper.PcClassSaveRoutine(file, buf, size)) \
-		goto fail; \
-	totalSize += size; \
-} while(0)
-
-#define FixSaveDataBlock(fix_func, file, size) \
-do { \
-	ReadDataFromBufferPointer(buf, size); \
-	memset(work_buff2, 0, sizeof(work_buff2)); \
-	buf2 = work_buff2; \
-	reserved = 0; \
-	MakeSpaceForSizeInBufferPointer(presize, buf2, postsize); \
-	fix_func(save_type, buf, buf2, &size); \
-	CopySizeAndPreparePointer(presize, buf2, postsize, reserved, size); \
-	if (!PcSaveHelper.PcClassSaveRoutine(file, work_buff2, buf2 - work_buff2)) \
-		goto fail; \
-	totalSize += buf2 - work_buff2; \
-} while(0)
-
 #define ReadDataFromBufferPointerWithSize(buf, to, size) memcpy(&to, buf, size); buf += align4bytes(size)
 
 #define ReadBuf(buf, to) memcpy(&to, buf, sizeof(to)); buf += sizeof(to)
@@ -158,19 +137,140 @@ GetSaveType(char *savename)
 	return save_type;
 }
 
+// A block of the save file and what puts it right; most blocks are written as they are
+struct BlockToFix
+{
+	void (*fix)(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size);
+	bool isAlwaysFixed;
+};
+
+// In the order of the file, after the simple vars and the scripts
+static const BlockToFix aBlocksToFix[] = {
+	{ nil, false },	// ped pool
+	{ FixGarages, true },	// garages, need to be fixed in either case
+	{ nil, false },	// vehicle pool
+	{ nil, false },	// object pool
+	{ nil, false },	// paths
+	{ FixCranes, false },	// cranes
+	{ FixPickups, false },	// pickups
+	{ FixPhoneInfo, false },	// phoneinfo
+	{ nil, false },	// restart
+	{ nil, false },	// radar blips
+	{ FixZones, false },	// zones
+	{ nil, false },	// gang data
+	{ nil, false },	// car generators
+	{ FixParticles, false },	// particles
+	{ nil, false },	// audio script objects
+	{ nil, false },	// player info
+	{ nil, false },	// stats
+	{ nil, false },	// streaming
+	{ nil, false },	// ped type
+};
+
+// The new file and how much is in it
+struct FixedSave
+{
+	int file;
+	uint32 totalSize;
+};
+
+static bool
+WriteBlock(FixedSave &out, uint8 *data, uint32 size)
+{
+	if (!PcSaveHelper.PcClassSaveRoutine(out.file, data, size))
+		return false;
+	out.totalSize += size;
+	return true;
+}
+
+static bool
+WriteFixedBlock(const BlockToFix &block, uint8 save_type, FixedSave &out)
+{
+	uint8 *buf = work_buff;
+	uint8 *presize, *postsize, *buf2;
+	uint32 size;
+	uint32 reserved;
+
+	ReadDataFromBufferPointer(buf, size);
+	memset(work_buff2, 0, sizeof(work_buff2));
+	buf2 = work_buff2;
+	reserved = 0;
+	MakeSpaceForSizeInBufferPointer(presize, buf2, postsize);
+	block.fix(save_type, buf, buf2, &size);
+	CopySizeAndPreparePointer(presize, buf2, postsize, reserved, size);
+	return WriteBlock(out, work_buff2, buf2 - work_buff2);
+}
+
+static bool
+MustBlockBeFixed(const BlockToFix &block, uint8 save_type)
+{
+	if (save_type & SAVE_TYPE_64_BIT)
+		return block.fix != nil;
+	return block.isAlwaysFixed;
+}
+
+static bool
+CopyBlock(const BlockToFix &block, uint8 save_type, int file_in, FixedSave &out)
+{
+	uint32 size;
+
+	CFileMgr::Read(file_in, (char *)&size, sizeof(size));
+	size = align4bytes(size);
+	CFileMgr::Read(file_in, (char *)work_buff, size);
+
+	if (MustBlockBeFixed(block, save_type))
+		return WriteFixedBlock(block, save_type, out);
+	return WriteBlock(out, work_buff, size);
+}
+
+// The file is as long as one that the game itself writes
+static bool
+FillRestOfSave(FixedSave &out)
+{
+	memset(work_buff, 0, sizeof(work_buff));
+
+	for (int i = 0; i < 4; i++) {
+		uint32 size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - out.totalSize - 4);
+		if (size > sizeof(work_buff))
+			size = sizeof(work_buff);
+		if (size > 4 && !WriteBlock(out, work_buff, size))
+			return false;
+	}
+	return true;
+}
+
+static bool
+CopyFixedSave(int file_in, int file_out, uint8 save_type)
+{
+	uint32 size;
+	FixedSave out = { file_out, 0 };
+
+	CheckSum = 0;
+
+	CFileMgr::Read(file_in, (char *)&size, sizeof(size));
+	size = align4bytes(size);
+
+	CFileMgr::Read(file_in, (char *)work_buff, size); // simple vars + scripts
+
+	if (!WriteBlock(out, work_buff, size))
+		return false;
+
+	for (uint32 i = 0; i < ARRAY_SIZE(aBlocksToFix); i++) {
+		if (!CopyBlock(aBlocksToFix[i], save_type, file_in, out))
+			return false;
+	}
+
+	if (!FillRestOfSave(out))
+		return false;
+
+	return CFileMgr::Write(file_out, (const char *)&CheckSum, sizeof(CheckSum)) != 0;
+}
+
 bool
 FixSave(int32 slot, uint8 save_type)
 {
 	if (save_type & SAVE_TYPE_32_BIT && save_type & SAVE_TYPE_MSVC)
 		return true;
-
-	bool success = false;
-
-	uint8 *buf, *presize, *postsize, *buf2;
-	uint32 size;
-	uint32 reserved;
-
-	uint32 totalSize;
 
 	char savename[MAX_PATH];
 	char savename_bak[MAX_PATH];
@@ -183,109 +283,8 @@ FixSave(int32 slot, uint8 save_type)
 	int file_in = CFileMgr::OpenFile(savename_bak, "rb");
 	int file_out = CFileMgr::OpenFileForWriting(savename);
 
-	CheckSum = 0;
-	totalSize = 0;
+	bool success = CopyFixedSave(file_in, file_out, save_type);
 
-	CFileMgr::Read(file_in, (char *)&size, sizeof(size));
-	size = align4bytes(size);
-
-	buf = work_buff;
-	CFileMgr::Read(file_in, (char *)work_buff, size); // simple vars + scripts
-
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // ped pool
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // garages
-	FixSaveDataBlock(FixGarages, file_out, size); // garages need to be fixed in either case
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // vehicle pool
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // object pool
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // paths
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // cranes
-	if (save_type & SAVE_TYPE_64_BIT)
-		FixSaveDataBlock(FixCranes, file_out, size);
-	else
-		WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // pickups
-	if (save_type & SAVE_TYPE_64_BIT)
-		FixSaveDataBlock(FixPickups, file_out, size);
-	else
-		WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // phoneinfo
-	if (save_type & SAVE_TYPE_64_BIT)
-		FixSaveDataBlock(FixPhoneInfo, file_out, size);
-	else
-		WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // restart
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // radar blips
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // zones
-	if (save_type & SAVE_TYPE_64_BIT)
-		FixSaveDataBlock(FixZones, file_out, size);
-	else
-		WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // gang data
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // car generators
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // particles
-	if (save_type & SAVE_TYPE_64_BIT)
-		FixSaveDataBlock(FixParticles, file_out, size);
-	else
-		WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // audio script objects
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // player info
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // stats
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // streaming
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	LoadSaveDataBlockNoCheck(buf, file_in, size); // ped type
-	WriteSavaDataBlockNoFunc(buf, file_out, size);
-
-	memset(work_buff, 0, sizeof(work_buff));
-
-	for (int i = 0; i < 4; i++) {
-		size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
-		if (size > sizeof(work_buff))
-			size = sizeof(work_buff);
-		if (!(size > 4))
-			continue;
-
-		if (!PcSaveHelper.PcClassSaveRoutine(file_out, work_buff, size))
-			goto fail;
-		totalSize += size;
-	}
-
-	if (!CFileMgr::Write(file_out, (const char *)&CheckSum, sizeof(CheckSum)))
-		goto fail;
-
-	success = true;
-
-fail:;
 	CFileMgr::CloseFile(file_in);
 	CFileMgr::CloseFile(file_out);
 
@@ -293,8 +292,6 @@ fail:;
 }
 
 #undef LoadSaveDataBlockNoCheck
-#undef WriteSavaDataBlockNoFunc
-#undef FixSaveDataBlock
 #undef ReadDataFromBufferPointerWithSize
 #undef ReadBuf
 #undef WriteBuf
