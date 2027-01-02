@@ -221,6 +221,23 @@ TurnWithMouse(CCam *cam, CPad *pad, float &stepsLeftToChangeBetaByMouse, CarCamM
 }
 #endif
 
+static void
+ResetCarCam(CCam *cam, CVehicle *car, const CVector &TargetCoors, float nextDistance, float newDistance, float zoomModeAlphaOffset, CVector &m_aTargetHistoryPosOne, CVector &m_aTargetHistoryPosTwo, int &m_nCurrentHistoryPoints)
+{
+	if (ShouldResetCarCam(cam)) {
+		PlaceCamBehindCar(cam, car);
+		// }
+
+		m_aTargetHistoryPosOne = TargetCoors - nextDistance * cam->Front;
+
+		m_aTargetHistoryPosTwo = TargetCoors - newDistance * cam->Front;
+
+		m_nCurrentHistoryPoints = 0;
+		if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
+			cam->Alpha = -zoomModeAlphaOffset;
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -304,18 +321,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	RequestLookingForward(this, pad);
 
 	// Called when we just entered the car, just started to look behind or returned back from looking left, right or behind
-	if (ShouldResetCarCam(this)) {
-		PlaceCamBehindCar(this, car);
-		// }
-
-		m_aTargetHistoryPosOne = TargetCoors - nextDistance * Front;
-
-		m_aTargetHistoryPosTwo = TargetCoors - newDistance * Front;
-
-		m_nCurrentHistoryPoints = 0;
-		if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
-			Alpha = -zoomModeAlphaOffset;
-	}
+	ResetCarCam(this, car, TargetCoors, nextDistance, newDistance, zoomModeAlphaOffset, m_aTargetHistoryPosOne, m_aTargetHistoryPosTwo, m_nCurrentHistoryPoints);
 
 	Front = TargetCoors - m_aTargetHistoryPosOne;
 	Front.Normalise();
