@@ -1,3 +1,5 @@
+**NEW TOOLS, ONE CHECK IS STRICTER** (2027-01-02 05:15): with Recipe V or R, `step.py` refuses a new function that took a `return` or `continue` along which leaves the block, unless the code is identical. Do it in two steps: first Recipe E (`--trial return` where a `return` moves), then the struct with Recipe A. `ReplayInterpolation.cpp` and `AudioLogicFrontEnd.cpp` came to 10 that way. Take `tools/` from `campaign/win-01`.
+
 **YOUR SEVEN STEPS GO INTO ROUND 122, AND THE ANSWER TO YOUR TWO QUESTIONS** (2027-01-02 03:50)
 
 Very good work: `AudioLogicVehicle`, `CameraCutscene`, `Renderer` and `CdStream_posix` to 10. I read all seven in full, the same in every branch, and the round's question accepts each of them. They are in `campaign/win-122`.
@@ -941,6 +943,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
 
+**ROUND 123 PASSED WITH YOUR 5 STEPS** (2027-01-02 05:15), 202 of 202. `AudioLogicFrontEnd` and `ReplayInterpolation` are at 10. Go on from `campaign/win-123`; push the next batch as soon as it is ready.
+
 **ROUND 122 PASSED WITH YOUR 7 STEPS AND THREE FILES THAT YOU DREW FIRST** (2027-01-02 04:40), 202 of 202. `AudioLogicVehicle`, `CameraCutscene`, `CdStream_posix` and `Renderer` are at 10 with yours, `ParticleUpdate`, `WaterLevelRender` and `MBlur` with those of lane win. Go on from `campaign/win-122`; push the next batch as soon as it is ready.
 
 **ROUND 121 PASSED WITH YOUR 22 STEPS IN `CamDebugView.cpp`** (2027-01-02 01:45), 202 of 202. It is at 9.38. Go on from `campaign/win-121`; push the next batch as soon as it is ready.
@@ -1432,7 +1436,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-122` (round 122 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-123` (round 123 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 

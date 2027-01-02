@@ -145,6 +145,20 @@ def moved_returns(before, after, known=None):
     return out
 
 
+def leaves(before, after):
+    """New functions that took a jump out of their block along: the call decides about a `return` or a `continue` of its caller.
+    The rule for that is one for Recipe E; with another recipe only identical code counts."""
+    earlier, later = {f.name for f in cppscan.functions(before)}, [(f.name, cppscan.blank(f.text)) for f in cppscan.functions(after)]
+    out = []
+    for name, code in later:
+        if name in earlier or len(re.findall(r"\breturn\b", code)) < 2:
+            continue
+        call = r"\bif\s*\(\s*!?\s*(?:\w+(?:\.|->|::))*%s\s*(%s)\s*\)\s*\{?\s*(?:return|continue)\b" % (re.escape(name.split("::")[-1]), ARGS)
+        if any(n != name and re.search(call, text) for n, text in later):
+            out.append(name)
+    return out
+
+
 WORD = r"(?<![\w.])(?<!: : )(?<!- > )(?<!\. )%s\b"  # in tokens(): a name that stands alone, not a member of something; one after `case X :` does
 
 

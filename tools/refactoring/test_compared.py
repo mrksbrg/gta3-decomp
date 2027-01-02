@@ -108,6 +108,16 @@ class Faults(unittest.TestCase):
         self.assertTrue(compared.judged(r(4, "differs"))[0], "too few")
         self.assertTrue(compared.judged(r(4, "differs") + r(40, "no build: error"))[0], "those that don't build don't count")
 
+    def test_a_fault_that_builds_with_some_settings_only(self):
+        self.assertEqual(compared.outcome(["same: 5", "no build: x", "differs: 1"]), "differs: 1")
+        self.assertEqual(compared.outcome(["same: 5", "same: 6"]), "same: 5")
+        self.assertEqual(compared.outcome(["no build: x", "no build: y"]), "no build: x")
+        partly = compared.outcome(["same: 5", "no build: x"])
+        r = lambda n, out: [("F", "line", out)] * n  # noqa: E731
+        bad, missed = compared.judged(r(18, "hangs") + r(8, partly))
+        self.assertEqual((bad, len(missed)), ([], 8), "not counted, but each needs its reason")
+        self.assertTrue(compared.judged(r(5, "hangs") + r(8, partly))[0], "too few that build")
+
     def test_it_is_off(self):
         self.assertFalse(compared.ON, "the owner has not allowed it yet")
 

@@ -204,14 +204,28 @@ def run(cl, env, text, settings=(), speed="/O2"):
 
 def judged(results):
     """[what is wrong], [the missed ones]; `results`: [(what, line, what came out)]"""
-    built = [r for r in results if not r[2].startswith("no build")]
+    built = [r for r in results if not r[2].startswith(("no build", PARTLY))]
     missed = [r for r in built if r[2].startswith("same: ")]
     bad = []
     if len(built) < 10:
         bad.append("only %d planted faults build" % len(built))
     elif len(built) - len(missed) < ENOUGH * len(built):
         bad.append("the program finds only %d of %d planted faults" % (len(built) - len(missed), len(built)))
-    return bad, missed
+    return bad, missed + [r for r in results if r[2].startswith(PARTLY)]
+
+
+PARTLY = "partly: "
+
+
+def outcome(said):
+    """What came of one planted fault, from what the program said with each of its settings: found as soon as one setting
+    shows it. Where it does not build with one setting and nothing shows with the others, its lines may be switched off
+    there: it does not count among the built ones, but still has to be explained."""
+    shown = [r for r in said if not r.startswith(("same: ", "no build"))]
+    quiet = [r for r in said if r.startswith("same: ")]
+    if shown or not quiet:
+        return (shown or said)[0]
+    return quiet[0] if len(quiet) == len(said) else PARTLY + quiet[0]
 
 
 def executed(program, number=FAULTS, tree=None, say=lambda text: None):
@@ -233,7 +247,7 @@ def executed(program, number=FAULTS, tree=None, say=lambda text: None):
     together = collections.OrderedDict()  # a fault in the lines of one setting is found only there
     for (w, l, t, _), r in zip(plan, came):
         together.setdefault((w, l, t), []).append(r)
-    results = [(w, l, next((r for r in rs if not r.startswith(("same: ", "no build"))), next((r for r in rs if r.startswith("same: ")), rs[0]))) for (w, l, t), rs in together.items()]
+    results = [(w, l, outcome(rs)) for (w, l, t), rs in together.items()]
     bad, missed = judged(results)
     read = [m.strip() for m in MISSED.findall(program)]
     for w, l, _ in missed:
@@ -241,7 +255,8 @@ def executed(program, number=FAULTS, tree=None, say=lambda text: None):
         say("missed " + line)
         if not any(r.startswith(line + ", ") and len(r) > len(line) + 8 for r in read):
             bad.append("the program misses a planted fault, and no line `// missed: ` says why it changes nothing: " + line)
-    n = sum(not r[2].startswith("no build") for r in results)
+    n = sum(not r[2].startswith(("no build", PARTLY)) for r in results)
+    missed = [r for r in missed if not r[2].startswith(PARTLY)]
     return bad, "" if bad else "a program compared old and new, %s, and found %d of %d planted faults" % ("; ".join(ran), n - len(missed), n)
 
 

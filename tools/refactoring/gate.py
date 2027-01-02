@@ -870,7 +870,16 @@ def passed_tips():
     if os.path.exists(path):
         texts.append(open(path, encoding="utf-8").read())
     tips = {r["tip"] for t in texts for r in csv.DictReader(io.StringIO(t.replace("\r\n", "\n"))) if r["result"] == "PASS"}
-    return [c for c in [MAIN] + sorted(tips) if guard.git("rev-parse", "--verify", "-q", c + "^{commit}")]
+    return here([MAIN] + sorted(tips))
+
+
+def here(names):
+    """Those of the names that are commits on this computer, asked with one git: one for each takes minutes on a slow disk."""
+    said = subprocess.run(["git", "-C", guard.REPO, "cat-file", "--batch-check"], input="".join(n + "^{commit}\n" for n in names).encode(),
+                          stdout=subprocess.PIPE, check=True).stdout.decode().splitlines()
+    if len(said) != len(names):
+        raise RuntimeError("git answers %d of %d names" % (len(said), len(names)))
+    return [n for n, l in zip(names, said) if re.match(r"[0-9a-f]{40} commit \d+$", l)]
 
 
 def unplayed_splits(files):
