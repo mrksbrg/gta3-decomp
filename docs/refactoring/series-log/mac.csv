@@ -860,4 +860,4 @@ mac-858,src/core/WorldLineOfSightClear.cpp,smell Bumpy Road Ahead,2027-01-02 05:
 mac-859,src/audio/SampleManagerStart.cpp,smell Complex Method,2027-01-02 05:49,11ddacc7cc,9.03,2,2027-01-02 05:52,f07b2b0ef6,9.68,kept,
 mac-860,src/extras/ini.h,smell Complex Method,2027-01-02 05:52,08f43ee99f,8.19,0,2027-01-02 05:52,8b69c7c0d8,8.19,undone,
 mac-861,src/peds/PopulationInCar.cpp,smell Complex Method,2027-01-02 05:53,6b2d51f2d4,9.68,2,2027-01-02 05:54,b4a43cf764,10.0,kept,
-mac-862,src/core/CamAim.cpp,smell Bumpy Road Ahead,2027-01-02 05:55,be81854faf,9.84,,,,,open,
+mac-862,src/core/CamAim.cpp,smell Bumpy Road Ahead,2027-01-02 05:55,be81854faf,9.84,6,2027-01-02 06:00,b016e5b600,10.0,kept,
