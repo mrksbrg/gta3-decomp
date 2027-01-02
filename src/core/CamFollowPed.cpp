@@ -703,6 +703,18 @@ TurnAroundPed(CCam *cam, const CVector &TargetCoors, const CPedCamTurning &turni
 	}
 }
 
+static void
+PlacePedCam(CCam *cam, const CVector &TargetCoors, const CVector &IdealSource, float RotDistance, float TargetOrientation, bool StandingInTrain)
+{
+	if(IsBetaSetDirectly(StandingInTrain, cam->Rotating)){
+		PlaceCamDirectly(cam, TargetCoors, { RotDistance, TargetOrientation, StandingInTrain });
+		// cam->Beta and cam->Source already set in the rotation code
+	}else{
+		cam->Source = IdealSource;
+		cam->BetaSpeed = 0.0f;
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -816,13 +828,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	TurnAroundPed(this, TargetCoors, { RotDistance, MaxSpeed, Acceleration, &PickedASide }, FixedTargetOrientation);
 
 
-	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
-		PlaceCamDirectly(this, TargetCoors, { RotDistance, TargetOrientation, StandingInTrain });
-		// Beta and Source already set in the rotation code
-	}else{
-		Source = IdealSource;
-		BetaSpeed = 0.0f;
-	}
+	PlacePedCam(this, TargetCoors, IdealSource, RotDistance, TargetOrientation, StandingInTrain);
 
 	// Subtract m_fRoadOffSet from both?
 	TargetCoors.z -= m_fRoadOffSet;
