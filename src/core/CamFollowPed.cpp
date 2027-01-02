@@ -680,17 +680,26 @@ KeepOrPickSide(CCam *cam, const CPedCamSide &side, float &FixedTargetOrientation
 	}
 }
 
+// The circle around the ped and how fast the camera moves on it
+struct CPedCamTurning
+{
+	float RotDistance;
+	float MaxSpeed;
+	float Acceleration;
+	bool *PickedASide;
+};
+
 static void
-TurnAroundPed(CCam *cam, const CVector &TargetCoors, float RotDistance, float MaxSpeed, float Acceleration, float &FixedTargetOrientation, bool &PickedASide)
+TurnAroundPed(CCam *cam, const CVector &TargetCoors, const CPedCamTurning &turning, float &FixedTargetOrientation)
 {
 	if(cam->Rotating){
-		RotateToFixedTarget(cam, FixedTargetOrientation, MaxSpeed, Acceleration);
+		RotateToFixedTarget(cam, FixedTargetOrientation, turning.MaxSpeed, turning.Acceleration);
 
-		cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
-		cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
+		cam->Source.x = TargetCoors.x + turning.RotDistance * Cos(cam->Beta);
+		cam->Source.y = TargetCoors.y + turning.RotDistance * Sin(cam->Beta);
 
 		// Check if we can stop rotating
-		StopRotationAtTarget(cam, FixedTargetOrientation, PickedASide);
+		StopRotationAtTarget(cam, FixedTargetOrientation, *turning.PickedASide);
 	}
 }
 
@@ -804,7 +813,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	float RotDistance = (IdealSource - TargetCoors).Magnitude2D();
 	m_fDistanceBeforeChanges = RotDistance;
 
-	TurnAroundPed(this, TargetCoors, RotDistance, MaxSpeed, Acceleration, FixedTargetOrientation, PickedASide);
+	TurnAroundPed(this, TargetCoors, { RotDistance, MaxSpeed, Acceleration, &PickedASide }, FixedTargetOrientation);
 
 
 	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
