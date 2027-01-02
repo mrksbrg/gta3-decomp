@@ -650,16 +650,16 @@ BeginWithMP3(const FoundFile &file, tMP3Entry *&pList, bool8 &bInitFirstEntry)
 }
 
 static bool
-AddMP3(const WIN32_FIND_DATA &fd, char *filepath, size_t filepathlen, bool8 &bShortcut, int &total_ms, tMP3Entry *&pList, bool8 &bInitFirstEntry)
+AddMP3(const FoundFile &file, tMP3Entry *&pList, bool8 &bInitFirstEntry)
 {
 	if ( bInitFirstEntry )
 	{
-		if ( !BeginWithMP3({ &fd, filepath, filepathlen, &bShortcut, &total_ms }, pList, bInitFirstEntry) )
+		if ( !BeginWithMP3({ file.fd, file.filepath, file.filepathlen, file.bShortcut, file.total_ms }, pList, bInitFirstEntry) )
 			return false;
 	}
 	else
 	{
-		if ( !AppendMP3({ &fd, filepath, filepathlen, &bShortcut, &total_ms }, pList) )
+		if ( !AppendMP3({ file.fd, file.filepath, file.filepathlen, file.bShortcut, file.total_ms }, pList) )
 			return false;
 	}
 	return true;
@@ -700,7 +700,7 @@ _FindMP3s(void)
 
 		size_t filepathlen = strlen(filepath);
 
-		if ( !AddMP3(fd, filepath, filepathlen, bShortcut, total_ms, pList, bInitFirstEntry) )
+		if ( !AddMP3({ &fd, filepath, filepathlen, &bShortcut, &total_ms }, pList, bInitFirstEntry) )
 			break;
 	} while (FindNextFile(hFind, &fd));
 
