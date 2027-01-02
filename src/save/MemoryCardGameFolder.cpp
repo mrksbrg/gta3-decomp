@@ -61,20 +61,26 @@ WaitAMoment(void)
 	}
 }
 
+static void
+LookInTable(int32 cardID, const char *name, bool &entryExist)
+{
+	for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
+	{
+		if ( !strcmp(name, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
+		{
+			entryExist = true;
+			break;
+		}
+	}
+}
+
 static bool
 HasFile(int32 cardID, const char *name)
 {
 	bool entryExist = false;
 	if ( TheMemoryCard.PopulateFileTable(cardID) == CMemoryCard::NO_ERR_SUCCESS )
 	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(name, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
+		LookInTable(cardID, name, entryExist);
 	}
 	return entryExist;
 }
