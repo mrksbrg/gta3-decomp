@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1776 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1786 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -22,6 +22,7 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 65: `CStreaming::LoadCdDirectory`, `AddTxdToCdChain` in `Streaming.cpp`, a7aa2f834d, compared only by eye
 - risk 45: `DrawTriangles`, `DrawLeftSideOfBox`, `DrawOtherEdgesOfBox`, `DrawLine` in `Debug.cpp`, ae74888928, compared only by eye
 - risk 39: `ObrInt6` in `obrstr.cpp`, 1d6a2c850e, compared only by eye
+- risk 35: `CdStreamThread`, `ReadForChannel` in `CdStream_posix.cpp`, 218aa1d109, compared only by eye
 - risk 33: `ObrInt5` in `obrstr.cpp`, a3bcab9a67, compared only by eye
 - risk 31: `CRunningScript::IsCarDeadInArea3D`, `RemoveParticleObjectsInArea`, `CRunningScript::IsCharInArea3D`, `CRunningScript::IsCarInArea3D` in `Placeable.cpp`, c61c18aa5c, compared only by eye
 - risk 30: `CStreaming::AddModelsToRequestList`, `CStreaming::ProcessEntitiesInSectorList` in `StreamingSectors.cpp`, a936417540, compared only by eye
@@ -92,6 +93,8 @@ Look at smoke, steam, sparks, blood, rain, skid marks and flying paper, by day a
 - risk 35: `CBrightLights::Render`, `AddBrightLight` in `SpecialFXLights.cpp`, 031d4b1559, compared only by eye
 - risk 30: `CRunningScript::ProcessCommands900To999`, `CTheScripts::DrawScriptSpheres`, `PlaceContactPointMarker`, `CShadows::RenderIndicatorShadow` in `SpecialFXMarkers.cpp`, d16f0000dc, compared only by eye
 - risk 30: `RenderStars`, `RenderRainbowStripe`, `RenderReflection`, `CDigitalClock::RenderCharacter` in `ParticleRender.cpp`, 7bfd291a29
+- risk 30: `ChooseBlurColor`, `CMBlur::OverlayRender` in `MBlur.cpp`, 12e54bd7ac
+- risk 30: `CMBlur::MotionBlurRender`, `CMBlur::OverlayRender` in `MBlur.cpp`, 356606cd4b
 - risk 29: `SplashToAllSidesOfCar`, `SplashAtSideOfCar` in `ParticleObjectSplash.cpp`, 3b16fe56c0, compared only by eye
 - risk 27: `PlaceCarMarker`, `PlacePedMarker`, `PlaceObjectMarker`, `C3dMarkers::PlaceMarker` in `SpecialFXMarkers.cpp`, a80ba4e9d8, compared only by eye
 - risk 23: `CMBlur::CreateImmediateModeData`, `SetVertexDepth` in `MBlur.cpp`, e1058eb56e
@@ -103,7 +106,9 @@ Look at smoke, steam, sparks, blood, rain, skid marks and flying paper, by day a
 - risk 16: `CParticle::AddParticle`, `FindGroundForBump` in `ParticleAdd.cpp`, 8789a411a9, compared only by eye
 - risk 12: `RenderLowClouds`, `RenderParticleScreenTrail`, `RenderParticleSpeedTrail`, `RenderParticle` in `ParticleRender.cpp`, 44a56d5053
 - risk 10: `AddBrightLight`, `FindBrightLightColour` in `SpecialFXLights.cpp`, 522ca97aa8
+- risk 3: `CParticle::Update`, `UpdateParticle` in `ParticleUpdate.cpp`, f4c95695ea
 - risk 2: `FindGroundOfParticle`, `FindFirstGround` in `ParticleAdd.cpp`, 2e70a2f2be
+- risk 1: `StopsAtGround` in `ParticleUpdate.cpp`, df757d399e
 - risk 0: `SetEffectOfType`, `SetEffectOfSmoke` in `ParticleObjectAdd.cpp`, 99b022b661
 - risk 0: `EmitParticles`, `EmitFlash`, `EmitSplash` in `ParticleObjectUpdate.cpp`, dd6a69d9b6
 - risk 0: `ChooseRaster` in `ParticleInitialise.cpp`, af6870b850
@@ -189,6 +194,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 21: `cAudioManager::ProcessPlayersVehicleEngine` in `AudioLogicVehicleEngine.cpp`, 5cc3f3db84, compared only by eye
 - risk 21: `cAudioManager::PlaySuspectLastSeen` in `PolRadio.cpp`, 254dacb9cd, compared only by eye
 - risk 21: `cAudioManager::SetupCrimeReport`, `AddPlaceInZone` in `PolRadio.cpp`, 6417f1a59b, compared only by eye
+- risk 20: `cAudioManager::ProcessActiveQueues`, `UpdateVolumeAndPlace` in `AudioActive.cpp`, a8b3c9d7d8
 - risk 20: `cAudioManager::ProcessMissionAudio`, `UpdatePoliceMissionAudio` in `AudioLogicMission.cpp`, efb9a1d8c5
 - risk 20: `cAudioManager::ProcessMissionAudio`, `StartMissionAudio` in `AudioLogicMission.cpp`, f402f495cb
 - risk 20: `cAudioManager::ServicePoliceRadioChannel`, `StartMissionAudio` in `PolRadioChannel.cpp`, e12f5fae09
@@ -336,7 +342,9 @@ Drive round each island by day and by night, in rain and fog. Look at lights, sh
 - risk 19: `CWaterLevel::RenderWater`, `CWaterLevel::RenderLargeSectors` in `WaterLevelRender.cpp`, 62919556bb, compared only by eye
 - risk 18: `RenderCoronaItself`, `RenderFogInBeam`, `RenderFogNearLight`, `CSprite::RenderOneXLUSprite_Rotate_Aspect` in `CoronaRender.cpp`, 943acd1065
 - risk 18: `RenderCoronaItself`, `RenderFogInBeam`, `RenderFogNearLight`, `CSprite::RenderOneXLUSprite_Rotate_Aspect` in `PointLights.cpp`, 943acd1065
+- risk 18: `CWaterLevel::RenderWater`, `CWaterLevel::RenderHugeSector` in `WaterLevelRender.cpp`, f44932d43b, compared only by eye
 - risk 16: `FindLightState`, `FlashLightAtNight` in `EntityLights.cpp`, cf0f02b44c
+- risk 16: `CRenderer::RenderWorld`, `RenderAlphaIfBigOrRoad` in `Renderer.cpp`, 84280f3ae9, compared only by eye
 - risk 16: `IsEntityNotDrawn` in `RendererEntity.cpp`, 845a063a78, compared only by eye
 - risk 14: `DrawPickup`, `RenderStars`, `RenderMoon`, `RenderFlares` in `Clouds.cpp`, c4b39d844a
 - risk 14: `DrawPickup`, `RenderStars`, `RenderMoon`, `RenderFlares` in `CoronaRender.cpp`, c4b39d844a
@@ -1689,6 +1697,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionVertical.cpp`, 090038e2b5: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/collision/CollisionVertical.cpp`, a86ebc421b: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/CamDebugView.cpp`, f62719fa54: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CdStream_posix.cpp`, 218aa1d109: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendButtons.cpp`, 7d205de006: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/Frontend_PS2.cpp`, 133e0883ad: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, 199c908143: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1779,6 +1788,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/PadMenu.cpp`, f65d090880: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedWalkAround.cpp`, 8caac549ec: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/peds/PedWalkAround.cpp`, ff55da8903: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/renderer/MBlur.cpp`, 356606cd4b: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/skel/glfw/glfw.cpp`, 057c647dcf: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, d44743e54f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/AutoPilot.cpp`, `src/control/CarCtrlPath.cpp`, `src/control/CarCtrlSpawnCurve.cpp`, `src/control/Curves.cpp`, d3228f72bf: the same in every #if branch, also in those that the played build leaves out (argmap.py)
@@ -1870,6 +1880,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/rw/MemoryHeap.cpp`, bc4dbe22c8: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/skel/crossplatform.cpp`, afea0fe537: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/animation/AnimBlendSequence.cpp`, c4457bbfcd: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/audio/AudioActive.cpp`, a8b3c9d7d8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/PolRadioChannel.cpp`, e12f5fae09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/SampleManagerStart.cpp`, e0afcca5cc: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_miles.cpp`, 9cb1f1f4e5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2181,6 +2192,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfw.cpp`, 5668d77032: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 9b8b5a4b4e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfwCommandLine.cpp`, 4cc9a38912: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/CameraFade.cpp`, `src/renderer/MBlur.cpp`, 9d837340a3: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/core/Frontend_PS2.cpp`, a608d12998: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, 092fc3f786: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 7fd873d967: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2259,6 +2271,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfwCommandLine.cpp`, b176777859: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/win/win.cpp`, 2cc87a3538: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/win/win.cpp`, bbaea2495d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/AudioLogicVehicle.cpp`, 9b5351753f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/PolRadioChannel.cpp`, ab35e2e90f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_milesLoudness.cpp`, aa0198575c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_milesVolume.cpp`, cc85e0538a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
