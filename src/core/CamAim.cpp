@@ -402,6 +402,19 @@ RaiseViewInRoof(float &DontLookThroughWorldFixer)
 		DontLookThroughWorldFixer = 0.5f;
 }
 
+static void
+LowerViewAgain(float &DontLookThroughWorldFixer)
+{
+	if(DontLookThroughWorldFixer < 0.0f)
+#ifdef FIX_BUGS
+		DontLookThroughWorldFixer += 0.03f;
+#else
+		DontLookThroughWorldFixer -= 0.03f;
+#endif
+	else
+		DontLookThroughWorldFixer = 0.0f;
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -435,14 +448,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		if(((CVehicle*)CamTargetEntity)->IsUpsideDown()){
 			RaiseViewInRoof(DontLookThroughWorldFixer);
 		}else{
-			if(DontLookThroughWorldFixer < 0.0f)
-#ifdef FIX_BUGS
-				DontLookThroughWorldFixer += 0.03f;
-#else
-				DontLookThroughWorldFixer -= 0.03f;
-#endif
-			else
-				DontLookThroughWorldFixer = 0.0f;
+			LowerViewAgain(DontLookThroughWorldFixer);
 		}
 		Source.z += DontLookThroughWorldFixer;
 		LookAheadFromDriver(this);
