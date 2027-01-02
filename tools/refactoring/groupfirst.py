@@ -28,6 +28,9 @@ ON = True  # since 31 December 2026, by the owner's decision
 RECIPE = "AA"
 FILES = {"src/control/CarCtrlChooseModel.cpp", "src/core/ControllerTextKeyboard.cpp", "src/skel/events.cpp",
          "src/peds/PlayerProcessStates.cpp", "src/peds/PedSetEntityObjective.cpp", "src/core/CameraCutscene.cpp"}  # only here does the switch go away
+MORE = False  # three more files: the owner's decision is still to come
+if MORE:
+    FILES |= {"src/audio/AudioLogicScriptOneShot.cpp", "src/core/CameraTrainNodes.cpp", "src/renderer/SpecialFXLights.cpp"}
 LEAVE = {"return", "break", "continue", "goto", "throw"}
 DEFAULT = ("default",)
 PLACE = re.compile(r"\w+(?: (?:\.|->) \w+)*$")

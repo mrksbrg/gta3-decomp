@@ -1,0 +1,109 @@
+"""compared.py: a program that compares the old and the new functions as a proof. No compiler is needed here."""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import compared  # noqa: E402
+
+EAST = "static void\nGoEast(int r)\n{\n\tfor(int i = 0; i < r; i++)\n\t\tGo(x + i, y);\n}\n\n"
+NORTH = EAST.replace("East", "North").replace("x + i, y", "x, y + i")
+BOTH = "static void\nGoOn(int r, bool alongX)\n{\n\tfor(int i = 0; i < r; i++)\n\t\tGo(x + (alongX ? i : 0), y + (alongX ? 0 : i));\n}\n\n"
+WAS = "void\nCWay::Walk(int r)\n{\n\tGoEast(r);\n\tGoNorth(r);\n\tthis->n = r;\n}\n"
+NOW = WAS.replace("GoEast(r)", "GoOn(r, true)").replace("GoNorth(r)", "GoOn(r, false)")
+
+
+def free(text):
+    return text.replace("CWay::Walk(int r)", "Walk(CWay *self, int r)").replace("this->", "self->")
+
+
+def program(old, new, front=""):
+    return front + "int x, y;\nnamespace Old {\n" + old + "}\nnamespace New {\n" + new + "}\nint main() { return 0; }\n"
+
+
+STEP = {"src/core/Way.cpp": ("int a;\n" + EAST + NORTH + WAS, "int a;\n" + BOTH + NOW)}
+RIGHT = program(EAST + NORTH + free(WAS), BOTH + free(NOW))
+
+
+class Missing(unittest.TestCase):
+    def test_right(self):
+        self.assertEqual(compared.missing(RIGHT, STEP), [])
+        self.assertEqual(compared.missing(RIGHT.replace("\t", "  "), STEP), [], "only the layout")
+        self.assertEqual(compared.missing(RIGHT, {k: tuple(t.replace("\n", "\r\n") for t in v) for k, v in STEP.items()}), [])
+
+    def test_another_function(self):
+        for a, b in (("i < r", "i <= r"), ("x + i, y", "x, y"), ("GoEast(r);", ""), ("alongX ? i : 0", "alongX ? 0 : i"), ("GoOn(r, false)", "GoOn(r, true)"), ("n = r", "n = 1")):
+            self.assertIn(a, RIGHT)
+            self.assertTrue(compared.missing(RIGHT.replace(a, b, 1), STEP), a)
+            self.assertTrue(compared.missing(b.join(RIGHT.rsplit(a, 1)), STEP), a)
+
+    def test_the_wrong_side(self):
+        self.assertTrue(compared.missing(program(BOTH + free(NOW), EAST + NORTH + free(WAS)), STEP))
+        self.assertTrue(compared.missing(program(BOTH + free(NOW), BOTH + free(NOW)), STEP))
+        self.assertTrue(compared.missing("namespace Old {\n" + EAST + NORTH + free(WAS) + "}\n" + BOTH + free(NOW), STEP))
+        self.assertTrue(compared.missing(RIGHT.replace(BOTH, "/*" + BOTH + "*/"), STEP), "in a comment")
+
+    def test_what_is_not_compared_is_named(self):
+        less = program(EAST + NORTH, BOTH)
+        self.assertEqual(len(compared.missing(less, STEP)), 2)
+        self.assertEqual(compared.missing("// not compared: CWay::Walk, it only calls the others\n" + less, STEP), [])
+        self.assertTrue(compared.missing("// not compared: CWay::Walk,\n" + less, STEP), "no reason")
+        self.assertTrue(compared.missing("// not compared: CWay::Run, it only calls the others\n" + less, STEP))
+
+    def test_nothing_compared(self):
+        self.assertTrue(compared.missing(RIGHT, {"src/core/Way.h": ("int a;\n", "int b;\n")}))
+
+    def test_outside(self):
+        new = "struct Way\n{\n\tint speed;\n};\n\n"
+        step = {"src/core/Way.cpp": (STEP["src/core/Way.cpp"][0], new + STEP["src/core/Way.cpp"][1])}
+        self.assertEqual(compared.outside(RIGHT, STEP), [])
+        self.assertTrue(compared.outside(RIGHT, step))
+        self.assertEqual(compared.outside(program(EAST + NORTH + free(WAS), new + BOTH + free(NOW)), step), [])
+        self.assertTrue(compared.outside(program(EAST + NORTH + free(WAS), new.replace("int speed", "float speed") + BOTH + free(NOW)), step))
+        table = {"src/core/Way.cpp": (STEP["src/core/Way.cpp"][0], "static const int table[] = { 1, 2 };\n" + STEP["src/core/Way.cpp"][1])}
+        self.assertTrue(compared.outside(RIGHT, table))
+        self.assertEqual(compared.outside(RIGHT, {"src/core/Way.cpp": ("int a;\n", "#include \"x.h\"\nint a;\nvoid Go(int x, int y);\n")}), [])
+
+    def test_settings(self):
+        cond = lambda t: t.replace("\tGoEast", "#ifdef FIX_BUGS\n\tx++;\n#endif\n\tGoEast").replace("\tGoOn(r, true", "#ifdef FIX_BUGS\n\tx++;\n#endif\n\tGoOn(r, true")  # noqa: E731
+        step = {k: tuple(cond(t) for t in v) for k, v in STEP.items()}
+        self.assertEqual(compared.unnamed_settings(RIGHT, STEP), [])
+        self.assertTrue(compared.unnamed_settings(cond(RIGHT), step))
+        self.assertEqual(compared.unnamed_settings("// settings: FIX_BUGS\n" + cond(RIGHT), step), [])
+        self.assertTrue(compared.unnamed_settings("// settings: GTA_PS2\n" + cond(RIGHT), step))
+        self.assertEqual(compared.ways(RIGHT), [()])
+        self.assertEqual(compared.ways("// settings: A, B\n"), [(), ("B",), ("A",), ("A", "B")])
+
+
+class Faults(unittest.TestCase):
+    def test_they_stand_in_the_new_ones(self):
+        found = compared.faults(RIGHT, 12)
+        a, b = compared.namespace(RIGHT, "New")
+        self.assertTrue(len(found) >= 6)
+        self.assertEqual(len({t for _, _, t in found}), len(found))
+        for what, line, text in found:
+            self.assertNotEqual(text, RIGHT)
+            self.assertEqual(text[:a], RIGHT[:a])
+            self.assertTrue(text.endswith(RIGHT[b:]))
+            self.assertIn(line, RIGHT)
+        self.assertEqual(found, compared.faults(RIGHT, 12), "the same ones every time")
+
+    def test_none_in_a_comment(self):
+        text = program(EAST, EAST.replace("Go(x + i, y);", "Go(x, y); // true && false == 1"))
+        self.assertFalse([w for w, _, _ in compared.faults(text, 99) if "&&" in w or "true" in w])
+
+    def test_judged(self):
+        r = lambda n, out: [("F", "line", out)] * n  # noqa: E731
+        self.assertEqual(compared.judged(r(20, "differs"))[0], [])
+        self.assertEqual(compared.judged(r(18, "hangs") + r(2, "same: 5"))[0], [])
+        self.assertEqual(len(compared.judged(r(18, "hangs") + r(2, "same: 5"))[1]), 2)
+        self.assertTrue(compared.judged(r(15, "differs") + r(5, "same: 5"))[0])
+        self.assertTrue(compared.judged(r(4, "differs"))[0], "too few")
+        self.assertTrue(compared.judged(r(4, "differs") + r(40, "no build: error"))[0], "those that don't build don't count")
+
+    def test_it_is_off(self):
+        self.assertFalse(compared.ON, "the owner has not allowed it yet")
+
+
+if __name__ == "__main__":
+    unittest.main()

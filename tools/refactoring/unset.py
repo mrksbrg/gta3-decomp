@@ -451,11 +451,16 @@ def read_with_helpers(rel, function, name, gs, fresh):
     return False
 
 
+CAST = False  # may the address go through a cast into the call, `Read(file, (char*)&header, n)`? The owner's decision is still to come
+
+
 def has_another_name(body, name):
     """May the function reach the variable by another name too? Not if its address only goes into calls, `Find(&node)` or `Find({ &node, 5 })`:
     then nothing in this function names what has it, and the call itself is a part of what was read."""
     if re.search(r"(?<!&)&\s*\w+\s*=[^;]*\b%s\b" % re.escape(name), body):
         return True  # a reference
+    if CAST:  # in a call, `(char*)&a` is the same address as `&a`. A cast after anything but ( or , stays a reason to refuse
+        body = re.sub(r"([(,]\s*)\((?:const\s+)?[A-Za-z_]\w*\s*\*\s*\)\s*(?=&\s*%s\s*[,)])" % re.escape(name), r"\1", body)
     address = r"(?<!&)&\s*%s\b" % re.escape(name)
     for s in re.split(r";", body):
         for m in re.finditer(address, s):
