@@ -1,5 +1,32 @@
 # What holds back the files below 10
 
+## Rules that wait for the owner (2 January 2027)
+
+None of these is on. Don't make steps that need one. Every step would still play all test games. 99 files are below 10 after round 129, and 94 will be if round 130 passes: 25 of them would reach 10 with these rules (23 without numbers 15 and 16), 8 would rise but not to 10, 3 have a waiting rule whose gain is not measured, `ZoneCullPoints.cpp` needs no new rule, and for 57 no waiting rule brings them to 10.
+
+| No. | Rule | Files and scores | Proof | Risk |
+|---|---|---|---|---|
+| 1 | A step that only changes how values are handed to a function may be proven by a comparing program | `StreamingRequest`, `WorldGround`, `ZoneCullHidden`, `PedFight`, `re3DebugMenu`, `FrontendOptionActions`, `FrontendInput`: 9.68 to 10 | program with 85 of 100 planted faults found, second reader | low; two programs are not written yet, and `re3DebugMenu` has only been read |
+| 2 | A planted fault that changes nothing leaves the count, if the reason is written down and the second reader confirms it | `ParticleMgr` 9.38, `CarPreRender` 9.33, `PickupText` 8.27, all to 10 | the same program, and a confirmed reason for every missed fault | medium: a wrong reason would hide a weak program. No help for `Quaternion` (only 9 faults can be planted) |
+| 3 | The check tells same-named functions in two classes apart | `WorldVerticalLine`, `WorldLineOfSight` 9.68 to 10 (expected); `FrontEndControlsOnOff`, `Slider`, `Choice`, `Pictured`, `TwoLines` 9.38 to 9.68 | text check, after planted faults | low; the test driver has to learn the new form for the first two |
+| 4 | The check may follow a call that stands inside a macro | `Frontend.cpp` 9.38 to 9.68 | text check | low |
+| 5 | Calls that left out a value may write the default value | `WorldLineOfSightClear` 9.38 to 10 (expected) | text check | very low |
+| 6 | An argument that changes something may stay outside the new struct | `MessageInsertNumber` 9.68 to 10 | text check of the order | low |
+| 7 | `#define` lines may move in front of their function (rule P) | `PadReconcile` 8.81 to 10 | the macros stay word for word, the written-out code is the same | low |
+| 8 | An `#if` may stand in a new helper inside another `#if` | `MemoryCardNewest` 7.54 to 10 | text check, second reader | medium: only a PS2 build has this code, so nothing here compiles or plays it |
+| 9 | Labels in a row become a range | `Script.h` 9.58 to 10 | every number tried | very low |
+| 10 | What nobody uses goes | `GenericGameStorage`, `ColPoint.h` 9.68 to 10; `MemoryCardSave` 9.68 to 10 (expected) | compiled in every setting, read for the PS2 | low; a first draft of `ColPoint.h` missed a call |
+| 11 | A struct for two functions with a few calls that are not proven yet | `CamMotion`, `EventList` 9.68 to 10 | text check, second reader for those calls | low to medium: one call stands in `FireInstantHit`, where the original may read an unset value |
+| 12 | A test takes the character instead of the text and the place | `PedTypeLoad` 9.68 to 10 | comparing program | very low |
+| 13 | A function that a macro writes for several types becomes one template | `debugmenu.cpp` 8.41 to 9.68 | comparing program | low |
+| 14 | Unused parts go and the rest goes into a struct with pointers | `VehiclePhysics` 9.38 to 9.68 | comparing program | low to medium: two calls are only read |
+| 15 | Empty cases of a switch go | `CarAIMission` 9.63 to 10 | text check | no change for the game, but the code says less. **Advised against** |
+| 16 | A call in `FireInstantHit` may change without identical machine code | `WeaponImpact` 9.68 to 10 | reading and games | high: the original reads an unset value there, so any change can alter what the player sees. **Advised against** |
+
+Not measured: `MemoryCardFiles` (9.50) and `MemoryCardWrite` (9.48) need a moved block that gives back a variable; `FrontendOptionTexts` (9.38) needs moved `#define` lines or a template.
+
+Of the 57 files, 42 have only long argument lists or plain numbers as arguments. 15 of these were looked at, and no honest way was found: the values don't belong together, something outside fixes the form, or the loss only moves into the header. The other 15 files have other findings.
+
 State: 2027-01-01 13:06, `campaign/win-115`, which passed round 115. 181 files of `src/` are below 10 and miss **122.0 points** together; about 937 are at 10. After round 80, on 2026-12-30, it was 333 files and 281.4 points. The test driver is not counted. Sorted by lane win; some files would fit in two groups.
 
 | what stops them | files | points | note |
