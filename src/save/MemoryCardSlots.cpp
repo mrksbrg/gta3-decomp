@@ -139,6 +139,20 @@ IsNameOfSlot(const char *entryname, int32 slot)
 }
 
 static void
+ShowIfNamed(CMemoryCard *card, int32 slot, int32 entry, const char *entryname, bool &bFound)
+{
+	if ( IsNameOfSlot(entryname, slot) )
+	{
+		bFound = true;
+
+		card->Slots[slot] = CMemoryCard::SLOT_PRESENT;							
+		AsciiToUnicode(entryname, card->SlotFileName[slot]);
+		
+		SetSaveDate(card, slot, entry);
+	}
+}
+
+static void
 ShowSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
 {
 	char *entryname = (char *)card->Cards[cardID].table[entry].EntryName;
@@ -150,15 +164,7 @@ ShowSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
 	for ( int32 i = 0; i < ARRAY_SIZE(card->Cards[cardID].table) && !bFound; i++ )
 #endif
 	{
-		if ( IsNameOfSlot(entryname, slot) )
-		{
-			bFound = true;
-
-			card->Slots[slot] = CMemoryCard::SLOT_PRESENT;							
-			AsciiToUnicode(entryname, card->SlotFileName[slot]);
-			
-			SetSaveDate(card, slot, entry);
-		}
+		ShowIfNamed(card, slot, entry, entryname, bFound);
 	}
 }
 
