@@ -53,47 +53,63 @@ ClearPathSplines(CCamera *camera)
 			camera->m_arrPathArray[i].m_arr_PathData[j] = 0.0f;
 }
 
+// How far the text of the paths is read
+struct PathReader
+{
+	bool reading;
+	int i;
+	int j;
+	int n;
+};
+
+static void
+EndPathValue(CCamera *cam, char c, char *token, PathReader &reader)
+{
+	switch(c){
+	case '\0':
+		reader.reading = false;
+		break;
+
+	case ',':
+		StorePathValue(cam, reader.i, reader.j, token);
+		reader.j++;
+		memset(token, 0, 32);
+		reader.n = 0;
+		break;
+
+	case ';':
+		StorePathValue(cam, reader.i, reader.j, token);
+		reader.i++;
+		reader.j = 0;
+		memset(token, 0, 32);
+		reader.n = 0;
+	}
+}
+
 void
 CCamera::LoadPathSplines(int file)
 {
-	bool reading = true;
+	PathReader reader;
+	reader.reading = true;
 	char c, token[32] = { 0 };
-	int i, j, n;
 
-	n = 0;
+	reader.n = 0;
 
 	ClearPathSplines(this);
 
 	m_bStartingSpline = false;
 
-	i = 0;
-	j = 0;
-	while(reading){
+	reader.i = 0;
+	reader.j = 0;
+	while(reader.reading){
 		CFileMgr::Read(file, &c, 1);
 		if(IsOneOf(c, '+', '-', '.',
 		              '0', '1', '2', '3', '4',
 		              '5', '6', '7', '8', '9',
 		              'e', 'E')){
-			token[n++] = c;
-		}else switch(c){
-		case '\0':
-			reading = false;
-			break;
-
-		case ',':
-			StorePathValue(this, i, j, token);
-			j++;
-			memset(token, 0, 32);
-			n = 0;
-			break;
-
-		case ';':
-			StorePathValue(this, i, j, token);
-			i++;
-			j = 0;
-			memset(token, 0, 32);
-			n = 0;
-		}
+			token[reader.n++] = c;
+		}else
+			EndPathValue(this, c, token, reader);
 	}
 }
 
