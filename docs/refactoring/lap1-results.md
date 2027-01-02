@@ -1,3 +1,5 @@
+**`sampman_milesMP3List.cpp` IS WITH LANE WIN** (2027-01-02 12:59), until your computer is back (`backlog.csv`): the loop of `_FindMP3s` is drawn anew under rule S (Recipe DD).
+
 **`sampman_milesPlay.cpp` IS WITH LANE WIN** (2027-01-02 12:52), until your computer is back (`backlog.csv`): its six near twins get one short form under rule R (Recipe DD).
 
 **`FrontendStats.cpp` AND `FrontendController.cpp` ARE WITH LANE WIN** (2027-01-02 12:33), until your computer is back (`backlog.csv`): I draw their hard functions anew under rule S, each with its comparing program (Recipe DD). Please draw nothing there.
