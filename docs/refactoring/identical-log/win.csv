@@ -954,3 +954,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,GG,CStreaming::ConvertBufferToObject,src/core/StreamingConvertObject.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/StreamingConvertObject.cpp: CStreaming::ConvertBufferToObject differs
 2027-01-02,,AA,LacksShellSampleForGround,src/audio/AudioLogicScriptOneShot.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/AudioLogicScriptOneShot.cpp:9 is outside functions and no plain declaration: #include ""OneOf.h"""
 2027-01-02,,G,LacksShellSampleForGround,src/audio/AudioLogicScriptOneShot.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioLogicScriptOneShot.cpp: cAudioManager::LacksScriptPlaceSample differs
+2027-01-02,,AA,CCamera::LoadTrainCamNodes,src/core/CameraTrainNodes.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/CameraTrainNodes.cpp:35 is outside functions and no plain declaration: #include ""OneOf.h"""
