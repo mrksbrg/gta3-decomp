@@ -965,3 +965,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-02,,E,SetSlotSaveDate,src/save/PCSave.cpp,identical,19.44.35215,d06a7ceb3560,
 2027-01-02,,X,SetSlotSaveDate,src/save/PCSave.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/save/PCSave.cpp: ShowSaveDate differs; ??_C@_0BA@DALNKFMP@SetSlotSaveDate@ is gone; ??_C@_0BG@GCOMIGPP@FindMonthOfSecondHalf@ is new
 2027-01-02,,FF,ReadTweakValueLine,src/extras/custompipes.cpp src/extras/custompipes.h,refused,19.44.35215,d06a7ceb3560,src/extras/custompipes.h:31 is outside functions and no plain declaration: struct TweakPlace
+2027-01-02,,DD,LacksWordsForCar,src/audio/PolRadioSuspect.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/PolRadioSuspect.cpp:216 is outside functions and no plain declaration: #ifdef FIX_BUGS

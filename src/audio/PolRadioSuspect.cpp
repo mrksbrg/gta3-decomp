@@ -213,6 +213,47 @@ struct CarKindWord
 };
 
 static const CarKindWord CarKindWords[] = {
+#ifdef FIX_BUGS
+	{ MI_COLUMB, SFX_POLICE_RADIO_CRUISER },
+#endif
+	{ MI_LANDSTAL, SFX_POLICE_RADIO_CRUISER },
+	{ MI_BLISTA, SFX_POLICE_RADIO_CRUISER },
+#ifdef FIX_BUGS
+	{ MI_YARDIE, SFX_POLICE_RADIO_CONVERTIBLE },
+	{ MI_DIABLOS, SFX_POLICE_RADIO_CONVERTIBLE },
+#endif
+	{ MI_IDAHO, SFX_POLICE_RADIO_CONVERTIBLE },
+	{ MI_STALLION, SFX_POLICE_RADIO_CONVERTIBLE },
+#ifdef FIX_BUGS
+	{ MI_YAKUZA, SFX_POLICE_RADIO_SPORTS_CAR },
+#endif
+	{ MI_STINGER, SFX_POLICE_RADIO_SPORTS_CAR },
+	{ MI_INFERNUS, SFX_POLICE_RADIO_SPORTS_CAR },
+	{ MI_CHEETAH, SFX_POLICE_RADIO_SPORTS_CAR },
+	{ MI_BANSHEE, SFX_POLICE_RADIO_SPORTS_CAR },
+#ifdef FIX_BUGS
+	{ MI_MAFIA, SFX_POLICE_RADIO_SALOON },
+	{ MI_KURUMA, SFX_POLICE_RADIO_SALOON },
+#endif
+	{ MI_PEREN, SFX_POLICE_RADIO_SALOON },
+	{ MI_SENTINEL, SFX_POLICE_RADIO_SALOON },
+	{ MI_FBICAR, SFX_POLICE_RADIO_SALOON },
+#ifdef FIX_BUGS
+	{ MI_HOODS, SFX_POLICE_RADIO_VAN },
+	{ MI_BELLYUP, SFX_POLICE_RADIO_VAN },
+	{ MI_YANKEE, SFX_POLICE_RADIO_VAN },
+	{ MI_TOYZ, SFX_POLICE_RADIO_VAN },
+	{ MI_MRWONGS, SFX_POLICE_RADIO_VAN },
+	{ MI_PANLANT, SFX_POLICE_RADIO_VAN },
+#endif
+	{ MI_PONY, SFX_POLICE_RADIO_VAN },
+	{ MI_MULE, SFX_POLICE_RADIO_VAN },
+	{ MI_MOONBEAM, SFX_POLICE_RADIO_VAN },
+	{ MI_ENFORCER, SFX_POLICE_RADIO_VAN },
+	{ MI_SECURICA, SFX_POLICE_RADIO_VAN },
+	{ MI_RUMPO, SFX_POLICE_RADIO_VAN },
+	{ MI_RHINO, SFX_POLICE_RADIO_TANK },
+	{ MI_TRAIN, SFX_POLICE_RADIO_SUBWAY_CAR },
 	{ MI_PATRIOT, SFX_POLICE_RADIO_PICKUP },
 	{ MI_BOBCAT, SFX_POLICE_RADIO_PICKUP },
 	{ MI_FIRETRUCK, SFX_POLICE_RADIO_FIRE_TRUCK },
@@ -258,81 +299,53 @@ LacksWordsForPlainCar(CVehicle *veh, uint32 &sample)
 	return true;
 }
 
+#define KEEP_WORD 0xFFFFFFFF
+
+// Cars whose colours are not those of their paint
+struct CarColourWords
+{
+	int16 model;
+	CarWords words;
+};
+
+static const CarColourWords aCarColourWords[] = {
+#ifdef FIX_BUGS
+	{ MI_COLUMB, { SFX_POLICE_RADIO_BLUE, TOTAL_AUDIO_SAMPLES, TOTAL_AUDIO_SAMPLES } },
+	{ MI_YARDIE, { SFX_POLICE_RADIO_RED, TOTAL_AUDIO_SAMPLES, SFX_POLICE_RADIO_YELLOW } },
+	{ MI_DIABLOS, { SFX_POLICE_RADIO_BLACK, KEEP_WORD, KEEP_WORD } },
+	{ MI_YAKUZA, { SFX_POLICE_RADIO_SILVER, TOTAL_AUDIO_SAMPLES, SFX_POLICE_RADIO_RED } },
+	{ MI_MAFIA, { SFX_POLICE_RADIO_GREY, TOTAL_AUDIO_SAMPLES, TOTAL_AUDIO_SAMPLES } },
+	{ MI_HOODS, { SFX_POLICE_RADIO_BLUE, TOTAL_AUDIO_SAMPLES, SFX_POLICE_RADIO_GREEN } },
+#endif
+	{ MI_RHINO, { TOTAL_AUDIO_SAMPLES, KEEP_WORD, TOTAL_AUDIO_SAMPLES } },
+	{ MI_TRAIN, { TOTAL_AUDIO_SAMPLES, KEEP_WORD, TOTAL_AUDIO_SAMPLES } },
+};
+
+static void
+SetWord(uint32 &word, uint32 newWord)
+{
+	if (newWord != KEEP_WORD)
+		word = newWord;
+}
+
+static void
+FindColourWords(CVehicle *veh, CarWords &words)
+{
+	for (const CarColourWords &row : aCarColourWords) {
+		if (row.model == veh->GetModelIndex()) {
+			SetWord(words.colour, row.words.colour);
+			SetWord(words.beforeColour, row.words.beforeColour);
+			SetWord(words.afterColour, row.words.afterColour);
+			return;
+		}
+	}
+}
+
 static bool
 LacksWordsForCar(CVehicle *veh, uint32 &sample, CarWords &words)
 {
-	switch (veh->GetModelIndex()) {
-#ifdef FIX_BUGS
-	case MI_COLUMB:
-		words.colour = SFX_POLICE_RADIO_BLUE;
-		words.beforeColour = words.afterColour = TOTAL_AUDIO_SAMPLES;
-#endif
-	case MI_LANDSTAL:
-	case MI_BLISTA: sample = SFX_POLICE_RADIO_CRUISER; break;
-#ifdef FIX_BUGS
-	case MI_YARDIE:
-		words.beforeColour = TOTAL_AUDIO_SAMPLES;
-		words.colour = SFX_POLICE_RADIO_RED;
-		words.afterColour = SFX_POLICE_RADIO_YELLOW;
-		sample = SFX_POLICE_RADIO_CONVERTIBLE; break;
-#endif
-#ifdef FIX_BUGS
-	case MI_DIABLOS:
-		words.colour = SFX_POLICE_RADIO_BLACK;
-#endif
-	case MI_IDAHO:
-	case MI_STALLION: sample = SFX_POLICE_RADIO_CONVERTIBLE; break;
-#ifdef FIX_BUGS
-	case MI_YAKUZA:
-		words.beforeColour = TOTAL_AUDIO_SAMPLES;
-		words.colour = SFX_POLICE_RADIO_SILVER;
-		words.afterColour = SFX_POLICE_RADIO_RED;
-#endif
-	case MI_STINGER:
-	case MI_INFERNUS:
-	case MI_CHEETAH:
-	case MI_BANSHEE: sample = SFX_POLICE_RADIO_SPORTS_CAR; break;
-#ifdef FIX_BUGS
-	case MI_MAFIA:
-		words.beforeColour = words.afterColour = TOTAL_AUDIO_SAMPLES;
-		words.colour = SFX_POLICE_RADIO_GREY;
-	case MI_KURUMA:
-#endif
-	case MI_PEREN:
-	case MI_SENTINEL:
-	case MI_FBICAR: sample = SFX_POLICE_RADIO_SALOON; break;
-#ifdef FIX_BUGS
-	case MI_HOODS:
-		words.beforeColour = TOTAL_AUDIO_SAMPLES;
-		words.colour = SFX_POLICE_RADIO_BLUE;
-		words.afterColour = SFX_POLICE_RADIO_GREEN;
-	case MI_BELLYUP:
-	case MI_YANKEE:
-	case MI_TOYZ:
-	case MI_MRWONGS:
-	case MI_PANLANT:
-#endif
-	case MI_PONY:
-	case MI_MULE:
-	case MI_MOONBEAM:
-	case MI_ENFORCER:
-	case MI_SECURICA:
-	case MI_RUMPO: sample = SFX_POLICE_RADIO_VAN; break;
-	case MI_RHINO:
-		sample = SFX_POLICE_RADIO_TANK;
-		words.colour = TOTAL_AUDIO_SAMPLES;
-		words.afterColour = TOTAL_AUDIO_SAMPLES;
-		break;
-	case MI_TRAIN:
-		sample = SFX_POLICE_RADIO_SUBWAY_CAR;
-		words.colour = TOTAL_AUDIO_SAMPLES;
-		words.afterColour = TOTAL_AUDIO_SAMPLES;
-
-		break;
-	default:
-		return LacksWordsForPlainCar(veh, sample);
-	}
-	return false;
+	FindColourWords(veh, words);
+	return LacksWordsForPlainCar(veh, sample);
 }
 
 void
