@@ -499,12 +499,12 @@ ResetFirstPersonView(CCam *cam, const CVector &HeadPos, float TargetOrientation)
 }
 
 static void
-TurnFirstPersonView(CCam *cam, float LookLeftRight, float LookUpDown)
+TurnFirstPersonView(CCam *cam, const LookOfStick &look)
 {
-	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
-	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	float xdir = look.LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = look.LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(look.LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(look.LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 }
 
 static void
@@ -605,7 +605,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 			Alpha += TheCamera.m_fMouseAccelVertical * LookUpDown * FOV/80.0f;
 		}else
 #endif
-		TurnFirstPersonView(this, LookLeftRight, LookUpDown);
+		TurnFirstPersonView(this, { LookLeftRight, LookUpDown });
 		WrapBeta(this);
 	LookWithFirstPersonPed(this);
 
