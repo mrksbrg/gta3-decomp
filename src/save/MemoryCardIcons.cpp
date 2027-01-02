@@ -136,6 +136,16 @@ CMemoryCard::CreateIconFiles(int32 cardID, char *icon_one, char *icon_two, char 
 #endif
 }
 
+#if defined(PS2)
+static void
+ReadIcon(char *path, uint8 *data, uint32 size)
+{
+	int32 file = CFileMgr::OpenFile(path);
+	CFileMgr::Read(file, (char *)data, size);
+	CFileMgr::CloseFile(file);
+}
+#endif
+
 int32
 CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *icon_three)
 {
@@ -165,9 +175,7 @@ CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *i
 	strncpy(icon3_path+hostlen, icon_three, sizeof(icon3_path) - 1 - hostlen);
 	
 	// ico1 copy
-	int32 ico1file = CFileMgr::OpenFile(icon1_path);
-	CFileMgr::Read(ico1file, (char *)data, size);
-	CFileMgr::CloseFile(ico1file);
+	ReadIcon(icon1_path, data, size);
 	
 	int32 ico1mc = CreateMemCardFileReadWrite(Cards[cardID].port, icon1);
 	
@@ -194,9 +202,7 @@ CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *i
 	}
 	
 	// ico2 copy
-	int32 ico2file = CFileMgr::OpenFile(icon2_path);
-	CFileMgr::Read(ico2file, (char *)data, size);
-	CFileMgr::CloseFile(ico2file);
+	ReadIcon(icon2_path, data, size);
 	
 	int32 ico2mc = CreateMemCardFileReadWrite(Cards[cardID].port, icon2);
 	
@@ -223,9 +229,7 @@ CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *i
 	}
 	
 	// ico3 copy
-	int32 ico3file = CFileMgr::OpenFile(icon3_path);
-	CFileMgr::Read(ico3file, (char *)data, size);
-	CFileMgr::CloseFile(ico3file);
+	ReadIcon(icon3_path, data, size);
 	
 	int32 ico3mc = CreateMemCardFileReadWrite(Cards[cardID].port, icon3);
 	
