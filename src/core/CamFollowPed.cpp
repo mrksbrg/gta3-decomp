@@ -599,6 +599,26 @@ FindClearAngleBehind(CCam *cam, const CVector &TargetCoors, const CPedCamBehind 
 	}
 }
 
+static void
+TurnFromBuildings(CCam *cam, const CVector &TargetCoors, float CenterDist, float LateralDist, float RealGroundDist, float BetaOffsetAvoidBuildings, bool PreviouslyObscured, float &Center, float &AngleToGoTo, bool &BuildingCheckObscured)
+{
+	float LateralLeft = 0.0f;
+	float LateralRight = 0.0f;
+
+	Center = cam->GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, { true, false, false, true, false });
+	if(MustCheckForBuildings(cam, PreviouslyObscured, Center)){
+		if(Center != 0.0f){
+			AngleToGoTo = Center;
+		}else{
+			LateralLeft = cam->GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetAvoidBuildings, { true, false, false, true, false });
+			LateralRight = cam->GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetAvoidBuildings, { true, false, false, true, false });
+			AngleToGoTo = TurnFromBuildingAtSide(cam, AngleToGoTo, LateralLeft, LateralRight);
+		}
+		if(IsAnyDirectionBlocked(LateralLeft, LateralRight, Center))
+			BuildingCheckObscured = true;
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -608,8 +628,6 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	const float GroundDist = 1.85f;
 
 	CVector TargetCoors, IdealSource;
-	float LateralLeft = 0.0f;
-	float LateralRight = 0.0f;
 	float Center = 0.0f;
 	static bool PreviouslyObscured;
 	static bool PickedASide;
@@ -688,18 +706,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 		TargetCoors.z -= 0.1f;
 
-		Center = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, { true, false, false, true, false });
-		if(MustCheckForBuildings(this, PreviouslyObscured, Center)){
-			if(Center != 0.0f){
-				AngleToGoTo = Center;
-			}else{
-				LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetAvoidBuildings, { true, false, false, true, false });
-				LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetAvoidBuildings, { true, false, false, true, false });
-				AngleToGoTo = TurnFromBuildingAtSide(this, AngleToGoTo, LateralLeft, LateralRight);
-			}
-			if(IsAnyDirectionBlocked(LateralLeft, LateralRight, Center))
-				BuildingCheckObscured = true;
-		}
+		TurnFromBuildings(this, TargetCoors, CenterDist, LateralDist, RealGroundDist, BetaOffsetAvoidBuildings, PreviouslyObscured, Center, AngleToGoTo, BuildingCheckObscured);
 
 		TargetCoors.z += 0.1f;
 	}
