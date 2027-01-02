@@ -852,4 +852,4 @@ mac-850,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-02 05:28,c092d6ef
 mac-851,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-02 05:30,3b851932ba,9.26,2,2027-01-02 05:32,f8ed3990e9,9.28,kept,
 mac-852,src/core/CamFollowPed.cpp,smell Complex Method,2027-01-02 05:35,b467df9e5a,9.3,2,2027-01-02 05:37,ce86e96bf7,9.68,kept,
 mac-853,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:37,66703f0823,9.23,2,2027-01-02 05:39,223069771d,9.27,kept,
-mac-854,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:39,53afe47534,9.27,,,,,open,
+mac-854,src/core/CamFree.cpp,smell Complex Method,2027-01-02 05:39,53afe47534,9.27,2,2027-01-02 05:41,651505f2d6,9.31,kept,
