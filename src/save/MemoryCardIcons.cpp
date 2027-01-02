@@ -146,6 +146,21 @@ ReadIcon(char *path, uint8 *data, uint32 size)
 }
 #endif
 
+#if defined(PS2)
+// Frees the data if the last call to the card went wrong, and says whether it did
+static bool
+StopOnError(CMemoryCard *card, uint8 *data)
+{
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+	{
+		delete [] data;
+		return true;
+	}
+	
+	return false;
+}
+#endif
+
 int32
 CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *icon_three)
 {
@@ -179,81 +194,54 @@ CMemoryCard::LoadIconFiles(int32 cardID, char *icon_one, char *icon_two, char *i
 	
 	int32 ico1mc = CreateMemCardFileReadWrite(Cards[cardID].port, icon1);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	WritetoMemCard(ico1mc, data, size);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	CloseMemCardFile(ico1mc);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	// ico2 copy
 	ReadIcon(icon2_path, data, size);
 	
 	int32 ico2mc = CreateMemCardFileReadWrite(Cards[cardID].port, icon2);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	WritetoMemCard(ico2mc, data, size);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	CloseMemCardFile(ico2mc);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	// ico3 copy
 	ReadIcon(icon3_path, data, size);
 	
 	int32 ico3mc = CreateMemCardFileReadWrite(Cards[cardID].port, icon3);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	WritetoMemCard(ico3mc, data, size);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	CloseMemCardFile(ico3mc);
 	
-	if ( nError != NO_ERR_SUCCESS )
-	{
-		delete [] data;
+	if ( StopOnError(this, data) )
 		return RES_FAILED;
-	}
 	
 	delete [] data;
 	
